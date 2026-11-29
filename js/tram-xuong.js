@@ -1,12 +1,12 @@
 /* Trang Trầm đốt — section video cách làm trầm (#xem-may). CSS: them-that.css (gộp vào css/tram-huong.css)
-   - 2 video (Nụ trầm / Trầm có tăm), nút chuyển ở trên danh sách mốc; mỗi video có danh sách mốc công đoạn riêng (<ol data-vid>).
+   - 2 video không tiếng (đã bỏ hẳn tiếng trong file, 29/11), (Nụ trầm / Trầm có tăm), nút chuyển ở trên danh sách mốc; mỗi video có danh sách mốc công đoạn riêng (<ol data-vid>).
    - Video chỉ tải khi cuộn gần tới (preload none + data-src), tự phát (tắt tiếng) khi ≥35% nằm trong màn hình, ra khỏi thì dừng.
    - Mốc công đoạn: bấm để tua tới đó; mốc đang chạy sáng lên + vạch tiến độ riêng; nhãn trên video đổi theo.
    - Khách bấm dừng thì không tự phát lại khi cuộn qua. Giảm chuyển động → không tự phát, bấm nút mới chạy. */
 (function () {
   var s = document.getElementById('xem-may'); if (!s) return;
   var v = s.querySelector('.th-x-vid'), khung = s.querySelector('.th-x-khung'), nhan = s.querySelector('.th-x-nhan'),
-    phat = s.querySelector('.th-x-phat'), tieng = s.querySelector('.th-x-tieng'), tien = s.querySelector('.th-x-tien i'),
+    phat = s.querySelector('.th-x-phat'), tien = s.querySelector('.th-x-tien i'),
     tabs = [].slice.call(s.querySelectorAll('.th-x-tab [data-vid]')), nen = s.querySelector('.th-x-tab-nen'),
     em = s.querySelector('.th-x-em'), mo = s.querySelector('.th-x-mo');
   var GIAM = matchMedia('(prefers-reduced-motion: reduce)').matches, tuDung = GIAM, trong = false, gan = false, dang = -1, raf = 0, moc = [];
@@ -73,10 +73,6 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) v.pause(); else if (trong && !tuDung) chay(); });
 
   phat.addEventListener('click', function () { if (v.paused) { tuDung = false; chay(); } else { tuDung = true; v.pause(); } });
-  tieng.addEventListener('click', function () {
-    v.muted = !v.muted; tieng.setAttribute('aria-pressed', !v.muted); tieng.setAttribute('aria-label', v.muted ? 'Bật tiếng' : 'Tắt tiếng');
-    if (v.paused) { tuDung = false; chay(); }
-  });
   s.addEventListener('click', function (ev) {
     var b = ev.target.closest('.th-x-moc'); if (!b) return;
     var m = moc.filter(function (x) { return x.b === b; })[0]; if (!m) return;

@@ -644,8 +644,6 @@ html.chup .th-tho-khoi path{animation:none!important;stroke-dashoffset:0;opacity
 .th-x-phat path{fill:currentColor}
 .th-x-phat .chay,.th-x-khung.dung .th-x-phat .dung{display:none}
 .th-x-khung.dung .th-x-phat .chay{display:inline}
-.th-x-tieng .mo,.th-x-tieng[aria-pressed="true"] .tat{display:none}
-.th-x-tieng[aria-pressed="true"] .mo{display:inline}
 .th-x-tien{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12)}
 .th-x-tien i{display:block;height:100%;width:100%;background:var(--vang2);transform-origin:left;transform:scaleX(var(--p,0))}
 @media (max-width:900px){.th-x-luoi{gap:calc(44px*var(--z))}}
