@@ -2,6 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://img.vietqr.io https://www.gstatic.com; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://cdn.jsdelivr.net https://www.gstatic.com https://*.googleusercontent.com; frame-src https://maps.google.com https://www.google.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hướng dẫn chọn size · Ngọc Trầm Store</title>
@@ -13,10 +15,10 @@
 <link rel="icon" href="img/hoa.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" href="data/san-pham.json?v=74b7bf8db6" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=3af19b5462">
-<link rel="stylesheet" href="css/trang-phu-hu.css?v=5e18a95ad5">
-<link rel="stylesheet" href="css/phu-dong.css?v=0d4f034277">
+<link rel="preload" href="data/san-pham.json?v=f1f8ff4e28" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=4ebaec5e3e">
+<link rel="stylesheet" href="css/trang-phu-hu.css?v=0eb5a7797f">
+<link rel="stylesheet" href="css/phu-dong.css?v=0a5d547a06">
 </head>
 
 <body class="trang-trong trang-phu" data-trang="chon-size">
@@ -62,7 +64,7 @@
     <a class="nut dac" id="szTk" href="thiet-ke.html?t=15">Tự thiết kế chuỗi cỡ này<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
 </div>
-<div class="khung"><div class="sz-bang-boc" data-hien><table class="sz-bang" id="szBang"></table></div>
+<div class="khung"><div class="sz-bang-boc" data-hien tabindex="0" role="region" aria-label="Bảng size vòng"><table class="sz-bang" id="szBang"></table></div>
 <p class="sz-chu">Số hạt là ước tính cho một vòng; thực tế có thể chênh 1–2 hạt tuỳ charm và hạt chặn.</p></div>
 </section>
 <section class="tp-phan" id="thu-vua"><div class="khung" data-lw-vua></div></section>
@@ -90,7 +92,7 @@
     <div class="sz-ra" id="szRa"><small>Size nhẫn của bạn</small><b>—</b><span>Nhập số đo để xem</span></div>
   </div>
 </div>
-<div class="khung"><div class="sz-bang-boc" data-hien><table class="sz-bang" id="szBangNhan"></table></div>
+<div class="khung"><div class="sz-bang-boc" data-hien tabindex="0" role="region" aria-label="Bảng size nhẫn"><table class="sz-bang" id="szBangNhan"></table></div>
 <p class="sz-chu">Bảng size nhẫn Việt Nam thông dụng: chu vi (mm) = size + 40. Nằm giữa hai size thì chọn size lớn hơn.</p></div>
 </section>
 <section class="tp-phan" id="khac"><div class="khung sz-hai">
@@ -120,10 +122,10 @@
 </footer>
 <div class="thong-bao" id="thongBao"></div>
 
-<script src="js/cau-hinh.js?v=126c7d70e7"></script>
-<script src="js/chung.js?v=fe4bb2968c"></script>
+<script src="js/cau-hinh.js?v=6cafb17c70"></script>
+<script src="js/chung.js?v=c04b42bda6"></script>
 <script src="js/khach.js?v=18271233fc"></script>
-<script src="js/trang-phu.js?v=f0bac1b0fd"></script>
+<script src="js/trang-phu.js?v=2aa5a29ae9"></script>
 <script src="js/lucian-web.js?v=709e62a352"></script>
 <script src="js/phu-dong.js?v=f39a82543e"></script>
 </body>

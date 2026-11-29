@@ -19,7 +19,9 @@ var GIAM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* bấm thẻ sản phẩm → mở trang chi tiết; trang chủ đặt moSp riêng (mở bằng hash). Mấy nút tròn trên ảnh tự lo phần của chúng. */
 document.addEventListener('click', function (ev) {
   if (ev.target.closest('.viec')) return;
-  var b = ev.target.closest('.sp'); if (b) moMon(b.dataset.k);
+  var b = ev.target.closest('.sp'); if (!b) return;
+  if (ev.target.closest('.sp-lk') && (ev.metaKey || ev.ctrlKey || ev.shiftKey)) return;   // mở thẻ mới như link thường
+  ev.preventDefault(); moMon(b.dataset.k);
 });
 document.addEventListener('keydown', function (ev) {
   if (ev.key !== 'Enter' && ev.key !== ' ') return;
@@ -94,6 +96,8 @@ function laDienThoai() { return matchMedia('(pointer: coarse)').matches || /Andr
 // điện thoại: m.me mở thẳng app Messenger · máy tính: m.me chuyển sang messenger.com bắt đăng nhập riêng → mở trang Facebook, khách bấm "Nhắn tin"
 function linkFb() { return !LIEN_HE.messenger ? '#lien-he' : laDienThoai() ? 'https://m.me/' + LIEN_HE.messenger : 'https://www.facebook.com/' + LIEN_HE.messenger; }
 $$('[data-zalo]').forEach(function (a) { a.href = linkZalo(); if (LIEN_HE.sdt) a.target = '_blank'; });
+$$('a.hieu').forEach(function (a) { if (!a.getAttribute('aria-label')) a.setAttribute('aria-label', 'Ngọc Trầm · về trang chủ'); });
+$$('[data-lh]').forEach(function (el) { var v = LIEN_HE[el.dataset.lh]; if (v) el.textContent = v; });   // trang bảo mật / điều khoản: địa chỉ lấy từ app
 $$('[data-fb]').forEach(function (a) { a.href = linkFb(); if (LIEN_HE.messenger) a.target = '_blank'; });
 /* ---------- chân trang (dựng chung cho mọi trang) ---------- */
 var IC = {
@@ -139,7 +143,7 @@ function dungChanTrang() {
         .concat([['Trầm đốt nhà làm', 'tram-huong.html'], ['Quà tặng', 'qua-tang.html'], ['Tự thiết kế chuỗi', 'thiet-ke.html'], ['Khách sỉ', 'si.html']])) +
       cot('Hỗ trợ', [['Chính sách giao hàng', 'chinh-sach.html#giao-hang'], ['Thanh toán', 'chinh-sach.html#thanh-toan'], ['Đổi trả', 'chinh-sach.html#doi-tra'], ['Bảo hành', 'chinh-sach.html#bao-hanh'],
         ['Chọn size', 'chon-size.html'], ['Cẩm nang ngọc', 'cam-nang.html'], ['Hỏi đáp', veTrang + '#hoi-dap']]) +
-      cot('Ngọc Trầm', [['Về Ngọc Trầm', 've-ngoc-tram.html'], ['Liên hệ & cửa hàng', 'lien-he.html'], ['Bảo mật thông tin', 'chinh-sach.html#bao-mat']].concat(LIEN_HE.fanpage.map(function (f) { return [String(f.ten).replace(/\s+Thiên nhiên$/i, ''), f.link, 1]; }))) +
+      cot('Ngọc Trầm', [['Về Ngọc Trầm', 've-ngoc-tram.html'], ['Liên hệ & cửa hàng', 'lien-he.html'], ['Chính sách bảo mật', 'bao-mat.html'], ['Điều khoản sử dụng', 'dieu-khoan.html'], ['Cookie', 'bao-mat.html#cookie']].concat(LIEN_HE.fanpage.map(function (f) { return [String(f.ten).replace(/\s+Thiên nhiên$/i, ''), f.link, 1]; }))) +
       '<div class="cot-bd">' +
         '<div class="ban-do"><iframe title="Bản đồ Ngọc Trầm Store" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + encodeURIComponent(LIEN_HE.toaDo) + '&z=16&hl=vi&output=embed"></iframe></div>' +
         '<p>' + e(LIEN_HE.diaChi) + '</p>' +
@@ -222,7 +226,7 @@ function dungMenu() {
     '<div class="mega-trong ht">' +
       '<div class="mega-cot"><h3>Chính sách</h3><ul class="mega-ds">' +
         lk([['Giao hàng', 'chinh-sach.html#giao-hang'], ['Thanh toán', 'chinh-sach.html#thanh-toan'], ['Đổi trả', 'chinh-sach.html#doi-tra'],
-            ['Bảo hành', 'chinh-sach.html#bao-hanh'], ['Bảo mật thông tin', 'chinh-sach.html#bao-mat']]) + '</ul></div>' +
+            ['Bảo hành', 'chinh-sach.html#bao-hanh'], ['Chính sách bảo mật', 'bao-mat.html'], ['Điều khoản sử dụng', 'dieu-khoan.html'], ['Cookie', 'bao-mat.html#cookie']]) + '</ul></div>' +
       '<div class="mega-cot"><h3>Hướng dẫn</h3><ul class="mega-ds">' +
         lk([['Chọn size vòng & nhẫn', 'chon-size.html'], ['Cẩm nang ngọc', 'cam-nang.html'], ['Giữ ngọc & trầm luôn đẹp', 'cam-nang.html#giu-ngoc'],
             ['Hỏi & đáp', v + '#hoi-dap'], ['Đơn đã đặt', 'tai-khoan.html']]) + '</ul></div>' +
@@ -968,7 +972,7 @@ function nhanSp(x) {
 }
 function the(x, i) {
   var k = e(khoa(x)), ban = x.tt === 'Đã bán';
-  return '<div class="sp" role="button" tabindex="0" data-hien style="--i:' + (i % 4) + '" data-k="' + k + '"><div class="h">' +
+  return '<div class="sp" data-hien style="--i:' + (i % 4) + '" data-k="' + k + '"><div class="h">' +
     '<span class="nhan">' + e(nhanSp(x)) + '</span>' + (x.tt && x.tt !== 'Còn hàng' ? '<span class="tt">' + e(x.tt) + '</span>' : '') +
     hinh(x.anh[0], x.ten, 700) + (x.anh[1] ? hinh(x.anh[1], x.ten, 700, ' class="sau"') : '') +
     '<div class="viec">' +
@@ -976,7 +980,7 @@ function the(x, i) {
       '<button class="tron" data-yt="' + e(x.ma) + '" aria-label="Lưu vào yêu thích">' + IC_TIM + '</button>' +
       '<button class="tron" data-xem="' + k + '" aria-label="Xem nhanh">' + IC_MAT + '</button>' +
     '</div></div>' +
-    '<h3>' + e(x.ten) + '</h3><div class="g">' + gia(x.gia) + '<span class="ma">#' + e(x.ma) + '</span></div></div>';
+    '<h3><a class="sp-lk" href="san-pham.html?ma=' + encodeURIComponent(khoa(x)) + '">' + e(x.ten) + '</a></h3><div class="g">' + gia(x.gia) + '<span class="ma">#' + e(x.ma) + '</span></div></div>';
 }
 function cachTraNgan() {
   var t = CAU_HINH.thanhToan || {}, a = [];
@@ -1032,7 +1036,7 @@ document.addEventListener('click', function (ev) {
    Bỏ qua: link mở tab mới, link # trong trang, link đã bị chặn (nút giỏ mở ngăn…), phím Ctrl/⌘. ---------- */
 addEventListener('load', function () { setTimeout(function () { document.documentElement.classList.add('da-nap'); }, 320); });
 var TEN_TRANG = {'index': 'Trang chủ', 'cua-hang': 'Cửa hàng', 'san-pham': 'Chi tiết món', 'gio-hang': 'Giỏ hàng', 'lien-he': 'Liên hệ & cửa hàng', 'tram-huong': 'Trầm đốt nhà làm',
-  'qua-tang': 'Quà tặng', 'thiet-ke': 'Tự thiết kế chuỗi', 'chon-size': 'Chọn size', 'chinh-sach': 'Chính sách', 'cam-nang': 'Cẩm nang ngọc', 've-ngoc-tram': 'Về Ngọc Trầm', 'tai-khoan': 'Tài khoản', 'si': 'Bảng giá sỉ'};
+  'qua-tang': 'Quà tặng', 'thiet-ke': 'Tự thiết kế chuỗi', 'chon-size': 'Chọn size', 'chinh-sach': 'Chính sách', 'bao-mat': 'Chính sách bảo mật', 'dieu-khoan': 'Điều khoản sử dụng', 'cam-nang': 'Cẩm nang ngọc', 've-ngoc-tram': 'Về Ngọc Trầm', 'tai-khoan': 'Tài khoản', 'si': 'Bảng giá sỉ'};
 var manChe = null;
 function sangTrang(href, ten) {
   var u; try { u = new URL(href, location.href); } catch (er) { location.href = href; return; }

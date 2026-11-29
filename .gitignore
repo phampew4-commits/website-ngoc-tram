@@ -6,3 +6,6 @@ __pycache__/
 .claude/
 xuat_si.py
 thu-noi-len.html
+
+# 29/11: file nội bộ (bản vẽ charm riêng, trang soát 3D, luật Firestore) chỉ giữ trên máy, không đưa lên web
+noi-bo/

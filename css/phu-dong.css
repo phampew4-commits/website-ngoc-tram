@@ -35,7 +35,7 @@
 
 /* ---------- #260 câu lớn: chữ xám nhạt, cuộn tới đâu tô đậm màu mực tới đó, mấy từ cuối ánh vàng ---------- */
 .pd-cau{padding:calc(130px*var(--z)) 0 calc(116px*var(--z));text-align:center;border-top:1px solid var(--vien)}
-.pd-cau .nho{display:block;color:var(--vang);margin-bottom:calc(30px*var(--z))}
+.pd-cau .nho{display:block;color:var(--vang-chu);margin-bottom:calc(30px*var(--z))}
 .pd-cau p{margin:0 auto;max-width:calc(1000px*var(--z));font:400 clamp(calc(28px*var(--z)),3.9vw,calc(56px*var(--z)))/1.32 var(--serif);letter-spacing:-.012em;color:rgba(29,58,70,.17);text-wrap:balance}
 .pd-cau .pd-w{transition:color .55s var(--muot)}
 .pd-cau .pd-w.on{color:var(--muc)}

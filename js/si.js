@@ -84,7 +84,7 @@ var SI = (function () {
     /* thẻ món có giá sỉ (dùng cùng lớp .sp với cửa hàng; bấm thẻ → chi tiết giá sỉ) */
     the: function (x, i, d) {
       var k = e(khoa(x)), g = d && d.g[khoa(x)] || 0;
-      return '<div class="sp si-sp" role="button" tabindex="0" data-hien style="--i:' + (i % 4) + '" data-k="' + k + '"><div class="h">' +
+      return '<div class="sp si-sp" data-hien style="--i:' + (i % 4) + '" data-k="' + k + '"><div class="h">' +
         '<span class="nhan">' + e(nhanSp(x)) + '</span>' + (x.tt && x.tt !== 'Còn hàng' ? '<span class="tt">' + e(x.tt) + '</span>' : '') +
         hinh(x.anh[0], x.ten, 700) + (x.anh[1] ? hinh(x.anh[1], x.ten, 700, ' class="sau"') : '') +
         '<div class="viec"><button class="tron" data-si-ds="' + k + '" aria-label="Thêm vào danh sách hỏi sỉ">' + IC_SI_THEM + '</button></div></div>' +

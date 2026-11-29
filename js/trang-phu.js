@@ -324,11 +324,10 @@ if (TRANG === 'chinh-sach') (function () {
     {id: 'doi-tra', ten: 'Đổi trả', ds: CHINH_SACH.doi},
     {id: 'bao-hanh', ten: 'Bảo hành', ds: CHINH_SACH.bh},
     {id: 'charm-vang', ten: 'Lưu ý charm vàng', ds: CHINH_SACH.luuY},
-    {id: 'bao-mat', ten: 'Bảo mật thông tin', ds: [
+    {id: 'bao-mat', ten: 'Bảo mật thông tin', html: 1, ds: [   // bản đầy đủ: bao-mat.html, dieu-khoan.html (29/11)
       'Ngọc Trầm chỉ hỏi những thông tin cần để giao hàng: họ tên, số điện thoại, địa chỉ nhận và email (nếu bạn tạo tài khoản).',
-      'Thông tin chỉ dùng để xác nhận đơn, giao hàng, bảo hành và báo cho bạn về đơn đã đặt.',
       'Cửa hàng không bán hay chia sẻ thông tin của bạn cho bên khác, trừ đơn vị vận chuyển cần địa chỉ để giao hàng.',
-      'Muốn sửa hoặc xoá thông tin của mình, bạn nhắn Zalo ' + (LIEN_HE.sdt || 'cho cửa hàng') + '.'
+      'Xem đầy đủ ở <a href="bao-mat.html">Chính sách bảo mật</a> và <a href="dieu-khoan.html">Điều khoản sử dụng</a>.'
     ]}
   ].filter(function (m) { return m.ds && m.ds.length; });
   var HD = (ND.hoiDap || []).filter(function (x) { return x.hoi && x.dap; });   // hỏi đáp sửa ở app › Nội dung trang
@@ -337,7 +336,7 @@ if (TRANG === 'chinh-sach') (function () {
     '<div class="cs-hoi"><b>Còn thắc mắc?</b><a href="' + linkZalo() + '" target="_blank" rel="noopener">Nhắn Zalo ' + e(LIEN_HE.sdt || '') + '</a></div>';
   $('#csNoi').innerHTML = MUC.map(function (m, i) {
     return '<section class="cs-phan" id="' + m.id + '" data-hien><span class="so-phan">' + ('0' + (i + 1)).slice(-2) + '</span><h2>' + m.ten + '</h2>' +
-      '<ul class="ds-tp">' + m.ds.map(function (x) { return '<li>' + e(x) + '</li>'; }).join('') + '</ul></section>';
+      '<ul class="ds-tp">' + m.ds.map(function (x) { return '<li>' + (m.html ? x : e(x)) + '</li>'; }).join('') + '</ul></section>';
   }).join('') +
     /* #044 hỏi đáp: bấm câu hỏi thì lời đáp mở mượt, nét dọc của dấu cộng nằm xuống thành dấu trừ; mỗi lần mở một câu */
     (HD.length ? '<section class="cs-phan" id="hoi-dap" data-hien><span class="so-phan">' + ('0' + dsMuc.length).slice(-2) + '</span><h2>Hỏi nhanh</h2><div class="hg">' +
@@ -355,6 +354,9 @@ if (TRANG === 'chinh-sach') (function () {
   theoDoi($('#csNoi'));
   canhMucLuc('#csMuc');
 })();
+
+/* ================= BẢO MẬT · ĐIỀU KHOẢN (nội dung viết sẵn trong HTML) ================= */
+if (TRANG === 'bao-mat' || TRANG === 'dieu-khoan') { theoDoi($('#csNoi')); canhMucLuc('#csMuc'); }
 
 /* ================= CẨM NANG ================= */
 if (TRANG === 'cam-nang') (function () {
@@ -818,7 +820,7 @@ if (TRANG === 've-ngoc-tram') (function () {
       hop.classList.add('dem', 'c' + so.length);
       hop.innerHTML = so.map(function (x, i) {
         var s = String(x[0]);
-        return '<div data-hien style="--i:' + i + '" aria-label="' + s + ' ' + e(x[1]) + '"><b class="dem-so" aria-hidden="true">' +
+        return '<div data-hien style="--i:' + i + '" role="group" aria-label="' + s + ' ' + e(x[1]) + '"><b class="dem-so" aria-hidden="true">' +
           s.split('').map(function (c, k) { return '<span class="cot"><span style="--k:' + k + '" data-d="' + c + '">' + DS + '</span></span>'; }).join('') +
           '</b><span aria-hidden="true">' + e(x[1]) + '</span></div>';
       }).join('');

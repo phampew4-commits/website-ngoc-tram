@@ -564,7 +564,7 @@ function thuGonTT() {
   var h = document.createElement('div'); h.className = 'thu-gon';
   while (tl.firstChild) h.appendChild(tl.firstChild);
   tl.appendChild(h);
-  var nut = document.createElement('button'); nut.type = 'button'; nut.className = 'xem-them'; nut.hidden = true; tl.appendChild(nut);
+  var nut = document.createElement('button'); nut.type = 'button'; nut.className = 'xem-them'; nut.hidden = true; tl.appendChild(nut); nhan(false);
   function z() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; }
   function nhan(mo) {
     nut.setAttribute('aria-expanded', String(mo));

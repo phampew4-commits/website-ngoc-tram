@@ -115,7 +115,7 @@
 
 /* ---------- 3. kể chuyện ---------- */
 .th-ke{padding:calc(150px*var(--z)) 0 calc(130px*var(--z));text-align:center}
-.th-ke .nho{color:var(--vang);margin-bottom:calc(26px*var(--z))}
+.th-ke .nho{color:var(--vang-chu);margin-bottom:calc(26px*var(--z))}
 .th-ke-chu{text-wrap:balance;max-width:calc(980px*var(--z));margin:0 auto;font:400 clamp(calc(30px*var(--z)),4.4vw,calc(64px*var(--z)))/1.22 var(--serif);color:var(--muc);letter-spacing:-.01em}
 .th-ke-chu em{color:var(--vang)}
 .th-ke p{max-width:calc(560px*var(--z));margin:calc(34px*var(--z)) auto 0;color:var(--mo);font-size:clamp(calc(15px*var(--z)),calc(14.667px*var(--z)) + 0.093vw,calc(16px*var(--z)))}
@@ -148,13 +148,13 @@
 .th-gt-anh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .toi .th-gt-anh{border-color:rgba(255,255,255,.14)}
 .th-so-lon{display:block;font:300 clamp(calc(56px*var(--z)),calc(45.333px*var(--z)) + 2.963vw,calc(88px*var(--z)))/1 var(--serif);color:transparent;-webkit-text-stroke:1px var(--vang2);font-variant-numeric:lining-nums;margin-bottom:calc(18px*var(--z))}
-.th-gt .nho{color:var(--vang);margin-bottom:calc(14px*var(--z))}
+.th-gt .nho{color:var(--vang-chu);margin-bottom:calc(14px*var(--z))}
 .th-gt-ten{font-size:clamp(calc(40px*var(--z)),5.4vw,calc(78px*var(--z)));color:var(--muc);line-height:1.04}
 .th-gt-mo{margin:calc(26px*var(--z)) 0 0;color:var(--mo);max-width:calc(500px*var(--z));font-size:clamp(calc(16px*var(--z)),calc(15px*var(--z)) + 0.278vw,calc(19px*var(--z)));line-height:1.65}
 .th-dd{list-style:none;margin:calc(30px*var(--z)) 0 0;padding:0;max-width:calc(500px*var(--z))}
 .th-dd li{display:flex;gap:calc(12px*var(--z));align-items:baseline;padding:calc(13px*var(--z)) 0;border-top:1px solid var(--vien);font-size:clamp(calc(14px*var(--z)),calc(13.667px*var(--z)) + 0.093vw,calc(15px*var(--z)))}
 .th-dd li::before{content:"";flex:none;width:calc(6px*var(--z));height:calc(6px*var(--z));border-radius:50%;background:var(--vang2);translate:0 calc(-2px*var(--z))}
-.th-dd li.cho{color:var(--vang);font-style:italic}   /* chỗ chờ chủ shop cung cấp */
+.th-dd li.cho{color:var(--vang-chu);font-style:italic}   /* chỗ chờ chủ shop cung cấp */
 .toi .th-gt .nho{color:var(--vang2)}
 .toi .th-gt-ten{color:#fff}
 .toi .th-gt-mo{color:rgba(233,227,214,.75)}
@@ -368,7 +368,7 @@
 
 /* ô ghi chú cho chỗ còn chờ chủ shop cung cấp — xoá khi đã có chữ thật */
 .th-cho{display:block;margin-top:calc(10px*var(--z));padding:calc(8px*var(--z)) calc(12px*var(--z));border:1px dashed rgba(168,130,58,.55);border-radius:calc(10px*var(--z));background:rgba(168,130,58,.06);
-  color:var(--vang);font-size:clamp(calc(12px*var(--z)),calc(11.667px*var(--z)) + 0.093vw,calc(13px*var(--z)));line-height:1.5}
+  color:var(--vang-chu);font-size:clamp(calc(12px*var(--z)),calc(11.667px*var(--z)) + 0.093vw,calc(13px*var(--z)));line-height:1.5}
 
 /* ---------- 6. cần biết: dùng an toàn + hỏi đáp ---------- */
 .th-can.tp-phan{background:var(--giay2);border-bottom:0}
@@ -393,7 +393,7 @@
 .th-hd details[open] summary i::after{rotate:0deg}
 .th-hd details p{margin:0;padding:0 calc(32px*var(--z)) calc(22px*var(--z)) 0;color:var(--mo)}
 .th-hd .th-cho{margin:0 0 calc(22px*var(--z))}
-.th-can .nho{color:var(--vang);margin-bottom:calc(12px*var(--z))}
+.th-can .nho{color:var(--vang-chu);margin-bottom:calc(12px*var(--z))}
 .th-cac-dong{scroll-margin-top:calc(68px*var(--z))}
 @media (max-width:900px){.th-can-luoi{grid-template-columns:minmax(0,1fr);gap:calc(56px*var(--z))}}
 

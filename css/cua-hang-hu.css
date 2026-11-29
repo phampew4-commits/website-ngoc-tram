@@ -131,7 +131,7 @@
 /* ---------- #322 dòng tìm nhanh tự cuộn ---------- */
 .ch-goi{position:relative;flex-basis:100%;display:flex;align-items:center;justify-content:flex-end;gap:calc(10px*var(--z));margin-top:calc(-6px*var(--z));font-size:clamp(calc(12.5px*var(--z)),calc(12.333px*var(--z)) + 0.046vw,calc(13px*var(--z)))}
 .ch-goi[hidden]{display:none}
-.ch-goi .nhan{font-size:calc(10px*var(--z));letter-spacing:.2em;text-transform:uppercase;color:var(--vang);flex:none}
+.ch-goi .nhan{font-size:calc(10px*var(--z));letter-spacing:.2em;text-transform:uppercase;color:var(--vang-chu);flex:none}
 .ch-goi .cuon{position:relative;height:calc(24px*var(--z));min-width:calc(170px*var(--z));overflow:hidden}
 .ch-goi .cuon .ch-goi-o{position:absolute;right:0;top:0;height:100%;white-space:nowrap;transition:translate .65s var(--muot),opacity .5s}
 .ch-goi .cuon .vao{translate:0 100%;opacity:0}
@@ -221,7 +221,7 @@
 .qt-thiep{position:absolute;left:50%;top:calc(8px*var(--z));z-index:1;width:calc(150px*var(--z));margin-left:calc(-75px*var(--z));padding:calc(12px*var(--z)) calc(12px*var(--z)) calc(14px*var(--z));border-radius:calc(10px*var(--z));
   background:var(--the);color:var(--muc);text-align:center;box-shadow:0 calc(14px*var(--z)) calc(28px*var(--z)) calc(-14px*var(--z)) rgba(0,0,0,.6);
   opacity:0;visibility:hidden;transform:translateY(calc(70px*var(--z))) scale(.7);transition:opacity .35s .75s,transform .8s cubic-bezier(.3,1.4,.5,1) .75s,visibility 0s 1.2s}
-.qt-thiep small{display:block;font-size:calc(9px*var(--z));letter-spacing:.2em;text-transform:uppercase;color:var(--vang)}
+.qt-thiep small{display:block;font-size:calc(9px*var(--z));letter-spacing:.2em;text-transform:uppercase;color:var(--vang-chu)}
 .qt-thiep b{display:block;margin:calc(4px*var(--z)) 0 calc(6px*var(--z));font:400 clamp(calc(15.5px*var(--z)),calc(15px*var(--z)) + 0.139vw,calc(17px*var(--z)))/1.2 var(--serif);color:var(--muc)!important}
 .qt-thiep span{font-size:calc(10.5px*var(--z));letter-spacing:.12em;text-transform:uppercase;color:var(--mo);border-bottom:1px solid var(--vang);padding-bottom:1px}
 .qt-thiep:hover span{color:var(--muc)}

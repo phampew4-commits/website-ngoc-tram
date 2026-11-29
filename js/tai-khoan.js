@@ -39,6 +39,7 @@ function veDangNhap(che) {
       (dk ? '<label>Họ tên<input name="ten" autocomplete="name" required></label>' : '') +
       '<label>Email<input name="email" type="email" autocomplete="email" required></label>' +
       (qm ? '' : '<label>Mật khẩu<input name="mk" type="password" autocomplete="' + (dk ? 'new-password' : 'current-password') + '" minlength="6" required></label>') +
+      (dk ? '<label class="dong-y"><input type="checkbox" name="dongY" required><span>Tôi đồng ý để Ngọc Trầm lưu email, tên, thông tin giao hàng, thiết kế và món yêu thích của tôi, theo <a href="bao-mat.html" target="_blank">Chính sách bảo mật</a> và <a href="dieu-khoan.html" target="_blank">Điều khoản</a>.</span></label>' : '') +
       '<p class="loi-tk" id="loiTk" hidden></p>' +
       '<button class="nut dac tk-nut" type="submit"><span class="tk-chu">' + (dk ? 'Tạo tài khoản' : qm ? 'Gửi link đặt lại' : 'Đăng nhập') + '</span><i class="gh-xoay" aria-hidden="true"></i></button>' +
     '</form>' +
@@ -46,13 +47,14 @@ function veDangNhap(che) {
       (dk ? 'Đã có tài khoản? <a href="#" data-che="vao">Đăng nhập</a>'
        : qm ? '<a href="#" data-che="vao">← Quay lại đăng nhập</a>'
        : '<a href="#" data-che="qm">Quên mật khẩu?</a> · Chưa có tài khoản? <a href="#" data-che="dk">Đăng ký</a>') +
-    '</div></div>';
+    '</div>' + (dk || qm ? '' : '<p class="tk-luuy">Đăng nhập lần đầu bằng Google là bạn tạo tài khoản và đồng ý với <a href="bao-mat.html" target="_blank">Chính sách bảo mật</a> và <a href="dieu-khoan.html" target="_blank">Điều khoản</a>.</p>') + '</div>';
   o.querySelectorAll('[data-che]').forEach(function (a) { a.onclick = function (ev) { ev.preventDefault(); veDangNhap(a.dataset.che); }; });
   var loi = function (s) { var p = $('#loiTk'); p.hidden = !s; p.textContent = s || ''; };
   var the = o.querySelector('.tk-hop');
   var rung = function () { if (GIAM || !the) return; the.classList.remove('rung'); void the.offsetWidth; the.classList.add('rung'); };   // sai thì thẻ lắc đầu nhẹ
   if (the) the.addEventListener('animationend', function (ev) { if (ev.animationName === 'tkRung') the.classList.remove('rung'); });
   if ($('#nutGg')) $('#nutGg').onclick = function () {
+    if (dk && !$('#fTk').dongY.checked) { loi('Bạn tích ô đồng ý bên dưới trước nhé.'); rung(); return; }
     var p = new firebase.auth.GoogleAuthProvider();
     KHACH.auth.signInWithPopup(p).catch(function (er) {
       if (er.code === 'auth/popup-blocked' || er.code === 'auth/operation-not-supported-in-this-environment') return KHACH.auth.signInWithRedirect(p);
@@ -65,6 +67,7 @@ function veDangNhap(che) {
     b.disabled = true; b.classList.add('dang'); b.setAttribute('aria-label', 'Đang xử lý');   // nút co thành vòng xoay
     var xong = function () { b.disabled = false; b.classList.remove('dang'); b.removeAttribute('aria-label'); };
     var sai = function (er) { xong(); loi(loiVn(er)); rung(); };
+    if (dk && !f.dongY.checked) { xong(); loi('Bạn tích ô đồng ý trước khi tạo tài khoản nhé.'); rung(); return; }
     if (qm) return KHACH.auth.sendPasswordResetEmail(email).then(function () { xong(); baoTin('Đã gửi link — bạn mở hộp thư (cả mục Spam) nhé'); veDangNhap('vao'); })
       .catch(sai);
     if (dk) return KHACH.auth.createUserWithEmailAndPassword(email, f.mk.value)
@@ -96,9 +99,22 @@ function veHoSo() {
     '</div>' +
     '<section class="tk-the tk-don" id="tkDon"><h2>Đơn đã đặt</h2><p class="dan">Đang xem lại…</p></section>' +
     '<section class="tk-yt"><h2>Món yêu thích <small>' + yt.length + '</small></h2><div class="luoi" id="luoiYt"></div>' +
-      (yt.length ? '' : '<p class="dan">Bấm ♡ ở trang sản phẩm để lưu món bạn thích vào đây.</p>') + '</section>';
+      (yt.length ? '' : '<p class="dan">Bấm ♡ ở trang sản phẩm để lưu món bạn thích vào đây.</p>') + '</section>' +
+    '<section class="tk-xoa"><h2>Xoá tài khoản</h2><p class="dan">Xoá hồ sơ, thông tin giao hàng, thiết kế đã lưu và món yêu thích. Đơn đã đặt cửa hàng vẫn giữ để bảo hành và sổ sách; ' +
+      'muốn xoá cả đơn, bạn <a href="' + linkZalo() + '" target="_blank" rel="noopener">nhắn Zalo cửa hàng</a>. Xem <a href="bao-mat.html#quyen">quyền của bạn</a>.</p>' +
+      '<button class="nut" type="button" id="xoaTk">Xoá tài khoản</button></section>';
   veDonCuaToi();
   $('#dangXuat').onclick = function () { KHACH.auth.signOut().then(function () { baoTin('Đã đăng xuất'); }); };
+  $('#xoaTk').onclick = function () {   // xoá hồ sơ Firestore rồi xoá tài khoản đăng nhập; Firebase đòi đăng nhập lại nếu phiên đã lâu
+    if (!confirm('Xoá hẳn tài khoản ' + (u.email || '') + '?\nHồ sơ, thiết kế và món yêu thích sẽ mất, không lấy lại được.')) return;
+    var b = this; b.disabled = true;
+    KHACH.doc().delete().then(function () { return KHACH.user.delete(); })
+      .then(function () { baoTin('Đã xoá tài khoản'); })
+      .catch(function (er) {
+        b.disabled = false;
+        baoTin(er && er.code === 'auth/requires-recent-login' ? 'Vì an toàn, bạn đăng xuất, đăng nhập lại rồi bấm xoá lần nữa nhé' : 'Xoá chưa được, bạn thử lại hoặc nhắn Zalo cửa hàng');
+      });
+  };
   $('#fHo').onsubmit = function (ev) {
     ev.preventDefault(); var f = ev.target, b = f.querySelector('button'); b.disabled = true;
     KHACH.ghi({ten: f.ten.value.trim(), sdt: f.sdt.value.trim(), diaChi: f.diaChi.value.trim()})

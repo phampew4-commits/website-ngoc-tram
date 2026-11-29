@@ -186,6 +186,8 @@ function veDat(muaDuoc, tong) {
     oNhap('diaChi', 'Địa chỉ giao hàng', h.diaChi, 'autocomplete="street-address" required', true) +
     oNhap('ghiChu', 'Ghi chú <small>(không bắt buộc)</small>', '', 'placeholder="Cỡ tay, cách gói, giờ nhận hàng…"', true) +
     veCachTra(tong) +
+    '<label class="dong-y"><input type="checkbox" name="dongY" required><span>Tôi đồng ý để Ngọc Trầm dùng họ tên, số điện thoại, địa chỉ ở trên để xác nhận, giao đơn này và bảo hành, theo ' +
+      '<a href="bao-mat.html" target="_blank">Chính sách bảo mật</a> và <a href="dieu-khoan.html" target="_blank">Điều khoản</a>.</span></label>' +
     '<p class="loi-tk" id="loiDat" hidden></p>' +
     '<button class="nut dac gh-nut" type="submit" id="nutDat"><span class="gh-chu">Đặt mua · ' + gia(tong) + '</span>' +
       '<i class="gh-xoay" aria-hidden="true"></i><svg class="gh-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" pathLength="1"/></svg></button>' +
@@ -247,7 +249,7 @@ function guiDon(muaDuoc, tong) {
   var f = $('#fDat'), loi = function (s, o) {
     var p = $('#loiDat'); p.hidden = !s; p.textContent = s || '';
     if (o) {   // ô sai rung nhẹ rồi được chọn để sửa
-      var l = o.closest('.gh-o'); l.classList.remove('sai'); void l.offsetWidth; l.classList.add('sai');
+      var l = o.closest('.gh-o, .dong-y'); if (l) { l.classList.remove('sai'); void l.offsetWidth; l.classList.add('sai'); }
       try { o.focus({preventScroll: true}); } catch (er) { o.focus(); }
     }
   };
@@ -255,6 +257,7 @@ function guiDon(muaDuoc, tong) {
   if (ten.length < 2) return loi('Bạn điền họ tên giúp cửa hàng nhé.', f.ten);
   if (sdt.replace(/\D/g, '').length < 9) return loi('Số điện thoại chưa đúng.', f.sdt);
   if (diaChi.length < 8) return loi('Bạn điền địa chỉ giao hàng đầy đủ hơn nhé.', f.diaChi);
+  if (!f.dongY.checked) return loi('Bạn tích ô đồng ý ngay trên nút đặt mua giúp cửa hàng nhé.', f.dongY);
   loi('');
 
   var cach = f.traTien ? f.traTien.value : 'cod';
@@ -271,7 +274,7 @@ function guiDon(muaDuoc, tong) {
       return m;
     }),
     soMon: muaDuoc.length, tong: tong, traTien: cach, canTra: tienTra(cach, tong),
-    trangThai: 'moi', daXem: false,
+    trangThai: 'moi', daXem: false, dongY: true,   // khách đã tích ô đồng ý (bao-mat.html)
     luc: firebase.firestore.FieldValue.serverTimestamp()
   };
   KHACH.db.collection('donHang').add(don)

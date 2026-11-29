@@ -97,8 +97,8 @@
   /* ---------- #017 bong bóng cỡ tay nghiêng theo đà kéo ---------- */
   var tay = $1('#coTay');
   if (tay) {
-    var bo = document.createElement('div'); bo.className = 'tkd-tay'; bo.setAttribute('aria-hidden', 'true');
-    bo.innerHTML = '<span class="tkd-bong"><b></b></span>';
+    var bo = document.createElement('div'); bo.className = 'tkd-tay';   // không ẩn cả khối: thanh kéo cỡ tay nằm trong
+    bo.innerHTML = '<span class="tkd-bong" aria-hidden="true"><b></b></span>';
     tay.parentNode.insertBefore(bo, tay); bo.appendChild(tay);
     var bong = $1('.tkd-bong', bo), chu = $1('b', bo), x0 = null, nghieng = 0, vt = 0, raf = 0, dangKeo = false;
     function viTri() {
