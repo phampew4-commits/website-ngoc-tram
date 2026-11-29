@@ -2203,3 +2203,6 @@ img.mo-dan.nap{animation:ro-net .75s var(--muot)}
 .menu-si{display:inline-flex;align-items:center;gap:calc(6px*var(--z))}
 .menu-khoa{width:calc(14px*var(--z));height:calc(14px*var(--z));flex:none;color:var(--vang);transition:rotate .4s cubic-bezier(.3,1.6,.5,1)}
 @media (hover:hover){.menu-si:hover .menu-khoa{rotate:-12deg}}
+
+/* 29/11: nguồn câu ca dao / tục ngữ dưới tiêu đề lớn (data-nguon, vd "Ca dao") */
+.tieu-de[data-nguon]:not([data-nguon=""])::after{content:"— " attr(data-nguon);display:block;margin-top:calc(22px*var(--z));font:500 calc(12px*var(--z))/1.4 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--vang2);font-style:normal}
