@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=647bcbd37f">
-<link rel="stylesheet" href="css/tram-huong.css?v=0e2d41ba70">
+<link rel="stylesheet" href="css/tram-huong.css?v=41a83c6ff4">
 <link rel="stylesheet" href="css/tram-3d.css?v=6d25e22972">
 <link rel="stylesheet" href="css/tram-dong.css?v=35dea2fd79">
 <link rel="stylesheet" href="css/bui-vang.css?v=5390291c95">
@@ -89,20 +89,24 @@
   </div></section>
 </div>
 
-<!-- 29/11: video máy ép nụ trầm (video/may-ep-nu-tram.mp4, 540×960, 14 giây). js/tram-xuong.js: tự phát khi cuộn tới, mốc công đoạn bấm để tua -->
+<!-- 29/11: video cách làm trầm — 2 video dọc 540×960: nụ trầm (14 giây) + trầm có tăm (27 giây). js/tram-xuong.js: nút chuyển video, tự phát khi cuộn tới, mốc công đoạn bấm để tua -->
 <section class="th-xuong toi" id="xem-may" data-bui="toi"><div class="khung th-x-luoi">
   <div class="th-x-chu">
     <span class="nho" data-hien>Xem tận mắt</span>
-    <h2 class="tieu-de"><span class="dong-chu"><span>Từ bột trầm</span></span><span class="dong-chu"><span><em>đến từng viên nụ</em></span></span></h2>
-    <p data-hien>Cận cảnh máy ép nụ trầm đang chạy: bột trầm được nén vào khuôn, nụ rời khuôn theo băng chuyền rồi rơi xuống khay hứng.</p>
-    <ol class="th-x-moc-ds" data-hien>
-      <li><button type="button" class="th-x-moc" data-t="0" data-den="7.5"><span class="so">01</span><span><b>Ép khuôn</b><small>Bột trầm nén thành hình nụ</small></span><i></i></button></li>
-      <li><button type="button" class="th-x-moc" data-t="7.5" data-den="9.3"><span class="so">02</span><span><b>Ra băng chuyền</b><small>Nụ rời khuôn, chạy ra ngoài</small></span><i></i></button></li>
-      <li><button type="button" class="th-x-moc" data-t="9.3" data-den="14.3"><span class="so">03</span><span><b>Xuống khay hứng</b><small>Từng viên nụ rơi thành mẻ</small></span><i></i></button></li>
-    </ol>
+    <h2 class="tieu-de"><span class="dong-chu"><span>Từ bột trầm</span></span><span class="dong-chu"><span><em class="th-x-em">đến từng viên nụ</em></span></span></h2>
+    <p class="th-x-mo" data-hien>Cận cảnh máy ép nụ trầm đang chạy: bột trầm được nén vào khuôn, nụ rời khuôn theo băng chuyền rồi rơi xuống khay hứng.</p>
+    <div class="th-x-tab" role="tablist" aria-label="Chọn video" data-hien>
+      <button type="button" role="tab" aria-selected="true" data-vid="nu" data-src="video/may-ep-nu-tram.mp4" data-poster="img/may-ep-nu-tram.jpg" data-em="đến từng viên nụ"
+        data-mo="Cận cảnh máy ép nụ trầm đang chạy: bột trầm được nén vào khuôn, nụ rời khuôn theo băng chuyền rồi rơi xuống khay hứng.">Nụ trầm</button>
+      <button type="button" role="tab" aria-selected="false" data-vid="nhang" data-src="video/may-se-nhang-tram.mp4" data-poster="img/may-se-nhang-tram.jpg" data-em="đến từng nén nhang"
+        data-mo="Trầm có tăm: máy se bột trầm bọc quanh tăm, nhang được lăn qua bột cho đều, gom thành bó rồi xếp lên giàn.">Trầm có tăm</button>
+      <span class="th-x-tab-nen" aria-hidden="true"></span>
+    </div>
+    <ol class="th-x-moc-ds" data-vid="nu" data-hien><li><button type="button" class="th-x-moc" data-t="0" data-den="7.5"><span class="so">01</span><span><b>Ép khuôn</b><small>Bột trầm nén thành hình nụ</small></span><i></i></button></li><li><button type="button" class="th-x-moc" data-t="7.5" data-den="9.3"><span class="so">02</span><span><b>Ra băng chuyền</b><small>Nụ rời khuôn, chạy ra ngoài</small></span><i></i></button></li><li><button type="button" class="th-x-moc" data-t="9.3" data-den="14.3"><span class="so">03</span><span><b>Xuống khay hứng</b><small>Từng viên nụ rơi thành mẻ</small></span><i></i></button></li></ol>
+    <ol class="th-x-moc-ds" data-vid="nhang" hidden><li><button type="button" class="th-x-moc" data-t="0" data-den="3.3"><span class="so">01</span><span><b>Se lên tăm</b><small>Máy se bột trầm bọc quanh tăm</small></span><i></i></button></li><li><button type="button" class="th-x-moc" data-t="3.3" data-den="14"><span class="so">02</span><span><b>Lăn bột</b><small>Lăn qua lớp bột trầm cho đều</small></span><i></i></button></li><li><button type="button" class="th-x-moc" data-t="14" data-den="22.5"><span class="so">03</span><span><b>Gom bó</b><small>Gõ cho thẳng, xếp thành bó</small></span><i></i></button></li><li><button type="button" class="th-x-moc" data-t="22.5" data-den="27.4"><span class="so">04</span><span><b>Xếp lên giàn</b><small>Trải từng bó lên giàn phơi</small></span><i></i></button></li></ol>
   </div>
   <figure class="th-x-khung" data-hien>
-    <video class="th-x-vid" muted loop playsinline preload="none" poster="img/may-ep-nu-tram.jpg" data-src="video/may-ep-nu-tram.mp4" aria-label="Video máy ép nụ trầm đang chạy"></video>
+    <video class="th-x-vid" muted loop playsinline preload="none" poster="img/may-ep-nu-tram.jpg" data-src="video/may-ep-nu-tram.mp4" aria-label="Video cách làm trầm"></video>
     <figcaption class="th-x-nhan" aria-live="polite">Ép khuôn</figcaption>
     <div class="th-x-nut">
       <button type="button" class="th-x-phat" aria-label="Tạm dừng"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="dung" d="M8 5.5h2.6v13H8zM13.4 5.5H16v13h-2.6z"/><path class="chay" d="M8 5.2l11 6.8-11 6.8z"/></svg></button>
@@ -179,7 +183,7 @@
 <script src="js/tram-huong.js?v=a9944cf17a"></script>
 <script src="js/bui-vang.js?v=3cfde211e4"></script>
 <script src="js/tram-dong.js?v=3b77100d59"></script>
-<script src="js/tram-xuong.js?v=19dad41f6b"></script>
+<script src="js/tram-xuong.js?v=acf9561e78"></script>
 <script type="module" src="js/tram-3d.js?v=e199ea6c2b"></script>
 </body>
 </html>

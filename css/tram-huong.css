@@ -658,3 +658,18 @@ html.chup .th-tho-khoi path{animation:none!important;stroke-dashoffset:0;opacity
   .th-x-chu > .nho,.th-x-chu > h2,.th-x-chu > p{order:1}
   .th-x-chu > p{margin-bottom:0}
 }
+/* 29/11: nút chuyển 2 video (Nụ trầm / Trầm có tăm) — viên nền vàng trượt theo nút đang chọn */
+.th-x-tab{position:relative;display:inline-flex;padding:calc(4px*var(--z));margin:0 0 calc(18px*var(--z));border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.th-x-tab button{position:relative;z-index:1;padding:calc(9px*var(--z)) calc(20px*var(--z));border:0;border-radius:99px;background:none;cursor:pointer;
+  font:500 calc(13.5px*var(--z)) var(--sans);color:rgba(233,227,214,.7);transition:color .35s}
+.th-x-tab button[aria-selected="true"]{color:#1c140d}
+.th-x-tab button:focus-visible{outline:2px solid var(--vang2);outline-offset:2px}
+.th-x-tab-nen{position:absolute;z-index:0;top:calc(4px*var(--z));bottom:calc(4px*var(--z));left:0;width:0;border-radius:99px;background:var(--vang2);
+  transition:translate .45s var(--muot),width .45s var(--muot)}
+.th-x-moc-ds[hidden]{display:none}
+.th-x-moc-ds.vao li{animation:th-x-vao .5s var(--muot) both;animation-delay:calc(var(--i,0) * 60ms)}
+@keyframes th-x-vao{from{opacity:0;translate:0 calc(10px*var(--z))}}
+.th-x-khung.doi .th-x-vid{opacity:0}
+.th-x-vid{transition:opacity .35s}
+@media (max-width:760px){.th-x-chu > .th-x-tab{order:1;justify-self:start}}
+@media (prefers-reduced-motion:reduce){.th-x-moc-ds.vao li{animation:none}}
