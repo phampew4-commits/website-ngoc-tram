@@ -804,10 +804,10 @@ if (TRANG === 've-ngoc-tram') (function () {
   taiDuLieu.then(function () {
     var con = conHang(''), v = ND.van || {};
     /* #426 dải số liệu: từng chữ số lăn như đồng hồ đếm khi cuộn tới; rê chuột lên một số thì nó lăn lại một vòng.
-       CHỈ số thật: số năm từ năm thành lập (cc.nam, mặc định 2015) tới năm nay · số món đang bán trong data/san-pham.json
+       CHỈ số thật: số năm từ năm thành lập (cc.nam, mặc định 2013) tới năm nay · số món đang bán trong data/san-pham.json
        · số loại sản phẩm đang có hàng (LOAI) · số dòng ngọc đang có hàng · số dòng trầm nhà làm trong data/tram-dot.json. */
     var hop = $('#vntSo'); if (!hop) return;
-    var nam0 = +(v['cc.nam'] || 2015), soNam = new Date().getFullYear() - nam0;
+    var nam0 = +(v['cc.nam'] || 2013), soNam = new Date().getFullYear() - nam0;
     var loaiCo = THU_TU.filter(function (k) { return con.some(function (x) { return x.loai === k; }); }).length;
     var dongNgoc = NGOC_TIM.filter(function (t) { return con.some(function (x) { return ngocCua(x).indexOf(t) >= 0; }); }).length;
     var so = [[soNam, 'Năm chọn ngọc · từ ' + nam0], [con.length, 'Món đang có'], [loaiCo, 'Loại sản phẩm'], [dongNgoc, 'Dòng ngọc']]

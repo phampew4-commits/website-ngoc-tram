@@ -300,10 +300,10 @@ function dungXemKi(x) {
     than.innerHTML = dai
       ? '<div class="dai-xk" data-hien>' + x.anh.map(function (id, i) {
           return '<button type="button" class="dai' + (i ? '' : ' on') + '" data-i="' + i + '" style="--i:' + i + '" aria-label="Xem ảnh ' + (i + 1) + ' toàn màn hình">' +
-            hinh(id, x.ten + ' – ảnh ' + (i + 1), 1200) + '<span class="so">' + ('0' + (i + 1)).slice(-2) + '</span><span class="goi">Bấm để phóng to</span></button>'; }).join('') + '</div>'
+            hinh(id, x.ten + ' – ảnh ' + (i + 1), 1400) + '<span class="so">' + ('0' + (i + 1)).slice(-2) + '</span><span class="goi">Bấm để phóng to</span></button>'; }).join('') + '</div>'
       : '<div class="luoi-xk">' + [0, 1].map(function (c) {   // 2 cột so le: ảnh lẻ bên trái, ảnh chẵn bên phải (lệch xuống)
           return '<div class="cot">' + x.anh.map(function (id, i) {
-            return i % 2 !== c ? '' : '<figure data-hien data-i="' + i + '"><button type="button" aria-label="Xem ảnh ' + (i + 1) + ' toàn màn hình">' + hinh(id, x.ten + ' – ảnh ' + (i + 1), 1200) + '</button>' +
+            return i % 2 !== c ? '' : '<figure data-hien data-i="' + i + '"><button type="button" aria-label="Xem ảnh ' + (i + 1) + ' toàn màn hình">' + hinh(id, x.ten + ' – ảnh ' + (i + 1), 1400) + '</button>' +
               '<figcaption>' + ('0' + (i + 1)).slice(-2) + '</figcaption></figure>'; }).join('') + '</div>'; }).join('') + '</div>';
     if (dai && window.ResizeObserver) new ResizeObserver(doDai).observe(than.querySelector('.dai-xk'));
     theoDoi(k);

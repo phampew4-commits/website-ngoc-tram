@@ -309,7 +309,7 @@ $('#bang').addEventListener('scroll', function () {
       '"' + (lop.length ? ' loading="lazy"' : '') + ' decoding="async">');
   });
   if (lop.length) {
-    hinh.innerHTML = lop.join('') + '<span class="cn-dau">Từ 2015<small>Jade &amp; Agarwood</small></span>';
+    hinh.innerHTML = lop.join('') + '<span class="cn-dau">Từ 2013<small>Jade &amp; Agarwood</small></span>';
     hinh.querySelector('img').classList.add('hien-anh');
   } else {
     hinh.remove();

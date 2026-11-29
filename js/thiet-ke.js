@@ -661,10 +661,10 @@ function capMini() {
   if (!mini) return;
   var hien = ngoaiSan && !!chon.day && innerWidth < 900;
   if (window.V3D) {   // 3D: vòng nhỏ chép trực tiếp từng khung hình của vòng lớn → cũng tự xoay
-    mini.querySelector('svg').style.display = 'none';
+    var sv = mini.querySelector('svg'); sv.style.display = 'none'; sv.innerHTML = '';
     var c = mini.querySelector('canvas'); c.hidden = false;
     V3D.mini(hien ? c : null);
-  } else mini.querySelector('svg').innerHTML = $('#vong').innerHTML;
+  } else mini.querySelector('svg').innerHTML = $('#vong').innerHTML.replace(/ id="/g, ' data-id="');   // bỏ id khi chép: url(#ng0…) vẫn trỏ về defs của vòng lớn, không trùng id
   var n = cuaVong(vongDang).length;
   mini.querySelector('b').textContent = (chon.vong > 1 ? 'Vòng ' + (vongDang + 1) + ' · ' : '') + n + ' charm';
   mini.classList.toggle('hien', hien);

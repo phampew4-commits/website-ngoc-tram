@@ -123,7 +123,7 @@ function dungChanTrang() {
     '<div class="duoi"><div class="khung ct-luoi">' +
       '<div class="cot-tt">' +
         '<a class="hieu-ct" href="' + (veTrang || '#') + '"><img src="img/hoa.png" alt=""><b>Ngọc Trầm</b></a>' +
-        '<p>' + ndHtml(ND.gioiThieu || 'Phỉ thuý & trang sức vàng, chọn tay từng món từ năm 2015.') + '</p>' +
+        '<p>' + ndHtml(ND.gioiThieu || 'Phỉ thuý & trang sức vàng, chọn tay từng món từ năm 2013.') + '</p>' +
         '<div class="mo-cua' + (tt.mo ? ' mo' : '') + '"><i></i>' + tt.chu + '</div>' +
         '<ul class="lien-he-ct">' +
           '<li><small>Zalo · Điện thoại</small><a href="tel:' + e(LIEN_HE.sdt) + '">' + e(LIEN_HE.sdt) + '</a></li>' +
@@ -144,7 +144,7 @@ function dungChanTrang() {
       '</div>' +
     '</div></div>' +
     '<div class="dai-tt"><div class="khung"><span>Thanh toán: ' + cachTraNgan() + '</span><span>Giao hàng: Vietnam Post · Toàn quốc</span><span>Ship miễn phí đơn từ 1.500.000đ chuyển khoản trước</span></div></div>' +
-    '<div class="ban-quyen"><span>© ' + new Date().getFullYear() + ' Ngọc Trầm Store</span><span>Jade &amp; Agarwood · Việt Nam · Est. 2015</span></div>' +
+    '<div class="ban-quyen"><span>© ' + new Date().getFullYear() + ' Ngọc Trầm Store</span><span>Jade &amp; Agarwood · Việt Nam · Est. 2013</span></div>' +
     '<div class="chu-lon" aria-hidden="true"><span>Ngọc Trầm</span></div>';
   // dải "Mới về": 6 món mới nhất (ưu tiên chuỗi, nhẫn, khuyên, mặt dây)
   taiDuLieu.then(function () {
@@ -240,7 +240,7 @@ function dungMenu() {
       '<div class="mega-cot"><h3>Theo dõi</h3><ul class="mega-ds">' +
         lk([['Facebook', (LIEN_HE.fanpage[0] || {}).link, 1], ['Instagram', LIEN_HE.instagram, 1], ['TikTok', LIEN_HE.tiktok, 1]].filter(function (x) { return x[1]; })) + '</ul></div>' +
       '<a class="mega-the" id="megaTheVe" href="ve-ngoc-tram.html"><span class="h"></span>' +
-        '<span class="nho">Từ năm 2015</span><b>Mỗi viên ngọc mang một câu chuyện riêng</b>' +
+        '<span class="nho">Từ năm 2013</span><b>Mỗi viên ngọc mang một câu chuyện riêng</b>' +
         '<span class="di">Đọc câu chuyện<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>' +
       '<a class="mega-the" id="megaTheLh" href="lien-he.html"><span class="h"></span>' +
         '<span class="nho">' + e(LIEN_HE.diaChi || 'Cửa hàng') + '</span><b>Ghé xem ngọc tận tay</b>' +
