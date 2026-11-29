@@ -243,7 +243,7 @@ function dungMenu() {
       '<div class="mega-cot"><h3>Theo dõi</h3><ul class="mega-ds">' +
         lk([['Facebook', (LIEN_HE.fanpage[0] || {}).link, 1], ['Instagram', LIEN_HE.instagram, 1], ['TikTok', LIEN_HE.tiktok, 1]].filter(function (x) { return x[1]; })) + '</ul></div>' +
       '<a class="mega-the" id="megaTheVe" href="ve-ngoc-tram.html"><span class="h"></span>' +
-        '<span class="nho">Từ năm 2013</span><b>Ngọc kia chuốt mãi cũng tròn</b>' +
+        '<span class="nho">Từ năm 2013</span><b>Ngọc bất trác, bất thành khí</b>' +
         '<span class="di">Đọc câu chuyện<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>' +
       '<a class="mega-the" id="megaTheLh" href="lien-he.html"><span class="h"></span>' +
         '<span class="nho">' + e(LIEN_HE.diaChi || 'Cửa hàng') + '</span><b>Ghé xem ngọc tận tay</b>' +

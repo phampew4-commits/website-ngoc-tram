@@ -2205,4 +2205,4 @@ img.mo-dan.nap{animation:ro-net .75s var(--muot)}
 @media (hover:hover){.menu-si:hover .menu-khoa{rotate:-12deg}}
 
 /* 29/11: nguồn câu ca dao / tục ngữ dưới tiêu đề lớn (data-nguon, vd "Ca dao") */
-.tieu-de[data-nguon]:not([data-nguon=""])::after{content:"— " attr(data-nguon);display:block;margin-top:calc(22px*var(--z));font:500 calc(12px*var(--z))/1.4 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--vang2);font-style:normal}
+.tieu-de[data-nguon]:not([data-nguon=""])::after{content:"— " attr(data-nguon);display:block;margin-top:calc(20px*var(--z));font:italic 400 clamp(calc(15px*var(--z)),1.25vw,calc(18px*var(--z)))/1.5 var(--serif);letter-spacing:.01em;text-transform:none;color:var(--vang2)}
