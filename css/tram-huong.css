@@ -606,7 +606,7 @@ html.chup .th-tho-khoi path{animation:none!important;stroke-dashoffset:0;opacity
 .th-tho-tt i:empty{display:none}
 .th-tho-tt b{text-wrap:balance}
 
-/* 28/11: dòng 06 Răm trầm (nền tối) nằm giữa dòng 05 Nhang vòng (nền giấy) và phần Nhà làm (nền giấy) */
+/* 28/11: dòng 06 Dăm trầm (nền tối) nằm giữa dòng 05 Nhang vòng (nền giấy) và phần Nhà làm (nền giấy) */
 .dong #ram-tram{--tu:var(--giay);--sau:var(--giay)}
 
 /* 29/11: section video máy ép nụ trầm (#xem-may) — chữ + 3 mốc công đoạn bên trái, video dọc khung bo tròn bên phải; js/tram-xuong.js */

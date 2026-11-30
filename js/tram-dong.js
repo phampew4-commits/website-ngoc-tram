@@ -387,7 +387,7 @@
 
 /* ================= HÌNH NÉT ĐẦU TRANG BIẾN HÌNH QUA 6 LOẠI TRẦM (28/11: user muốn nét vẽ 2D chuyển động thành các loại nhang nhà mình) =================
    Mỗi hình là ~13 nét (3 làn khói + thân), vẽ theo ảnh thật: có tăm (3 que trên đế đồng) · nụ (búp nhọn trên đĩa) · nhang vòng (cuộn tháp chuông treo móc)
-   · trầm thiền (lư nhìn từ trên, sợi hình người ngồi) · không tăm (khay gỗ + nắp + ống) · răm trầm (lò xông hoa văn, đĩa răm).
+   · trầm thiền (lư nhìn từ trên, sợi hình người ngồi) · không tăm (khay gỗ + nắp + ống) · dăm trầm (lò xông hoa văn, đĩa dăm).
    Mỗi nét lấy mẫu thành 90 điểm; đổi hình = từng điểm trượt sang chỗ mới (nét chảy, uốn thành hình kia), nét thừa thu về một điểm rồi tắt.
    Khói lượn liên tục. Tên dòng hiện dưới hình, bấm → tới dòng đó. Chỉ chạy khi đầu trang trên màn hình + tab hiện.
    Giảm chuyển động / ?chup=1: đứng yên ở hình đầu. Không lấy được điểm (trình duyệt cũ) → giữ hình nét cũ. */
@@ -421,7 +421,7 @@
       ['M72 414L226 386L234 394L80 422Z', ''], [elip(153, 404, 9, 3), 'tre'],
       ['M62 436L232 405L246 416L76 447Z', ''], ['M76 447L246 416V426L76 457Z', ''], ['M84 440L230 413', ''], ['M96 437L214 405', 'tre'],
       ['M92 470L196 452a6 6 0 0 1 2 11.8L94 481.8a6 6 0 0 1-2-11.8Z', ''], ['M178 455l2 11.8', 'tre']]},
-    {id: 'ram-tram', so: '06', ten: 'Răm trầm', lua: [150, 384], k: [k(150, 378, KHOI), k(160, 372, KHOI2 + 's4-14 12-18'), k(140, 366, KHOI3)], than: [
+    {id: 'ram-tram', so: '06', ten: 'Dăm trầm', lua: [150, 384], k: [k(150, 378, KHOI), k(160, 372, KHOI2 + 's4-14 12-18'), k(140, 366, KHOI3)], than: [
       [elip(150, 392, 72, 14), ''], ['M78 392v62c0 9 32 16 72 16s72-7 72-16v-62', ''],
       ['M86 424l8 10l8-10l8 10l8-10l8 10l8-10l8 10l8-10l8 10l8-10l8 10l8-10l8 10l8-10l8 10l8-10', 'tre'],
       [elip(150, 386, 28, 6), 'tre'], ['M132 384l8-5l9 2l-4 5z', ''], ['M152 381l10-4l7 4l-8 4z', ''], ['M146 388l6-4l7 1l-3 4z', ''],

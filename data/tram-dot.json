@@ -493,7 +493,7 @@
   {
    "id": "ram-tram",
    "ve": "ram",
-   "ten": "Răm trầm",
+   "ten": "Dăm trầm",
    "mo": "Trầm vụn và miếng nhỏ, xông trên lò xông hoặc đĩa than để hương toả nhẹ khắp phòng.",
    "dacDiem": [
     "Dạng vụn, miếng nhỏ",
@@ -503,7 +503,7 @@
     {
      "id": "sp026589",
      "ma": "SP026589",
-     "ten": "Răm trầm Hải Nam 15g",
+     "ten": "Dăm trầm Hải Nam 15g",
      "mo": "15g/hộp",
      "anh": "1AfSWuLLRqjSrEsorWvaIiDdMfcrxmsiR",
      "anhThem": [

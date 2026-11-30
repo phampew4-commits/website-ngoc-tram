@@ -408,7 +408,7 @@
       return { g: g, khoi: khoi, goc0: .3, cao: .22 };
     }
 
-    /* ================= 06 · RĂM TRẦM ================= */
+    /* ================= 06 · DĂM TRẦM ================= */
     function luoiLoTex() {   // dải hoa văn thủng của lò đất (lỗ lục giác/tam giác xếp so le)
       return canvasTex(2048, 220, function (g, w, h) {
         g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#000';
@@ -450,7 +450,7 @@
       var vai = tien([[4.9, .82 + 3.6], [4.9, 5.9], [4.98, 6.05], [5.02, 6.35], [4.92, 6.5], [4.72, 6.52], [4.55, 6.4], [4.35, 6.32], [3.1, 6.3], [2.55, 6.32], [2.32, 6.2], [2.22, 5.8], [0, 5.8]], 96, DAT); lo.add(vai);
       var nhan = luoi(new THREE.TorusGeometry(4.2, .035, 6, 96), DAT, false); nhan.rotation.x = PI / 2; nhan.position.y = 6.32; lo.add(nhan);
       var day = luoi(new THREE.CircleGeometry(4.9, 64), DAT); day.rotation.x = PI / 2; day.position.y = .83; lo.add(day);
-      /* đĩa inox nhỏ + răm trầm */
+      /* đĩa inox nhỏ + dăm trầm */
       var INOX = new THREE.MeshStandardMaterial({ color: 0xc9ccce, metalness: 1, roughness: .32, envMapIntensity: 1.1 });
       var dia = tien([[0, 0], [1.82, 0], [1.98, .08], [2.06, .55], [2.15, .62], [2.1, .66], [1.94, .6], [1.86, .14], [0, .08]], 56, INOX); dia.position.y = 5.8; lo.add(dia);
       var mt = manhTex(), MANH = new THREE.MeshStandardMaterial({ map: mt, bumpMap: mt, bumpScale: 1, roughness: .72, envMapIntensity: .5 }), rm = rnd(41);
@@ -460,7 +460,7 @@
       }
       var dinh = new THREE.Object3D(); dinh.position.set(.2, 6.1, 0); lo.add(dinh); khoi.push({ o: dinh, cao: 12, rong: 4.4, a: .75 });
       vetBong(lo, 0, 0, 6.6, 6.6, .55);
-      /* hũ nhựa trong nắp vàng đựng răm, băng nhãn trơn xanh đá (không chữ) */
+      /* hũ nhựa trong nắp vàng đựng dăm, băng nhãn trơn xanh đá (không chữ) */
       var hu = new THREE.Group(); hu.position.set(4.6, 0, -6.0); g.add(hu);
       var NHUA = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .16, roughness: .05, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false });
       var vo = luoi(new THREE.CylinderGeometry(3.3, 3.3, 4.6, 64, 1, true), NHUA, false); vo.position.y = 2.3; vo.renderOrder = 3; hu.add(vo);
@@ -488,7 +488,7 @@
     var DUNG = { 'co-tam': dungCoTam, 'khong-tam': dungKhongTam, 'nu-tram': dungNu, 'tram-thien': dungThien, 'nhang-vong': dungVong, 'ram-tram': dungRam };
     var TEN = { 'co-tam': 'Trầm có tăm: bó que nhang chân tăm đỏ cắm trên đế đồng, cạnh hộp giấy dài', 'khong-tam': 'Trầm không tăm: que trầm mảnh nằm trong khay gỗ lót nỉ, nắp chạm sen và ống giấy đựng que',
       'nu-tram': 'Nụ trầm búp sen xếp trong hộp đỏ, một nụ đang cháy trên đĩa sứ', 'tram-thien': 'Trầm thiền hình người ngồi thiền nằm trong lư men ngọc',
-      'nhang-vong': 'Nhang vòng treo xoè thành tháp trên giá dây vàng', 'ram-tram': 'Răm trầm trong đĩa inox trên lò xông đất nung, cạnh hũ nắp vàng' };
+      'nhang-vong': 'Nhang vòng treo xoè thành tháp trên giá dây vàng', 'ram-tram': 'Dăm trầm trong đĩa inox trên lò xông đất nung, cạnh hũ nắp vàng' };
 
     /* ---------- dựng cảnh (lười, có cache) ---------- */
     var CANH = {};
