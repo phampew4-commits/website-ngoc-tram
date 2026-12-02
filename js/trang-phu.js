@@ -356,7 +356,7 @@ if (TRANG === 'chinh-sach') (function () {
 })();
 
 /* ================= BẢO MẬT · ĐIỀU KHOẢN (nội dung viết sẵn trong HTML) ================= */
-if (TRANG === 'bao-mat' || TRANG === 'dieu-khoan') { theoDoi($('#csNoi')); canhMucLuc('#csMuc'); }
+if (TRANG === 'bao-mat' || TRANG === 'dieu-khoan' || TRANG === 'chinh-sach-si') { theoDoi($('#csNoi')); canhMucLuc('#csMuc'); }
 
 /* ================= CẨM NANG ================= */
 if (TRANG === 'cam-nang') (function () {
