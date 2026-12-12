@@ -74,7 +74,7 @@ function tomHtml(muaDuoc, tong) {
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></small></span>' +
       '<b id="ghTong">' + gia(tong) + '</b></button>' +
     '<div class="gh-chi' + (moTom ? ' mo' : '') + '" id="ghChi"><div><ul>' + muaDuoc.map(function (g) {
-      return '<li><span>' + e(g.x.ten) + (g.x.td ? ' <small>× ' + g.x.sl + '</small>' : '') + '</span><b>' + gia(g.x.gia) + '</b></li>';
+      return '<li><span>' + e(g.x.ten) + (g.x.td || g.x.nhieu ? ' <small>× ' + g.x.sl + '</small>' : '') + '</span><b>' + gia(g.x.gia) + '</b></li>';
     }).join('') + '<li class="gh-cong"><span>Tạm tính</span><b>' + gia(tong) + '</b></li></ul></div></div>';
 }
 function demTong(o, tu, den) {   // tổng tiền chạy số khi đổi số lượng
@@ -111,7 +111,7 @@ function monTrongGio() {
   var m = {};
   ds.forEach(function (x) { m[String(khoa(x))] = x; m[String(x.ma)] = x; });
   return GIO.ds().map(function (k) {
-    var x = m[k] || monTd(k);
+    var x = monNhieu(k, m[k]) || monTd(k);
     return {k: k, x: x, mua: !!(x && x.tt !== 'Đã bán' && x.gia)};
   });
 }
@@ -131,7 +131,7 @@ function veGio() {
 
   noiGio.innerHTML = buocHtml() + '<div class="gio-dau"><span class="nho" data-hien>Giỏ hàng</span>' +
       '<h1 class="tieu-de"><span class="dong-chu"><span>Món bạn <em>đã chọn</em></span></span></h1>' +
-      '<p data-hien>' + (MON.some(function (g) { return g.x && g.x.td; }) ? 'Món ngọc mỗi món chỉ có một; trầm hương bạn chọn được số lượng. Đặt xong,' : 'Mỗi món chỉ có một, nên giỏ không có số lượng. Đặt xong,') + ' cửa hàng nhắn lại ngay để xác nhận và gửi video món thật trước khi giao.</p></div>' +
+      '<p data-hien>' + (MON.some(function (g) { return g.x && (g.x.td || g.x.nhieu); }) ? 'Món độc bản chỉ có một; món có sẵn nhiều chiếc và trầm hương bạn chọn được số lượng. Đặt xong,' : 'Mỗi món chỉ có một, nên giỏ không có số lượng. Đặt xong,') + ' cửa hàng nhắn lại ngay để xác nhận và gửi video món thật trước khi giao.</p></div>' +
     '<div class="gio-luoi">' +
       '<div class="gio-ds">' + MON.map(dongMon).join('') + goiY(GIO.ds()) + '</div>' +
       '<aside class="gio-ben"><div class="gio-tom">' +
@@ -156,6 +156,7 @@ function dongMon(g) {
     '<a class="gio-anh" href="' + linkSp(x) + '">' + hinh(x.anh[0], x.ten, 220) + '</a>' +
     '<div class="gio-tt"><h3><a href="' + linkSp(x) + '">' + e(x.ten) + '</a></h3>' +
       (x.td ? '<div class="gio-ma">Trầm nhà làm · ' + gia(x.don) + ' / món</div>' + dongSl(g.k, x.sl)
+            : x.nhieu ? '<div class="gio-ma">Mã ' + e(x.ma) + ' · ' + gia(x.don) + ' / chiếc</div>' + dongSl(g.k, x.sl, x.toiDa)
             : '<div class="gio-ma">Mã ' + e(x.ma) + ' · ' + LOAI[x.loai].ngan + '</div>') +
       (g.mua ? '<div class="gio-gia">' + gia(x.gia) + '</div>'
              : '<p class="gio-het">' + (x.tt === 'Đã bán' ? 'Món này đã có chủ mất rồi.' : 'Món này chưa có giá, bạn nhắn Zalo để cửa hàng báo giá.') + '</p>') +
@@ -270,7 +271,7 @@ function guiDon(muaDuoc, tong) {
     ten: ten.slice(0, 80), sdt: sdt.slice(0, 20), diaChi: diaChi.slice(0, 300), ghiChu: ghiChu.slice(0, 500),
     mon: muaDuoc.map(function (g) {
       var m = {ma: String(g.x.ma), k: String(khoa(g.x)), ten: String(g.x.ten).slice(0, 150), gia: g.x.gia, anh: (g.x.anh || [])[0] || ''};
-      if (g.x.td) { m.ten = (g.x.ten + ' × ' + g.x.sl).slice(0, 150); m.sl = g.x.sl; m.don = g.x.don; }   // trầm đốt: giá = đơn giá × số lượng
+      if (g.x.td || g.x.nhieu) { m.ten = (g.x.ten + ' × ' + g.x.sl).slice(0, 150); m.sl = g.x.sl; m.don = g.x.don; }   // trầm đốt: giá = đơn giá × số lượng
       return m;
     }),
     soMon: muaDuoc.length, tong: tong, traTien: cach, canTra: tienTra(cach, tong),
@@ -324,7 +325,7 @@ noiGio.addEventListener('click', function (ev) {
   }
   var sl = ev.target.closest('[data-sl]');
   if (sl) {
-    var cu = GIO.sl(sl.dataset.k), moi = Math.max(1, cu + +sl.dataset.sl);
+    var cu = GIO.sl(sl.dataset.k), moi = Math.min(+sl.dataset.max || 99, Math.max(1, cu + +sl.dataset.sl));
     tongCu = MON.filter(function (g) { return g.mua; }).reduce(function (s, g) { return s + g.x.gia; }, 0);
     lanSl = {k: sl.dataset.k, cu: cu, moi: moi};
     GIO.datSl(sl.dataset.k, moi); veGio(); return;

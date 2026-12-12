@@ -4746,6 +4746,150 @@ window.taoCharm3D = function (THREE) {
 
   /* ===== hết lô 28/11 ===== */
 
+  /* ================= LÔ CHARM 12/12/2026 (5 mã chờ 3D web: 23145, 25786, CT10HXMY, CT10BO2Q, CT10BZ9V) ================= */
+  VIEN_ANH['CT10HXMY'] = {"c": [0, 0], "r": [4.704, 4.704, 4.702, 4.696, 4.68, 4.651, 4.615, 4.576, 4.532, 4.482, 4.426, 4.355, 4.263, 4.159, 4.049, 3.931, 3.814, 3.709, 3.614, 3.533, 3.464, 3.41, 3.374, 3.353, 3.356, 3.398, 3.465, 3.537, 3.618, 3.706, 3.794, 3.894, 4.015, 4.147, 4.272, 4.392, 4.508, 4.6, 4.644, 4.656, 4.662, 4.673, 4.684, 4.698, 4.717, 4.731, 4.731, 4.72, 4.714, 4.72, 4.731, 4.731, 4.717, 4.698, 4.684, 4.673, 4.662, 4.656, 4.644, 4.6, 4.508, 4.392, 4.272, 4.147, 4.015, 3.894, 3.794, 3.706, 3.618, 3.537, 3.465, 3.398, 3.356, 3.353, 3.374, 3.41, 3.464, 3.533, 3.614, 3.709, 3.814, 3.931, 4.049, 4.159, 4.263, 4.355, 4.426, 4.482, 4.532, 4.576, 4.615, 4.651, 4.68, 4.696, 4.702, 4.704]};   /* đo từ ảnh that_ (nhìn thẳng trên vòng tay), đối xứng 2 bên */
+  function khungBao(vk) { var xs = vk.map(function (q) { return q.x; }), ys = vk.map(function (q) { return q.y; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, hx: (x1 - x0) / 2, hy: (y1 - y0) / 2 }; }
+  function lo2Dau(g, x, y, z, r) {   /* lỗ xỏ ở 1 đầu (x = ± ngoài cùng): khoen vàng viền lỗ + lòng tối */
+    var sg = x < 0 ? -1 : 1, k = khoen(r + .12, .12, VL.vang); k.rotation.y = PI / 2; k.position.set(x, y, z); g.add(k);
+    var l = new THREE.Mesh(new THREE.CircleGeometry(r, 20), VL.toi); l.rotation.y = sg * PI / 2; l.position.set(x + sg * .02, y, z); g.add(l); }
+
+  var _vanCamB;
+  DS['23145'] = function () {   /* tỳ hưu thiên lộc cẩm B vàng 14K (xem 3 ảnh) — TẠC TAY ĐỐI XỨNG (user 12/12: đẹp hơn bản cũ, nét gần đúng + hợp lý, không dán ảnh): ngọc xanh lục đậm loang đốm sẫm; đầu khối vuông bo (2 gờ mày cong, mắt lồi, mõm nhô, 2 tai ép sau gáy), rãnh cổ rõ, mông tròn to cao nhất, đuôi cuộn, 4 chân thu sát sườn, đáy phẳng; ngồi trên khay vàng chữ nhật bo góc: tấm đỡ + đai đáy, 4 trụ góc thành 4 chấu ôm ngọc, 2 sườn dài hở có khoen bầu dục giữa, lỗ xỏ ở 2 ĐẦU khay → xỏ dọc đầu→đuôi */
+    var g = new THREE.Group(), B = { x: 0, y: 0, hx: 4.45, hy: 3.15 };
+    function f(x, y, z) { var ay = Math.abs(y);
+      var mong = S3.elip(x, y, z, 1.95, 0, 1.2, 2.4, 2.8, 2.75), dau = hopBo(x + 2.2, y, z - 1.3, 2.0, 2.4, 2.0, 1.05), d = S3.hop(dau, mong, .5);
+      d = S3.hop(d, S3.elip(x, ay, z, -.8, 1.45, 3.1, .8, .55, .45), .3);   /* 2 tai ép sau gáy */
+      d = S3.hop(d, S3.elip(x, y, z, -4.0, 0, 1.15, .65, 1.45, .8), .45);   /* mõm */
+      d = S3.hop(d, S3.cau(x, ay, z, -3.45, 1.5, 2.45, .5), .25);   /* mắt lồi */
+      d = S3.hop(d, S3.elip(x, ay, z, -1.7, 2.4, .6, .95, .5, .6), .3); d = S3.hop(d, S3.elip(x, ay, z, 2.3, 2.7, .65, 1.05, .5, .65), .3);   /* 4 chân thu */
+      d += ranh(x - .05, .3, .34) * cl01(z / 1.2 + .2);   /* rãnh cổ */
+      d -= .1 * Math.exp(-Math.pow((Math.hypot(x + 2.0, ay - 1.2) - .85) / .15, 2)) * cl01((z - 2.1) * 2) * cl01((-2.0 - x) * 2.5);   /* 2 gờ mày cong (nửa cung phía trước) trên đỉnh đầu */
+      d += ranh(y, .09, .13) * cl01((z - 2.6) * 3) * cl01((x + 3.6) * 3) * cl01((-1.2 - x) * 3);   /* vạch giữa trán */
+      d += ranh(z - 1.15, .09, .15) * cl01((-3.9 - x) * 2 + 1);   /* khe miệng */
+      d -= .15 * Math.exp(-Math.pow((Math.hypot(y, z - 1.7) - .62) / .14, 2)) * cl01((x - 3.3) * 2);   /* đuôi cuộn sau mông */
+      return Math.max(d, -z); }
+    if (!_vanCamB) _vanCamB = vai(512, 512, function (c, w, h) { c.fillStyle = '#137f33'; c.fillRect(0, 0, w, h);   /* cẩm B: nền lục đậm, mảng sẫm gần đen + đốm lục tươi */
+      for (var i = 0; i < 150; i++) { var x = Math.random() * w, y = Math.random() * h, r = 14 + Math.random() * 60, toi = Math.random() < .62, a = toi ? .28 + Math.random() * .4 : .25 + Math.random() * .35, gr = c.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, toi ? 'rgba(2,26,10,' + a + ')' : 'rgba(70,215,95,' + a + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr;
+        for (var dx = -w; dx <= w; dx += w) for (var dy = -h; dy <= h; dy += h) { c.beginPath(); c.arc(x + dx, y + dy, r, 0, 7); c.fill(); } } });
+    var ngoc = da(0xffffff, _vanCamB, .07, .3), ty = khoiTac(f, [-4.9, -3.5, -.15, 4.6, 3.5, 4.2], ngoc, 120, 'ty23145');
+    if (!ty.geometry.userData.uvCamB) { var ps = ty.geometry.attributes.position, uu = ty.geometry.attributes.uv; for (var i = 0; i < ps.count; i++) uu.setXY(i, ps.getX(i) / 9 + .5 + ps.getZ(i) * .08, ps.getY(i) / 9 + .5 + ps.getZ(i) * .06); uu.needsUpdate = true; ty.geometry.userData.uvCamB = 1; }   /* vân loang trải đều mọi phía (uv phẳng + lệch theo cao, không sọc dọc) */ ty.position.z = .2; g.add(ty);
+    function chuNhat(dx, dy, r) { return vienTu(function (x, y) { return Math.hypot(Math.max(Math.abs(x - B.x) - dx, 0), Math.max(Math.abs(y - B.y) - dy, 0)) - r; }, B.x, B.y, 160); }
+    var dTren = khoi(chuNhat(B.hx - .6, B.hy - .55, .95), B.x, B.y, hoSo(.5, .14), VL.vang); dTren.position.z = .2; g.add(dTren);
+    var dDuoi = khoi(chuNhat(B.hx - .6, B.hy - .55, .95), B.x, B.y, hoSo(.45, .14), VL.vang); dDuoi.position.z = -2.0; g.add(dDuoi);
+    var HX = B.hx + .3, HY = B.hy + .35;
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (q) { var x = B.x + q[0] * HX, y = B.y + q[1] * HY;
+      var tru = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, 2.3, 10), VL.vang); tru.rotation.x = PI / 2; tru.position.set(x, y, -1.15); g.add(tru);
+      var pts = [new V3(x, y, .1), new V3(x, y, 1.0), new V3(x - q[0] * .35, y - q[1] * .4, 1.75), new V3(x - q[0] * .75, y - q[1] * .8, 2.15)];
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .22, 8), VL.vang));
+      var dau = new THREE.Mesh(new THREE.SphereGeometry(.22, 10, 8), VL.vang); dau.position.copy(pts[3]); g.add(dau); });   /* 4 chấu */
+    var vt = chuNhat(B.hx - .6, B.hy - .55, .9), Lt = 0, i2; for (i2 = 0; i2 < vt.length; i2++) Lt += vt[i2].distanceTo(vt[(i2 + 1) % vt.length]);
+    var th = thanhVien(vt, 1.75, longVang(vanLong(function (c, w, h) { c.fillRect(0, 0, w, h); c.fillStyle = '#000'; c.fillRect(w * .06, h * .16, w * .3, h * .68); c.fillRect(w * .64, h * .16, w * .3, h * .68); c.beginPath(); c.ellipse(w * .5, h * .5, w * .08, h * .21, 0, 0, 7); c.fill(); })), Math.round(Lt / 4.6)); th.position.z = -1.15; g.add(th);   /* thành khay: ô cửa – lỗ tròn – ô cửa như ảnh */
+    var lot = thanhVien(chuNhat(B.hx - .6, B.hy - .55, .55), 1.7, new THREE.MeshStandardMaterial({ color: 0x4a3410, metalness: .8, roughness: .7, side: THREE.DoubleSide })); lot.position.z = -1.15; g.add(lot);   /* lòng khay tối */
+    [-1, 1].forEach(function (sg) {
+      var tm = tamLo(vienTu(function (x, y) { return Math.hypot(Math.max(Math.abs(x) - .5, 0), Math.max(Math.abs(y) - .5, 0)) - .55; }, 0, 0, 60), vienTu(function (x, y) { return Math.hypot(x, y) - .6; }, 0, 0, 60), .3, VL.vang);
+      tm.rotation.y = PI / 2; tm.position.set(B.x + sg * (HX + .1), B.y, -.95); g.add(tm);
+      var l = new THREE.Mesh(new THREE.CircleGeometry(.57, 18), VL.toi); l.rotation.y = sg * PI / 2; l.position.set(B.x + sg * (HX + .27), B.y, -.95); g.add(l); });   /* 2 tấm lỗ xỏ ở 2 ĐẦU khay */
+    return { g: g, rong: 2 * HX + .6, xo: 'xuyen', cao: 6, uoc: 7.2, doBan: 2 * HY + .5 };
+  };
+
+  DS['CT10HXMY'] = function () {   /* charm xuyên tỳ hưu v14k1f1 (xem 5 ảnh): tấm ngọc băng trong hơi xanh lam, chạm nổi tỳ hưu nằm (MẶT NGỌC LẤY TỪ ẢNH THẬT trên vòng tay), dáng chữ nhật bo tròn; khung vàng ôm sát: 2 viền hạt (mép trên + mép đáy), thành giữa trổ ô cửa chữ nhật xen lỗ tròn, 4 chấu nhỏ ở 4 góc, lưng HỞ thấy đáy ngọc; xỏ dọc theo chiều dài (ảnh trên vòng tay) */
+    var g = new THREE.Group(), f = vienAnh('CT10HXMY'), vk = vienTu(f, 0, 0, 300), T = 2.2, i;
+    function ra(d, n) { return vienTu(function (x, y) { return f(x, y) - d; }, 0, 0, n || 260); }
+    var ngoc = ngocAnh('CT10HXMY'); ngoc.color.setHex(0xeaf6fa); ngoc.bumpScale = 4.6;   /* băng trắng ánh lam; ảnh mặt chạm đã khử ám màu + lọc đốm (thử bỏ ảnh, chỉ để vân nổi trên ngọc trong → trắng xoá, mất nét chạm) */
+    var v = vom(vk, 0, 0, 2.1, ngoc, null, 60); v.position.z = T / 2 - .35; g.add(v);
+    var de = khoi(vk, 0, 0, hoSo(1.7, .35), ngoc); de.position.z = T / 2 - .35; g.add(de);
+    var gio = ra(.32), L = 0; for (i = 0; i < gio.length; i++) L += gio[i].distanceTo(gio[(i + 1) % gio.length]);
+    var thanh = thanhVien(gio, T, longVang(vanLong(function (c, w, h) { c.fillRect(0, 0, w, h); c.fillStyle = '#000';
+      c.fillRect(w * .2, h * .3, w * .6, h * .4); c.beginPath(); c.arc(0, h * .5, w * .07, 0, 7); c.arc(w, h * .5, w * .07, 0, 7); c.fill(); })), Math.round(L / 1.9));   /* ô cửa + lỗ tròn ở thanh ngăn */
+    g.add(thanh);
+    g.add(chuoiHat(ra(.36), .2, VL.vang, T / 2)); g.add(chuoiHat(ra(.36), .2, VL.vang, -T / 2));   /* 2 viền hạt */
+    g.add(ongVien(ra(.05), .11, VL.vang, T / 2 - .1));   /* gờ trơn ôm mép ngọc */
+    [PI / 4, 3 * PI / 4, 5 * PI / 4, 7 * PI / 4].forEach(function (a) { var d = 0; while (f(Math.cos(a) * d, Math.sin(a) * d) < .3 && d < 9) d += .02;
+      var x = Math.cos(a) * d, y = Math.sin(a) * d, pts = [new V3(x, y, T / 2), new V3(x, y, T / 2 + .55), new V3(x * .9, y * .9, T / 2 + 1.0)];
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, .13, 8), VL.vang)); var d2 = new THREE.Mesh(new THREE.SphereGeometry(.15, 8, 6), VL.vang); d2.position.copy(pts[2]); g.add(d2); });   /* 4 chấu góc */
+    var B = khungBao(gio); [-1, 1].forEach(function (sg) { lo2Dau(g, B.x + sg * (B.hx + .05), 0, 0, .45); });
+    return { g: g, rong: 2 * B.hx + .4, xo: 'xuyen', cao: 8, uoc: 9, doBan: 2 * B.hy + .4 };
+  };
+
+  var _vanRo;
+  DS['25786'] = function () {   /* hồ lô phỉ thuý xuyên 10,5 vàng 18K (xem 4 ảnh; cùng lô với 25784/25787): viên hồ lô lục đế mài vòm (bầu dưới to, eo thắt), ổ vàng dày: viền hạt bi mép trước, gờ trơn ôm đá, thành bên CHẠM LỘNG CUỘN chữ C/S thấy lòng trong, lưng là tấm vàng kín vân ĐAN RỔ nổi (ô chữ nhật xen ngang/dọc) */
+    var k = .8, f = function (x, y) { return hop(tron(x, y, 0, -1.75 * k, 3.45 * k), tron(x, y, 0, 2.75 * k, 2.5 * k), .85 * k); }, cy = -.5 * k, g = new THREE.Group(), T = 3.0, i;   /* dáng theo ảnh: eo thắt vừa, bầu trên ≈ 72% bầu dưới */
+    function ra(d, n) { return vienTu(function (x, y) { return f(x, y) - d; }, 0, cy, n || 200); }
+    var vo = ra(.95), L = 0; for (i = 0; i < vo.length; i++) L += vo[i].distanceTo(vo[(i + 1) % vo.length]);
+    var thanh = thanhVien(vo, T, longVang(vanLong(function (c, w, h) { c.fillRect(0, 0, w, h * .14); c.fillRect(0, h * .86, w, h * .14); c.lineWidth = w * .095;
+      cuon(c, w * .27, h * .5, w * .22, PI, 1.15); cuon(c, w * .73, h * .5, w * .22, 0, 1.15); c.fillRect(w * .47, h * .1, w * .06, h * .8); })), Math.round(L / 2.4));   /* thành lộng cuộn */
+    thanh.position.z = -T / 2; g.add(thanh);
+    var lot = thanhVien(ra(.45), T - .2, new THREE.MeshStandardMaterial({ color: 0x8a621c, metalness: 1, roughness: .55, side: THREE.DoubleSide })); lot.position.z = -T / 2; g.add(lot);   /* lòng trong tối (thấy qua lỗ lộng như ảnh) */
+    g.add(tamLo(ra(1.05, 200), ra(.08, 200), .3, VL.vang));   /* mặt viền trước */
+    g.add(chuoiHat(ra(.66), .3, VL.vang, .16));   /* viền hạt bi */
+    g.add(ongVien(ra(.12), .17, VL.vang, .12));   /* gờ trơn ôm đá */
+    g.add(ongVien(ra(.95), .15, VL.vang, -T));   /* gờ đáy */
+    if (!_vanRo) { _vanRo = vanNoi(function (c, w, h) { c.fillStyle = '#161616'; c.fillRect(0, 0, w, h); var s = 512 / 11 * .95;   /* ô 0,95 ly */
+      for (var a = -1; a < 13; a++) for (var b = -1; b < 13; b++) { var x = a * s, y = b * s, ng = (a + b) % 2 === 0, gr = ng ? c.createLinearGradient(0, y, 0, y + s) : c.createLinearGradient(x, 0, x + s, 0);
+        gr.addColorStop(0, '#9a9a9a'); gr.addColorStop(.5, '#ffffff'); gr.addColorStop(1, '#9a9a9a'); c.fillStyle = gr;
+        if (ng) c.fillRect(x + s * .08, y + s * .2, s * .84, s * .6); else c.fillRect(x + s * .2, y + s * .08, s * .6, s * .84); } }); }
+    g.add(matPhang(ra(.95), 11, new THREE.MeshStandardMaterial({ color: 0xf3c35e, metalness: 1, roughness: .3, bumpMap: _vanRo, bumpScale: 3.6 }), -T, true));   /* lưng đan rổ */
+    var vd = vom(ra(0), 0, cy, 2.0 * k, VL.lucde, yenHoLo(.62 * k, k), 40); vd.position.z = .02; g.add(vd);
+    g.children.forEach(function (m) { m.position.z += T / 2; });
+    return { g: g, rong: beRong(vo), xo: 'xuyen', cao: 12 * k };
+  };
+
+  DS['CT10BZ9V'] = function () {   /* vô sự bài phỉ thuý lục đế 19 × 11,6 ly (xem 4 ảnh + ảnh phôi SP026296): tấm ngọc lục đế trơn bóng dáng hình thang — đầu hẹp cạnh thẳng, đầu rộng cung tròn; mặt phẳng, vát cạnh quanh viền; khung vàng hở: 4 trụ chấu ở 4 góc, thành mảnh trổ ô dài xen lỗ tròn, lưng tấm vàng xước (khắc NT14K0.19); xỏ dọc theo chiều dài (lỗ ở 2 đầu) */
+    var g = new THREE.Group(), L = 17.6, wN = 2.95, wW = 5.35, s = 1.3, R = (wW * wW + s * s) / (2 * s), xc = L / 2 - R, m = (wW - wN) / (L - s), cm = Math.sqrt(1 + m * m), T = 3.0, i;
+    function f(x, y) { return Math.max(-(x + L / 2), (Math.abs(y) - (wN + m * (x + L / 2))) / cm, Math.hypot(x - xc, y) - R); }
+    function ra(d, n) { return vienTu(function (x, y) { return f(x, y) - d; }, 0, 0, n || 320); }
+    var vk = ra(0, 240), ri = ra(-1.25, 240), lucde = da(0x05962f, null, .14, .3), n = vk.length, pos = [], idx = [];
+    lucde.clearcoat = .45; lucde.envMapIntensity = .45;   /* mặt phẳng to: bớt soi phòng kẻo bạc màu, giữ xanh lục đế đậm như ảnh */
+    g.add(khoi(vk, 0, 0, [[-.25, -T], [0, -T + .25], [0, -1.0]], lucde));   /* thân tấm ngọc */
+    vk.forEach(function (q) { pos.push(q.x, q.y, -1.0); }); ri.forEach(function (q) { pos.push(q.x, q.y, 0); });
+    for (i = 0; i < n; i++) { var a = i, b = (i + 1) % n; idx.push(a, b, n + b, a, n + b, n + a); }
+    var uvv = []; for (i = 0; i < pos.length; i += 3) uvv.push(pos[i] / 10 + .5, pos[i + 1] / 10 + .5);
+    g.add(new THREE.Mesh(luoi(pos, idx, uvv), lucde));   /* dải vát cạnh (viền trong đo bằng vienTu → không gập góc) */
+    g.add(matPhang(ri, 10, lucde, 0));   /* mặt phẳng trên */
+    var vo = ra(.42), Lv = 0; for (i = 0; i < vo.length; i++) Lv += vo[i].distanceTo(vo[(i + 1) % vo.length]);
+    var H = T - .9, th = thanhVien(vo, H, longVang(vanLong(function (c, w, h) { c.fillRect(0, 0, w, h); c.fillStyle = '#000'; c.fillRect(w * .24, h * .24, w * .76, h * .52); c.beginPath(); c.ellipse(w * .12, h * .5, w * .055, h * .085, 0, 0, 7); c.fill(); })), Math.round(Lv / 3.2));
+    th.position.z = -T + H / 2; g.add(th);   /* thành trổ ô dài + lỗ tròn */
+    g.add(ongVien(ra(.38), .12, VL.vang, -.93)); g.add(ongVien(ra(.42), .12, VL.vang, -T));   /* gờ trên ôm đá + gờ đáy */
+    g.add(khoi(ra(.45), 0, 0, hoSo(.3, .1), new THREE.MeshStandardMaterial({ color: 0xf0c060, metalness: 1, roughness: .42 })));   /* lưng tấm vàng xước */
+    g.children[g.children.length - 1].position.z = -T;
+    [[-L / 2, wN], [-L / 2, -wN], [L / 2 - s, wW], [L / 2 - s, -wW]].forEach(function (q) { var d = 0, ax = Math.sign(q[0]) * .6, ay = Math.sign(q[1]) * .8, l = Math.hypot(ax, ay);
+      var x = q[0] + ax / l * .38, y = q[1] + ay / l * .38, tru = new THREE.Mesh(new THREE.BoxGeometry(.6, .6, T + .2), VL.vang); tru.position.set(x, y, -T / 2 + .1); tru.rotation.z = Math.atan2(ay, ax); g.add(tru);
+      var mo = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(x, y, .15), new V3(x - ax / l * .45, y - ay / l * .45, .3)]), 4, .22, 8), VL.vang); g.add(mo); });   /* 4 trụ chấu góc ôm mép đá */
+    lo2Dau(g, -L / 2 - .5, 0, -T / 2, .5); lo2Dau(g, L / 2 + .5, 0, -T / 2, .5);
+    g.children.forEach(function (o) { o.position.z += T / 2; });
+    return { g: g, rong: L + 1.2, xo: 'xuyen', cao: 2 * wW + 1, doBan: 2 * wW + .9 };
+  };
+
+  DS['CT10BO2Q'] = function (o) {   /* charm rơi hạt đậu đa bảo 1 viên phỉ thuý 2,5 ly (xem 8 ảnh): hạt đậu ngọc 10 × 6 × 3,7 (3 màu: xanh táo / vàng / tím — khách chọn), vỏ đậu viền phẳng ôm 2 hạt đậu phồng, eo thắt nhẹ, đuôi nhỏ cong ở đáy phải; ổ vàng mảnh: đai ôm mép lưng (lưng hở, khắc NT14K), 4 chấu (2 đáy + 2 vai); đỉnh chụp mũ vàng, bên phải gắn viên phỉ thuý tròn 2,5 ly ổ 4 chấu; 1 khoen nhỏ nối lên khoen tròn to */
+    var mau = (o && o.mau) || 'xanh', g = new THREE.Group(), i;
+    var ngoc = { xanh: da(0x3fd06c, vanMay, .15, .42), vang: da(0xe9d98c, vanMay, .17, .4), tim: daTrong(0xd0c4f0, vanMay, .15, .34, .22) }[mau] || da(0x3fd06c, vanMay, .15, .42);
+    function f(x, y) { return hop(hop(elip(x, y, 0, -1.85, 3.0, 3.15), elip(x, y, 0, 2.5, 2.3, 2.5), 2.4), tron(x, y, 1.7, -4.4, .6), .9); }   /* dáng giọt: bầu dưới to, thon lên đỉnh, eo rất nông; đuôi nhỏ đáy phải */
+    function ra(d, n) { return vienTu(function (x, y) { return f(x, y) - d; }, 0, 0, n || 220); }
+    var HAT = [[0, -2.0, 2.1], [0, 2.15, 1.65]];
+    var cham = function (x, y, s) { var z = 0; HAT.forEach(function (c) { var d = Math.hypot(x - c[0], y - c[1]) / c[2]; z += .62 * Math.pow(Math.max(0, 1 - d * d), .6) - .1 * Math.exp(-Math.pow((d - 1.04) / .07, 2)); });
+      return 1 + z * (1 - Math.pow(s, 4)) / Math.max(.35, Math.sqrt(1 - s * s)); };   /* 2 hạt đậu phồng trong vỏ, rãnh mảnh quanh hạt */
+    var vk = ra(0), v = vom(vk, 0, 0, .9, ngoc, cham, 40); g.add(v);
+    var de = khoi(vk, 0, 0, hoSo(2.2, .5), ngoc); g.add(de);   /* lưng ngọc bo tròn */
+    var dai = thanhVien(ra(.1), 1.0, hai(VL.vang)); dai.position.z = -1.45; g.add(dai);
+    g.add(ongVien(ra(.12), .09, VL.vang, -.95)); g.add(ongVien(ra(.12), .09, VL.vang, -1.95));   /* đai ôm mép lưng */
+    [[-2.1, -4.0], [1.0, -4.85], [-2.3, 2.6], [2.3, 1.4]].forEach(function (q) { var d = 0, a = Math.atan2(q[1], q[0]); while (f(Math.cos(a) * d, Math.sin(a) * d) < .1 && d < 9) d += .02;
+      var x = Math.cos(a) * d, y = Math.sin(a) * d, pts = [new V3(x, y, -1.0), new V3(x * 1.01, y * 1.01, .05), new V3(x * .93, y * .96, .4)];
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, .14, 8), VL.vang)); var dp = new THREE.Mesh(new THREE.SphereGeometry(.16, 8, 6), VL.vang); dp.position.copy(pts[2]); g.add(dp); });   /* 4 chấu */
+    var yT = 4.95, mu = new THREE.Mesh(new THREE.SphereGeometry(.85, 20, 14), VL.vang); mu.scale.set(1.1, .8, .9); mu.position.set(0, yT, -.5); g.add(mu);   /* mũ chụp đỉnh */
+    for (i = 0; i < 3; i++) { var la = new THREE.Mesh(new THREE.ConeGeometry(.28, 1.1, 8), VL.vang), a = -.7 + i * .7; la.position.set(Math.sin(a) * .7, yT - .45, -.2); la.rotation.z = PI + a * .9; la.scale.z = .5; g.add(la); }   /* 3 vấu mũ ôm đỉnh ngọc */
+    var coc = new THREE.Mesh(new THREE.CylinderGeometry(1.05, .75, .9, 24), VL.vang); coc.rotation.x = PI / 2; coc.position.set(1.45, yT + .45, -.1); g.add(coc);
+    var cab = vien(1.2, da(0x0a8f34, vanMay, .1, .36), .78); cab.position.set(1.45, yT + .45, .4); g.add(cab);   /* phỉ thuý tròn 2,5 ly */
+    for (i = 0; i < 4; i++) { var a2 = PI / 4 + i * PI / 2, c2 = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 1.0, 6), VL.vang); c2.position.set(1.45 + Math.cos(a2) * 1.15, yT + .45 + Math.sin(a2) * 1.15, .25); c2.rotation.x = PI / 2; c2.rotation.z = a2; c2.rotateX(-.35); g.add(c2); }
+    var cau = new THREE.Mesh(new THREE.CylinderGeometry(.32, .45, 1.2, 12), VL.vang); cau.position.set(0, yT + .75, -.45); g.add(cau);   /* cuống nối mũ lên khoen */
+    var yD = yT + 1.35, a1 = khoen(.6, .15, VL.vang); a1.position.set(0, yD + .4, -.45); g.add(a1);   /* khoen nhỏ */
+    var kh = new THREE.Group(), RK = 1.75, kt = khoen(RK, .27, VL.vang); kt.rotation.y = PI / 2; kh.add(kt); kh.position.set(0, yD + .75 + RK, -.45); g.add(kh); g.userData.khoa = kh;   /* khoen tròn to */
+    var dich = yD + .75 + 2 * RK - .45; g.children.forEach(function (m) { m.position.y -= dich; });
+    return { g: g, rong: 1.6, xo: 'treo', cao: dich + 5.1 };
+  };
+  /* ===== hết lô 12/12 ===== */
+
   /* ---------- tỷ lệ kích thước: theo cỡ THẬT (ly) so với hạt chuỗi ----------
      Ưu tiên: (1) cỡ đo thật ghi trên ảnh (bảng KT) · (2) cỡ ghi trong tên "N ly" · (3) chặn = cỡ hạt − 2,5 ly
      (4) còn lại: giữ cỡ của mô hình (dựng theo tương quan với khoen/móc trong ảnh), chặn trong khoảng hợp lý. */
@@ -4766,6 +4910,8 @@ window.taoCharm3D = function (THREE) {
   [['26488', 'day', 6], ['26459', 'day', 9.7], ['26475', 'day', 8.5], ['26465', 'cao', 12.5], ['23867', 'day', 9.2], ['26463', 'day', 5.3], ['26460', 'cao', 12], ['26472', 'day', 5.7], ['26473', 'day', 6.3], ['26480', 'day', 11], ['23842', 'day', 8.0], ['23989', 'day', 8.3], ['26462', 'day', 5.5], ['26464', 'day', 5.9], ['26477', 'day', 6.3], ['26491', 'cao', 14.5], ['26478', 'day', 8.6], ['26467', 'day', 5.4], ['26498', 'cao', 12], ['26482', 'cao', 13], ['26494', 'cao', 20], ['26496', 'day', 10.7], ['26489', 'cao', 19], ['26481', 'day', 6.4]].forEach(function (v) { KT[v[0]] = {}; KT[v[0]][v[1]] = v[2]; });
   /* lô 28/11: cỡ ghi trong tên kho */
   [['26461', 'day', 5.6], ['26497', 'day', 5.2], ['26469', 'day', 4.2], ['26495', 'cao', 13], ['26470', 'day', 9.4], ['26471', 'cao', 11.5], ['24001', 'cao', 14], ['26474', 'day', 4.4], ['26493', 'cao', 18.5], ['24199', 'cao', 10.5], ['24149', 'cao', 10], ['CHUAMA-TFlzIz', 'cao', 19], ['26452', 'cao', 12], ['CHUAMA-V0NF8Y', 'cao', 12], ['CHUAMA-hjLbp4', 'cao', 13], ['CHUAMA-mj-a5N', 'cao', 14], ['CHUAMA-yInGvS', 'cao', 12], ['CHUAMA-ex5Wja', 'cao', 14], ['CHUAMA-A2cweW', 'cao', 11], ['CHUAMA-XKmoSg', 'cao', 14], ['26570', 'day', 9.2]].forEach(function (v) { KT[v[0]] = {}; KT[v[0]][v[1]] = v[2]; });
+  /* lô 12/12: cỡ ghi trong tên kho (25786 'xuyên 10,5' = cao hồ lô; CT10BZ9V 19 × 11,6 → bề ngang 11,6) + CT10BO2Q cả móc ~16 ly (đo theo ảnh: hạt đậu 10 ly ≈ 62% chiều cao) */
+  [['25786', 'day', 10.5], ['CT10BZ9V', 'day', 11.6], ['CT10BO2Q', 'cao', 16]].forEach(function (v) { KT[v[0]] = {}; KT[v[0]][v[1]] = v[2]; });
   function kep(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function chuan(m, o) {
     o = o || {}; var ten = (o.ten || '').toLowerCase(), co = o.co || 8, that = KT[o.ma] || {};
@@ -4782,5 +4928,6 @@ window.taoCharm3D = function (THREE) {
   }
   var BIEN = { '16291': [{ k: 'xanh', ten: 'Đá xanh lục' }, { k: 'hong', ten: 'Đá hồng' }], '24086': [{ k: 'thuong', ten: 'Chữ 上' }, { k: 'huu', ten: 'Chữ 有' }, { k: 'phat', ten: 'Chữ 发' }, { k: 'tien', ten: 'Chữ 钱' }], 'BS127': [{ k: 'haoyun', ten: 'Chữ 好运' }, { k: 'nuli', ten: 'Chữ 努力' }] };   /* charm có nhiều màu: khách chọn, o.mau = k (phần tử đầu là mặc định) */
   BIEN['26446'] = [{ k: 'hong', ten: 'Tour hồng' }, { k: 'xanh', ten: 'Tour xanh rêu' }, { k: 'vang', ten: 'Tour vàng chanh' }];   /* lô 28/11: mỗi chiếc 1 màu tour */
+  BIEN['CT10BO2Q'] = [{ k: 'xanh', ten: 'Ngọc xanh táo' }, { k: 'vang', ten: 'Ngọc vàng' }, { k: 'tim', ten: 'Ngọc tím' }];   /* lô 12/12: hạt đậu đa bảo — mỗi chiếc 1 màu */
   return { ds: DS, vl: VL, bien: BIEN, tao: function (ma, o) { o = o || {}; o.ma = ma; return DS[ma] ? chuan(DS[ma](o), o) : null; } };
 };

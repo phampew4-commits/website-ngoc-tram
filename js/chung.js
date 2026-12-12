@@ -479,7 +479,7 @@ function oNut() {
 
 /* ---------- giỏ hàng ----------
    Chỉ lưu MÃ món ở máy khách (localStorage 'gio'); tên, giá, trạng thái luôn lấy mới từ data/san-pham.json
-   để khách không bao giờ đặt theo giá cũ hoặc đặt món đã bán. Mỗi món chỉ có một nên không có số lượng. */
+   để khách không bao giờ đặt theo giá cũ hoặc đặt món đã bán. Món độc bản không có số lượng; món có sẵn nhiều chiếc (toiDa) và trầm đốt thì có (12/12). */
 var GIO = {
   ds: function () { try { return (JSON.parse(localStorage.getItem('gio') || '[]') || []).map(String); } catch (er) { return []; } },
   luu: function (d) { try { localStorage.setItem('gio', JSON.stringify(d.slice(0, 30))); } catch (er) {} veNutGio(); veNutThem(); },
@@ -488,7 +488,7 @@ var GIO = {
   them: function (k) { var d = GIO.ds(); if (d.indexOf(String(k)) < 0) { d.unshift(String(k)); GIO.luu(d); } },
   bo: function (k) { GIO.datSl(k, 0); GIO.luu(GIO.ds().filter(function (x) { return x !== String(k); })); },
   xoaHet: function () { try { localStorage.removeItem('gio-sl'); } catch (er) {} GIO.luu([]); },
-  /* số lượng — chỉ trầm đốt (mã 'td-…') mua nhiều; món ngọc luôn là 1 */
+  /* số lượng — trầm đốt (mã 'td-…') và món có sẵn nhiều chiếc (toiDa, 12/12); món độc bản luôn là 1 */
   _sl: function () { try { return JSON.parse(localStorage.getItem('gio-sl') || '{}') || {}; } catch (er) { return {}; } },
   sl: function (k) { return Math.max(1, Math.min(99, +GIO._sl()[k] || 1)); },
   datSl: function (k, n) {
@@ -518,16 +518,20 @@ var taiTramDot = taiJson('data/tram-dot.json').then(function (d) {
   });
   return TD;
 }).catch(function () { return TD; });
+function monNhieu(k, x) {   // 12/12: món có sẵn nhiều chiếc (toiDa ≥ 2, xuất từ tồn app) → chọn số lượng như trầm, gia = đơn giá × số lượng
+  if (!x || !(x.toiDa > 1) || x.td) return x;
+  var n = Math.min(GIO.sl(k), x.toiDa); return Object.assign({}, x, {nhieu: true, don: x.gia, sl: n, gia: x.gia * n});
+}
 function monTd(k) {   // món trầm trong giỏ kèm số lượng: gia = đơn giá × số lượng
   var x = TD.mon[k]; if (!x) return null;
   var n = GIO.sl(k); return Object.assign({}, x, {sl: n, gia: x.don * n});
 }
 var slTruoc = {};
-function dongSl(k, n) {   // bộ chọn số lượng trong giỏ (trầm đốt) · #018 số đổi so với lần vẽ trước thì lăn lên/xuống
+function dongSl(k, n, max) {   // bộ chọn số lượng trong giỏ (trầm đốt) · #018 số đổi so với lần vẽ trước thì lăn lên/xuống
   var cu = slTruoc[k]; slTruoc[k] = n;
   var so = cu != null && cu !== n ? '<b class="lan-so ' + (n > cu ? 'so-len' : 'so-xuong') + '" data-cu="' + cu + '"><span>' + n + '</span></b>' : '<b>' + n + '</b>';
   return '<div class="sl-chon" role="group" aria-label="Số lượng"><button type="button" data-sl="-1" data-k="' + e(k) + '" aria-label="Bớt"' + (n <= 1 ? ' disabled' : '') + '>−</button>' +
-    so + '<button type="button" data-sl="1" data-k="' + e(k) + '" aria-label="Thêm"' + (n >= 99 ? ' disabled' : '') + '>+</button></div>';
+    so + '<button type="button" data-sl="1" data-k="' + e(k) + '" aria-label="Thêm"' + (n >= (max || 99) ? ' disabled' : '') + (max ? ' data-max="' + max + '"' : '') + '>+</button></div>';
 }
 function veNutGio() {
   var a = $('#nutGio'), n = GIO.so();
@@ -659,7 +663,7 @@ function dungNgan() {
     var b = ev.target.closest('[data-bo-ngan]');
     if (b) { GIO.bo(b.dataset.boNgan); veNgan(); return; }
     var sl = ev.target.closest('[data-sl]');
-    if (sl) { GIO.datSl(sl.dataset.k, Math.max(1, GIO.sl(sl.dataset.k) + +sl.dataset.sl)); veNgan(); return; }
+    if (sl) { GIO.datSl(sl.dataset.k, Math.min(+sl.dataset.max || 99, Math.max(1, GIO.sl(sl.dataset.k) + +sl.dataset.sl))); veNgan(); return; }
     var y = ev.target.closest('[data-bo-yt]');
     if (y) { YT.doi(y.dataset.boYt); veNgan(); return; }
     if (ev.target.closest('#ytVaoGio')) {   // thêm hết món để dành vào giỏ
@@ -708,7 +712,7 @@ function veNgan() {
   Promise.all([taiDuLieu, taiTramDot]).then(function () {
     var m = {};
     ds.forEach(function (x) { m[String(khoa(x))] = x; m[String(x.ma)] = x; });
-    var mon = ma.map(function (k) { var x = m[k] || monTd(k); return {k: k, x: x, mua: !!(x && x.tt !== 'Đã bán' && x.gia)}; });
+    var mon = ma.map(function (k) { var x = monNhieu(k, m[k]) || monTd(k); return {k: k, x: x, mua: !!(x && x.tt !== 'Đã bán' && x.gia)}; });
     var mua = mon.filter(function (g) { return g.mua; });
     var tong = mua.reduce(function (s, g) { return s + g.x.gia; }, 0);
     than.innerHTML = mon.map(function (g) {
@@ -716,7 +720,9 @@ function veNgan() {
         '<p class="het">Vừa được bán hoặc tạm ẩn.</p></div><button class="bo" data-bo-ngan="' + e(g.k) + '">Bỏ</button></div>';
       return '<div class="ngan-mon' + (g.mua ? '' : ' het') + '"><a class="anh" href="' + linkSp(g.x) + '">' + hinh(g.x.anh[0], g.x.ten, 200) + '</a>' +
         '<div class="tt"><h3><a href="' + linkSp(g.x) + '">' + e(g.x.ten) + '</a></h3>' +
-        (g.x.td ? '<div class="ma">Trầm nhà làm · ' + gia(g.x.don) + ' / món</div>' + dongSl(g.k, g.x.sl) : '<div class="ma">Mã ' + e(g.x.ma) + '</div>') +
+        (g.x.td ? '<div class="ma">Trầm nhà làm · ' + gia(g.x.don) + ' / món</div>' + dongSl(g.k, g.x.sl)
+          : g.x.nhieu ? '<div class="ma">Mã ' + e(g.x.ma) + ' · ' + gia(g.x.don) + ' / chiếc</div>' + dongSl(g.k, g.x.sl, g.x.toiDa)
+          : '<div class="ma">Mã ' + e(g.x.ma) + '</div>') +
         (g.mua ? '<div class="gia">' + gia(g.x.gia) + '</div>' : '<p class="het">' + (g.x.tt === 'Đã bán' ? 'Món này đã có chủ.' : 'Chưa có giá — nhắn Zalo nhé.') + '</p>') +
         '</div><button class="bo" data-bo-ngan="' + e(g.k) + '">Bỏ</button></div>';
     }).join('') + goiY(ma);
