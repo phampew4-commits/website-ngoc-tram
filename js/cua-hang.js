@@ -486,8 +486,11 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
       if (!thanh) return;
       var h = dauH(), dm = $('#chDm').getBoundingClientRect(), than = $('.ch-than').getBoundingClientRect();
       var nen = dm.bottom < h && than.bottom > h + 160;
+      /* 12/12: đầu trang trượt khuất khi cuộn xuống (html.dau-an) → thanh bám lên sát mép trên, không chừa khoảng hở */
+      var dinh = document.documentElement.classList.contains('dau-an') ? 0 : h;
+      if (thanh._dinh !== dinh) { thanh._dinh = dinh; thanh.style.top = dinh + 'px'; }
       if (nen !== hien) {
-        hien = nen; thanh.classList.toggle('hien', nen); thanh.style.top = h + 'px'; document.body.classList.toggle('ch-bam-hien', nen);
+        hien = nen; thanh.classList.toggle('hien', nen); document.body.classList.toggle('ch-bam-hien', nen);
         if (nen) { var l = chon.loai.length === 1 ? chon.loai[0] : chon.loai.length ? null : ''; truotVien(vien, l == null ? null : nutCua(l), true); }
       }
       if (!hien) return;

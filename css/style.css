@@ -2254,7 +2254,7 @@ img.mo-dan.nap{animation:ro-net .75s var(--muot)}
 
 /* 12/12: trang danh mục Trầm đốt (tram-dot.html) + nút "Xem tất cả" ở trang giới thiệu */
 .td-than{grid-template-columns:1fr}
-.td-mo{margin:calc(14px*var(--z)) 0 0;max-width:62ch;color:var(--mo);line-height:1.65}
+.td-mo{margin:calc(14px*var(--z)) 0 calc(28px*var(--z));max-width:62ch;color:var(--mo);line-height:1.65}
 .ch-tong .td-gt{color:var(--vang,#a8823a);border-bottom:1px solid currentColor;white-space:nowrap}
 #tdDm .dm-o .h.ve{background:#f4eee3}
 #tdDm .dm-o .h.ve img{object-fit:contain;padding:8%}
@@ -2533,4 +2533,13 @@ img.mo-dan.nap{animation:ro-net .75s var(--muot)}
 @media (max-width:820px){
   .ch-nhom h3,.bang li,.ch-goi .nhan,.nho,.tk-canh-nho,.cd-nho,.cot-lk h4,th,.dm-o small,.tt small,.vd-o small,.o-nhan small,.nhan-giua small,.gia-day small,.xem-them span,li small,.ngoc-the small{font-size:calc(11px*var(--z))!important}
   .sp .nhan,.h .nhan,.sz-quan button small{font-size:calc(10.5px*var(--z))}
+}
+/* 12/12 · bộ sưu tập (ghim lại, câu chuyện trượt đè lên): 9 dòng chữ phải lọt trọn một màn, không thì nút "Tất cả sản phẩm" bị che.
+   cỡ chữ co theo cả chiều cao màn: 9 dòng × 1.12 + nhãn + nút + lề ≈ 100svh */
+@media (min-width:901px){
+  .ds-bst a{font-size:clamp(calc(34px*var(--z)),min(5.8vw,calc((100svh - calc(320px*var(--z)))/10.3)),calc(80px*var(--z)))}
+  .bst{padding:calc(84px*var(--z)) 0 calc(24px*var(--z));box-sizing:border-box}   /* chừa chỗ menu đầu trang khi hiện lại */
+}
+@media (min-width:901px) and (max-height:760px){
+  .ds-bst{margin:calc(18px*var(--z)) 0 calc(24px*var(--z))}
 }

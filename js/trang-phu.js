@@ -665,8 +665,8 @@ if (TRANG === 've-ngoc-tram') (function () {
      Số mã to phía sau mỗi ảnh trôi trễ hơn dải một chút cho có chiều sâu. */
   function daiAnh(ds) {
     var sec = $('#vntDai'); if (!sec || ds.length < 4) return;
-    $('#vntDaiDs').innerHTML = ds.map(function (x) {
-      return '<a class="vd-o" href="' + linkSp(x) + '"><span class="vd-so" aria-hidden="true">' + e(String(x.ma).replace(/^M/, '')) + '</span><span class="vd-h">' + hinh(x.anh[0], x.ten, 600) + '</span>' +
+    $('#vntDaiDs').innerHTML = ds.map(function (x, i) {   // 12/12: số to = số thứ tự 01, 02… (mã dài như SP018056 rộng hơn khe giữa 2 thẻ nên đè lên nhau; mã đã có ở dòng nhỏ)
+      return '<a class="vd-o" href="' + linkSp(x) + '"><span class="vd-so" aria-hidden="true">' + (i < 9 ? '0' : '') + (i + 1) + '</span><span class="vd-h">' + hinh(x.anh[0], x.ten, 600) + '</span>' +
         '<small>Mã ' + e(x.ma) + '</small><b>' + e(x.ten) + '</b></a>';
     }).join('');
     sec.hidden = false;
@@ -692,7 +692,7 @@ if (TRANG === 've-ngoc-tram') (function () {
     }
     function tre() {   // số mã đuổi theo chậm hơn
       raf = 0; pt += (p - pt) * .12;
-      var d = (p - pt) * lech * .18;
+      var d = kep((p - pt) * lech * .18, -48, 48);   // trễ tối đa 48px: số không trôi sang thẻ bên cạnh
       so.forEach(function (s) { s.style.setProperty('--tre', d.toFixed(1)); });
       if (Math.abs(p - pt) > .0005) raf = requestAnimationFrame(tre);
     }

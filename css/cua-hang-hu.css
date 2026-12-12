@@ -283,3 +283,6 @@ html.dau-an .ch-bam{top:0}
 @media (hover:hover){.ch-tim select:hover,.ch-tim input:hover{border-color:rgba(29,58,70,.35)}}
 .ch-tim select:focus-visible,.ch-tim input:focus{border-color:var(--muc);box-shadow:0 0 0 calc(4px*var(--z)) rgba(29,58,70,.08)}
 .ch-tim select:focus:not(:focus-visible){border-color:var(--vien)}
+/* 12/12: thanh bám đi theo đầu trang (ẩn/hiện) cùng nhịp .55s; cột lọc bên trái cũng lên theo */
+.ch-bam{transition:translate .55s var(--muot),opacity .4s,visibility .55s,top .55s var(--muot)}
+@media (min-width:901px){html.dau-an body.ch-bam-hien .ch-loc{top:calc(68px*var(--z));max-height:calc(100svh - calc(86px*var(--z)))}html.dau-an .ch-loc{top:calc(24px*var(--z))}}
