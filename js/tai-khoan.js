@@ -2,6 +2,9 @@
 var sau = new URLSearchParams(location.search).get('sau') || '';
 if (!/^[a-z0-9-]+\.html(?:[?#][^\s]*)?$/i.test(sau) || /\/\/|\\/.test(sau)) sau = '';   // 12/12: chỉ quay về trang của chính web (chặn chuyển hướng sang web lạ)
 var o = $('#tkNoi');
+/* 13/12: link trong email (đặt lại mật khẩu, xác minh, khôi phục email) trỏ về đây thay cho trang mặc định của Firebase:
+   tai-khoan.html?mode=resetPassword&oobCode=… */
+var HD = (function () { var q = new URLSearchParams(location.search); return q.get('oobCode') && q.get('mode') ? {mode: q.get('mode'), code: q.get('oobCode')} : null; })();
 function loiVn(err) {
   var m = {
     'auth/invalid-email': 'Email không hợp lệ.', 'auth/missing-password': 'Bạn chưa nhập mật khẩu.',
@@ -9,7 +12,8 @@ function loiVn(err) {
     'auth/user-not-found': 'Chưa có tài khoản với email này.', 'auth/email-already-in-use': 'Email này đã có tài khoản — bạn đăng nhập nhé.',
     'auth/weak-password': 'Mật khẩu cần ít nhất 6 ký tự.', 'auth/too-many-requests': 'Thử quá nhiều lần, đợi vài phút rồi thử lại.',
     'auth/user-disabled': 'Tài khoản đang bị khoá. Bạn nhắn Zalo cửa hàng để được hỗ trợ.',
-    'auth/popup-closed-by-user': 'Bạn đã đóng cửa sổ đăng nhập Google.', 'auth/network-request-failed': 'Mất kết nối mạng, thử lại nhé.'
+    'auth/popup-closed-by-user': 'Bạn đã đóng cửa sổ đăng nhập Google.',
+    'auth/expired-action-code': 'Link này đã hết hạn. Bạn gửi lại link mới nhé.', 'auth/invalid-action-code': 'Link này đã được dùng hoặc không còn hiệu lực. Bạn gửi lại link mới nhé.', 'auth/network-request-failed': 'Mất kết nối mạng, thử lại nhé.'
   };
   return m[err && err.code] || 'Có lỗi xảy ra, bạn thử lại nhé.';
 }
@@ -19,10 +23,11 @@ if (!KHACH.bat) {
     '<a class="nut dac" href="index.html">Về trang chủ</a></div>';
 } else {
   o.innerHTML = '<div class="tk-hop giua"><p class="dan">Đang tải…</p></div>';
-  KHACH.san.then(function () { KHACH.nghe.push(ve); ve(KHACH.user); });
+  KHACH.san.then(function () { KHACH.nghe.push(ve); if (HD) veHanhDong(); else ve(KHACH.user); });
 }
 
 function ve(u) {
+  if (HD) return;   // đang xử lý link từ email, đừng vẽ đè
   if (!u) return veDangNhap('vao');
   if (sau && !ve.daVe) { ve.daVe = true; location.replace(sau); return; }
   veHoSo();
@@ -115,6 +120,67 @@ function veDangNhap(che) {
       .catch(sai);
     KHACH.auth.signInWithEmailAndPassword(email, f.mk.value).catch(sai);
   };
+}
+
+/* ---------- link từ email: đặt mật khẩu mới / xác minh / khôi phục email ---------- */
+function hdXong(tin) {   // bỏ mã khỏi địa chỉ (không để lộ khi chia sẻ / tải lại) rồi về trang tài khoản thường
+  HD = null; try { history.replaceState(null, '', 'tai-khoan.html'); } catch (er) {}
+  if (tin) baoTin(tin);
+  ve(KHACH.user);
+}
+function hdKhung(nho, h1, dan, than) {
+  o.innerHTML = '<div class="tk-hop tk-vao"><span class="nho">' + nho + '</span><h1>' + h1 + '</h1><p class="dan">' + dan + '</p>' +
+    '<div class="tk-vao-luoi"><div class="tk-the" id="hdThe">' + than + '</div>' + canhTk(false, true) + '</div></div>';
+  chayCanh();
+}
+function hdLoi(er) {
+  hdKhung('Liên kết', 'Link <em>không dùng được</em>', loiVn(er),
+    '<p class="tk-hd-chu">Link trong email chỉ dùng được một lần và có hạn khoảng 1 giờ. Bạn bấm nút dưới để nhận link mới.</p>' +
+    '<div class="tk-hd-nut"><a class="nut dac" href="#" id="hdGuiLai">Gửi lại link đặt mật khẩu</a><a class="nut" href="tai-khoan.html">Về trang đăng nhập</a></div>');
+  $('#hdGuiLai').onclick = function (ev) { ev.preventDefault(); HD = null; try { history.replaceState(null, '', 'tai-khoan.html'); } catch (er2) {} veDangNhap('qm'); };
+}
+function veHanhDong() {
+  var a = KHACH.auth, m = HD.mode, c = HD.code;
+  o.innerHTML = '<div class="tk-hop giua"><p class="dan">Đang kiểm tra link…</p></div>';
+  if (m === 'resetPassword') return a.verifyPasswordResetCode(c).then(function (email) {
+    hdKhung('Đặt lại mật khẩu', 'Mật khẩu <em>mới</em>', 'Đặt mật khẩu mới cho tài khoản của bạn. Xong là vào luôn, không cần đăng nhập lại.',
+      '<form id="fHd" novalidate>' +
+        '<label>Email<input type="email" value="' + e(email) + '" autocomplete="username" readonly></label>' +
+        '<label>Mật khẩu mới<input name="mk" type="password" autocomplete="new-password" minlength="6" required></label>' +
+        '<label>Nhập lại mật khẩu mới<input name="mk2" type="password" autocomplete="new-password" minlength="6" required></label>' +
+        '<p class="loi-tk" id="loiTk" hidden></p>' +
+        '<button class="nut dac tk-nut" type="submit"><span class="tk-chu">Lưu mật khẩu mới</span><i class="gh-xoay" aria-hidden="true"></i></button>' +
+      '</form><div class="tk-doi"><a href="tai-khoan.html">← Quay lại đăng nhập</a></div>');
+    var the = $('#hdThe'), loi = function (s) { var p = $('#loiTk'); p.hidden = !s; p.textContent = s || ''; if (s && !GIAM) { the.classList.remove('rung'); void the.offsetWidth; the.classList.add('rung'); } };
+    the.addEventListener('animationend', function () { the.classList.remove('rung'); });
+    $('#fHd').mk.focus();
+    $('#fHd').onsubmit = function (ev) {
+      ev.preventDefault(); loi('');
+      var f = ev.target, b = f.querySelector('button'), mk = f.mk.value;
+      if (mk.length < 6) return loi('Mật khẩu cần ít nhất 6 ký tự.');
+      if (mk !== f.mk2.value) return loi('Hai ô mật khẩu chưa giống nhau.');
+      b.disabled = true; b.classList.add('dang'); b.setAttribute('aria-label', 'Đang lưu');
+      a.confirmPasswordReset(c, mk).then(function () {
+        HD = null; try { history.replaceState(null, '', 'tai-khoan.html'); } catch (er) {}
+        baoTin('Đã đặt mật khẩu mới');
+        return a.signInWithEmailAndPassword(email, mk).catch(function () { ve(null); });
+      }).catch(function (er) { b.disabled = false; b.classList.remove('dang'); b.removeAttribute('aria-label'); if (/action-code/.test(er.code || '')) hdLoi(er); else loi(loiVn(er)); });
+    };
+  }).catch(hdLoi);
+  if (m === 'verifyEmail' || m === 'verifyAndChangeEmail') return a.applyActionCode(c).then(function () {
+    var u = a.currentUser; (u ? u.reload() : Promise.resolve()).catch(function () {}).then(function () { hdXong(m === 'verifyEmail' ? 'Đã xác minh email' : 'Đã đổi email đăng nhập'); });
+  }).catch(hdLoi);
+  if (m === 'recoverEmail') return a.checkActionCode(c).then(function (info) {
+    var cu = info.data && info.data.email || '';
+    return a.applyActionCode(c).then(function () {
+      hdKhung('Khôi phục email', 'Đã đưa email <em>về như cũ</em>', 'Email đăng nhập của bạn đã trở lại là ' + e(cu) + '.',
+        '<p class="tk-hd-chu">Nếu bạn không hề đổi email, có thể ai đó đã vào tài khoản của bạn. Bạn nên đặt lại mật khẩu ngay.</p>' +
+        '<div class="tk-hd-nut"><button class="nut dac" id="hdDatLai">Gửi link đặt lại mật khẩu</button><a class="nut" href="tai-khoan.html">Về tài khoản</a></div>');
+      HD = null; try { history.replaceState(null, '', 'tai-khoan.html'); } catch (er) {}
+      $('#hdDatLai').onclick = function () { a.sendPasswordResetEmail(cu).then(function () { baoTin('Đã gửi link — bạn mở hộp thư (cả mục Spam) nhé'); }, function (er) { baoTin(loiVn(er)); }); };
+    });
+  }).catch(hdLoi);
+  hdXong();
 }
 
 /* ---------- hồ sơ ---------- */

@@ -2543,3 +2543,7 @@ img.mo-dan.nap{animation:ro-net .75s var(--muot)}
 @media (min-width:901px) and (max-height:760px){
   .ds-bst{margin:calc(18px*var(--z)) 0 calc(24px*var(--z))}
 }
+/* 13/12 · trang xử lý link trong email (đặt mật khẩu mới…) */
+.tk-hd-chu{margin:0 0 calc(22px*var(--z));color:var(--mo);line-height:1.65}
+.tk-hd-nut{display:flex;flex-wrap:wrap;gap:calc(12px*var(--z))}
+#fHd input[readonly]{opacity:.65;cursor:default}
