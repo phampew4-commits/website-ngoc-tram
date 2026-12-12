@@ -722,29 +722,30 @@ function dungLap() {
   }
 })();
 
-/* ---------- #256 màn chờ đếm % — số chạy theo việc nạp thật (chữ, dữ liệu, ảnh đầu trang), tối đa ~1,2 giây ---------- */
+/* ---------- #256 màn chờ đếm % — số chạy theo việc nạp thật (chữ, dữ liệu, ảnh đầu trang, tải sẵn các trang khác), tối đa ~1,8 giây ---------- */
 (function manCho() {
   var nap = $('#tcNap'), g = document.documentElement;
   if (!nap) return;
   if (nap.hidden || !g.classList.contains('tc-cho')) { nap.remove(); return; }
-  var so = nap.querySelector('.tc-nap-so b span'), vach = nap.querySelector('.tc-nap-vach i'), xong = {dom: 12}, hien = 0, ket = false;
-  function dich() { if (performance.now() > 820) return 100; var t = 0; for (var k in xong) t += xong[k]; return Math.min(100, t); }
-  var chuXong = function () { xong.chu = 23; };
+  var so = nap.querySelector('.tc-nap-so b span'), vach = nap.querySelector('.tc-nap-vach i'), xong = {dom: 10}, hien = 0, HAN = 1500, ket = false;
+  function dich() { if (performance.now() > HAN) return 100; var t = 0; for (var k in xong) t += xong[k]; return Math.min(100, t); }
+  var chuXong = function () { xong.chu = 18; };
+  taiTruocTrang(function (p) { xong.trang = Math.round(20 * p); });   // 13/12: tranh thủ lúc chờ, tải sẵn các trang chính
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(chuXong, chuXong); else chuXong();
-  taiDuLieu.then(function () { xong.dl = 40; }, function () { xong.dl = 40; });
+  taiDuLieu.then(function () { xong.dl = 32; }, function () { xong.dl = 32; });
   Promise.resolve(dsVideo).then(function () { return taiDuLieu; }).then(function () {
     setTimeout(function () {
-      var m = $('#chieu img, #chieu video'); if (!m) { xong.anh = 25; return; }
+      var m = $('#chieu img, #chieu video'); if (!m) { xong.anh = 20; return; }
       var src = m.tagName === 'VIDEO' ? m.getAttribute('poster') : (m.currentSrc || m.src);
       var im = new Image(); im.referrerPolicy = 'no-referrer';
-      im.onload = im.onerror = function () { xong.anh = 25; };
+      im.onload = im.onerror = function () { xong.anh = 20; };
       im.src = src;
     }, 0);
-  }).catch(function () { xong.anh = 25; });
+  }).catch(function () { xong.anh = 20; });
   var truoc = performance.now();
   (function buoc() {
     if (ket) return;
-    var bay = performance.now(), dt = Math.min(.1, (bay - truoc) / 1000), d = dich(), nhanh = bay > 820; truoc = bay;
+    var bay = performance.now(), dt = Math.min(.1, (bay - truoc) / 1000), d = dich(), nhanh = bay > HAN; truoc = bay;
     if (hien < d) hien = Math.min(d, hien + (d - hien) * (1 - Math.exp(-dt * (nhanh ? 16 : 7))) + dt * (nhanh ? 70 : 18));   // theo thời gian thật, không theo số khung hình
     so.textContent = Math.floor(hien); vach.style.setProperty('--p', (hien / 100).toFixed(3));
     if (hien >= 99.5) { so.textContent = '100'; vach.style.setProperty('--p', 1); setTimeout(mo, 120); return; }

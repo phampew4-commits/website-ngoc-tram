@@ -30,10 +30,9 @@
 </div>
 <script>(function () {
   try {
-    var g = document.documentElement, l = document.querySelector('link[rel="preload"][href^="data/san-pham.json"]'),
-        v = l ? (l.getAttribute('href').split('v=')[1] || '') : '', c = localStorage.getItem('dl:data/san-pham.json') || '';
+    var g = document.documentElement;
+    /* 13/12: hiện mỗi lần mở tab mới (tải lại trong cùng tab thì thôi); lúc màn chờ chạy, trang chủ tải sẵn các trang chính */
     if (sessionStorage.getItem('tc-nap') || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (v && c.indexOf('{"v":"' + v + '"') === 0) return;   // dữ liệu đã có trong máy → vào thẳng, không bắt chờ
     sessionStorage.setItem('tc-nap', '1');
     g.classList.add('tc-cho'); document.getElementById('tcNap').hidden = false;
     setTimeout(function () { if (g.classList.contains('tc-cho')) { g.classList.remove('tc-cho'); g.classList.add('tc-mo'); } }, 2600);   // lưới an toàn
@@ -295,9 +294,9 @@
 <div class="thong-bao" id="thongBao"></div>
 
 <script src="js/cau-hinh.js?v=9d39ba0bb5"></script>
-<script src="js/chung.js?v=e2ea08e2ef"></script>
+<script src="js/chung.js?v=dc1a4b8a08"></script>
 <script src="js/khach.js?v=18271233fc"></script>
-<script src="js/trang-chu.js?v=1cd77febaf"></script>
+<script src="js/trang-chu.js?v=573fe106ee"></script>
 <script src="js/tk-3d.js?v=f42438428d"></script>
 <script src="js/lucian-web.js?v=709e62a352"></script>
 <script src="js/bui-vang.js?v=3cfde211e4"></script>

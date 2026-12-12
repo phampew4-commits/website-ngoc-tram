@@ -1635,3 +1635,45 @@ function bayVaoGio(nguon, anh) {
   };
   return tg;
 }
+
+/* ---------- 13/12 · tải sẵn các trang chính (khung trang + JS/CSS/dữ liệu) để bấm sang trang khác mở nhanh hơn ----------
+   Trang chủ: chạy trong lúc màn chờ đếm % (tính vào %). Trang khác: chạy lúc rảnh, mỗi tab một lần.
+   Dùng <link rel=prefetch> (ưu tiên thấp, không tranh băng thông trang đang xem); mạng yếu / tiết kiệm dữ liệu thì chỉ tải 3 trang nhẹ, bỏ file 3D. */
+var taiTruocTrang = (function () {
+  var hua = null;
+  return function (tien) {
+    if (hua) return hua;
+    try { sessionStorage.setItem('tai-truoc', '1'); } catch (er) {}
+    var cn = navigator.connection || {}, cham = !!cn.saveData || /2g|3g/.test(cn.effectiveType || '');
+    var day = location.pathname.split('/').pop() || 'index.html';
+    var trang = ['cua-hang.html', 'san-pham.html', 'tram-dot.html', 'thiet-ke.html', 'qua-tang.html', 'gio-hang.html', 'tram-huong.html', 'tai-khoan.html', 'index.html']
+      .filter(function (t) { return t !== day; });
+    if (cham) trang = trang.slice(0, 3);
+    var co = {}; (performance.getEntriesByType ? performance.getEntriesByType('resource') : []).forEach(function (r) { co[r.name] = 1; });
+    var tong = trang.length, xong = 0;
+    function bao() { if (tien) try { tien(tong ? Math.min(1, xong / tong) : 1); } catch (er) {} }
+    function lay(u) {
+      var a = new URL(u, location.href).href; if (co[a]) return Promise.resolve(); co[a] = 1; tong++;
+      return new Promise(function (ok) {
+        var l = document.createElement('link'), het = function () { if (l._x) return; l._x = 1; xong++; bao(); ok(); };
+        l.rel = 'prefetch'; l.href = a; l.onload = l.onerror = het; document.head.appendChild(l);
+        setTimeout(het, 8000);
+      });
+    }
+    hua = Promise.all(trang.map(function (t) {
+      return fetch(t, {credentials: 'same-origin'}).then(function (r) { return r.ok ? r.text() : ''; }, function () { return ''; }).then(function (h) {
+        var ds = [], m, re = /(?:src|href)="([^"#:]+\.(?:js|css|json)(?:\?[^"]*)?)"/g;
+        while ((m = re.exec(h))) if (!(cham && /3d/.test(m[1]))) ds.push(m[1]);
+        xong++; bao();
+        return Promise.all(ds.map(lay));
+      });
+    })).then(function () { xong = tong; bao(); });
+    return hua;
+  };
+})();
+addEventListener('load', function () {
+  setTimeout(function () {
+    try { if (sessionStorage.getItem('tai-truoc')) return; } catch (er) {}
+    (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(function () { taiTruocTrang(); }, {timeout: 4000});
+  }, 1500);
+});
