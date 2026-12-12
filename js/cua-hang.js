@@ -605,6 +605,7 @@ if (document.body.dataset.trang === 'qua-tang') (function () {
     $('#qtNgan').classList.add('co-vien');
     $('#qtNgan').onclick = function (ev) { var b = ev.target.closest('.qt-the'); if (b) chonNgan(b.dataset.k, true); };
     chonNgan(dang, false);
+    addEventListener('hashchange', function () { var k = (/^#(\S+)$/.exec(location.hash) || [])[1]; if (k && NGAN.some(function (n) { return n.k === k; })) chonNgan(k, true); });   // 12/12: bấm tầm giá trong menu khi đang ở trang này
     addEventListener('resize', function () { truotVien($('#qtVien'), $('#qtNgan .qt-the.on'), true); });
     /* charm vàng làm quà kèm: 8 charm mới nhất dưới 3 triệu */
     var c = conTrenWeb().filter(function (x) { return x.loai === 'charm' && x.gia && x.gia < 3e6; })

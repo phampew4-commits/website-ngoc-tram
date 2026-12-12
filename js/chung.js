@@ -222,7 +222,7 @@ function dungMenu() {
         '<span class="di">Xem tất cả<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>' +
     '</div>' +
     '<div class="mega-chan"><div class="mega-chan-trong">' +
-      '<a href="tram-huong.html">Tất cả trầm đốt</a><a href="tram-huong.html#nu-tram">Nụ trầm</a><a href="tram-huong.html#nhang-vong">Nhang vòng</a><a href="tram-huong.html#ram-tram">Dăm trầm</a>' +
+      '<a href="tram-huong.html">Tất cả trầm đốt</a><a href="tram-huong.html#nu-tram">Nụ trầm</a><a href="tram-huong.html#nhang-vong">Nhang vòng</a><a href="tram-huong.html#ram-tram">Dăm trầm</a><a href="tram-huong.html#lu-xong">Lư xông trầm</a>' +
       '<span class="ghi">Chọn quy cách và số lượng ngay trên trang từng món.</span>' +
     '</div></div></div>';
 
@@ -337,7 +337,7 @@ function dungMenu() {
   }).catch(function () {});
 }
 
-var megaMo = null, megaHen;
+var megaMo = null, megaHen, megaDoi;
 function moMega(li) {
   clearTimeout(megaHen);
   if (megaMo === li) return;
@@ -444,10 +444,14 @@ function dongMenuDt() {   // đóng màn hình menu trên điện thoại
   nav.addEventListener('mouseover', function (ev) {
     if (dienThoai()) return;
     var li = ev.target.closest('.co-mega');
+    clearTimeout(megaDoi);
+    if (li && ev.target.closest('.mega')) return moMega(li);   // chuột đã vào bảng đang mở → giữ
+    /* 12/12: đang mở một bảng mà chuột lướt chéo qua tên mục khác (trên đường xuống bảng) → chờ 170ms, chuột vào bảng thì thôi không đổi */
+    if (li && megaMo && megaMo !== li) { megaDoi = setTimeout(function () { moMega(li); }, 170); return; }
     if (li) moMega(li);
     else if (ev.target.closest('.menu-ds')) dongMega(true);
   });
-  nav.addEventListener('mouseleave', function () { if (!dienThoai()) dongMega(true); });
+  nav.addEventListener('mouseleave', function () { clearTimeout(megaDoi); if (!dienThoai()) dongMega(true); });
   nav.addEventListener('focusin', function (ev) {
     if (dienThoai()) return;
     var li = ev.target.closest('.co-mega');
@@ -529,7 +533,8 @@ function oNut() {
    để khách không bao giờ đặt theo giá cũ hoặc đặt món đã bán. Món độc bản không có số lượng; món có sẵn nhiều chiếc (toiDa) và trầm đốt thì có (12/12). */
 var GIO = {
   ds: function () { try { return (JSON.parse(localStorage.getItem('gio') || '[]') || []).map(String); } catch (er) { return []; } },
-  luu: function (d) { try { localStorage.setItem('gio', JSON.stringify(d.slice(0, 30))); } catch (er) {} veNutGio(); veNutThem(); },
+  luu: function (d) { try { localStorage.setItem('gio', JSON.stringify(d.slice(0, 30))); } catch (er) {} veNutGio(); veNutThem(); GIO.bao(); },
+  bao: function () { try { document.dispatchEvent(new CustomEvent('gio-doi')); } catch (er) {} },   // 12/12: giỏ đổi → trang món tự khớp màu / số lượng
   co: function (k) { return GIO.ds().indexOf(String(k)) >= 0; },
   so: function () { return GIO.ds().length; },
   them: function (k) { var d = GIO.ds(); if (d.indexOf(String(k)) < 0) { d.unshift(String(k)); GIO.luu(d); } },
@@ -542,6 +547,7 @@ var GIO = {
     var m = GIO._sl(); n = Math.max(0, Math.min(99, Math.round(+n || 0)));
     if (n > 0) m[k] = n; else delete m[k];
     try { localStorage.setItem('gio-sl', JSON.stringify(m)); } catch (er) {}
+    GIO.bao();
   },
   /* màu khách chọn cho món nhiều màu (12/12) — localStorage 'gio-mau' {mã: tên màu} */
   _mau: function () { try { return JSON.parse(localStorage.getItem('gio-mau') || '{}') || {}; } catch (er) { return {}; } },
@@ -549,6 +555,7 @@ var GIO = {
   datMau: function (k, v) {
     var m = GIO._mau(); if (v) m[k] = String(v).slice(0, 40); else delete m[k];
     try { localStorage.setItem('gio-mau', JSON.stringify(m)); } catch (er) {}
+    GIO.bao();
   },
   themSl: function (k, n) {   // thêm trầm đốt: đã có trong giỏ thì cộng dồn số lượng
     var co = GIO.co(k); GIO.datSl(k, (co ? GIO.sl(k) : 0) + (n || 1)); if (!co) GIO.them(k); else { veNutGio(); veNutThem(); }
@@ -733,7 +740,7 @@ function dungNgan() {
     var mb = ev.target.closest('[data-mau-k]');
     if (mb) { GIO.datMau(mb.dataset.mauK, mb.dataset.mau); veNgan(); return; }
     var sl = ev.target.closest('[data-sl]');
-    if (sl) { GIO.datSl(sl.dataset.k, Math.min(+sl.dataset.max || 99, Math.max(1, GIO.sl(sl.dataset.k) + +sl.dataset.sl))); veNgan(); return; }
+    if (sl) { var mx = +sl.closest('.sl-chon').querySelector('[data-sl="1"]').dataset.max || 99; GIO.datSl(sl.dataset.k, Math.min(mx, Math.max(1, Math.min(mx, GIO.sl(sl.dataset.k)) + +sl.dataset.sl))); veNgan(); return; }
     var y = ev.target.closest('[data-bo-yt]');
     if (y) { YT.doi(y.dataset.boYt); veNgan(); return; }
     if (ev.target.closest('#ytVaoGio')) {   // thêm hết món để dành vào giỏ
@@ -790,13 +797,13 @@ function veNgan() {
         '<p class="het">Vừa được bán hoặc tạm ẩn.</p></div><button class="bo" data-bo-ngan="' + e(g.k) + '">Bỏ</button></div>';
       return '<div class="ngan-mon' + (g.mua ? '' : ' het') + '"><a class="anh" href="' + linkSp(g.x) + '">' + hinh(g.x.anh[0], g.x.ten, 200) + '</a>' +
         '<div class="tt"><h3><a href="' + linkSp(g.x) + '">' + e(g.x.ten) + '</a></h3>' +
-        (g.x.td ? '<div class="ma">Trầm nhà làm · ' + gia(g.x.don) + ' / món</div>' + dongSl(g.k, g.x.sl)
-          : g.x.nhieu ? '<div class="ma">Mã ' + e(g.x.ma) + ' · ' + gia(g.x.don) + ' / chiếc</div>' + dongMau(g.k, g.x) + dongSl(g.k, g.x.sl, g.x.toiDa)
+        (g.x.td ? '<div class="ma">Trầm nhà làm · <span class="thuong">' + gia(g.x.don) + ' / món</span></div>' + dongSl(g.k, g.x.sl)
+          : g.x.nhieu ? '<div class="ma">Mã ' + e(g.x.ma) + ' · <span class="thuong">' + gia(g.x.don) + ' / chiếc</span></div>' + dongMau(g.k, g.x) + dongSl(g.k, g.x.sl, g.x.toiDa)
           : '<div class="ma">Mã ' + e(g.x.ma) + '</div>' + dongMau(g.k, g.x)) +
         (g.mua ? '<div class="gia">' + gia(g.x.gia) + '</div>' : '<p class="het">' + (g.x.tt === 'Đã bán' ? 'Món này đã có chủ.' : 'Chưa có giá — nhắn Zalo nhé.') + '</p>') +
         '</div><button class="bo" data-bo-ngan="' + e(g.k) + '">Bỏ</button></div>';
-    }).join('') + goiY(ma);
-    chan.innerHTML = thanhShip(tong) + '<div class="dong-tong"><span>Tạm tính · ' + mua.length + ' món</span><b>' + gia(tong) + '</b></div>' +
+    }).join('') + goiY(ma, tong);
+    chan.innerHTML = thanhShip(tong) + '<div class="dong-tong"><span>Tạm tính · ' + mua.reduce(function (s, g) { return s + (g.x.sl || 1); }, 0) + ' món</span><b>' + gia(tong) + '</b></div>' +
       '<p class="nhe">Chưa tính phí gửi. Cửa hàng báo phí khi xác nhận đơn.</p>' +
       '<a class="nut dac" href="gio-hang.html">Đặt mua</a>' +
       '<button class="tiep" data-dong-gio>Tiếp tục xem</button>';
@@ -891,10 +898,10 @@ function dongGoiY(x, nhan) {
     '<button class="tron" data-gio="' + e(khoa(x)) + '" aria-label="Thêm vào giỏ">' + IC_GIO + '</button></div>';
 }
 /* gợi ý trong giỏ: thiếu tiền miễn ship → món vừa đủ bù; có chuỗi → charm hợp chuỗi; còn lại → món ngẫu nhiên */
-function goiY(dangCo) {
+function goiY(dangCo, tongGio) {
   var trong = function (x) { return dangCo.indexOf(String(khoa(x))) >= 0 || dangCo.indexOf(String(x.ma)) >= 0; };
   var gio = ds.filter(trong).filter(function (x) { return x.tt !== 'Đã bán' && x.gia; });
-  var tong = gio.reduce(function (s, x) { return s + x.gia; }, 0), thieu = NGUONG_SHIP - tong;
+  var tong = tongGio != null ? tongGio : gio.reduce(function (s, x) { return s + (monNhieu(String(khoa(x)), x) || x).gia; }, 0), thieu = NGUONG_SHIP - tong;   // 12/12: tính cả số lượng + trầm
   var con = conHang('').filter(function (x) { return !trong(x) && x.gia; });
   if (!con.length) return '';
   var chuoi = gio.filter(function (x) { return x.loai === 'chuoi' || x.loai === 'tron'; })[0];

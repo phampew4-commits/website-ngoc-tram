@@ -3,7 +3,7 @@
 var dsVideo = fetch('video/sp/ds.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
 
 taiDuLieu.then(function () {
-  $('#tongSp').textContent = ds.length;
+  $('#tongSp').textContent = ds.filter(function (x) { return x.tt !== 'Đã bán'; }).length;   // 12/12: chỉ đếm món còn hàng (khớp trang Về Ngọc Trầm)
   dungHero(); dungNoiBat(); dungBst(); dungChay(); dungPhong(); dungTab(); hienLuoi(true); dungLap();
   moTheoHash();
   var h = location.hash.slice(1), lo = /^loai-(\w+)$/.exec(h), dh = /^hd-/.test(h) && document.getElementById(h);
@@ -13,6 +13,7 @@ taiDuLieu.then(function () {
 
 /* ---------- HERO: trình chiếu ---------- */
 var THOI_GIAN = 6000;
+var TIET_KIEM = (function () { var c = navigator.connection; return !!(c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || ''))); })();   // 12/12
 function dungHero() { dsVideo.then(function (vids) { dungHeroVoi(vids || []); }); }
 /* Trình chiếu đầu trang dạng ô — màn ngang (máy tính): 3 ô mỗi slide, màn dọc (điện thoại): 1 ô.
    Ô có video (video/sp/<mã>.mp4) thì chạy video, không có thì hiện ảnh. Tên + giá nằm trong từng ô, bấm là mở món. */
@@ -50,10 +51,10 @@ function dungHeroVoi(vids) {
   hero.classList.add('co-o');
   var tem = $('#temHero'); if (tem) tem.remove();
   $('#chieu').innerHTML = cac.map(function (x, i) {
-    var v = vidCua(x), nen;
+    var v = TIET_KIEM ? '' : vidCua(x), nen;   // 12/12: máy bật Tiết kiệm dữ liệu / mạng chậm → ảnh thay video
     if (v) {
       var bia = 'video/' + v.replace(/\.\w+$/, '') + '.jpg';
-      nen = '<video muted loop playsinline preload="' + (i < 3 ? 'metadata' : 'none') + '" poster="' + bia + '" aria-hidden="true"><source src="video/' + v + '" type="video/mp4"></video>';
+      nen = '<video muted loop playsinline preload="' + (i ? 'none' : 'metadata') + '" poster="' + bia + '" aria-hidden="true"><source src="video/' + v + '" type="video/mp4"></video>';
     } else nen = hinh(x.anh[0], x.ten, 1200, i ? '' : ' fetchpriority="high"');
     return '<div class="o-hero" data-i="' + i + '">' + nen + '</div>';
   }).join('');

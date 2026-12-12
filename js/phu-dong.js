@@ -81,7 +81,7 @@
     function doKich() {
       dung = 0;
       var r = sec.getBoundingClientRect(); if (!r.width || !r.height) return;
-      W = r.width; H = r.height; z = zoom(); dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; z = zoom(); dpr = Math.min(window.devicePixelRatio || 1, CHUOT_ ? 2 : 1.5);   // 12/12: điện thoại vẽ thưa hơn cho nhẹ
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       var b = 22 * z, cot = Math.ceil(W / b) + 1, hang = Math.ceil(H / b) + 1, ox = (W - (cot - 1) * b) / 2, oy = (H - (hang - 1) * b) / 2;
       cham = [];
@@ -140,16 +140,18 @@
       }, {passive: true});
       sec.addEventListener('pointerleave', function () { tro = null; moiX = moiY = -1e4; if (!raf) ve(performance.now()); });
     }
-    sec.addEventListener('pointerdown', function (ev) { var p = viTri(ev); gonSong(p.x, p.y, 1, 42, 320); }, {passive: true});
+    /* 12/12: điện thoại gợn khi CHẠM (click), không gợn lúc đặt ngón để cuộn — trước đây mỗi lần vuốt trang là chạy hoạt ảnh */
+    sec.addEventListener(CHUOT_ ? 'pointerdown' : 'click', function (ev) { var p = viTri(ev); gonSong(p.x, p.y, 1, 42, 320); }, {passive: true});
     /* mở trang: một vòng gợn từ giữa tiêu đề */
     setTimeout(function () {
       var h = sec.querySelector('h1'), r = sec.getBoundingClientRect(), q = h ? h.getBoundingClientRect() : null;
       gonSong(q ? q.left - r.left + q.width / 2 : W / 2, q ? q.top - r.top + q.height / 2 : H / 2, .9, 40, 260);
     }, 650);
-    /* không có chuột: thỉnh thoảng tự gợn nhẹ */
+    /* không có chuột: thỉnh thoảng tự gợn nhẹ — 12/12: chỉ khi khách đang KHÔNG cuộn (cuộn mà vẽ lại cả lưới là giật) */
+    var cuonLuc = 0; if (!CHUOT_) addEventListener('scroll', function () { cuonLuc = Date.now(); }, {passive: true});
     if (!CHUOT_) (function hen() {
       setTimeout(function () {
-        if (thay && !document.hidden && W) gonSong(W * (.15 + Math.random() * .7), H * (.25 + Math.random() * .5), .65, 34, 210);
+        if (thay && !document.hidden && W && Date.now() - cuonLuc > 1500) gonSong(W * (.15 + Math.random() * .7), H * (.25 + Math.random() * .5), .65, 34, 210);
         hen();
       }, 3800 + Math.random() * 3200);
     })();

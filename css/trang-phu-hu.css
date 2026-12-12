@@ -342,14 +342,14 @@ html.dau-an .doc-thanh{transform:none}
   background:var(--the);border:1px solid var(--vien);color:var(--mo);transition:background .5s,border-color .5s,color .5s,scale .55s cubic-bezier(.34,1.6,.64,1),box-shadow .5s}
 .cd-cham svg{width:calc(18px*var(--z));height:calc(18px*var(--z))}
 .cd-o.toi .cd-cham{background:var(--muc);border-color:var(--muc);color:var(--vang2);scale:1.08;box-shadow:0 0 0 calc(5px*var(--z)) rgba(209,173,102,.16)}
-.cd-o.dau .cd-cham,.cd-o.cuoi .cd-cham{width:calc(46px*var(--z));height:calc(46px*var(--z));left:calc(-96px*var(--z) + calc(15px*var(--z)));top:calc(-3px*var(--z))}
-.cd-o.cuoi.toi .cd-cham{background:var(--vang);border-color:var(--vang);color:#fff}
+.cd-o.cd-dau .cd-cham,.cd-o.cd-cuoi .cd-cham{width:calc(46px*var(--z));height:calc(46px*var(--z));left:calc(-96px*var(--z) + calc(15px*var(--z)));top:calc(-3px*var(--z))}
+.cd-o.cd-cuoi.toi .cd-cham{background:var(--vang);border-color:var(--vang);color:#fff}
 .cd-the{padding-top:calc(2px*var(--z));opacity:.38;translate:calc(-10px*var(--z)) 0;transition:opacity .55s var(--muot),translate .6s var(--muot)}
 .cd-o.toi .cd-the{opacity:1;translate:0 0}
 .cd-the b{display:block;font:400 clamp(calc(17px*var(--z)),calc(16.333px*var(--z)) + 0.185vw,calc(19px*var(--z)))/1.3 var(--serif);color:var(--muc);margin-bottom:calc(4px*var(--z))}
 .cd-the span{display:block;color:var(--mo);font-size:clamp(calc(13.625px*var(--z)),calc(13.333px*var(--z)) + 0.081vw,calc(14.5px*var(--z)));line-height:1.55}
 @media (max-width:640px){.cs-duong{padding:calc(22px*var(--z)) calc(16px*var(--z)) calc(26px*var(--z))}.cd-moc{padding-left:calc(80px*var(--z))}
-  .cd-cham{left:calc(-80px*var(--z) + calc(12px*var(--z)))}.cd-o.dau .cd-cham,.cd-o.cuoi .cd-cham{left:calc(-80px*var(--z) + calc(9px*var(--z)))}}
+  .cd-cham{left:calc(-80px*var(--z) + calc(12px*var(--z)))}.cd-o.cd-dau .cd-cham,.cd-o.cd-cuoi .cd-cham{left:calc(-80px*var(--z) + calc(9px*var(--z)))}}
 
 /* ---------- #313 vòng tay hạt ngọc co giãn theo cỡ tay (chọn size) ---------- */
 .sz-vong-tay{display:flex;justify-content:center;margin:calc(8px*var(--z)) 0 calc(2px*var(--z))}

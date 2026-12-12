@@ -585,7 +585,8 @@
       }
       ray.addEventListener('pointerup', tha); ray.addEventListener('pointercancel', tha);
       ray.addEventListener('click', function (ev) { if (keo) { ev.preventDefault(); ev.stopPropagation(); } }, true);
-      addEventListener('resize', function () { clearTimeout(ray._h); ray._h = setTimeout(function () { loop = doKich(); }, 150); });
+      var ngang = innerWidth;   // 12/12: bỏ qua đổi cao (thanh địa chỉ iPhone khi cuộn), chỉ tính lại khi đổi ngang
+      addEventListener('resize', function () { if (innerWidth === ngang) return; ngang = innerWidth; clearTimeout(ray._h); ray._h = setTimeout(function () { loop = doKich(); }, 150); });
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { thay = es[0].isIntersecting; }, {threshold: .35}).observe(ray);
       if (!GIAM) setInterval(function () { if (thay && loop && !document.hidden && Date.now() > dung && x0 === null) toi(); }, 4500);
     });

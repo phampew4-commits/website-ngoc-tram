@@ -58,7 +58,7 @@ function thongSo(x) {
 
 function dungTrang(x) {
   var tt = x.tt || 'Còn hàng', loai = LOAI[x.loai];
-  document.title = x.ten + ' · Ngọc Trầm Store';
+  document.title = x.ten + ' · Mã ' + x.ma + ' · Ngọc Trầm Store';   // 12/12: tiêu đề khác nhau giữa các món cùng tên
   if (!document.querySelector('link[rel=canonical]') && /^sp\//.test(linkSp(x))) {   // link cũ ?ma= → báo Google trang chính là sp/<mã>.html
     var cn = document.createElement('link'); cn.rel = 'canonical'; cn.href = new URL(linkSp(x), document.baseURI).href; document.head.appendChild(cn);
   }
@@ -68,7 +68,7 @@ function dungTrang(x) {
     document.title = x.ten + ' · Giá sỉ · Ngọc Trầm Store';
     $('#duong').innerHTML = '<a href="index.html">Trang chủ</a><span>/</span><a href="si.html">Khách sỉ</a><span>/</span><a href="si.html#loai=' + x.loai + '">' + loai.ten + '</a><span>/</span><b>' + e(x.ma) + '</b>';
   } else
-  $('#duong').insertAdjacentHTML('beforeend', '<span>/</span><a href="index.html#san-pham" data-loai="' + x.loai + '">' + loai.ten + '</a><span>/</span><b>' + e(x.ma) + '</b>');
+  if (!$('#duong b')) $('#duong').insertAdjacentHTML('beforeend', '<span>/</span><a href="index.html#san-pham" data-loai="' + x.loai + '">' + loai.ten + '</a><span>/</span><b>' + e(x.ma) + '</b>');
 
   var tp = x.tp && x.tp.length ? '<ul class="ds-tp">' + x.tp.map(function (c) { return '<li>' + e(c) + '</li>'; }).join('') + '</ul>' : '';
   $('#spChinh').innerHTML =
@@ -200,6 +200,25 @@ function noiChon(x) {
       ct.querySelector('[data-ct-sl="-1"]').disabled = n <= 1; ct.querySelector('[data-ct-sl="1"]').disabled = n >= x.toiDa;
       if (GIO.co(k) && n !== cu) GIO.datSl(k, n);
     } else return;
+    ganNut();
+  });
+  document.addEventListener('gio-doi', function () {   // 12/12: đổi trong ngăn giỏ → trang món hiện đúng như giỏ
+    if (!GIO.co(k)) return;
+    if (coMau) {
+      var m2 = mauDau(x, k);
+      if (m2 !== mc) {
+        mc = m2;
+        ct.querySelectorAll('[data-ct-mau]').forEach(function (b) { var on = b.dataset.ctMau === mc; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        ct.querySelector('[data-ct-ten]').textContent = mc;
+      }
+    }
+    if (x.toiDa > 1) {
+      var n2 = Math.min(GIO.sl(k), x.toiDa);
+      if (n2 !== n) {
+        n = n2; ct.querySelector('[data-ct-so]').textContent = n;
+        ct.querySelector('[data-ct-sl="-1"]').disabled = n <= 1; ct.querySelector('[data-ct-sl="1"]').disabled = n >= x.toiDa;
+      }
+    }
     ganNut();
   });
   ganNut();

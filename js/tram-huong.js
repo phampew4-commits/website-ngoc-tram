@@ -155,7 +155,7 @@
     var cuoi = {x: bien[ben], y: Math.min(H - 10, cur.y + 90)}; d += khuyu(cur, cuoi);
     net.setAttribute('d', d);
     L = net.getTotalLength(); net.style.strokeDasharray = L + ' ' + L;
-    var N = Math.min(2400, Math.ceil(L / 6)); ys = []; pts = [];
+    var N = Math.min(1200, Math.ceil(L / 10));   // 12/12: lấy mẫu thưa hơn (trước 2400 điểm → máy yếu đứng hình) ys = []; pts = [];
     for (var i = 0, m = -1e9; i <= N; i++) { var p = net.getPointAtLength(L * i / N); m = Math.max(m, p.y); ys.push(m); pts.push(p); }
     ves = trong(document, '[data-ve]').map(function (el) { var r = el.getBoundingClientRect(); return {el: el, top: r.top + scrollY, h: r.height, p: -1}; });
     dong = trong(document, '.th-dong[data-loai]').map(function (s) { var r = s.getBoundingClientRect(); return {top: r.top + scrollY, bot: r.bottom + scrollY}; });
@@ -186,13 +186,18 @@
       if (on >= 0 && navK.scrollWidth > navK.clientWidth) { var a = navA[on]; navK.scrollTo({left: a.offsetLeft - (navK.clientWidth - a.offsetWidth) / 2, behavior: GIAM ? 'auto' : 'smooth'}); }
     }
   }
-  function dungLai() { clearTimeout(hen2); hen2 = setTimeout(dung, 120); }
+  /* 12/12: chỉ tính lại khi khung thật sự đổi cỡ — trước đây mở trang tính 4 lần, và trên iPhone thanh địa chỉ co giãn khi cuộn cũng bắt tính lại */
+  var coCu = '', ngangCu = innerWidth;
+  function dungLai(ep) {
+    clearTimeout(hen2);
+    hen2 = setTimeout(function () { var co = wrap.clientWidth + 'x' + wrap.offsetHeight; if (ep !== true && co === coCu) return; coCu = co; dung(); }, 160);
+  }
   addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(ve); }, {passive: true});
-  addEventListener('resize', dungLai);
-  if ('ResizeObserver' in window) new ResizeObserver(dungLai).observe(wrap);
-  if (document.fonts) document.fonts.ready.then(dungLai);
-  addEventListener('load', dungLai);
-  dung();
+  addEventListener('resize', function () { if (innerWidth !== ngangCu) { ngangCu = innerWidth; dungLai(); } });
+  if ('ResizeObserver' in window) new ResizeObserver(function () { dungLai(); }).observe(wrap);
+  if (document.fonts) document.fonts.ready.then(function () { dungLai(true); });
+  addEventListener('load', function () { dungLai(); });
+  coCu = wrap.clientWidth + 'x' + wrap.offsetHeight; dung();
 
   /* ================= CHUYỂN ĐỘNG THÊM ================= */
   function bayTram(nut) {   // dùng hàm bay vào giỏ chung của chung.js (ảnh thật nếu có, không thì chấm vàng)

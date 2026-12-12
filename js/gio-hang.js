@@ -133,7 +133,7 @@ function veGio() {
       '<h1 class="tieu-de"><span class="dong-chu"><span>Món bạn <em>đã chọn</em></span></span></h1>' +
       '<p data-hien>' + (MON.some(function (g) { return g.x && (g.x.td || g.x.nhieu); }) ? 'Món độc bản chỉ có một; món có sẵn nhiều chiếc và trầm hương bạn chọn được số lượng. Đặt xong,' : 'Mỗi món chỉ có một, nên giỏ không có số lượng. Đặt xong,') + ' cửa hàng nhắn lại ngay để xác nhận và gửi video món thật trước khi giao.</p></div>' +
     '<div class="gio-luoi">' +
-      '<div class="gio-ds">' + MON.map(dongMon).join('') + goiY(GIO.ds()) + '</div>' +
+      '<div class="gio-ds">' + MON.map(dongMon).join('') + goiY(GIO.ds(), tong) + '</div>' +
       '<aside class="gio-ben"><div class="gio-tom">' +
         tomHtml(muaDuoc, tong) + thanhShip(tong) +
         (MON.length > muaDuoc.length ? '<p class="gio-luuy">' + (MON.length - muaDuoc.length) + ' món không đặt được, bạn bỏ khỏi giỏ giúp cửa hàng nhé.</p>' : '') +
@@ -156,7 +156,7 @@ function dongMon(g) {
     '<a class="gio-anh" href="' + linkSp(x) + '">' + hinh(x.anh[0], x.ten, 220) + '</a>' +
     '<div class="gio-tt"><h3><a href="' + linkSp(x) + '">' + e(x.ten) + '</a></h3>' +
       (x.td ? '<div class="gio-ma">Trầm nhà làm · ' + gia(x.don) + ' / món</div>' + dongSl(g.k, x.sl)
-            : x.nhieu ? '<div class="gio-ma">Mã ' + e(x.ma) + ' · ' + gia(x.don) + ' / chiếc</div>' + dongMau(g.k, x) + dongSl(g.k, x.sl, x.toiDa)
+            : x.nhieu ? '<div class="gio-ma">Mã ' + e(x.ma) + ' · <span class="thuong">' + gia(x.don) + ' / chiếc</span></div>' + dongMau(g.k, x) + dongSl(g.k, x.sl, x.toiDa)
             : '<div class="gio-ma">Mã ' + e(x.ma) + ' · ' + LOAI[x.loai].ngan + '</div>' + dongMau(g.k, x)) +
       (g.mua ? '<div class="gio-gia">' + gia(x.gia) + '</div>'
              : '<p class="gio-het">' + (x.tt === 'Đã bán' ? 'Món này đã có chủ mất rồi.' : 'Món này chưa có giá, bạn nhắn Zalo để cửa hàng báo giá.') + '</p>') +
@@ -169,7 +169,7 @@ function veDat(muaDuoc, tong) {
   if (!muaDuoc.length) { o.innerHTML = ''; datBuoc(0, 0); return; }
   if (!KHACH.bat) {
     o.innerHTML = '<p class="gio-luuy">Bạn nhắn Zalo kèm mã món, cửa hàng chốt đơn giúp bạn.</p>' +
-      '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(muaDuoc.map(function (g) { return g.x.ma; }).join(', ')) + '">Nhắn Zalo đặt mua</a>';
+      '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(muaDuoc.map(function (g) { return (g.x.td ? g.x.ten : g.x.ma) + (g.x.mauChon ? ' màu ' + g.x.mauChon : '') + (g.x.sl > 1 ? ' × ' + g.x.sl : ''); }).join(', ')) + '">Nhắn Zalo đặt mua</a>';
     return;
   }
   if (!KHACH.user) {
@@ -328,7 +328,7 @@ noiGio.addEventListener('click', function (ev) {
   if (mb) { GIO.datMau(mb.dataset.mauK, mb.dataset.mau); veGio(); return; }
   var sl = ev.target.closest('[data-sl]');
   if (sl) {
-    var cu = GIO.sl(sl.dataset.k), moi = Math.min(+sl.dataset.max || 99, Math.max(1, cu + +sl.dataset.sl));
+    var mx = +sl.closest('.sl-chon').querySelector('[data-sl="1"]').dataset.max || 99, cu = Math.min(mx, GIO.sl(sl.dataset.k)), moi = Math.min(mx, Math.max(1, cu + +sl.dataset.sl));
     tongCu = MON.filter(function (g) { return g.mua; }).reduce(function (s, g) { return s + g.x.gia; }, 0);
     lanSl = {k: sl.dataset.k, cu: cu, moi: moi};
     GIO.datSl(sl.dataset.k, moi); veGio(); return;

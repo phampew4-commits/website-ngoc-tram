@@ -1,5 +1,6 @@
 /* Trang Tài khoản: đăng nhập / đăng ký / quên mật khẩu, hồ sơ, thiết kế đã lưu, món yêu thích */
 var sau = new URLSearchParams(location.search).get('sau') || '';
+if (!/^[a-z0-9-]+\.html(?:[?#][^\s]*)?$/i.test(sau) || /\/\/|\\/.test(sau)) sau = '';   // 12/12: chỉ quay về trang của chính web (chặn chuyển hướng sang web lạ)
 var o = $('#tkNoi');
 function loiVn(err) {
   var m = {

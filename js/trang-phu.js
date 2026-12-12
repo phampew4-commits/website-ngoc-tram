@@ -898,7 +898,7 @@ if (TRANG === 'chinh-sach') (function () {
     '<span class="cd-kien" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 8.5h17v4h-17z" fill="#d1ad66"/><path d="M5 12.5h14v8H5z" fill="#fbf8f2"/><path d="M12 8.5v12" stroke="#a8823a" stroke-width="1.6"/>' +
     '<path d="M12 8.5S10.5 4 8 4.5 7 8.5 12 8.5zm0 0s1.5-4.5 4-4 1 4-4 4z" fill="none" stroke="#a8823a" stroke-width="1.4" stroke-linejoin="round"/><path d="M3.5 8.5h17v4h-17zM5 12.5v8h14v-8" fill="none" stroke="#a8823a" stroke-width="1.3" stroke-linejoin="round"/></svg></span>' +
     '<ol class="cd-moc">' + MOC.map(function (m, i) {
-      return '<li class="cd-o' + (i === 0 ? ' dau' : i === MOC.length - 1 ? ' cuoi' : '') + '"><i class="cd-cham" aria-hidden="true">' + _sv(IC[m.ic]) + '</i>' +
+      return '<li class="cd-o' + (i === 0 ? ' cd-dau' : i === MOC.length - 1 ? ' cd-cuoi' : '') + '"><i class="cd-cham" aria-hidden="true">' + _sv(IC[m.ic]) + '</i>' +
         '<div class="cd-the"><b>' + e(m.tieu) + '</b><span>' + e(m.noi) + '</span></div></li>';
     }).join('') + '</ol></div>';
   sec.querySelector('.ds-tp').insertAdjacentElement('afterend', dv);
