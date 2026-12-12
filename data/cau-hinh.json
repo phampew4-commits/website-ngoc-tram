@@ -115,7 +115,7 @@
     "qr": true
   },
   "seo": {
-    "choGoogle": false
+    "choGoogle": true
   },
   "firebase": {
     "apiKey": "AIzaSyDegVKB3o5BHFwmoOneuM0OmFKds7QH2qI",
