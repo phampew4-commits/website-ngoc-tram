@@ -143,7 +143,7 @@ function dungChanTrang() {
         (LIEN_HE.nhomZalo ? '<a class="nut sang nho-tin" href="' + e(LIEN_HE.nhomZalo) + '" target="_blank" rel="noopener">Nhận tin món mới qua Zalo</a>' : '') +
       '</div>' +
       cot('Mua sắm', [['Tất cả sản phẩm', 'cua-hang.html']].concat(THU_TU.map(function (l) { return [LOAI[l].ten, 'cua-hang.html?loai=' + l]; }))
-        .concat([['Trầm đốt nhà làm', 'tram-huong.html'], ['Quà tặng', 'qua-tang.html'], ['Tự thiết kế chuỗi', 'thiet-ke.html'], ['Khách sỉ', 'si.html'], ['Chính sách sỉ & CTV', 'chinh-sach-si.html']])) +
+        .concat([['Trầm đốt nhà làm', 'tram-dot.html'], ['Quà tặng', 'qua-tang.html'], ['Tự thiết kế chuỗi', 'thiet-ke.html'], ['Khách sỉ', 'si.html'], ['Chính sách sỉ & CTV', 'chinh-sach-si.html']])) +
       cot('Hỗ trợ', [['Chính sách giao hàng', 'chinh-sach.html#giao-hang'], ['Thanh toán', 'chinh-sach.html#thanh-toan'], ['Đổi trả', 'chinh-sach.html#doi-tra'], ['Bảo hành', 'chinh-sach.html#bao-hanh'],
         ['Chọn size', 'chon-size.html'], ['Cẩm nang ngọc', 'cam-nang.html'], ['Hỏi đáp', veTrang + '#hoi-dap']]) +
       cot('Ngọc Trầm', [['Về Ngọc Trầm', 've-ngoc-tram.html'], ['Liên hệ & cửa hàng', 'lien-he.html'], ['Chính sách bảo mật', 'bao-mat.html'], ['Điều khoản sử dụng', 'dieu-khoan.html'], ['Cookie', 'bao-mat.html#cookie']].concat(LIEN_HE.fanpage.map(function (f) { return [String(f.ten).replace(/\s+Thiên nhiên$/i, ''), f.link, 1]; }))) +
@@ -176,6 +176,7 @@ function dungChanTrang() {
    Điện thoại: mỗi mục là một khay gập trong màn hình menu.
    ========================================================= */
 var NGOC_TIM = ['Phỉ thuý', 'Lam băng', 'Lục đế', 'Hoà điền', 'Ngọc bích', 'Trầm hương', 'Hoàng long'];
+var MAU_NGOC = {'Phỉ thuý': '#3f9a5a', 'Lam băng': '#86b8c4', 'Lục đế': '#178a3e', 'Hoà điền': '#ece6d8', 'Ngọc bích': '#2f6a4c', 'Trầm hương': '#6e4b2e', 'Hoàng long': '#c9a446'};   // 12/12: viên ngọc màu ở menu Sản phẩm
 function slug(s) { return boDau(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 function ngocCua(x) {   // dòng ngọc của món — chỉ xét TÊN món (mô tả có tên charm đi kèm, dễ nhận nhầm)
   var t = boDau(x.ten), r = NGOC_TIM.filter(function (n) { return t.indexOf(boDau(n)) >= 0; });
@@ -188,12 +189,13 @@ function dungMenu() {
   var tt = trangThaiMo();
   var mui = '<svg class="mui-mega" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 9.5l6 6 6-6"/></svg>';
   var ten = function (x) { return '<span>' + x + '</span>'; };
-  var lk = function (ds) { return ds.map(function (x) { return '<li><a href="' + x[1] + '"' + (x[2] ? ' target="_blank" rel="noopener"' : '') + '>' + e(x[0]) + '</a></li>'; }).join(''); };
+  var lk = function (ds) { return ds.map(function (x) { return '<li><a href="' + x[1] + '"' + (x[2] ? ' target="_blank" rel="noopener"' : '') + '>' +
+    (x[3] ? '<span class="dh"><img src="img/' + x[3] + '.svg" alt="" loading="lazy"></span>' : '') + e(x[0]) + '</a></li>'; }).join(''); };   // x[3]: biểu tượng (12/12)
 
   var megaSp = '<div class="mega" id="megaSp">' +
     '<div class="mega-trong">' +
-      '<div class="mega-cot"><h3>Theo loại</h3><ul class="mega-ds" id="megaLoai"><li class="mega-cho">Đang tải…</li></ul></div>' +
-      '<div class="mega-cot"><h3>Theo dòng ngọc</h3><ul class="mega-ds" id="megaNgoc"></ul></div>' +
+      '<div class="mega-cot"><h3>Theo loại</h3><ul class="mega-ds mega-dong" id="megaLoai"><li class="mega-cho">Đang tải…</li></ul></div>' +
+      '<div class="mega-cot"><h3>Theo dòng ngọc</h3><ul class="mega-ds mega-dong" id="megaNgoc"></ul></div>' +
       '<div class="mega-cot"><h3>Theo ngân sách</h3><ul class="mega-ds" id="megaGia">' +
         lk([['Dưới 3 triệu', 'qua-tang.html#duoi-3'], ['3 – 7 triệu', 'qua-tang.html#3-7'], ['7 – 12 triệu', 'qua-tang.html#7-12'], ['Trên 12 triệu', 'qua-tang.html#tren-12']]) +
         '<li><a class="mega-qua" href="qua-tang.html">Gợi ý quà tặng →</a></li></ul></div>' +
@@ -212,18 +214,18 @@ function dungMenu() {
   var megaTd = '<div class="mega" id="megaTd">' +
     '<div class="mega-trong td">' +
       '<div class="mega-cot"><h3>Các dòng trầm</h3><ul class="mega-ds mega-dong" id="megaTdDong"><li class="mega-cho">Đang tải…</li></ul></div>' +
-      '<div class="mega-cot"><h3>Tìm hiểu</h3><ul class="mega-ds">' +
-        lk([['Trầm nhà làm', 'tram-huong.html#nha-lam'], ['Xem quy trình làm trầm', 'tram-huong.html#xem-may'], ['Dùng an toàn & bảo quản', 'tram-huong.html#can-biet'],
-            ['Giữ ngọc & trầm luôn đẹp', 'cam-nang.html#giu-ngoc']]) +
+      '<div class="mega-cot"><h3>Tìm hiểu</h3><ul class="mega-ds mega-dong">' +
+        lk([['Giới thiệu trầm nhà làm', 'tram-huong.html', 0, 'ic/cau-chuyen'], ['Trầm nhà làm', 'tram-huong.html#nha-lam', 0, 'ic/nha-lam'], ['Xem quy trình làm trầm', 'tram-huong.html#xem-may', 0, 'ic/video'],
+            ['Dùng an toàn & bảo quản', 'tram-huong.html#can-biet', 0, 'ic/an-toan'], ['Giữ ngọc & trầm luôn đẹp', 'cam-nang.html#giu-ngoc', 0, 'ic/giu-ngoc']]) +
         '<li><a class="mega-qua" href="' + linkZalo() + '" target="_blank" rel="noopener">Hỏi về trầm qua Zalo →</a></li></ul></div>' +
       '<div class="mega-cot"><h3>Gợi ý mỗi dòng</h3><div class="mega-mon" id="megaTdMon"></div></div>' +
       '<a class="mega-the" id="megaTheTd" href="tram-huong.html"><span class="h"></span>' +
-        '<span class="nho">Nhà làm</span><b>Trầm do chính tay Ngọc Trầm làm ra</b>' +
-        '<span class="di">Xem tất cả<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>' +
+        '<span class="nho">Giới thiệu</span><b>Trầm do chính tay Ngọc Trầm làm ra</b>' +
+        '<span class="di">Đọc giới thiệu<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>' +
     '</div>' +
     '<div class="mega-chan"><div class="mega-chan-trong">' +
-      '<a href="tram-huong.html">Tất cả trầm đốt</a><a href="tram-huong.html#nu-tram">Nụ trầm</a><a href="tram-huong.html#nhang-vong">Nhang vòng</a><a href="tram-huong.html#ram-tram">Dăm trầm</a><a href="tram-huong.html#lu-xong">Lư xông trầm</a>' +
-      '<span class="ghi">Chọn quy cách và số lượng ngay trên trang từng món.</span>' +
+      '<a href="tram-dot.html"><b>Xem tất cả trầm đốt →</b></a><a href="tram-dot.html?dong=nu-tram">Nụ trầm</a><a href="tram-dot.html?dong=nhang-vong">Nhang vòng</a><a href="tram-dot.html?dong=lu-xong">Lư xông trầm</a>' +
+      '<a class="ghi" href="tram-huong.html">Đọc giới thiệu trầm nhà làm →</a>' +
     '</div></div></div>';
 
   var megaTk = '<div class="mega" id="megaTk">' +
@@ -231,26 +233,33 @@ function dungMenu() {
       '<div class="mega-cot gioi">' +
         '<h3>Xưởng phối chuỗi</h3>' +
         '<p>Chọn dây ngọc, lấy cỡ tay rồi gắn charm vàng — vòng xoay 3D ngay trên màn hình. Ưng mắt thì gửi cho cửa hàng làm thật.</p>' +
+        '<div class="mega-tk-mau"><small>Dây ngọc đang có</small><div class="mega-hat" id="megaTkHat"></div></div>' +
+        '<div class="mega-tk-mau"><small>Charm vàng mới về</small><div class="mega-charm" id="megaTkCharm"></div></div>' +
         '<a class="nut dac" href="thiet-ke.html">Mở xưởng phối chuỗi</a>' +
       '</div>' +
-      '<ol class="mega-buoc">' +
-        '<li><b>01</b><span>Chọn dây ngọc<small>Phỉ thuý, hoà điền, ngọc bích…</small></span></li>' +
-        '<li><b>02</b><span>Cỡ tay &amp; số vòng<small>Đo một lần, nhớ cho lần sau</small></span></li>' +
-        '<li><b>03</b><span>Gắn charm vàng<small id="megaSoCharm">Charm vàng 14K – 18K</small></span></li>' +
+      '<ol class="mega-buoc co-ic">' +   /* 12/12: mỗi bước có hình nét như menu Trầm, cả ô bấm được */
+        '<li><a href="thiet-ke.html"><span class="dh"><img src="img/loai/tron.svg" alt="" loading="lazy"></span><b>01</b><span>Chọn dây ngọc<small>Phỉ thuý, hoà điền, ngọc bích…</small></span></a></li>' +
+        '<li><a href="chon-size.html"><span class="dh"><img src="img/loai/co-tay.svg" alt="" loading="lazy"></span><b>02</b><span>Cỡ tay &amp; số vòng<small>Đo một lần, nhớ cho lần sau</small></span></a></li>' +
+        '<li><a href="cua-hang.html?loai=charm"><span class="dh"><img src="img/loai/charm.svg" alt="" loading="lazy"></span><b>03</b><span>Gắn charm vàng<small id="megaSoCharm">Charm vàng 14K – 18K</small></span></a></li>' +
       '</ol>' +
       '<a class="mega-the" id="megaTheTk" href="thiet-ke.html"><span class="h"></span>' +
         '<span class="nho">Gợi ý</span><b>Xem vòng mẫu xoay 360°</b>' +
         '<span class="di">Thử ngay<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>' +
-    '</div></div>';
+    '</div>' +
+    '<div class="mega-chan"><div class="mega-chan-trong">' +
+      '<a href="thiet-ke.html"><b>Mở xưởng phối chuỗi →</b></a><a href="chon-size.html">Hướng dẫn đo cỡ tay</a><a href="cua-hang.html?loai=charm">Tất cả charm vàng</a><a href="cua-hang.html?loai=chuoi">Chuỗi mix charm có sẵn</a>' +
+      '<span class="ghi">Gửi thiết kế, cửa hàng báo giá rồi làm thật.</span>' +
+    '</div></div></div>';
 
   var megaHt = '<div class="mega" id="megaHt">' +
     '<div class="mega-trong ht">' +
-      '<div class="mega-cot"><h3>Chính sách</h3><ul class="mega-ds">' +
-        lk([['Giao hàng', 'chinh-sach.html#giao-hang'], ['Thanh toán', 'chinh-sach.html#thanh-toan'], ['Đổi trả', 'chinh-sach.html#doi-tra'],
-            ['Bảo hành', 'chinh-sach.html#bao-hanh'], ['Chính sách sỉ & CTV', 'chinh-sach-si.html'], ['Chính sách bảo mật', 'bao-mat.html'], ['Điều khoản sử dụng', 'dieu-khoan.html'], ['Cookie', 'bao-mat.html#cookie']]) + '</ul></div>' +
-      '<div class="mega-cot"><h3>Hướng dẫn</h3><ul class="mega-ds">' +
-        lk([['Chọn size vòng & nhẫn', 'chon-size.html'], ['Cẩm nang ngọc', 'cam-nang.html'], ['Giữ ngọc & trầm luôn đẹp', 'cam-nang.html#giu-ngoc'],
-            ['Hỏi & đáp', v + '#hoi-dap'], ['Đơn đã đặt', 'tai-khoan.html']]) + '</ul></div>' +
+      '<div class="mega-cot"><h3>Chính sách</h3><ul class="mega-ds mega-dong">' +
+        lk([['Giao hàng', 'chinh-sach.html#giao-hang', 0, 'ic/giao-hang'], ['Thanh toán', 'chinh-sach.html#thanh-toan', 0, 'ic/thanh-toan'], ['Đổi trả', 'chinh-sach.html#doi-tra', 0, 'ic/doi-tra'],
+            ['Bảo hành', 'chinh-sach.html#bao-hanh', 0, 'ic/bao-hanh'], ['Chính sách sỉ & CTV', 'chinh-sach-si.html', 0, 'ic/si'], ['Chính sách bảo mật', 'bao-mat.html', 0, 'ic/bao-mat'],
+            ['Điều khoản sử dụng', 'dieu-khoan.html', 0, 'ic/dieu-khoan'], ['Cookie', 'bao-mat.html#cookie', 0, 'ic/cookie']]) + '</ul></div>' +
+      '<div class="mega-cot"><h3>Hướng dẫn</h3><ul class="mega-ds mega-dong">' +
+        lk([['Chọn size vòng & nhẫn', 'chon-size.html', 0, 'loai/co-tay'], ['Cẩm nang ngọc', 'cam-nang.html', 0, 'ic/cam-nang'], ['Giữ ngọc & trầm luôn đẹp', 'cam-nang.html#giu-ngoc', 0, 'ic/giu-ngoc'],
+            ['Hỏi & đáp', v + '#hoi-dap', 0, 'ic/hoi-dap'], ['Đơn đã đặt', 'tai-khoan.html', 0, 'ic/don']]) + '</ul></div>' +
       '<div class="mega-cot nhan">' +
         '<h3>Nhắn cho cửa hàng</h3>' +
         '<div class="mo-cua' + (tt.mo ? ' mo' : '') + '"><i></i>' + tt.chu + '</div>' +
@@ -263,10 +272,10 @@ function dungMenu() {
 
   var megaVe = '<div class="mega" id="megaVe">' +
     '<div class="mega-trong ve">' +
-      '<div class="mega-cot"><h3>Về chúng tôi</h3><ul class="mega-ds">' +
-        lk([['Câu chuyện Ngọc Trầm', 've-ngoc-tram.html'], ['Cách chọn từng món', 've-ngoc-tram.html'], ['Cảm nhận khách hàng', v + '#cam-nhan'], ['Liên hệ & cửa hàng', 'lien-he.html']]) + '</ul></div>' +
-      '<div class="mega-cot"><h3>Theo dõi</h3><ul class="mega-ds">' +
-        lk([['Facebook', (LIEN_HE.fanpage[0] || {}).link, 1], ['Instagram', LIEN_HE.instagram, 1], ['TikTok', LIEN_HE.tiktok, 1]].filter(function (x) { return x[1]; })) + '</ul></div>' +
+      '<div class="mega-cot"><h3>Về chúng tôi</h3><ul class="mega-ds mega-dong">' +
+        lk([['Câu chuyện Ngọc Trầm', 've-ngoc-tram.html', 0, 'ic/cau-chuyen'], ['Cách chọn từng món', 've-ngoc-tram.html', 0, 'ic/chon-mon'], ['Cảm nhận khách hàng', v + '#cam-nhan', 0, 'ic/cam-nhan'], ['Liên hệ & cửa hàng', 'lien-he.html', 0, 'ic/lien-he']]) + '</ul></div>' +
+      '<div class="mega-cot"><h3>Theo dõi</h3><ul class="mega-ds mega-dong">' +
+        lk([['Facebook', (LIEN_HE.fanpage[0] || {}).link, 1, 'ic/facebook'], ['Instagram', LIEN_HE.instagram, 1, 'ic/instagram'], ['TikTok', LIEN_HE.tiktok, 1, 'ic/tiktok']].filter(function (x) { return x[1]; })) + '</ul></div>' +
       '<a class="mega-the" id="megaTheVe" href="ve-ngoc-tram.html"><span class="h"></span>' +
         '<span class="nho">Từ năm 2013</span><b>Ngọc bất trác, bất thành khí</b>' +
         '<span class="di">Đọc câu chuyện<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>' +
@@ -299,11 +308,11 @@ function dungMenu() {
     var dem = {};
     ds.forEach(function (x) { dem[x.loai] = (dem[x.loai] || 0) + 1; });
     $('#megaLoai').innerHTML = THU_TU.filter(function (l) { return dem[l]; }).map(function (l) {
-      return '<li><a href="cua-hang.html?loai=' + l + '">' + LOAI[l].ten + '<i>' + dem[l] + '</i></a></li>';
+      return '<li><a href="cua-hang.html?loai=' + l + '"><span class="dh"><img src="img/loai/' + l + '.svg" alt="" loading="lazy"></span>' + LOAI[l].ten + '<i>' + dem[l] + '</i></a></li>';   // 12/12: biểu tượng nét như menu Trầm
     }).join('');
     $('#megaNgoc').innerHTML = NGOC_TIM.map(function (t) {
       var n = ds.filter(function (x) { return x.tt !== 'Đã bán' && ngocCua(x).indexOf(t) >= 0; }).length;
-      return n ? '<li><a href="cua-hang.html?ngoc=' + slug(t) + '">' + e(t) + '<i>' + n + '</i></a></li>' : '';
+      return n ? '<li><a href="cua-hang.html?ngoc=' + slug(t) + '"><span class="dh bi" style="--m:' + (MAU_NGOC[t] || '#9aa') + '"></span>' + e(t) + '<i>' + n + '</i></a></li>' : '';
     }).join('');
     var moi = ds.slice().sort(function (a, b) { return (a.loai === 'charm') - (b.loai === 'charm') || ngaySo(b.ngay) - ngaySo(a.ngay); }).slice(0, 3);
     $('#megaMoi').innerHTML = moi.map(function (x) {
@@ -322,10 +331,10 @@ function dungMenu() {
   }).catch(function () {});
   Promise.resolve().then(function () { return taiTramDot; }).then(function () {   // taiTramDot khai báo phía dưới file → đợi hết lượt chạy đầu
     var dong = (TD.loai || []).filter(function (l) { return l.sp && l.sp.length; });
-    if (!dong.length) { $('#megaTdDong').innerHTML = '<li><a href="tram-huong.html">Xem trầm đốt</a></li>'; return; }
+    if (!dong.length) { $('#megaTdDong').innerHTML = '<li><a href="tram-dot.html">Xem trầm đốt</a></li>'; return; }
     $('#megaTdDong').innerHTML = dong.map(function (l) {
-      return '<li><a href="tram-huong.html#' + e(l.id) + '"><span class="dh"><img src="img/tram/' + e(l.ve) + '.svg" alt="" loading="lazy"></span>' + e(l.ten) + '<i>' + l.sp.length + '</i></a></li>';
-    }).join('');
+      return '<li><a href="tram-dot.html?dong=' + e(l.id) + '"><span class="dh"><img src="img/tram/' + e(l.ve) + '.svg" alt="" loading="lazy"></span>' + e(l.ten) + '<i>' + l.sp.length + '</i></a></li>';
+    }).join('') + '<li><a class="mega-qua" href="tram-dot.html">Xem tất cả ' + dong.reduce(function (n, l) { return n + l.sp.length; }, 0) + ' sản phẩm →</a></li>';
     var giaTu = function (s) { var g = (s.quyCach || []).map(function (q) { return +q.gia || 0; }).filter(Boolean); return g.length ? Math.min.apply(null, g) : 0; };
     $('#megaTdMon').innerHTML = dong.slice(0, 3).map(function (l) {
       var s = l.sp.filter(function (x) { return x.anh && giaTu(x); })[0]; if (!s) return '';
@@ -338,8 +347,24 @@ function dungMenu() {
 }
 
 var megaMo = null, megaHen, megaDoi;
+var daNapTk = false;
+function napMegaTk() {   // 12/12: hạt màu của từng dây (thiet-ke.json) + 5 charm vàng mới nhất
+  if (daNapTk) return; daNapTk = true;
+  taiJson('data/thiet-ke.json').then(function (d) {
+    var hat = $('#megaTkHat'); if (!hat) return;
+    hat.innerHTML = ((d && d.day) || []).filter(function (x) { return x.mau && x.mau[0]; }).slice(0, 8).map(function (x) {
+      return '<a class="bi" href="thiet-ke.html" title="' + e(x.ten) + '" aria-label="' + e(x.ten) + '" style="--m:' + e(x.mau[0]) + ';--m2:' + e(x.mau[1] || x.mau[0]) + '"></a>';
+    }).join('');
+  }).catch(function () {});
+  taiDuLieu.then(function () {
+    var c = ds.filter(function (x) { return x.loai === 'charm' && x.tt !== 'Đã bán' && x.anh && x.anh[0]; })
+      .sort(function (a, b) { return ngaySo(b.ngay) - ngaySo(a.ngay); }).slice(0, 5);
+    var o = $('#megaTkCharm'); if (o) o.innerHTML = c.map(function (x) { return '<a href="' + linkSp(x) + '" title="' + e(x.ten) + '">' + hinh(x.anh[0], x.ten, 120) + '</a>'; }).join('');
+  }).catch(function () {});
+}
 function moMega(li) {
   clearTimeout(megaHen);
+  if (li && li.querySelector('#megaTk')) napMegaTk();
   if (megaMo === li) return;
   var cu = megaMo, gap = dienThoai() && !GIAM && $('#menu').classList.contains('mo');
   var ds = [cu, li].filter(Boolean).map(function (x) {   // điện thoại: đo chiều cao trước khi đổi
@@ -1124,7 +1149,7 @@ document.addEventListener('click', function (ev) {
    Trang mới mở ra với body::before cùng màu giấy + hoa sen tan dần → hai lớp nối nhau, không chớp.
    Bỏ qua: link mở tab mới, link # trong trang, link đã bị chặn (nút giỏ mở ngăn…), phím Ctrl/⌘. ---------- */
 addEventListener('load', function () { setTimeout(function () { document.documentElement.classList.add('da-nap'); }, 320); });
-var TEN_TRANG = {'index': 'Trang chủ', 'cua-hang': 'Cửa hàng', 'san-pham': 'Chi tiết món', 'gio-hang': 'Giỏ hàng', 'lien-he': 'Liên hệ & cửa hàng', 'tram-huong': 'Trầm đốt nhà làm',
+var TEN_TRANG = {'index': 'Trang chủ', 'cua-hang': 'Cửa hàng', 'san-pham': 'Chi tiết món', 'gio-hang': 'Giỏ hàng', 'lien-he': 'Liên hệ & cửa hàng', 'tram-huong': 'Trầm đốt nhà làm', 'tram-dot': 'Trầm đốt',
   'qua-tang': 'Quà tặng', 'thiet-ke': 'Tự thiết kế chuỗi', 'chon-size': 'Chọn size', 'chinh-sach': 'Chính sách', 'bao-mat': 'Chính sách bảo mật', 'dieu-khoan': 'Điều khoản sử dụng', 'chinh-sach-si': 'Chính sách sỉ & CTV', 'cam-nang': 'Cẩm nang ngọc', 've-ngoc-tram': 'Về Ngọc Trầm', 'tai-khoan': 'Tài khoản', 'si': 'Bảng giá sỉ'};
 var manChe = null;
 function sangTrang(href, ten) {

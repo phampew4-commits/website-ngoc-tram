@@ -185,7 +185,7 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
       var sp = []; (td.loai || []).forEach(function (l) { sp = sp.concat(l.sp || []); });
       if (!sp.length || $('#chDm .dm-tram')) return;
       var a = sp.filter(function (s) { return s.anh; })[0];
-      $('#chDmVong').insertAdjacentHTML('beforebegin', '<a class="dm-o dm-tram" role="listitem" href="tram-huong.html" data-loai="tramdot" style="--i:' + o.length + '">' +
+      $('#chDmVong').insertAdjacentHTML('beforebegin', '<a class="dm-o dm-tram" role="listitem" href="tram-dot.html" data-loai="tramdot" style="--i:' + o.length + '">' +
         '<span class="h">' + (a ? hinh(a.anh, '', 300) : '<img src="img/tram/nu.svg" alt="">') + '</span><b>Trầm đốt</b><small>' + sp.length + ' món</small></a>');
     });
     $('#chDm').onclick = function (ev) {

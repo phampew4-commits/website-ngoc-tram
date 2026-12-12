@@ -2251,3 +2251,36 @@ img.mo-dan.nap{animation:ro-net .75s var(--muot)}
 .sp:has(.sp-lk:focus-visible){outline:2px solid var(--muc);outline-offset:calc(4px*var(--z));border-radius:calc(4px*var(--z))}
 .sp:has(.sp-lk:focus-visible) .viec{opacity:1;translate:0 0}
 .cs-phan .ds-tp a,.cs-cap a{color:var(--muc);text-decoration:underline;text-underline-offset:calc(3px*var(--z))}
+
+/* 12/12: trang danh mục Trầm đốt (tram-dot.html) + nút "Xem tất cả" ở trang giới thiệu */
+.td-than{grid-template-columns:1fr}
+.td-mo{margin:calc(14px*var(--z)) 0 0;max-width:62ch;color:var(--mo);line-height:1.65}
+.ch-tong .td-gt{color:var(--vang,#a8823a);border-bottom:1px solid currentColor;white-space:nowrap}
+#tdDm .dm-o .h.ve{background:#f4eee3}
+#tdDm .dm-o .h.ve img{object-fit:contain;padding:8%}
+.td-luoi .sp .td-tu{font-size:.78em;color:var(--mo);font-weight:400}
+.td-luoi .sp .td-cho{color:var(--mo);font-size:.9em}
+.td-luoi .sp .ma{text-transform:none;letter-spacing:.02em}
+.th-xem-het{display:flex;justify-content:center;margin-top:calc(26px*var(--z))}
+.mega-chan-trong a.ghi{margin-left:auto;color:var(--vang,#a8823a)}
+
+/* 12/12: menu Sản phẩm có biểu tượng như menu Trầm — loại: nét vẽ (img/loai), dòng ngọc: viên ngọc đúng màu */
+.mega-dong .dh.bi{display:grid;place-items:center}
+.mega-dong .dh.bi::before{content:"";width:62%;height:62%;border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.85) 0 8%,transparent 30%),radial-gradient(circle at 50% 55%,var(--m),color-mix(in srgb,var(--m) 62%,#0b1a10));box-shadow:inset 0 0 0 .5px rgba(29,58,70,.25)}
+
+/* 12/12: menu Tự thiết kế bớt đơn điệu — hạt màu từng dây, charm mới về, bước có hình nét, thanh dưới */
+.mega-tk-mau{margin:0 0 calc(16px*var(--z))}
+.mega-tk-mau small{display:block;font-size:calc(10.5px*var(--z));letter-spacing:.16em;text-transform:uppercase;color:var(--mo);margin-bottom:calc(8px*var(--z))}
+.mega-hat{display:flex;gap:calc(8px*var(--z));flex-wrap:wrap;min-height:calc(26px*var(--z))}
+.mega-hat .bi{width:calc(26px*var(--z));height:calc(26px*var(--z));border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.85) 0 8%,transparent 30%),radial-gradient(circle at 50% 55%,var(--m),var(--m2));box-shadow:inset 0 0 0 .5px rgba(29,58,70,.25),0 1px 2px rgba(29,58,70,.12);transition:transform .35s var(--muot)}
+.mega-hat .bi:hover{transform:translateY(-2px) scale(1.08)}
+.mega-charm{display:flex;gap:calc(8px*var(--z));min-height:calc(44px*var(--z))}
+.mega-charm a{width:calc(44px*var(--z));height:calc(44px*var(--z));border-radius:calc(8px*var(--z));overflow:hidden;background:#f4eee3;flex:none}
+.mega-charm img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--muot)}
+.mega-charm a:hover img{transform:scale(1.08)}
+.mega-buoc.co-ic li{padding:0}
+.mega-buoc.co-ic li a{display:flex;gap:calc(14px*var(--z));align-items:center;width:100%;padding:calc(12px*var(--z)) calc(16px*var(--z))}
+.mega-buoc.co-ic .dh{flex:none;width:calc(44px*var(--z));height:calc(44px*var(--z));border-radius:calc(8px*var(--z));overflow:hidden;background:#f4eee3}
+.mega-buoc.co-ic .dh img{width:100%;height:100%;display:block}
+.mega-buoc.co-ic li{transition:border-color .3s var(--muot),transform .35s var(--muot)}
+.mega-buoc.co-ic li:hover{border-color:var(--vang);transform:translateX(3px)}

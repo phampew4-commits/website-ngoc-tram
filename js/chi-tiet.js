@@ -836,7 +836,7 @@ function dungTram() {
   var co = q.filter(function (y) { return +y.gia > 0; })[0] || q[0];
   document.title = x.ten + ' · Trầm đốt · Ngọc Trầm Store';
   var md = document.querySelector('meta[name="description"]'); if (md) md.content = x.ten + ' – trầm đốt nhà làm Ngọc Trầm. ' + (s.mo || l.mo || '');
-  $('#duong').innerHTML = '<a href="index.html">Trang chủ</a><span>/</span><a href="tram-huong.html">Trầm đốt</a><span>/</span><a href="tram-huong.html#' + e(l.id) + '">' + e(l.ten) + '</a><span>/</span><b>' + e(x.ma) + '</b>';
+  $('#duong').innerHTML = '<a href="index.html">Trang chủ</a><span>/</span><a href="tram-dot.html">Trầm đốt</a><span>/</span><a href="tram-dot.html?dong=' + e(l.id) + '">' + e(l.ten) + '</a><span>/</span><b>' + e(x.ma) + '</b>';
   var IC_TUI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>';
   var chip = q.map(function (y) { return '<button type="button" data-qc="' + e(y.id) + '" data-gia="' + (+y.gia > 0 ? +y.gia : '') + '"' + (y === co ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + e(y.ten) + '</button>'; }).join('');
   var dd = (l.dacDiem || []).filter(function (t) { return typeof t === 'string'; });
@@ -932,7 +932,7 @@ function dungTram() {
   if (khac.length) {
     $('#lienQuan').hidden = false;
     $('#lienQuan .nho').textContent = 'Cùng dòng ' + l.ten.toLowerCase();
-    var tc = $('#lienQuan .them a'); if (tc) { tc.href = 'tram-huong.html'; tc.textContent = 'Xem tất cả trầm đốt'; }
+    var tc = $('#lienQuan .them a'); if (tc) { tc.href = 'tram-dot.html'; tc.textContent = 'Xem tất cả trầm đốt'; }
     $('#luoiLq').innerHTML = khac.slice(0, 8).map(function (y) {
       var g = (y.quyCach || []).reduce(function (m, z) { return +z.gia > 0 && (!m || +z.gia < m) ? +z.gia : m; }, 0);
       return '<a class="tct-the" data-hien href="san-pham.html?tram=' + encodeURIComponent(y.id) + '"><span class="h">' + (y.anh ? hinh(y.anh, y.ten, 500) : '') + '</span>' +

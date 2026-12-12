@@ -90,6 +90,7 @@
   addEventListener('storage', capNhatDa);
   addEventListener('pageshow', capNhatDa);
 
+  var GIOI_HAN = 6;
   taiTramDot.then(function () {
     (TD.loai || []).forEach(function (l, li) {
       var sec = document.getElementById(l.id); if (!sec) return;
@@ -100,7 +101,9 @@
       sec.querySelector('[data-dem]').textContent = 'Dòng ' + so + ' · ' + (sp.length ? sp.length + ' sản phẩm' : 'đang cập nhật');
       var dd = sec.querySelector('[data-dem-ds]');
       if (dd) dd.textContent = sp.length ? sp.length + ' sản phẩm · chọn quy cách để xem giá' : 'Đang cập nhật';
-      ds.innerHTML = sp.length ? sp.map(function (s, i) { return theSp(l, s, i, kieu === 'noi' && !!s.noiBat); }).join('') : oTrong(l);
+      ds.innerHTML = sp.length ? sp.slice(0, GIOI_HAN).map(function (s, i) { return theSp(l, s, i, kieu === 'noi' && !!s.noiBat); }).join('') : oTrong(l);   // 12/12: trang giới thiệu chỉ trưng vài món
+      if (sp.length) ds.insertAdjacentHTML('afterend', '<div class="th-xem-het"><a class="nut" href="tram-dot.html?dong=' + e(l.id) + '">' +
+        (sp.length > GIOI_HAN ? 'Xem tất cả ' + sp.length + ' sản phẩm ' : 'Xem trong danh mục ') + e(l.ten.toLowerCase()) + ' →</a></div>');
       sec.classList.toggle('it', sp.length < 3);
       trong(ds, '.th-sp').forEach(ganThe);
       theoDoi(sec);
