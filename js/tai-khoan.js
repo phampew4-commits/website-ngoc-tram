@@ -4,6 +4,15 @@ if (!/^[a-z0-9-]+\.html(?:[?#][^\s]*)?$/i.test(sau) || /\/\/|\\/.test(sau)) sau 
 var o = $('#tkNoi');
 /* 13/12: link trong email (đặt lại mật khẩu, xác minh, khôi phục email) trỏ về đây thay cho trang mặc định của Firebase:
    tai-khoan.html?mode=resetPassword&oobCode=… */
+/* Firebase không cho đổi link mặc định trong mẫu email (EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED) → mỗi lần gửi tự kèm địa chỉ trang này:
+   bấm link trong email là về ngoctramjewelry.com/tai-khoan.html?mode=…&oobCode=… (handleCodeInApp), web tự xử lý. Lỗi thì gửi kiểu thường. */
+function guiDatLai(email) {
+  var kem = {url: location.origin + '/tai-khoan.html', handleCodeInApp: true};
+  return KHACH.auth.sendPasswordResetEmail(email, kem).catch(function (er) {
+    if (/continue-uri|argument-error|invalid-dynamic-link|operation-not-allowed/.test(er && er.code || '')) return KHACH.auth.sendPasswordResetEmail(email);
+    throw er;
+  });
+}
 var HD = (function () { var q = new URLSearchParams(location.search); return q.get('oobCode') && q.get('mode') ? {mode: q.get('mode'), code: q.get('oobCode')} : null; })();
 function loiVn(err) {
   var m = {
@@ -112,7 +121,7 @@ function veDangNhap(che) {
     var xong = function () { b.disabled = false; b.classList.remove('dang'); b.removeAttribute('aria-label'); };
     var sai = function (er) { xong(); loi(loiVn(er)); rung(); };
     if (dk && !f.dongY.checked) { xong(); loi('Bạn tích ô đồng ý trước khi tạo tài khoản nhé.'); rung(); return; }
-    if (qm) return KHACH.auth.sendPasswordResetEmail(email).then(function () { xong(); baoTin('Đã gửi link — bạn mở hộp thư (cả mục Spam) nhé'); veDangNhap('vao'); })
+    if (qm) return guiDatLai(email).then(function () { xong(); baoTin('Đã gửi link — bạn mở hộp thư (cả mục Spam) nhé'); veDangNhap('vao'); })
       .catch(sai);
     if (dk) return KHACH.auth.createUserWithEmailAndPassword(email, f.mk.value)
       .then(function (r) { return r.user.updateProfile({displayName: f.ten.value.trim()}).then(function () { return KHACH.doc().set({ten: f.ten.value.trim(), email: email}, {merge: true}); }); })
@@ -177,7 +186,7 @@ function veHanhDong() {
         '<p class="tk-hd-chu">Nếu bạn không hề đổi email, có thể ai đó đã vào tài khoản của bạn. Bạn nên đặt lại mật khẩu ngay.</p>' +
         '<div class="tk-hd-nut"><button class="nut dac" id="hdDatLai">Gửi link đặt lại mật khẩu</button><a class="nut" href="tai-khoan.html">Về tài khoản</a></div>');
       HD = null; try { history.replaceState(null, '', 'tai-khoan.html'); } catch (er) {}
-      $('#hdDatLai').onclick = function () { a.sendPasswordResetEmail(cu).then(function () { baoTin('Đã gửi link — bạn mở hộp thư (cả mục Spam) nhé'); }, function (er) { baoTin(loiVn(er)); }); };
+      $('#hdDatLai').onclick = function () { guiDatLai(cu).then(function () { baoTin('Đã gửi link — bạn mở hộp thư (cả mục Spam) nhé'); }, function (er) { baoTin(loiVn(er)); }); };
     });
   }).catch(hdLoi);
   hdXong();

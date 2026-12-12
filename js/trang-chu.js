@@ -64,7 +64,7 @@ function dungHeroVoi(vids) {
   if (!nhan) { nhan = document.createElement('div'); nhan.className = 'nhan-o'; nhan.id = 'nhanO'; hero.appendChild(nhan); }
   var o = $$('#chieu .o-hero'), ngang = matchMedia('(min-aspect-ratio: 1/1)'), n = 0, hen, trongMan = true;
   function moiSlide() { return ngang.matches ? Math.min(3, N) : 1; }
-  function soSlide() { return Math.ceil(N / moiSlide()); }
+  function soSlide() { return ngang.matches ? Math.ceil(N / moiSlide()) : Math.min(3, N); }   // 13/12: máy tính 9 món = 3 slide × 3; điện thoại cũng 3 slide (1 món/slide)
   function oCua(sl) { var k = moiSlide(), r = []; for (var j = 0; j < k; j++) r.push((sl * k + j) % N); return r; }
   function phat(hien) {   // chỉ video các ô đang hiện chạy; cuộn khỏi đầu trang thì dừng hết
     o.forEach(function (t, i) {

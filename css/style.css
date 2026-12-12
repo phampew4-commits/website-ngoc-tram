@@ -2547,3 +2547,5 @@ img.mo-dan.nap{animation:ro-net .75s var(--muot)}
 .tk-hd-chu{margin:0 0 calc(22px*var(--z));color:var(--mo);line-height:1.65}
 .tk-hd-nut{display:flex;flex-wrap:wrap;gap:calc(12px*var(--z))}
 #fHd input[readonly]{opacity:.65;cursor:default}
+/* 13/12 · mở hộp tìm / giỏ / bảng bật lên (khoá cuộn) thì thanh cuộn biến mất → cả trang giật ngang 15px trên máy hiện thanh cuộn. Giữ sẵn chỗ thanh cuộn. */
+html{scrollbar-gutter:stable}
