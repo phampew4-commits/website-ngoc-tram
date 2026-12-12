@@ -1630,9 +1630,14 @@ body.khoa-cuon{overflow:hidden}
    ========================================================= */
 .mega-trong{grid-template-columns:1fr 1fr .9fr 1.3fr .9fr;gap:calc(40px*var(--z))}
 .mega-trong.ve{grid-template-columns:1fr .8fr 1.1fr 1.1fr}
+.mega-trong.td{grid-template-columns:1.05fr 1fr 1.3fr .95fr}
+.mega-dong a{align-items:center}
+.mega-dong .dh{flex:none;width:calc(30px*var(--z));height:calc(30px*var(--z));border-radius:calc(6px*var(--z));overflow:hidden;background:#f4eee3}
+.mega-dong .dh img{width:100%;height:100%;object-fit:cover;display:block}
+.mega-dong i{margin-left:auto}
 .mega-qua{color:var(--vang)!important;font-size:clamp(calc(12.875px*var(--z)),calc(12.667px*var(--z)) + 0.058vw,calc(13.5px*var(--z)))!important}
-@media (max-width:1100px){.mega-trong{grid-template-columns:1fr 1fr 1fr 1.2fr}.mega-trong.ve{grid-template-columns:1fr 1fr}}
-@media (max-width:900px){.mega-trong,.mega-trong.ve{grid-template-columns:1fr;gap:calc(22px*var(--z))}}
+@media (max-width:1100px){.mega-trong{grid-template-columns:1fr 1fr 1fr 1.2fr}.mega-trong.ve{grid-template-columns:1fr 1fr}.mega-trong.td{grid-template-columns:1fr 1fr 1.2fr}}
+@media (max-width:900px){.mega-trong,.mega-trong.ve,.mega-trong.td{grid-template-columns:1fr;gap:calc(22px*var(--z))}}
 
 .tp{min-height:60svh}
 .tp-dau{padding:calc(46px*var(--z)) 0 calc(54px*var(--z));text-align:center;border-bottom:1px solid var(--vien);

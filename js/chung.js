@@ -208,6 +208,24 @@ function dungMenu() {
       '<span class="ghi">Mỗi món chỉ có một — ai chốt trước giữ trước.</span>' +
     '</div></div></div>';
 
+  /* 12/12: Trầm đốt thành menu lớn — các dòng trầm + số món đọc từ data/tram-dot.json (thêm dòng mới là tự hiện) */
+  var megaTd = '<div class="mega" id="megaTd">' +
+    '<div class="mega-trong td">' +
+      '<div class="mega-cot"><h3>Các dòng trầm</h3><ul class="mega-ds mega-dong" id="megaTdDong"><li class="mega-cho">Đang tải…</li></ul></div>' +
+      '<div class="mega-cot"><h3>Tìm hiểu</h3><ul class="mega-ds">' +
+        lk([['Trầm nhà làm', 'tram-huong.html#nha-lam'], ['Xem quy trình làm trầm', 'tram-huong.html#xem-may'], ['Dùng an toàn & bảo quản', 'tram-huong.html#can-biet'],
+            ['Giữ ngọc & trầm luôn đẹp', 'cam-nang.html#giu-ngoc']]) +
+        '<li><a class="mega-qua" href="' + linkZalo() + '" target="_blank" rel="noopener">Hỏi về trầm qua Zalo →</a></li></ul></div>' +
+      '<div class="mega-cot"><h3>Gợi ý mỗi dòng</h3><div class="mega-mon" id="megaTdMon"></div></div>' +
+      '<a class="mega-the" id="megaTheTd" href="tram-huong.html"><span class="h"></span>' +
+        '<span class="nho">Nhà làm</span><b>Trầm do chính tay Ngọc Trầm làm ra</b>' +
+        '<span class="di">Xem tất cả<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>' +
+    '</div>' +
+    '<div class="mega-chan"><div class="mega-chan-trong">' +
+      '<a href="tram-huong.html">Tất cả trầm đốt</a><a href="tram-huong.html#nu-tram">Nụ trầm</a><a href="tram-huong.html#nhang-vong">Nhang vòng</a><a href="tram-huong.html#ram-tram">Dăm trầm</a>' +
+      '<span class="ghi">Chọn quy cách và số lượng ngay trên trang từng món.</span>' +
+    '</div></div></div>';
+
   var megaTk = '<div class="mega" id="megaTk">' +
     '<div class="mega-trong tk">' +
       '<div class="mega-cot gioi">' +
@@ -266,7 +284,7 @@ function dungMenu() {
     '<ul class="menu-ds">' +
     '<li class="co-mega"><button type="button" class="menu-nut" aria-expanded="false" aria-controls="megaSp">' + ten('Sản phẩm') + mui + '</button>' + megaSp + '</li>' +
     '<li><a class="menu-nut" href="qua-tang.html">' + ten('Quà tặng') + '</a></li>' +
-    '<li><a class="menu-nut" href="tram-huong.html">' + ten('Trầm đốt') + '</a></li>' +
+    '<li class="co-mega"><button type="button" class="menu-nut" aria-expanded="false" aria-controls="megaTd">' + ten('Trầm đốt') + mui + '</button>' + megaTd + '</li>' +
     '<li class="co-mega"><button type="button" class="menu-nut" aria-expanded="false" aria-controls="megaTk">' + ten('Tự thiết kế') + mui + '</button>' + megaTk + '</li>' +
     '<li class="co-mega"><button type="button" class="menu-nut" aria-expanded="false" aria-controls="megaHt">' + ten('Hỗ trợ') + mui + '</button>' + megaHt + '</li>' +
     '<li class="co-mega"><button type="button" class="menu-nut" aria-expanded="false" aria-controls="megaVe">' + ten('Ngọc Trầm') + mui + '</button>' + megaVe + '</li>' +
@@ -301,6 +319,21 @@ function dungMenu() {
     if (ve[1]) $('#megaTheVe').querySelector('.h').innerHTML = hinh(ve[1].anh[1], '', 500);
     if (ve[2]) $('#megaTheLh').querySelector('.h').innerHTML = hinh(ve[2].anh[1], '', 500);
     if (dem.charm) $('#megaSoCharm').textContent = dem.charm + ' charm vàng 14K – 18K';
+  }).catch(function () {});
+  Promise.resolve().then(function () { return taiTramDot; }).then(function () {   // taiTramDot khai báo phía dưới file → đợi hết lượt chạy đầu
+    var dong = (TD.loai || []).filter(function (l) { return l.sp && l.sp.length; });
+    if (!dong.length) { $('#megaTdDong').innerHTML = '<li><a href="tram-huong.html">Xem trầm đốt</a></li>'; return; }
+    $('#megaTdDong').innerHTML = dong.map(function (l) {
+      return '<li><a href="tram-huong.html#' + e(l.id) + '"><span class="dh"><img src="img/tram/' + e(l.ve) + '.svg" alt="" loading="lazy"></span>' + e(l.ten) + '<i>' + l.sp.length + '</i></a></li>';
+    }).join('');
+    var giaTu = function (s) { var g = (s.quyCach || []).map(function (q) { return +q.gia || 0; }).filter(Boolean); return g.length ? Math.min.apply(null, g) : 0; };
+    $('#megaTdMon').innerHTML = dong.slice(0, 3).map(function (l) {
+      var s = l.sp.filter(function (x) { return x.anh && giaTu(x); })[0]; if (!s) return '';
+      return '<a class="mega-nho" href="san-pham.html?tram=' + encodeURIComponent(s.id) + '"><span class="h">' + hinh(s.anh, s.ten, 160) + '</span>' +
+        '<span class="tt"><b>' + e(s.ten) + '</b><small>' + e(l.ten) + ' · từ ' + gia(giaTu(s)) + '</small></span></a>';
+    }).join('');
+    var bia = (dong.filter(function (l) { return l.id === 'nu-tram'; })[0] || dong[0]).sp.filter(function (x) { return x.anhThem && x.anhThem[0]; })[0];
+    if (bia) $('#megaTheTd').querySelector('.h').innerHTML = hinh(bia.anhThem[0], '', 500);
   }).catch(function () {});
 }
 
