@@ -146,7 +146,7 @@ html.da-nap body::before,html.da-nap body::after{animation:none;opacity:0;visibi
   background:radial-gradient(ellipse at 50% 45%,rgba(14,28,34,.35),rgba(14,28,34,.78) 75%),linear-gradient(180deg,rgba(14,28,34,.5),transparent 30%,transparent 60%,rgba(14,28,34,.7))}
 .hero .noi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 calc(24px*var(--z))}
 .hero .nho{color:var(--vang2);margin-bottom:calc(22px*var(--z))}
-.hero h1{font-size:clamp(calc(40px*var(--z)),7.2vw,calc(104px*var(--z)));line-height:1.04}
+.hero h1{font-size:clamp(calc(40px*var(--z)),min(7.2vw,9svh),calc(104px*var(--z)));line-height:1.04}   /* 12/12: màn rộng mà thấp (trình duyệt có thanh dấu trang) thì chữ theo cả chiều cao, nút không đè tên món */
 .hero h1 em{color:#f3e6c9}
 .hero p{max-width:calc(440px*var(--z));margin:calc(26px*var(--z)) auto calc(34px*var(--z));font-size:clamp(calc(14px*var(--z)),calc(13.667px*var(--z)) + 0.093vw,calc(15px*var(--z)));opacity:.82}
 .tien-trinh{position:absolute;left:calc(32px*var(--z));bottom:calc(34px*var(--z));display:flex;gap:calc(16px*var(--z));align-items:center;font-size:calc(11px*var(--z));letter-spacing:.18em}
@@ -2459,4 +2459,78 @@ img.mo-dan.nap{animation:ro-net .75s var(--muot)}
   .lan-cot>.ra{display:none}
   .mau-vong,.tra-khung,.ghim-anh figure,.tb-o{transition:none!important}
   .gach-net path{transition:none!important;stroke-dashoffset:0}
+}
+
+/* ===================== 12/12 · trang đăng nhập: thẻ form + khung ảnh món thật & những gì tài khoản giữ giúp ===================== */
+.tk-hop.tk-vao{max-width:calc(1040px*var(--z))}
+.tk-vao-luoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(28px*var(--z));align-items:stretch}
+.tk-the{padding:calc(40px*var(--z)) calc(40px*var(--z)) calc(34px*var(--z));background:var(--the);border:1px solid var(--vien);border-radius:calc(22px*var(--z));box-shadow:0 calc(30px*var(--z)) calc(60px*var(--z)) calc(-44px*var(--z)) rgba(14,28,34,.35)}
+.tk-the.rung{animation:tkRung .45s cubic-bezier(.36,.07,.19,.97)}
+.tk-canh{position:relative;overflow:hidden;border-radius:calc(22px*var(--z));background:var(--dem);color:#efe8da;min-height:calc(520px*var(--z));display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
+.tk-canh-anh{position:absolute;inset:0;z-index:-1}
+.tk-canh-anh figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.4s var(--muot)}
+.tk-canh-anh figure.on{opacity:1}
+.tk-canh-anh img{width:100%;height:100%;object-fit:cover;scale:1.08;transition:scale 6s linear}
+.tk-canh-anh figure.on img{scale:1}
+.tk-canh::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,28,34,0) 0%,rgba(14,28,34,.3) 32%,rgba(14,28,34,.9) 56%,rgba(14,28,34,.97) 100%);pointer-events:none}
+.tk-canh-chu{padding:calc(34px*var(--z)) calc(34px*var(--z)) calc(32px*var(--z))}
+.tk-canh-nho{display:block;font-size:calc(10.5px*var(--z));letter-spacing:.22em;text-transform:uppercase;color:var(--vang2)}
+.tk-canh-tieu{margin:calc(10px*var(--z)) 0 calc(22px*var(--z));font:300 clamp(calc(24px*var(--z)),calc(20px*var(--z)) + .8vw,calc(32px*var(--z)))/1.18 var(--serif);color:#fbf8f2}
+.tk-canh-tieu em{color:var(--vang2)}
+.tk-loi{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:calc(16px*var(--z)) calc(18px*var(--z))}
+.tk-loi li{display:flex;gap:calc(11px*var(--z));align-items:flex-start;opacity:0;translate:0 calc(12px*var(--z));animation:tk-loi-len .7s var(--muot) calc(.35s + var(--i) * 90ms) forwards}
+.tk-loi i{flex:none;display:grid;place-items:center;width:calc(34px*var(--z));height:calc(34px*var(--z));border-radius:50%;border:1px solid rgba(209,173,102,.45);color:var(--vang2);background:rgba(209,173,102,.08)}
+.tk-loi svg{width:calc(16px*var(--z));height:calc(16px*var(--z))}
+.tk-loi b{display:block;font-weight:500;font-size:calc(13.5px*var(--z));color:#fbf8f2}
+.tk-loi small{display:block;margin-top:calc(2px*var(--z));font-size:calc(12px*var(--z));line-height:1.45;color:rgba(239,232,218,.72)}
+@keyframes tk-loi-len{to{opacity:1;translate:0 0}}
+@media (max-width:860px){
+  .tk-hop.tk-vao{max-width:calc(520px*var(--z))}
+  .tk-vao-luoi{grid-template-columns:1fr;gap:calc(18px*var(--z))}
+  .tk-the{padding:calc(28px*var(--z)) calc(22px*var(--z)) calc(26px*var(--z));border-radius:calc(18px*var(--z))}
+  .tk-canh{min-height:0;border-radius:calc(18px*var(--z));justify-content:flex-start}
+  .tk-canh-anh{position:relative;inset:auto;z-index:auto;aspect-ratio:16/10}   /* điện thoại: ảnh thành dải trên, chữ nằm trên nền tối riêng cho dễ đọc */
+  .tk-canh::after{display:none}
+  .tk-canh-anh::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(180deg,rgba(14,28,34,0),var(--dem));pointer-events:none}
+  .tk-canh-chu{padding:calc(24px*var(--z)) calc(22px*var(--z)) calc(24px*var(--z))}
+  .tk-loi{gap:calc(14px*var(--z)) calc(12px*var(--z))}
+}
+@media (max-width:380px){.tk-loi{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.tk-loi li{animation:none;opacity:1;translate:none}.tk-canh-anh img{transition:none;scale:1}}
+/* 12/12: trang tài khoản / giỏ ngắn thì vẫn cao đủ một màn — phần "Nhắn cho Ngọc Trầm" bắt đầu dưới mép màn hình, cuộn tới mới hiện */
+.trang-tk,.trang-gio{min-height:calc(100svh - 68px*var(--z))}
+
+/* 12/12 hero: căn giữa chữ trong khoảng trống giữa đầu trang và hàng tên món — màn nào (cao/thấp, rộng/hẹp) nút cũng không đè tên món */
+.hero.co-o .noi{padding:calc(76px*var(--z)) calc(24px*var(--z)) calc(196px*var(--z))}
+@media (max-aspect-ratio:1/1){.hero.co-o .noi{padding-bottom:calc(178px*var(--z))}}
+@media (max-height:820px){.hero .nho{margin-bottom:calc(14px*var(--z))}.hero p{margin:calc(16px*var(--z)) auto calc(22px*var(--z))}}
+@media (min-aspect-ratio:1/1) and (max-height:700px){.hero p{display:none}.hero .noi>.nut{margin-top:calc(22px*var(--z))}}
+@media (max-height:620px){.hero .tc-tin{display:none}}
+
+/* 12/12 · rà responsive: màn 901–1279 (iPad ngang, laptop nhỏ) menu không xuống dòng — thu khoảng cách, ẩn chữ logo ở màn hẹp */
+.menu-nut{white-space:nowrap}
+@media (min-width:901px) and (max-width:1279px){
+  .dau .khung{gap:calc(18px*var(--z));padding:0 calc(22px*var(--z))}
+  .menu-ds{gap:calc(18px*var(--z))}
+  .dau .phai{gap:calc(10px*var(--z))}
+}
+@media (min-width:901px) and (max-width:1120px){
+  .dau .hieu b{display:none}
+  .menu-ds{gap:calc(14px*var(--z))}
+  .mui-mega{width:calc(11px*var(--z));height:calc(11px*var(--z))}
+}
+/* nút chữ dài trên điện thoại hẹp: được xuống dòng, không bị cắt chữ */
+@media (max-width:420px){
+  .nut{white-space:normal;text-align:center;line-height:1.45;letter-spacing:.14em;height:auto;min-height:calc(48px*var(--z));padding-top:calc(12px*var(--z));padding-bottom:calc(12px*var(--z))}
+}
+/* màn rất hẹp (320–360): thẻ món trong lưới 2 cột co theo cột, không đẩy trang tràn ngang */
+.luoi>*,.sp{min-width:0}
+.sp h3{overflow-wrap:anywhere}
+@media (max-width:660px){.luoi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:400px){.sp .g{display:flex;flex-wrap:wrap;align-items:baseline;row-gap:calc(4px*var(--z))}.sp .ma{margin-left:0;flex-basis:100%}}
+.sz-hai{overflow-x:clip}   /* nét trang trí quanh vòng ở trang chọn size không đẩy trang tràn ngang (màn 1024) */
+/* 12/12 · cỡ chữ điện thoại: nhãn chữ in hoa / chú thích nhỏ tối thiểu 11px cho dễ đọc */
+@media (max-width:820px){
+  .ch-nhom h3,.bang li,.ch-goi .nhan,.nho,.tk-canh-nho,.cd-nho,.cot-lk h4,th,.dm-o small,.tt small,.vd-o small,.o-nhan small,.nhan-giua small,.gia-day small,.xem-them span,li small,.ngoc-the small{font-size:calc(11px*var(--z))!important}
+  .sp .nhan,.h .nhan,.sz-quan button small{font-size:calc(10.5px*var(--z))}
 }

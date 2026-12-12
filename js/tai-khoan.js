@@ -29,12 +29,49 @@ function ve(u) {
 }
 
 /* ---------- đăng nhập / đăng ký ---------- */
+/* khung bên cạnh form: ảnh món thật đang có ở cửa hàng chuyển dần, kèm những gì tài khoản giữ giúp khách */
+var IC_LOI = {
+  tim: '<path d="M12 20.3s-7.3-4.5-7.3-9.6A3.9 3.9 0 0 1 12 8.1a3.9 3.9 0 0 1 7.3 2.6c0 5.1-7.3 9.6-7.3 9.6z"/>',
+  tk: '<circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="4.8" r="1.8"/><circle cx="18.2" cy="15.6" r="1.8"/><circle cx="5.8" cy="15.6" r="1.8"/>',
+  giao: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  don: '<path d="M7 3.5h10v17l-2.5-1.6-2.5 1.6-2.5-1.6L7 20.5z"/><path d="M9.8 8.5h4.4M9.8 12h4.4"/>'
+};
+var LOI_TK = [['tim', 'Món yêu thích', 'Lưu trên mọi máy bạn đăng nhập'], ['tk', 'Thiết kế chuỗi', 'Phối dở vẫn còn, quay lại làm tiếp'],
+  ['giao', 'Thông tin giao hàng', 'Điền sẵn, lần sau đặt nhanh hơn'], ['don', 'Đơn đã đặt', 'Xem lại đơn và tình trạng giao']];
+function canhTk(dk, qm) {
+  return '<aside class="tk-canh" aria-label="Tài khoản Ngọc Trầm giữ giúp bạn"><div class="tk-canh-anh" aria-hidden="true"></div>' +
+    '<div class="tk-canh-chu"><span class="tk-canh-nho">Ngọc Trầm · Tài khoản của bạn</span>' +
+    '<p class="tk-canh-tieu">' + (qm ? 'Đặt lại xong là mọi thứ <em>vẫn còn nguyên</em>' : dk ? 'Một tài khoản, <em>giữ giúp bạn</em>' : 'Mọi thứ bạn đã chọn, <em>vẫn ở đây</em>') + '</p>' +
+    '<ul class="tk-loi">' + LOI_TK.map(function (x, i) {
+      return '<li style="--i:' + i + '"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC_LOI[x[0]] + '</svg></i><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></li>';
+    }).join('') + '</ul></div></aside>';
+}
+var _canhHen = 0;
+function chayCanh() {
+  clearInterval(_canhHen);
+  var hop = o.querySelector('.tk-canh-anh'); if (!hop) return;
+  taiDuLieu.then(function () {
+    if (!hop.isConnected) return;
+    var mon = conHang('').filter(function (x) { return x.anh && x.anh.length && x.loai !== 'charm'; });
+    for (var i = mon.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = mon[i]; mon[i] = mon[j]; mon[j] = t; }
+    mon = mon.slice(0, 5); if (!mon.length) return;
+    hop.innerHTML = mon.map(function (x, i) { return '<figure' + (i ? '' : ' class="on"') + '>' + hinh(x.anh[0], x.ten, 900) + '</figure>'; }).join('');
+    var f = hop.querySelectorAll('figure'), k = 0;
+    if (GIAM || f.length < 2) return;
+    _canhHen = setInterval(function () {
+      if (!hop.isConnected) return clearInterval(_canhHen);
+      if (document.hidden) return;
+      f[k].classList.remove('on'); k = (k + 1) % f.length; f[k].classList.add('on');
+    }, 4500);
+  });
+}
 function veDangNhap(che) {
   var dk = che === 'dk', qm = che === 'qm';
-  o.innerHTML = '<div class="tk-hop">' +
+  o.innerHTML = '<div class="tk-hop tk-vao">' +
     '<span class="nho">' + (dk ? 'Tạo tài khoản' : qm ? 'Quên mật khẩu' : 'Chào mừng trở lại') + '</span>' +
     '<h1>' + (dk ? 'Đăng <em>ký</em>' : qm ? 'Lấy lại <em>mật khẩu</em>' : 'Đăng <em>nhập</em>') + '</h1>' +
     '<p class="dan">' + (qm ? 'Nhập email, cửa hàng gửi link đặt lại mật khẩu vào hộp thư của bạn.' : 'Lưu thiết kế chuỗi, món yêu thích và thông tin giao hàng để lần sau mua nhanh hơn.') + '</p>' +
+    '<div class="tk-vao-luoi"><div class="tk-the">' +
     (qm ? '' : '<button class="nut nut-gg" id="nutGg"><svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.6 6.7 2.6 12s4.2 9.5 9.4 9.5c5.4 0 9-3.8 9-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg>Tiếp tục với Google</button><div class="hoac"><span>hoặc</span></div>') +
     '<form id="fTk" novalidate>' +
       (dk ? '<label>Họ tên<input name="ten" autocomplete="name" required></label>' : '') +
@@ -48,10 +85,11 @@ function veDangNhap(che) {
       (dk ? 'Đã có tài khoản? <a href="#" data-che="vao">Đăng nhập</a>'
        : qm ? '<a href="#" data-che="vao">← Quay lại đăng nhập</a>'
        : '<a href="#" data-che="qm">Quên mật khẩu?</a> · Chưa có tài khoản? <a href="#" data-che="dk">Đăng ký</a>') +
-    '</div>' + (dk || qm ? '' : '<p class="tk-luuy">Đăng nhập lần đầu bằng Google là bạn tạo tài khoản và đồng ý với <a href="bao-mat.html" target="_blank">Chính sách bảo mật</a> và <a href="dieu-khoan.html" target="_blank">Điều khoản</a>.</p>') + '</div>';
+    '</div>' + (dk || qm ? '' : '<p class="tk-luuy">Đăng nhập lần đầu bằng Google là bạn tạo tài khoản và đồng ý với <a href="bao-mat.html" target="_blank">Chính sách bảo mật</a> và <a href="dieu-khoan.html" target="_blank">Điều khoản</a>.</p>') + '</div>' + canhTk(dk, qm) + '</div></div>';
+  chayCanh();
   o.querySelectorAll('[data-che]').forEach(function (a) { a.onclick = function (ev) { ev.preventDefault(); veDangNhap(a.dataset.che); }; });
   var loi = function (s) { var p = $('#loiTk'); p.hidden = !s; p.textContent = s || ''; };
-  var the = o.querySelector('.tk-hop');
+  var the = o.querySelector('.tk-the') || o.querySelector('.tk-hop');
   var rung = function () { if (GIAM || !the) return; the.classList.remove('rung'); void the.offsetWidth; the.classList.add('rung'); };   // sai thì thẻ lắc đầu nhẹ
   if (the) the.addEventListener('animationend', function (ev) { if (ev.animationName === 'tkRung') the.classList.remove('rung'); });
   if ($('#nutGg')) $('#nutGg').onclick = function () {

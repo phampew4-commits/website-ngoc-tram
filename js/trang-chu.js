@@ -50,11 +50,13 @@ function dungHeroVoi(vids) {
   var hero = $('.hero'), N = cac.length;
   hero.classList.add('co-o');
   var tem = $('#temHero'); if (tem) tem.remove();
+  var dauLuot = matchMedia('(min-aspect-ratio: 1/1)').matches ? 3 : 1;
   $('#chieu').innerHTML = cac.map(function (x, i) {
     var v = TIET_KIEM ? '' : vidCua(x), nen;   // 12/12: máy bật Tiết kiệm dữ liệu / mạng chậm → ảnh thay video
     if (v) {
       var bia = 'video/' + v.replace(/\.\w+$/, '') + '.jpg';
-      nen = '<video muted loop playsinline preload="' + (i ? 'none' : 'metadata') + '" poster="' + bia + '" aria-hidden="true"><source src="video/' + v + '" type="video/mp4"></video>';
+      // 12/12: cả lượt đầu (3 ô máy tính / 1 ô điện thoại) tải ngay, lượt sau tải trước trong lúc lượt này đang chạy
+      nen = '<video muted loop playsinline preload="' + (i < dauLuot ? 'auto' : 'none') + '" poster="' + bia + '" aria-hidden="true"' + (i < dauLuot ? ' fetchpriority="high"' : '') + '><source src="video/' + v + '" type="video/mp4"></video>';
     } else nen = hinh(x.anh[0], x.ten, 1200, i ? '' : ' fetchpriority="high"');
     return '<div class="o-hero" data-i="' + i + '">' + nen + '</div>';
   }).join('');
@@ -69,6 +71,19 @@ function dungHeroVoi(vids) {
       var v = t.querySelector('video'); if (!v) return;
       if (trongMan && !GIAM && hien.indexOf(i) >= 0) { v.preload = 'auto'; try { v.currentTime = 0; } catch (er) {} var p = v.play(); if (p && p.catch) p.catch(function () {}); }
       else v.pause();
+    });
+    taiTruoc(hien);
+  }
+  var henTai;
+  function taiTruoc(hien) {   // video lượt đang xem chạy được rồi thì tải sẵn lượt kế, tới lượt là chạy ngay không phải chờ
+    clearTimeout(henTai);
+    if (!trongMan || TIET_KIEM) return;
+    var dang = hien.map(function (i) { return o[i] && o[i].querySelector('video'); }).filter(Boolean);
+    var sanSang = dang.every(function (v) { return v.readyState >= 3; });
+    if (!sanSang) { henTai = setTimeout(function () { taiTruoc(hien); }, 600); return; }
+    oCua((n + 1) % soSlide()).forEach(function (i) {
+      var v = o[i] && o[i].querySelector('video');
+      if (v && v.preload !== 'auto') { v.preload = 'auto'; if (v.readyState === 0) v.load(); }
     });
   }
   function veSo() {
