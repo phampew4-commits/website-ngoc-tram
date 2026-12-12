@@ -451,7 +451,21 @@ var taiDuLieu = taiJson('data/san-pham.json').then(function (d) {
   var an = ((CH.trangChu || {}).an || []).map(String);
   ds = d.filter(function (x) { return x.anh && x.anh.length && an.indexOf(String(x.ma)) < 0 && an.indexOf(String(x.id || '')) < 0; }); return ds;
 });
-function linkSp(x) { return x.td ? 'san-pham.html?tram=' + encodeURIComponent(String(x.sp).replace(/^sp-/, '')) : 'san-pham.html?ma=' + encodeURIComponent(khoa(x)); }   // món trầm → trang chi tiết trầm (28/11)
+/* 12/12 SEO: món có trang tĩnh sp/<mã>.html (noi-bo/trang_sp.py dựng lúc xuất, cùng danh sách data/san-pham.json) → link tới đó; món khác vẫn ?ma= */
+var _coTrang = null;
+function tenTrangSp(k) { return 'sp/' + String(k).replace(/[^\w-]/g, '-') + '.html'; }
+function maTuLink(u) {   // mã món từ link trang chi tiết (sp/<mã>.html hoặc san-pham.html?ma=)
+  var m = /\/sp\/([\w-]+)\.html$/.exec(u.pathname); if (m) return (ds.filter(function (x) { return tenTrangSp(khoa(x)) === 'sp/' + m[1] + '.html'; })[0] || {ma: m[1]}).ma;
+  return /san-pham\.html$/.test(u.pathname) ? u.searchParams.get('ma') || '' : '';
+}
+function linkSp(x) {
+  if (x.td) return 'san-pham.html?tram=' + encodeURIComponent(String(x.sp).replace(/^sp-/, ''));
+  if (!_coTrang || _coTrang.n !== ds.length) {   // tra theo cả id lẫn mã (cảm nhận khách chỉ lưu mã)
+    _coTrang = {n: ds.length, k: {}};
+    ds.forEach(function (y) { if (y.anh && y.anh.length) _coTrang.k[String(khoa(y))] = _coTrang.k[String(y.ma)] = tenTrangSp(khoa(y)); });
+  }
+  return _coTrang.k[String(khoa(x))] || 'san-pham.html?ma=' + encodeURIComponent(khoa(x));
+}   // món trầm → trang chi tiết trầm (28/11)
 dungChanTrang();
 
 function conHang(loai) {
@@ -659,7 +673,7 @@ document.addEventListener('click', function (ev) {
   var x = ev.target.closest('[data-xem]');
   if (x) { ev.preventDefault(); moMon(x.dataset.xem); }
 });
-function moMon(k) { (window.moSp || function (m) { sangTrang('san-pham.html?ma=' + encodeURIComponent(m)); })(k); }
+function moMon(k) { (window.moSp || function (m) { sangTrang(linkSp({ma: m})); })(k); }
 addEventListener('storage', function (ev) {   // mở nhiều thẻ cùng lúc
   if (ev.key === 'gio') { veNutGio(); veNutThem(); }
   if (ev.key === 'yeuThich') { veNutYtDau(); veNutYt(); }
@@ -1015,7 +1029,7 @@ function the(x, i) {
       '<button class="tron" data-yt="' + e(x.ma) + '" aria-label="Lưu vào yêu thích">' + IC_TIM + '</button>' +
       '<button class="tron" data-xem="' + k + '" aria-label="Xem nhanh">' + IC_MAT + '</button>' +
     '</div></div>' +
-    '<h3><a class="sp-lk" href="san-pham.html?ma=' + encodeURIComponent(khoa(x)) + '">' + e(x.ten) + '</a></h3><div class="g">' + gia(x.gia) + '<span class="ma">#' + e(x.ma) + '</span></div></div>';
+    '<h3><a class="sp-lk" href="' + linkSp(x) + '">' + e(x.ten) + '</a></h3><div class="g">' + gia(x.gia) + '<span class="ma">#' + e(x.ma) + '</span></div></div>';
 }
 function cachTraNgan() {
   var t = CAU_HINH.thanhToan || {}, a = [];
@@ -1074,11 +1088,11 @@ var TEN_TRANG = {'index': 'Trang chủ', 'cua-hang': 'Cửa hàng', 'san-pham': 
   'qua-tang': 'Quà tặng', 'thiet-ke': 'Tự thiết kế chuỗi', 'chon-size': 'Chọn size', 'chinh-sach': 'Chính sách', 'bao-mat': 'Chính sách bảo mật', 'dieu-khoan': 'Điều khoản sử dụng', 'chinh-sach-si': 'Chính sách sỉ & CTV', 'cam-nang': 'Cẩm nang ngọc', 've-ngoc-tram': 'Về Ngọc Trầm', 'tai-khoan': 'Tài khoản', 'si': 'Bảng giá sỉ'};
 var manChe = null;
 function sangTrang(href, ten) {
-  var u; try { u = new URL(href, location.href); } catch (er) { location.href = href; return; }
+  var u; try { u = new URL(href, document.baseURI); } catch (er) { location.href = href; return; }   // baseURI: trang sp/ có <base href="../">
   if (GIAM) { location.href = u.href; return; }
   if (ten == null) {
-    var tg = (/([\w-]+)\.html?$/.exec(u.pathname) || [])[1] || 'index', ma = u.searchParams.get('ma');
-    var mon = tg === 'san-pham' && ma && ds.filter(function (x) { return String(khoa(x)) === ma || String(x.ma) === ma; })[0];
+    var tg = (/([\w-]+)\.html?$/.exec(u.pathname) || [])[1] || 'index', ma = maTuLink(u);
+    var mon = ma && ds.filter(function (x) { return String(khoa(x)) === ma || String(x.ma) === ma; })[0];
     ten = mon ? mon.ten : (TEN_TRANG[tg] || '');
   }
   if (!manChe) {
@@ -1097,7 +1111,7 @@ function sangTrang(href, ten) {
     if (ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var a = ev.target.closest('a[href]');
     if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
-    var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
+    var u; try { u = new URL(a.href); } catch (e) { return; }
     if (u.origin !== location.origin || u.pathname === location.pathname || !/\.html?$/.test(u.pathname)) return;
     ev.preventDefault();
     sangTrang(u.href);

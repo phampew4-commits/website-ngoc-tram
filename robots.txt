@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://phampew4-commits.github.io/website-ngoc-tram/sitemap.xml

@@ -327,7 +327,7 @@ $('#bang').addEventListener('scroll', function () {
           ? '<img src="img/cam-nhan/' + encodeURIComponent(x.anh) + '" alt="" loading="lazy" decoding="async">'
           : e((ten.trim().split(/\s+/).pop() || 'K')[0].toUpperCase())) + '</span>' +
         '<span class="ten"><b>' + e(ten) + '</b>' + (x.tu ? '<small>Khách ở ' + e(x.tu) + '</small>' : '') + '</span></footer>' +
-      (x.ma ? '<a class="cn-di" href="san-pham.html?ma=' + encodeURIComponent(x.ma) + '" hidden aria-label="Xem món khách đã chọn">' +
+      (x.ma ? '<a class="cn-di" href="' + linkSp({ma: x.ma}) + '" hidden aria-label="Xem món khách đã chọn">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '') +
       '</article>';
   }).join('');

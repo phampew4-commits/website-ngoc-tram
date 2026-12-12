@@ -499,6 +499,9 @@ section[id]{scroll-margin-top:calc(68px*var(--z))}
 .khong-thay .hang{display:flex;gap:calc(10px*var(--z));justify-content:center;flex-wrap:wrap}
 .khong-thay .nho{color:var(--vang-chu)}
 .cho-anh{grid-column:1/-1!important;animation:nhap 1.4s ease-in-out infinite}
+/* 12/12 SEO: trang tĩnh sp/<mã>.html có sẵn ảnh đầu + tên/giá cho máy đọc không chạy JS; chi-tiet.js vẽ đè cả khối */
+.cho-anh .sp-truoc-anh{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sp-truoc{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cho-chu{height:calc(40px*var(--z));background:var(--giay2);border-radius:calc(4px*var(--z));margin-bottom:calc(16px*var(--z));animation:nhap 1.4s ease-in-out infinite}
 .cho-chu.ngan{width:50%}
 @keyframes nhap{50%{opacity:.5}}

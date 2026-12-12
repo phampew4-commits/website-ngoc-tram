@@ -7,7 +7,7 @@ function khoiGiu(tieu, ds) {
 var GIU_NGOC = khoiGiu('Giữ ngọc luôn đẹp', (CH.chamSoc || {}).ngoc);
 var GIU_TRAM = khoiGiu('Giữ trầm luôn thơm', (CH.chamSoc || {}).tram);
 
-var maSp = new URLSearchParams(location.search).get('ma') || '';
+var maSp = new URLSearchParams(location.search).get('ma') || document.documentElement.dataset.ma || '';   // sp/<mã>.html ghi mã ở <html data-ma>
 /* ?si=1: khách sỉ xem chi tiết — giá là giá sỉ (giải từ data/si.json bằng js/si.js), không giỏ hàng / yêu thích / gợi ý giá lẻ.
    Máy chưa đăng nhập tài khoản sỉ → về si.html đăng nhập rồi quay lại đúng món này. */
 var CHE_SI = new URLSearchParams(location.search).get('si') === '1' && typeof SI !== 'undefined';
@@ -31,7 +31,7 @@ else Promise.all([taiDuLieu, CHE_SI ? SI.san() : null]).then(function (r) {
   if (CHE_SI) SI.ve();
 }).catch(khongThay);
 function giaSiCua(x) { return SI.du && SI.du.g[khoa(x)] || 0; }
-function linkCt(k) { return CHE_SI ? SI.ct(k) : 'san-pham.html?ma=' + encodeURIComponent(k); }
+function linkCt(k) { return CHE_SI ? SI.ct(k) : linkSp({ma: k}); }
 
 function khongThay() {
   moManNoi();
@@ -59,6 +59,9 @@ function thongSo(x) {
 function dungTrang(x) {
   var tt = x.tt || 'Còn hàng', loai = LOAI[x.loai];
   document.title = x.ten + ' · Ngọc Trầm Store';
+  if (!document.querySelector('link[rel=canonical]') && /^sp\//.test(linkSp(x))) {   // link cũ ?ma= → báo Google trang chính là sp/<mã>.html
+    var cn = document.createElement('link'); cn.rel = 'canonical'; cn.href = new URL(linkSp(x), document.baseURI).href; document.head.appendChild(cn);
+  }
   var md = document.querySelector('meta[name="description"]'); if (md && !CHE_SI) md.content = x.ten + ' – ' + gia(x.gia) + '. Ảnh thật, mã ' + x.ma + ', hỏi mua qua Zalo.';
   var gs = CHE_SI ? giaSiCua(x) : 0, ban = /bán/i.test(tt);
   if (CHE_SI) {
@@ -743,7 +746,7 @@ function viTriKhung() {   // khung ảnh chính ở vị trí khi trang vừa m�
 }
 function noRa(img, href) {
   var dich = !GIAM && img && img.complete && img.naturalWidth && !document.hidden ? viTriKhung() : null;
-  var ma = ''; try { ma = new URL(href, location.href).searchParams.get('ma') || ''; } catch (er) {}
+  var ma = ''; try { ma = maTuLink(new URL(href, document.baseURI)); } catch (er) {}
   var a = dich && hinhHoc(img, img.closest('.h') || img.parentNode);
   if (!dich || !ma || !trongMan(a) || dich.t > innerHeight) { location.href = href; return; }
   var s = Math.max(dich.w / img.naturalWidth, dich.h / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
