@@ -4,15 +4,18 @@ var LIEN_HE = CH.lienHe || {fanpage: []};
 LIEN_HE.fanpage = LIEN_HE.fanpage || [];
 
 var LOAI = {
+  vong:   {ten: 'Vòng ngọc',       ngan: 'Vòng'},        // 12/12: vòng khối, vòng cứng (kho Vòng ngọc)
   tron:   {ten: 'Chuỗi ngọc',      ngan: 'Chuỗi'},       // chuỗi trơn (kho chuỗi trơn trong app), chưa gắn charm
   chuoi:  {ten: 'Chuỗi mix charm', ngan: 'Chuỗi mix'},
+  chuoitram: {ten: 'Chuỗi trầm',   ngan: 'Chuỗi trầm'},  // 12/12: kho Chuỗi trầm
+  lac:    {ten: 'Lắc tay',         ngan: 'Lắc'},         // 12/12: kho Trang sức, chỉ món tên "lắc…"
   charm:  {ten: 'Charm vàng',      ngan: 'Charm'},
   nhan:   {ten: 'Nhẫn',            ngan: 'Nhẫn'},
   khuyen: {ten: 'Khuyên tai',      ngan: 'Khuyên'},
   matday: {ten: 'Mặt dây',         ngan: 'Mặt dây'},
   tramdot: {ten: 'Trầm đốt',       ngan: 'Trầm đốt'}   // trầm đốt nhà làm (data/tram-dot.json) — KHÔNG nằm trong THU_TU, chỉ dùng cho giỏ
 };
-var THU_TU = ['tron', 'chuoi', 'charm', 'nhan', 'khuyen', 'matday'];
+var THU_TU = ['vong', 'tron', 'chuoi', 'chuoitram', 'charm', 'nhan', 'lac', 'khuyen', 'matday'];
 var ds = [], loc = 'tat', tu = '', sx = 'moi', soHien = 0, MOI_LAN = 16;
 var GIAM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

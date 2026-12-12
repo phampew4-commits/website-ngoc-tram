@@ -181,8 +181,15 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
       return '<button type="button" class="dm-o" role="listitem" data-loai="' + o.l + '" style="--i:' + i + '"><span class="h">' + anhCua(o.l) + '</span>' +
         '<b>' + e(o.ten) + '</b><small>' + o.n + ' món</small></button>';
     }).join('') + '<span class="ch-dm-vong" id="chDmVong" aria-hidden="true"></span>';
+    taiTramDot.then(function (td) {   // 12/12: ô Trầm đốt cuối hàng, bấm sang trang trầm đốt nhà làm (không lọc tại chỗ)
+      var sp = []; (td.loai || []).forEach(function (l) { sp = sp.concat(l.sp || []); });
+      if (!sp.length || $('#chDm .dm-tram')) return;
+      var a = sp.filter(function (s) { return s.anh; })[0];
+      $('#chDmVong').insertAdjacentHTML('beforebegin', '<a class="dm-o dm-tram" role="listitem" href="tram-huong.html" data-loai="tramdot" style="--i:' + o.length + '">' +
+        '<span class="h">' + (a ? hinh(a.anh, '', 300) : '<img src="img/tram/nu.svg" alt="">') + '</span><b>Trầm đốt</b><small>' + sp.length + ' món</small></a>');
+    });
     $('#chDm').onclick = function (ev) {
-      var b = ev.target.closest('.dm-o'); if (!b) return;
+      var b = ev.target.closest('.dm-o'); if (!b || b.href) return;
       chonLoai(b.dataset.loai);
     };
     BAM.dung(o);
