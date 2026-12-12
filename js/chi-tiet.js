@@ -94,6 +94,7 @@ function dungTrang(x) {
           '<p class="ghi-ct" data-hien>Bấm "Hỏi sỉ qua Zalo", mã và giá sỉ được chép sẵn — bạn chỉ cần dán vào tin nhắn. Lấy nhiều món thì gom vào <a class="si-xem-ds" href="si.html#ds">danh sách hỏi sỉ<i data-so-si hidden></i></a> rồi gửi một lần.</p>' +
           '<div class="si-an">' : '') +
         '<div class="gia-sp" data-hien><b>' + gia(x.gia) + '</b><small>' + (!x.gia ? 'Nhắn shop để được báo giá' : x.toiDa > 1 ? 'Giá bán lẻ · có sẵn nhiều chiếc' : 'Giá bán lẻ · mỗi món chỉ có một') + '</small></div>' +
+        (/bán/i.test(tt) || !x.gia ? '' : htmlChon(x)) +
         '<div class="hang-mua" data-hien>' +
           (/bán/i.test(tt) ? '' : '<button class="nut dac" data-gio="' + e(khoa(x)) + '">Thêm vào giỏ</button>') +
           '<a class="nut zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Hỏi mua qua Zalo</a>' +
@@ -135,6 +136,7 @@ function dungTrang(x) {
     (/bán/i.test(tt) ? '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Hỏi mua qua Zalo</a>'
                      : '<button class="nut dac" data-gio="' + e(khoa(x)) + '">Thêm vào giỏ</button>');
   veNutThem();
+  noiChon(x);
   var hm = $('.hang-mua'), lq = $('#lien-he');
   function thanh() { $('#thanhMua').classList.toggle('hien', hm.getBoundingClientRect().bottom < 0 && lq.getBoundingClientRect().top > innerHeight); }
   addEventListener('scroll', thanh, {passive: true}); thanh();
@@ -142,6 +144,62 @@ function dungTrang(x) {
   theoDoi($('#spChinh'));
   requestAnimationFrame(function () { $('#khungAnh').classList.add('hien'); $('.sp-tt .tieu-de').classList.add('hien'); });
   boAnh(x);
+}
+
+/* 12/12: chọn màu (món nhiều màu, data x.mau) + số lượng (món có sẵn nhiều chiếc, x.toiDa) ngay trên trang chi tiết.
+   Chưa có trong giỏ: lựa chọn gắn vào nút "Thêm vào giỏ" (data-mau-chon / data-sl-chon), chung.js đọc khi bấm.
+   Đã có trong giỏ: đổi ở đây là đổi luôn trong giỏ. */
+var CHAM_MAU = {'Lục đế': '#178a3c', 'Lam băng': '#a3d4cb', 'Xanh táo': '#7cc243', 'Lam thuỷ': '#5aa7b3'};
+function mauDau(x, k) { var mc = GIO.mau(k); return x.mau.some(function (m) { return m.ten === mc; }) ? mc : x.mau[0].ten; }
+function htmlChon(x) {
+  var k = String(khoa(x)), h = '';
+  if (x.mau && x.mau.length > 1) {
+    var mc = mauDau(x, k);
+    h += '<div class="chon-dong"><span class="chon-nhan">Màu <b data-ct-ten>' + e(mc) + '</b></span><div class="mau-chon" role="group" aria-label="Chọn màu">' +
+      x.mau.map(function (m) {
+        return '<button type="button" data-ct-mau="' + e(m.ten) + '" data-anh="' + (+m.anh || 0) + '" aria-pressed="' + (m.ten === mc) + '"' + (m.ten === mc ? ' class="on"' : '') + '>' +
+          '<i style="background:' + (CHAM_MAU[m.ten] || 'var(--muc)') + '"></i>' + e(m.ten) + '</button>';
+      }).join('') + '</div></div>';
+  }
+  if (x.toiDa > 1) {
+    var n = GIO.co(k) ? Math.min(GIO.sl(k), x.toiDa) : 1;
+    h += '<div class="chon-dong"><span class="chon-nhan">Số lượng</span><div class="sl-chon lon" role="group" aria-label="Số lượng">' +
+      '<button type="button" data-ct-sl="-1" aria-label="Bớt một"' + (n <= 1 ? ' disabled' : '') + '>−</button><b data-ct-so>' + n + '</b>' +
+      '<button type="button" data-ct-sl="1" aria-label="Thêm một"' + (n >= x.toiDa ? ' disabled' : '') + '>+</button></div></div>';
+  }
+  return h ? '<div class="chon-them" id="chonThem" data-hien>' + h + '</div>' : '';
+}
+function noiChon(x) {
+  var ct = $('#chonThem'); if (!ct) return;
+  var k = String(khoa(x)), coMau = !!(x.mau && x.mau.length > 1);
+  var mc = coMau ? mauDau(x, k) : '', n = x.toiDa > 1 ? (GIO.co(k) ? Math.min(GIO.sl(k), x.toiDa) : 1) : 1;
+  function ganNut() {
+    $$('[data-gio]').forEach(function (b) {
+      if (b.dataset.gio !== k) return;
+      if (coMau) b.dataset.mauChon = mc;
+      if (x.toiDa > 1) b.dataset.slChon = n;
+    });
+    var them = [mc ? 'màu ' + mc : '', n > 1 ? n + ' chiếc' : ''].filter(Boolean).join(', ');
+    $$('.hang-mua [data-chep], #thanhMua [data-chep]').forEach(function (a) { a.dataset.chep = x.ma + (them ? ' (' + them + ')' : ''); });
+  }
+  ct.addEventListener('click', function (ev) {
+    var m = ev.target.closest('[data-ct-mau]'), s = ev.target.closest('[data-ct-sl]');
+    if (m) {
+      mc = m.dataset.ctMau;
+      ct.querySelectorAll('[data-ct-mau]').forEach(function (b) { var on = b === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      ct.querySelector('[data-ct-ten]').textContent = mc;
+      if (boAnh.toi) boAnh.toi(+m.dataset.anh || 0);
+      if (GIO.co(k)) GIO.datMau(k, mc);
+    } else if (s && !s.disabled) {
+      var cu = n; n = Math.max(1, Math.min(x.toiDa, n + +s.dataset.ctSl));
+      var so = ct.querySelector('[data-ct-so]'); so.textContent = n;
+      so.classList.toggle('nay', false); void so.offsetWidth; so.classList.toggle('nay', true);
+      ct.querySelector('[data-ct-sl="-1"]').disabled = n <= 1; ct.querySelector('[data-ct-sl="1"]').disabled = n >= x.toiDa;
+      if (GIO.co(k) && n !== cu) GIO.datSl(k, n);
+    } else return;
+    ganNut();
+  });
+  ganNut();
 }
 
 /* bộ ảnh: mũi tên, ảnh nhỏ, vuốt, phím · rê chuột / chạm giữ để soi bằng kính lúp (#356) · bấm để phóng toàn màn hình (#061) */
@@ -154,6 +212,7 @@ function boAnh(x) {
     if ($('#demAnh')) $('#demAnh').textContent = ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + n).slice(-2);
     if (lup) lup.moi();
   }
+  boAnh.toi = toi;   // ô chọn màu nhảy tới ảnh đầu của màu đó
   /* nơi ảnh bay về khi đóng màn xem lớn: chuyển khung chính sang đúng ảnh đang xem (không mờ dần) */
   function nguon(j) {
     if (j !== i) { k.classList.add('tuc'); toi(j); void k.offsetWidth; k.classList.remove('tuc'); }

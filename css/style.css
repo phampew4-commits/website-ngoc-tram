@@ -448,6 +448,22 @@ section[id]{scroll-margin-top:calc(68px*var(--z))}
 .gia-sp small{display:block;margin-top:calc(10px*var(--z));font-size:calc(11px*var(--z));letter-spacing:.2em;text-transform:uppercase;color:var(--mo)}
 .hang-mua{display:grid;grid-template-columns:1fr 1fr;gap:calc(10px*var(--z))}
 .hang-mua .nut{justify-content:center;padding:calc(17px*var(--z))}
+/* 12/12: chọn màu + số lượng ở trang chi tiết (chi-tiet.js htmlChon) và ô màu trong giỏ (chung.js dongMau) */
+.chon-them{display:grid;gap:calc(18px*var(--z));margin:calc(-6px*var(--z)) 0 calc(24px*var(--z))}
+.chon-dong{display:grid;gap:calc(10px*var(--z))}
+.chon-nhan{font-size:calc(11px*var(--z));letter-spacing:.2em;text-transform:uppercase;color:var(--mo)}
+.chon-nhan b{margin-left:calc(6px*var(--z));font-weight:500;letter-spacing:.06em;text-transform:none;font-size:calc(13.5px*var(--z));color:var(--chu)}
+.mau-chon{display:flex;flex-wrap:wrap;gap:calc(8px*var(--z))}
+.mau-chon button{display:inline-flex;align-items:center;gap:calc(8px*var(--z));min-height:calc(44px*var(--z));padding:0 calc(18px*var(--z)) 0 calc(12px*var(--z));border:1px solid var(--vien);border-radius:99px;background:var(--the);font:400 calc(14px*var(--z))/1 var(--sans);color:var(--chu);transition:border-color .25s,box-shadow .25s;touch-action:manipulation}
+.mau-chon button i{width:calc(18px*var(--z));height:calc(18px*var(--z));border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.mau-chon button.on{border-color:var(--muc);box-shadow:inset 0 0 0 1px var(--muc)}
+.mau-chon.nho{margin-top:calc(6px*var(--z));gap:calc(6px*var(--z))}
+.mau-chon.nho button{min-height:calc(30px*var(--z));padding:0 calc(12px*var(--z));font-size:calc(12px*var(--z))}
+.sl-chon.lon{margin:0;justify-self:start}
+.sl-chon.lon button{width:calc(44px*var(--z));height:calc(44px*var(--z));font-size:calc(19px*var(--z));touch-action:manipulation}
+.sl-chon.lon b{min-width:calc(40px*var(--z));font-size:calc(16px*var(--z));line-height:calc(44px*var(--z))}
+.sl-chon.lon b.nay{animation:so-nay .3s var(--muot)}
+@keyframes so-nay{40%{transform:scale(1.25)}}
 .nut.zalo{background:#0068ff;border-color:#0068ff;color:#fff}
 .nut.zalo:hover{background:#0052cc;border-color:#0052cc}
 .sp-tt .ghi-ct{font-size:clamp(calc(11.75px*var(--z)),calc(11.667px*var(--z)) + 0.023vw,calc(12px*var(--z)));color:var(--mo);margin:calc(12px*var(--z)) 0 0}

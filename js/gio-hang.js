@@ -156,8 +156,8 @@ function dongMon(g) {
     '<a class="gio-anh" href="' + linkSp(x) + '">' + hinh(x.anh[0], x.ten, 220) + '</a>' +
     '<div class="gio-tt"><h3><a href="' + linkSp(x) + '">' + e(x.ten) + '</a></h3>' +
       (x.td ? '<div class="gio-ma">Trầm nhà làm · ' + gia(x.don) + ' / món</div>' + dongSl(g.k, x.sl)
-            : x.nhieu ? '<div class="gio-ma">Mã ' + e(x.ma) + ' · ' + gia(x.don) + ' / chiếc</div>' + dongSl(g.k, x.sl, x.toiDa)
-            : '<div class="gio-ma">Mã ' + e(x.ma) + ' · ' + LOAI[x.loai].ngan + '</div>') +
+            : x.nhieu ? '<div class="gio-ma">Mã ' + e(x.ma) + ' · ' + gia(x.don) + ' / chiếc</div>' + dongMau(g.k, x) + dongSl(g.k, x.sl, x.toiDa)
+            : '<div class="gio-ma">Mã ' + e(x.ma) + ' · ' + LOAI[x.loai].ngan + '</div>' + dongMau(g.k, x)) +
       (g.mua ? '<div class="gio-gia">' + gia(x.gia) + '</div>'
              : '<p class="gio-het">' + (x.tt === 'Đã bán' ? 'Món này đã có chủ mất rồi.' : 'Món này chưa có giá, bạn nhắn Zalo để cửa hàng báo giá.') + '</p>') +
     '</div><button class="gio-bo" data-bo="' + e(g.k) + '" aria-label="Bỏ khỏi giỏ">Bỏ</button></div>';
@@ -271,7 +271,8 @@ function guiDon(muaDuoc, tong) {
     ten: ten.slice(0, 80), sdt: sdt.slice(0, 20), diaChi: diaChi.slice(0, 300), ghiChu: ghiChu.slice(0, 500),
     mon: muaDuoc.map(function (g) {
       var m = {ma: String(g.x.ma), k: String(khoa(g.x)), ten: String(g.x.ten).slice(0, 150), gia: g.x.gia, anh: (g.x.anh || [])[0] || ''};
-      if (g.x.td || g.x.nhieu) { m.ten = (g.x.ten + ' × ' + g.x.sl).slice(0, 150); m.sl = g.x.sl; m.don = g.x.don; }   // trầm đốt: giá = đơn giá × số lượng
+      if (g.x.mauChon) { m.mau = g.x.mauChon; m.ten = (g.x.ten + ' · màu ' + g.x.mauChon).slice(0, 150); }   // món nhiều màu: đơn ghi màu khách chọn
+      if (g.x.td || g.x.nhieu) { m.ten = (m.ten + ' × ' + g.x.sl).slice(0, 150); m.sl = g.x.sl; m.don = g.x.don; }   // trầm đốt: giá = đơn giá × số lượng
       return m;
     }),
     soMon: muaDuoc.length, tong: tong, traTien: cach, canTra: tienTra(cach, tong),
@@ -323,6 +324,8 @@ noiGio.addEventListener('click', function (ev) {
     baoTin('Đã chép ' + c.dataset.chepTho);
     return;
   }
+  var mb = ev.target.closest('[data-mau-k]');
+  if (mb) { GIO.datMau(mb.dataset.mauK, mb.dataset.mau); veGio(); return; }
   var sl = ev.target.closest('[data-sl]');
   if (sl) {
     var cu = GIO.sl(sl.dataset.k), moi = Math.min(+sl.dataset.max || 99, Math.max(1, cu + +sl.dataset.sl));
