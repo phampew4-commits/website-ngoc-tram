@@ -2284,3 +2284,70 @@ img.mo-dan.nap{animation:ro-net .75s var(--muot)}
 .mega-buoc.co-ic .dh img{width:100%;height:100%;display:block}
 .mega-buoc.co-ic li{transition:border-color .3s var(--muot),transform .35s var(--muot)}
 .mega-buoc.co-ic li:hover{border-color:var(--vang);transform:translateX(3px)}
+
+/* ===== 12/12: MỞ / ĐÓNG POPUP (theo lucianlabs #046) — trước đây đóng là tắt phụt (visibility đổi ngay), nền còn làm mờ ===== */
+:root{--pop-mo:cubic-bezier(.2,.8,.2,1);--pop-nay:cubic-bezier(.34,1.45,.64,1);--pop-di:cubic-bezier(.55,0,.75,.2)}
+@keyframes pop-len{from{opacity:0;transform:translateY(calc(8px*var(--z)))}}
+@keyframes pop-trai{from{opacity:0;transform:translateX(calc(18px*var(--z)))}}
+
+/* khung tìm: trải xuống từ ô tìm, đóng thì gập về ô tìm */
+.hop-tim{transition:visibility 0s .55s}
+.hop-tim.mo{transition-delay:0s}
+.hop-tim .nen{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(14,28,34,.58);transition:opacity .45s var(--pop-mo)}
+.hop-tim:not(.mo) .nen{transition:opacity .35s .2s}
+.hop-tim .hop{opacity:0;translate:-50% calc(-8px*var(--z));clip-path:inset(0 0 calc(100% - calc(67px*var(--z))) 0 round calc(14px*var(--z)));
+  transition:clip-path .6s var(--pop-mo),translate .6s var(--pop-mo),opacity .22s}
+.hop-tim.mo .hop{opacity:1;translate:-50% 0;clip-path:inset(0 0 0 0 round calc(14px*var(--z)))}
+.hop-tim:not(.mo) .hop{transition:clip-path .45s var(--pop-mo),translate .45s var(--pop-mo),opacity .2s .3s}
+.hop-tim .kq-tim{transition:opacity .3s}
+.hop-tim:not(.mo) .kq-tim{opacity:0;transition-duration:.18s}
+.o-tim{position:relative}
+.o-tim::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--vang);transform:scaleX(0);transform-origin:0 50%;transition:transform .7s var(--pop-mo) .1s}
+.hop-tim.mo .o-tim:focus-within::after{transform:scaleX(1)}
+.hop-tim.vao .o-tim > svg{animation:tim-kinh .6s var(--pop-nay) .1s backwards}
+@keyframes tim-kinh{from{opacity:0;transform:rotate(-35deg) scale(.6)}}
+.hop-tim.vao .o-tim .dong-tim{animation:pop-len .45s var(--pop-mo) .25s backwards}
+.hop-tim.vao .kq-tim :is(.chip-tim button,.so-tim,.nhom-tim h3,.chu-tim button,.tim-mon,.tim-them,.tim-trong,.dang-tai){animation:pop-len .45s var(--pop-nay) backwards;animation-delay:calc(.16s + var(--j,0) * 28ms)}
+.hop-tim.vao .tim-mon .h img{animation:tim-anh .8s var(--pop-mo) backwards;animation-delay:calc(.16s + var(--j,0) * 28ms)}
+@keyframes tim-anh{from{scale:1.14}}
+@media (max-width:620px){
+  .hop-tim .hop{clip-path:inset(0 0 calc(100% - calc(64px*var(--z)) - env(safe-area-inset-top)) 0)}
+  .hop-tim.mo .hop{clip-path:inset(0 0 0 0)}
+}
+
+/* ngăn giỏ / yêu thích: vào êm, ra nhanh dứt khoát; nội dung trượt vào lần lượt */
+.ngan-gio{transition:visibility 0s .5s}
+.ngan-gio.mo{transition-delay:0s}
+.ngan-gio:not(.mo) .nen{transition:opacity .4s .05s}
+.ngan-gio:not(.mo) .hop{transition:translate .45s var(--pop-di)}
+.ngan-gio .hop > *{transition:opacity .25s}
+.ngan-gio:not(.mo) .hop > :not(header){opacity:0;transition-duration:.15s}
+.ngan-gio.vao header :is(h2,.dong){animation:pop-trai .55s var(--pop-mo) .12s backwards}
+.ngan-gio.vao .hop :is(#nganThan > *,.ngan-mon,.ngan-goi > *,#nganChan > *){animation:pop-trai .55s var(--pop-mo) backwards;animation-delay:calc(.2s + var(--j,0) * 40ms)}
+
+/* xem nhanh: thu nhẹ rồi tắt, không phụt mất */
+.ct{transition:visibility 0s .45s}
+.ct.mo{transition-delay:0s}
+.ct:not(.mo) .nen{transition:opacity .35s .08s}
+.ct:not(.mo) .hop{transition:opacity .3s var(--pop-di),scale .4s var(--pop-di)}
+@media (max-width:760px){ .ct:not(.mo) .hop{transition:translate .42s var(--pop-di)} }
+
+/* hộp gửi / lưu thiết kế: bỏ làm mờ nền */
+.hop-gui{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(14,28,34,.6)}
+
+@media (prefers-reduced-motion:reduce){
+  .hop-tim .hop,.hop-tim.mo .hop{clip-path:none;translate:-50% 0}
+  .hop-tim.vao *,.ngan-gio.vao *{animation:none!important}
+}
+
+/* 12/12: dải đầu trang Tài khoản / Giỏ hàng (lưới chấm vàng do phu-dong.js gắn vào .ch-dau2) */
+.trang-tk:has(> .dau-tt),.trang-gio:has(> .dau-tt){padding-top:0}
+.dau-tt{margin-bottom:calc(36px*var(--z))}
+.dau-tt .nho{display:block;color:var(--vang-chu);margin-bottom:calc(10px*var(--z))}
+.dau-tt .dan{margin:calc(12px*var(--z)) 0 0;max-width:56ch;color:var(--mo)}
+.dau-tt.giua .ch-dau-hang{justify-content:center;text-align:center}
+.dau-tt.giua .duong{justify-content:center}
+.dau-tt.giua .dan{margin-inline:auto}
+.dau-tt .dt-phai:empty{display:none}
+.trang-tk .tk-dau[hidden],.trang-gio .gio-dau[hidden]{display:none}
+@media (max-width:620px){ .dau-tt{margin-bottom:calc(24px*var(--z))} }

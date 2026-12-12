@@ -744,6 +744,28 @@ addEventListener('storage', function (ev) {   // mở nhiều thẻ cùng lúc
   if (ev.key === 'yeuThich') { veNutYtDau(); veNutYt(); }
 });
 veNutTim(); veNutYtDau(); veNutGio();
+/* 12/12: DẢI ĐẦU TRANG cho Tài khoản / Giỏ hàng (giống Cửa hàng: đường dẫn + tiêu đề lớn + lưới chấm vàng #363).
+   Trang tự vẽ khung (tai-khoan.js, gio-hang.js) vẫn viết nhãn nhỏ + h1 + dòng mô tả như cũ; ở đây nhấc phần đó lên dải đầu trang.
+   Nút "Đăng xuất" (khung hồ sơ) chuyển sang góc phải dải. Tiêu đề không đổi thì không viết lại (đổi số lượng giỏ không nháy). */
+(function () {
+  var dai = $('#dauTrang'), noi = $('#tkNoi') || $('#gioNoi'); if (!dai || !noi) return;
+  var chu = $('#dtChu'), phai = $('#dtPhai'), cu = '';
+  function nhac() {
+    var the = [].filter.call(noi.children, function (x) { return x.matches('.tk-hop,.tk-dau,.gio-dau'); })[0]; if (!the) return;
+    var goc = the.matches('.tk-dau') ? the.firstElementChild : the;
+    var h = goc && goc.querySelector(':scope > h1'); if (!h) return;
+    var nho = goc.querySelector(':scope > .nho'), mo = goc.querySelector(':scope > .dan, :scope > p');
+    var tieu = h.querySelector('.dong-chu') ? h.innerHTML : '<span class="dong-chu"><span>' + h.innerHTML + '</span></span>';
+    var trung = nho && nho.textContent.trim().toLowerCase() === (dai.querySelector('.duong > span:last-child') || {}).textContent.trim().toLowerCase();   // nhãn trùng đường dẫn ("Giỏ hàng") thì bỏ
+    var html = (nho && !trung ? '<span class="nho">' + nho.innerHTML + '</span>' : '') + '<h1 class="tieu-de hien">' + tieu + '</h1>' + (mo ? '<p class="dan">' + mo.innerHTML + '</p>' : '');
+    if (html !== cu) { cu = html; chu.innerHTML = html; }
+    [nho, h, mo].forEach(function (x) { if (x) x.remove(); });
+    dai.classList.toggle('giua', the.matches('.tk-hop'));
+    var nut = the.querySelector('#dangXuat'); phai.innerHTML = ''; if (nut) phai.appendChild(nut);
+    if (the.matches('.tk-dau,.gio-dau') && !the.querySelector('h1,p,button,a')) the.hidden = true;
+  }
+  new MutationObserver(nhac).observe(noi, {childList: true}); nhac();
+})();
 dungMenu();   // gọi sau cùng: cần taiDuLieu (đếm số món) và các biểu tượng IC_* ở trên
 
 /* ---------- ngăn sổ ra từ phải: dùng chung cho giỏ hàng và món yêu thích ---------- */
@@ -758,6 +780,7 @@ function dungNgan() {
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>' +
     '<div class="than" id="nganThan"></div><footer id="nganChan"></footer></aside>';
   document.body.appendChild(nganGio);
+  soVao(nganGio.querySelector('.hop'), '#nganThan > *, #nganThan .ngan-mon, #nganThan .ngan-goi > *, #nganChan > *');
   nganGio.addEventListener('click', function (ev) {
     if (ev.target.closest('[data-dong-gio]')) return dongGio();
     var b = ev.target.closest('[data-bo-ngan]');
@@ -785,7 +808,7 @@ function dungNgan() {
 }
 function moNgan(kieu) {
   if (kieu === 'gio' && /gio-hang/.test(location.pathname)) { location.reload(); return; }
-  dongTim(); dungNgan(); nganKieu = kieu; veNgan();
+  dongTim(); dungNgan(); nganKieu = kieu; vaoLuot(nganGio, 1300); veNgan();
   requestAnimationFrame(function () { nganGio.classList.add('mo'); });
   document.body.style.overflow = 'hidden';
 }
@@ -949,6 +972,17 @@ function goiY(dangCo, tongGio) {
    Tìm trong tên, mã, mô tả và loại món của data/san-pham.json.
    ========================================================= */
 var hopTim = null, timLoai = '';
+/* 12/12 — mở/đóng popup theo mẫu lucianlabs #046 (Command palette): khung trải xuống từ ô tìm (clip-path .6s cubic-bezier(.2,.8,.2,1)),
+   dòng kết quả nổi lên lần lượt (8px, .45s cubic-bezier(.34,1.45,.64,1), cách nhau 28ms); đóng thì gập ngược lên ô tìm rồi nền mới tắt.
+   Lớp .vao chỉ có trong ~1 giây đầu mỗi lần mở → gõ tìm / đổi số lượng sau đó không nhảy lại. */
+function soVao(goc, chon) {
+  var obs = new MutationObserver(function () {
+    var hop = goc.closest('.vao'); if (!hop) return;
+    [].forEach.call(goc.querySelectorAll(chon), function (x, i) { x.style.setProperty('--j', Math.min(i, 14)); });
+  });
+  obs.observe(goc, {childList: true, subtree: true});
+}
+function vaoLuot(el, ms) { el.classList.remove('vao'); void el.offsetWidth; el.classList.add('vao'); clearTimeout(el._vao); el._vao = setTimeout(function () { el.classList.remove('vao'); }, ms || 1100); }
 function dungTim() {
   if (hopTim) return hopTim;
   hopTim = document.createElement('div');
@@ -962,6 +996,7 @@ function dungTim() {
       '<button type="button" class="dong-tim" data-dong-tim>Đóng</button>' +
     '</div><div class="kq-tim" id="kqTim"></div></div>';
   document.body.appendChild(hopTim);
+  soVao($('#kqTim'), '.chip-tim button, .so-tim, .nhom-tim h3, .chu-tim button, .tim-mon, .tim-them, .tim-trong, .dang-tai');
   var o = $('#oTimDau'), hen;
   o.addEventListener('input', function () {
     $('#timXoa').hidden = !o.value;
@@ -988,7 +1023,7 @@ function dungTim() {
 }
 function moTim() {
   dongGio(); dungTim();
-  hopTim.classList.add('mo'); document.body.style.overflow = 'hidden';
+  vaoLuot(hopTim); hopTim.classList.add('mo'); document.body.style.overflow = 'hidden';
   var o = $('#oTimDau');
   veTim(o.value);
   setTimeout(function () { o.focus(); o.select(); }, 80);
