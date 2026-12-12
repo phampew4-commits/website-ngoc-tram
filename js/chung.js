@@ -970,7 +970,10 @@ addEventListener('keydown', function (ev) {
 /* ---------- thẻ sản phẩm ---------- */
 function nhanSp(x) {
   var t = x.ten.toLowerCase(), v = /vàng (\d\dK)/i.exec(x.ten + ' ' + (x.mo_ta || ''));
-  var ngoc = x.tram || /trầm/.test(t) ? 'Trầm hương' : /lam băng/.test(t) ? 'Lam băng' : /lục đế/.test(t) ? 'Lục đế' : /hoà điền|hòa điền/.test(t) ? 'Hoà điền' : /ngọc bích/.test(t) ? 'Ngọc bích' : /phỉ|phit/.test(t) ? 'Phỉ thuý' : LOAI[x.loai].ngan;
+  // 12/12: món nhiều màu (vd "lục đế, lam băng") → nhãn ghi đủ các màu theo thứ tự trong tên
+  var mau = [['lục đế', 'Lục đế'], ['lam băng', 'Lam băng']].filter(function (m) { return t.indexOf(m[0]) >= 0; })
+    .sort(function (a, b) { return t.indexOf(a[0]) - t.indexOf(b[0]); }).map(function (m) { return m[1]; });
+  var ngoc = x.tram || /trầm/.test(t) ? 'Trầm hương' : mau.length ? mau.join(' · ') : /hoà điền|hòa điền/.test(t) ? 'Hoà điền' : /ngọc bích/.test(t) ? 'Ngọc bích' : /phỉ|phit/.test(t) ? 'Phỉ thuý' : LOAI[x.loai].ngan;
   return ngoc + (v ? ' · ' + v[1] : '');
 }
 function the(x, i) {
