@@ -359,6 +359,74 @@ if (TRANG === 'chinh-sach') (function () {
 if (TRANG === 'bao-mat' || TRANG === 'dieu-khoan' || TRANG === 'chinh-sach-si') { theoDoi($('#csNoi')); canhMucLuc('#csMuc'); }
 
 /* ================= CẨM NANG ================= */
+/* #377 ảnh ghim theo chữ: khung ảnh đứng yên (máy tính: cột trái; điện thoại: dải trên), đoạn chữ nào đi qua vạch đọc thì ảnh của nó
+   trồi từ dưới lên, ảnh cũ lùi lên trên; cuộn ngược thì đi ngược lại */
+function ghimTheoChu(hop, ten) {
+  var hinhs = [].slice.call(hop.querySelectorAll('.ghim-anh figure')), ds = [].slice.call(hop.querySelectorAll('.ghim-ds .ngoc-the')),
+      so = hop.querySelector('.ghim-so b'), tenO = hop.querySelector('.ghim-ten'), khung = hop.querySelector('.ghim-khung'), cur = -1, cho = 0;
+  function den(i) {
+    if (i === cur) return;
+    var cu = cur; cur = i;
+    hinhs.forEach(function (f, k) {
+      var lop = k === i ? 'on' : k < i ? 'truoc' : 'sau';
+      if (k !== i && k !== cu) { f.style.transition = 'none'; f.className = lop; void f.offsetWidth; f.style.transition = ''; }
+      else f.className = lop;
+    });
+    ds.forEach(function (a, k) { a.classList.toggle('dang', k === i); });
+    if (so) lanChu(so, ('0' + (i + 1)).slice(-2));
+    if (tenO) lanChu(tenO, ten[i] || '');
+  }
+  function xem() {
+    cho = 0;
+    var r = hop.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    var hep = innerWidth <= 760, vach = hep ? khung.getBoundingClientRect().bottom + (innerHeight - khung.getBoundingClientRect().bottom) * .35 : innerHeight * .5, chon = 0;
+    ds.forEach(function (a, k) { if (a.getBoundingClientRect().top <= vach) chon = k; });
+    den(chon);
+  }
+  khung.addEventListener('click', function () { if (ds[cur]) ds[cur].click(); });
+  addEventListener('scroll', function () { if (!cho) cho = requestAnimationFrame(xem); }, {passive: true});
+  addEventListener('resize', xem);
+  if (tenO) tenO.textContent = ten[0] || '';
+  den(0); xem();
+}
+/* #213 các bước tự chuyển: vài giây sang bước kế, thanh dưới bước đang xem chạy theo thời gian còn lại;
+   chạm bước nào xem bước đó, rê chuột / chạm vào khung thì tạm dừng, khuất khỏi màn hình thì dừng */
+function buocTuChuyen(hop, ds) {
+  var T = 6000;
+  hop.className = 'tu-buoc';
+  hop.innerHTML = '<div class="tb-tab" role="tablist" aria-label="Các điều nên xem">' + ds.map(function (x, i) {
+      return '<button type="button" role="tab" id="tbT' + i + '" aria-controls="tbO' + i + '" aria-selected="' + !i + '" data-i="' + i + '"' + (i ? ' tabindex="-1"' : '') + '>' +
+        '<span class="so">' + ('0' + (i + 1)).slice(-2) + '</span><b>' + e(x.tieu) + '</b><i class="tb-chay"><i></i></i></button>'; }).join('') + '</div>' +
+    '<div class="tb-noi">' + ds.map(function (x, i) {
+      return '<div class="tb-o' + (i ? '' : ' on') + '" role="tabpanel" id="tbO' + i + '" aria-labelledby="tbT' + i + '"' + (i ? ' aria-hidden="true"' : '') + '>' +
+        '<span class="so-lon">' + ('0' + (i + 1)).slice(-2) + '</span><div><b>' + e(x.tieu) + '</b><p>' + e(x.noi) + '</p></div></div>'; }).join('') + '</div>';
+  var nut = [].slice.call(hop.querySelectorAll('.tb-tab button')), o = [].slice.call(hop.querySelectorAll('.tb-o')), cur = 0;
+  hop.style.setProperty('--tb-t', T + 'ms');
+  function den(i) {
+    var lui = i < cur; cur = (i + ds.length) % ds.length;
+    hop.classList.toggle('lui', lui);
+    nut.forEach(function (b, k) { var on = k === cur; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+      var c = b.querySelector('.tb-chay i'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; });
+    o.forEach(function (p, k) { p.classList.toggle('on', k === cur); p.setAttribute('aria-hidden', k !== cur); });
+  }
+  nut.forEach(function (b) {
+    b.addEventListener('click', function () { den(+b.dataset.i); });
+    b.querySelector('.tb-chay i').addEventListener('animationend', function () { if (+b.dataset.i === cur) den(cur + 1); });
+  });
+  hop.querySelector('.tb-tab').addEventListener('keydown', function (ev) {
+    var d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+    ev.preventDefault(); den(cur + d); nut[cur].focus();
+  });
+  if (GIAM) { hop.classList.add('dung', 'tinh'); return; }
+  function dung(v) { hop.classList.toggle('dung', v); }
+  hop.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') dung(true); });
+  hop.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') dung(false); });
+  hop.addEventListener('focusin', function () { dung(true); });
+  hop.addEventListener('focusout', function () { dung(false); });
+  dung(true);
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) { dung(!es[0].isIntersecting); }, {threshold: .35}).observe(hop);
+  else dung(false);
+}
 if (TRANG === 'cam-nang') (function () {
   var MO_TA = {   // giới thiệu ngắn từng dòng ngọc (chỉ tả vẻ ngoài, không nói công dụng)
     'Phỉ thuý': 'Ngọc cứng, mặt bóng như kính. Sắc xanh, tím, vàng hay trắng tuỳ viên — càng trong, càng đều màu thì càng quý.',
@@ -372,12 +440,21 @@ if (TRANG === 'cam-nang') (function () {
   taiDuLieu.then(function () {
     var con = conHang('');
     var coMon = NGOC_TIM.filter(function (t) { return con.some(function (x) { return ngocCua(x).indexOf(t) >= 0; }); });   // dòng đang có hàng
-    $('#cnNgoc').innerHTML = coMon.map(function (t, i) {
+    var anhDong = [];
+    var the = coMon.map(function (t, i) {
       var mon = con.filter(function (x) { return ngocCua(x).indexOf(t) >= 0; }), x = mon.filter(function (y) { return y.loai !== 'charm'; })[0] || mon[0];
-      return '<a class="ngoc-the" data-hien style="--i:' + (i % 3) + '" href="cua-hang.html?ngoc=' + slug(t) + '"><span class="h">' + (x ? hinh(x.anh[0], t, 600) : '') + '</span>' +
+      anhDong.push(x ? hinh(x.anh[0], t, 900) : '');
+      return '<a class="ngoc-the" data-hien data-i="' + i + '" style="--i:' + (i % 3) + '" href="cua-hang.html?ngoc=' + slug(t) + '"><span class="h">' + (x ? hinh(x.anh[0], t, 600) : '') + '</span>' +
         '<span class="tt"><small>' + (mon.length ? mon.length + ' món đang có' : 'Tạm hết hàng') + '</small><b>' + e(t) + '</b><p>' + e(MO_TA[t] || '') + '</p>' +
         '<span class="di">Xem các món' + MUI_DI + '</span></span></a>';
     }).join('');
+    var cn = $('#cnNgoc');
+    cn.classList.add('cn-ghim');
+    cn.innerHTML = '<div class="ghim-khung" aria-hidden="true"><div class="ghim-anh">' + anhDong.map(function (h, i) {
+        return '<figure data-i="' + i + '"' + (i ? ' class="sau"' : ' class="on"') + '>' + h + '</figure>'; }).join('') + '</div>' +
+      '<div class="ghim-nhan"><span class="ghim-so"><b>01</b> / ' + ('0' + coMon.length).slice(-2) + '</span><span class="ghim-ten"></span></div></div>' +
+      '<div class="ghim-ds">' + the + '</div>';
+    ghimTheoChu(cn, coMon);
     theoDoi($('#cnNgoc'));
   });
   soTay($('#cnGiuNgoc'), (CH.chamSoc || {}).ngoc || []);
@@ -394,12 +471,13 @@ if (TRANG === 'cam-nang') (function () {
   /* #392 nét bút vẽ tay: gạch chân "giữ ngọc" ở tiêu đề, khoanh "miễn phí" ở ô đánh bóng charm */
   veTay($('.tp-dau h1 em'), 'gach', 1100);
   $$('[data-ve]').forEach(function (x) { veTay(x, x.dataset.ve, 250); });
-  $('#cnOnline').innerHTML = theMeo([
+  buocTuChuyen($('#cnOnline'), [
     {tieu: 'Xin thêm video', noi: 'Màu ngọc trên màn hình có thể chênh nhẹ. Nhắn cửa hàng quay video món dưới ánh sáng tự nhiên trước khi chốt.'},
     {tieu: 'Nhìn độ trong và màu', noi: 'Soi ngọc qua ánh sáng: nước ngọc càng trong, màu càng đều thì món càng sáng đẹp khi đeo.'},
     {tieu: 'Ghi lại mã món', noi: 'Mỗi món ở Ngọc Trầm có một mã riêng và bộ ảnh thật — mua xong vẫn tra lại được.'},
     {tieu: 'Đúng cỡ tay', noi: 'Chuỗi vừa tay đeo mới đẹp và bền dây. Đo cỡ tay trước theo hướng dẫn chọn size.'}
-  ], true) + '<div class="cnang-di"><a class="nut" href="chon-size.html">Hướng dẫn chọn size' + MUI_DI + '</a><a class="nut dac" href="cua-hang.html">Xem tất cả sản phẩm' + MUI_DI + '</a></div>';
+  ]);
+  $('#cnOnline').insertAdjacentHTML('afterend', '<div class="cnang-di"><a class="nut" href="chon-size.html">Hướng dẫn chọn size' + MUI_DI + '</a><a class="nut dac" href="cua-hang.html">Xem tất cả sản phẩm' + MUI_DI + '</a></div>');
   theoDoi($('#noi'));
   canhMucLuc('.tp-muc-luc');
 })();
@@ -696,7 +774,7 @@ function nghiengTay(sel) {
 
 /* ---------- CẨM NANG ---------- */
 if (TRANG === 'cam-nang') (function () {
-  nghiengTay('#cnNgoc .ngoc-the, #cnGiuTram .meo, #cnOnline .meo');
+  nghiengTay('#cnGiuTram .meo');
 
   /* #058 thanh tiến độ đọc mảnh màu vàng ngay dưới thanh đầu trang (đầu trang ẩn khi cuộn xuống thì thanh nhích lên mép màn hình),
      cùng chỉ báo nhỏ góc trái dưới "còn khoảng N phút đọc" — tính từ số chữ thật của bài (≈ 230 tiếng / phút). Hết bài: "Đã đọc xong". */

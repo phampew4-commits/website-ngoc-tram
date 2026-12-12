@@ -77,16 +77,7 @@ function tomHtml(muaDuoc, tong) {
       return '<li><span>' + e(g.x.ten) + (g.x.td || g.x.nhieu ? ' <small>× ' + g.x.sl + '</small>' : '') + '</span><b>' + gia(g.x.gia) + '</b></li>';
     }).join('') + '<li class="gh-cong"><span>Tạm tính</span><b>' + gia(tong) + '</b></li></ul></div></div>';
 }
-function demTong(o, tu, den) {   // tổng tiền chạy số khi đổi số lượng
-  if (!o || GIAM || tu === den) return;
-  var t0 = performance.now(), T = 520;
-  (function buoc(t) {
-    var k = Math.min(1, (t - t0) / T); k = 1 - Math.pow(1 - k, 3);
-    o.textContent = gia(Math.round(tu + (den - tu) * k));
-    if (k < 1) requestAnimationFrame(buoc); else o.textContent = gia(den);
-  })(t0);
-  setTimeout(function () { o.textContent = gia(den); }, T + 120);   // phòng khi tab ẩn, rAF dừng
-}
+function demTong(o, tu, den) { lanSo(o, tu, den); }   // #423 chỉ chữ số đổi mới lăn (chung.js)
 
 /* ---------- cách thanh toán (bật/tắt trong app › Quản trị web › Thanh toán) ---------- */
 var TRA = CAU_HINH.thanhToan || {};
@@ -144,7 +135,14 @@ function veGio() {
   daVe = true;
   theoDoi(noiGio);
   veDat(muaDuoc, tong);
-  if (lanSl) { demTong($('#ghTong'), tongCu, tong); lanSl = null; }   // số lượng tự lăn nhờ dongSl (chung.js); ở đây cho tổng tiền chạy số
+  if (lanSl) {
+    demTong($('#ghTong'), tongCu, tong);
+    var nutSl = noiGio.querySelector('.gio-mon [data-sl][data-k="' + lanSl.k + '"]'), gm = nutSl && nutSl.closest('.gio-mon');
+    var g1 = MON.filter(function (g) { return g.k === lanSl.k && g.mua; })[0];
+    if (gm && g1 && g1.x.don) lanSo(gm.querySelector('.gio-gia'), g1.x.don * lanSl.cu, g1.x.gia);   // giá của chính dòng đó cũng lăn
+    lanSl = null;
+  }
+  datKhungTra(false);   // số lượng tự lăn nhờ dongSl (chung.js); ở đây cho tổng tiền chạy số
 }
 
 function dongMon(g) {
@@ -213,6 +211,20 @@ function veCachTra(tong) {
       '<span class="tra-tt"><b>' + c.ten + (st ? ' · ' + gia(st) : '') + '</b><small>' + c.mo + '</small></span></label>';
   }).join('') + '</div><div class="tra-tk" id="traTk" hidden></div>';
 }
+
+function datKhungTra(truot) {
+  var hop = noiGio.querySelector('.gio-tra'); if (!hop) return;
+  var k = hop.querySelector('.tra-khung');
+  if (!k) { hop.insertAdjacentHTML('afterbegin', '<span class="tra-khung" aria-hidden="true"></span>'); k = hop.firstChild; hop.classList.add('co-khung'); truot = false;
+    if (window.ResizeObserver) new ResizeObserver(function () { datKhungTra(false); }).observe(hop); }   // chữ/phông tải xong đổi cao ô thì khung theo
+  var o = hop.querySelector('input:checked'); o = o && o.closest('.tra-o'); if (!o) return;
+  if (!truot || GIAM) k.style.transition = 'none';
+  k.style.height = o.offsetHeight + 'px'; k.style.width = o.offsetWidth + 'px';
+  k.style.transform = 'translate(' + o.offsetLeft + 'px,' + o.offsetTop + 'px)';
+  if (!truot || GIAM) { void k.offsetWidth; k.style.transition = ''; }
+}
+noiGio.addEventListener('change', function (ev) { if (ev.target.name === 'traTien') datKhungTra(true); });
+addEventListener('resize', function () { datKhungTra(false); });
 
 function khungTk(cach, soTien, maDonHang) {
   if (cach === 'cod') return '';

@@ -730,6 +730,7 @@ document.addEventListener('click', function (ev) {
     ev.preventDefault();
     var them = YT.doi(t.dataset.yt);
     if (them) noTim(t);
+    timPhong(t, them);
     baoTin(them ? 'Đã lưu vào yêu thích' : 'Đã bỏ khỏi yêu thích');
     if (nganGio && nganGio.classList.contains('mo') && nganKieu === 'yt') veNgan();
     if (!them && t.closest('#luoiYt') && window.veHoSo) setTimeout(veHoSo, 150);   // trang tài khoản: bỏ tim thì món rời khỏi lưới
@@ -744,6 +745,21 @@ addEventListener('storage', function (ev) {   // mở nhiều thẻ cùng lúc
   if (ev.key === 'yeuThich') { veNutYtDau(); veNutYt(); }
 });
 veNutTim(); veNutYtDau(); veNutGio();
+(function () {   /* #237 tiêu đề trồi lên từng dòng xong thì một nét gạch chân vẽ tay chạy dưới chữ nghiêng vàng */
+  var NET = '<svg class="gach-net" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 7.5C46 4 112 9.5 197 5"/><path pathLength="1" d="M10 10C70 7.5 140 11.2 192 8.4"/></svg>';
+  var cho = 0;
+  function quet() {
+    cho = 0;
+    $$('h2 .dong-chu em').forEach(function (em) {
+      if (em.querySelector('.gach-net') || em.closest('.ve-tay') || !em.textContent.trim()) return;
+      if (em.getClientRects().length > 1) return;   // chữ nghiêng bị xuống dòng (màn hẹp) thì thôi, khỏi vẽ lệch
+      em.classList.add('gach-tay');
+      em.insertAdjacentHTML('beforeend', NET);
+    });
+  }
+  quet();
+  new MutationObserver(function () { if (!cho) cho = setTimeout(quet, 120); }).observe(document.body, {childList: true, subtree: true});
+})();
 /* 12/12: DẢI ĐẦU TRANG cho Tài khoản / Giỏ hàng (giống Cửa hàng: đường dẫn + tiêu đề lớn + lưới chấm vàng #363).
    Trang tự vẽ khung (tai-khoan.js, gio-hang.js) vẫn viết nhãn nhỏ + h1 + dòng mô tả như cũ; ở đây nhấc phần đó lên dải đầu trang.
    Nút "Đăng xuất" (khung hồ sơ) chuyển sang góc phải dải. Tiêu đề không đổi thì không viết lại (đổi số lượng giỏ không nháy). */
@@ -861,13 +877,31 @@ function veNgan() {
   });
 }
 var tongTruoc = 0;
-function demTien(o, tu, den) {
-  var bd = performance.now();
-  (function buoc(t) {
-    var k = Math.min(1, (t - bd) / 650); k = 1 - Math.pow(1 - k, 3);
-    o.textContent = gia(Math.round((tu + (den - tu) * k) / 1000) * 1000);
-    if (k < 1) requestAnimationFrame(buoc); else o.textContent = gia(den);
-  })(bd);
+function demTien(o, tu, den) { lanSo(o, tu, den); }
+/* #423 số lăn như đồng hồ đếm: chỉ chữ số đổi mới lăn — tăng thì số mới trồi từ dưới, giảm thì rơi từ trên; chữ số trái lăn trước một nhịp */
+function lanCot(cu, moi, h, j) {
+  return '<span class="lan-cot" style="--h:' + h + ';--j:' + j + '"><span class="ra">' + e(cu) + '</span><span class="vao">' + e(moi) + '</span></span>';
+}
+function lanSo(o, tu, den) {
+  if (!o) return;
+  var a = gia(tu), b = gia(den);
+  clearTimeout(o._lan);
+  if (GIAM || a === b) { o.textContent = b; return; }
+  var h = den > tu ? 1 : -1, lech = b.length - a.length, j = 0, html = '';
+  for (var i = 0; i < b.length; i++) {
+    var cb = b[i], ca = a[i - lech] || '';
+    html += /\d/.test(cb) && ca !== cb ? lanCot(/\d/.test(ca) ? ca : '', cb, h, j++) : e(cb);
+  }
+  o.innerHTML = '<span class="an-chu">' + e(b) + '</span><span aria-hidden="true">' + html + '</span>';
+  o._lan = setTimeout(function () { o.textContent = b; }, 950 + j * 40);
+}
+function lanChu(o, moi) {   // chữ đổi (tên màu…) lăn như một ô số
+  if (!o) return;
+  var cu = o._chu != null ? o._chu : o.textContent; o._chu = moi;   // bấm liên tục: lấy chữ đích lần trước, không lấy chữ đang lăn dở
+  clearTimeout(o._lan);
+  if (GIAM || cu === moi) { o.textContent = moi; return; }
+  o.innerHTML = '<span class="an-chu">' + e(moi) + '</span><span aria-hidden="true">' + lanCot(cu, moi, 1, 0) + '</span>';
+  o._lan = setTimeout(function () { o.textContent = moi; }, 900);
 }
 /* hình minh hoạ ngăn giỏ trống: hộp quà lơ lửng, vòng ngọc bay trên nắp, vài đốm vàng lấp lánh */
 var HOP_TRONG = '<svg class="minh-hoa" viewBox="0 0 150 128" aria-hidden="true">' +
@@ -1531,6 +1565,12 @@ document.addEventListener('load', function (ev) { var t = ev.target; if (t.tagNa
 })();
 
 /* ---------- #022 trái tim nổ nhẹ: tim co lại rồi bật lên, một vòng + vài hạt đỏ/vàng toả ra. noTim(nút, nhe) — nhe: chỉ nảy + ít hạt (tim đầu trang) ---------- */
+function timPhong(el, them) {   // #441 trái tim bên trong: tô màu thì phồng từ 0.4 lên 1.3 rồi về 1
+  var sv = !GIAM && el && el.querySelector('svg'); if (!sv || !sv.animate) return;
+  sv.animate(them ? [{transform: 'scale(.4)'}, {transform: 'scale(1.3)', offset: .6}, {transform: 'scale(1)'}]
+                  : [{transform: 'scale(1)'}, {transform: 'scale(.78)', offset: .4}, {transform: 'scale(1)'}],
+    {duration: them ? 550 : 320, easing: them ? 'cubic-bezier(.3,1.5,.5,1)' : 'cubic-bezier(.3,.7,.4,1)'});
+}
 function noTim(el, nhe) {
   if (GIAM || !el) return;
   var r = el.getBoundingClientRect(); if (!r.width) return;

@@ -185,12 +185,35 @@ function noiChon(x) {
     var them = [mc ? 'màu ' + mc : '', n > 1 ? n + ' chiếc' : ''].filter(Boolean).join(', ');
     $$('.hang-mua [data-chep], #thanhMua [data-chep]').forEach(function (a) { a.dataset.chep = x.ma + (them ? ' (' + them + ')' : ''); });
   }
+  /* #020 vòng chọn màu: một khung viền trượt (có nảy) tới ô màu được chọn thay cho viền đứng yên */
+  var hopMau = ct.querySelector('.mau-chon'), vong = null;
+  function datVong(b, truot) {
+    if (!vong || !b) return;
+    if (!truot) vong.style.transition = 'none';
+    vong.style.width = b.offsetWidth + 'px'; vong.style.height = b.offsetHeight + 'px';
+    vong.style.transform = 'translate(' + b.offsetLeft + 'px,' + b.offsetTop + 'px)';
+    if (!truot) { void vong.offsetWidth; vong.style.transition = ''; }
+  }
+  function mauDoi(b, truot) {
+    if (!b) return;
+    datVong(b, truot && !GIAM);
+    var kh = $('#khungAnh'), c = CHAM_MAU[b.dataset.ctMau];
+    if (kh) kh.style.setProperty('--mau-ngoc', c ? c + '80' : 'transparent');   // quầng màu ngọc hắt dưới ảnh
+    if (truot && !GIAM) { var i = b.querySelector('i'); i.classList.remove('do'); void i.offsetWidth; i.classList.add('do'); }
+  }
+  if (hopMau) {
+    hopMau.insertAdjacentHTML('afterbegin', '<span class="mau-vong" aria-hidden="true"></span>');
+    vong = hopMau.firstChild; hopMau.classList.add('co-vong');
+    requestAnimationFrame(function () { mauDoi(hopMau.querySelector('.on'), false); });
+    addEventListener('resize', function () { datVong(hopMau.querySelector('.on'), false); });
+  }
   ct.addEventListener('click', function (ev) {
     var m = ev.target.closest('[data-ct-mau]'), s = ev.target.closest('[data-ct-sl]');
     if (m) {
       mc = m.dataset.ctMau;
       ct.querySelectorAll('[data-ct-mau]').forEach(function (b) { var on = b === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      ct.querySelector('[data-ct-ten]').textContent = mc;
+      lanChu(ct.querySelector('[data-ct-ten]'), mc);
+      mauDoi(m, true);
       if (boAnh.toi) boAnh.toi(+m.dataset.anh || 0);
       if (GIO.co(k)) GIO.datMau(k, mc);
     } else if (s && !s.disabled) {
@@ -209,7 +232,8 @@ function noiChon(x) {
       if (m2 !== mc) {
         mc = m2;
         ct.querySelectorAll('[data-ct-mau]').forEach(function (b) { var on = b.dataset.ctMau === mc; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-        ct.querySelector('[data-ct-ten]').textContent = mc;
+        lanChu(ct.querySelector('[data-ct-ten]'), mc);
+        mauDoi(ct.querySelector('[data-ct-mau].on'), true);
       }
     }
     if (x.toiDa > 1) {
