@@ -276,7 +276,8 @@ function moCt(x) {
     '<span class="nho">' + LOAI[x.loai].ten + ' · ' + e(nhanSp(x)) + '</span>' +
     '<h3>' + e(x.ten) + '</h3>' +
     '<div class="ma-ct"><span>Mã ' + e(x.ma) + '</span><span class="chip' + (/bán/i.test(tt) ? ' ban' : '') + '">' + e(tt) + '</span></div>' +
-    '<div class="gia-ct">' + gia(x.gia) + '</div><small>' + (x.gia ? 'Giá bán lẻ' : 'Nhắn shop để được báo giá') + '</small>' +
+    '<div class="gia-ct">' + gia(x.gia) + '</div><small>' + (!x.gia ? 'Nhắn shop để được báo giá' : x.toiDa > 1 ? 'Giá bán lẻ · có sẵn nhiều chiếc' : 'Giá bán lẻ') + '</small>' +
+    (/bán/i.test(tt) || !x.gia ? '' : htmlChon(x).replace(' data-hien', '')) +   /* 13/12: chọn màu + số lượng ngay trong khung xem nhanh */
     (x.mo_ta ? '<p class="mt">' + e(x.mo_ta) + '</p>' : '') +
     '<div class="hang">' + (/bán/i.test(tt) ? '' : '<button class="nut dac" data-gio="' + e(khoa(x)) + '">Thêm vào giỏ</button>') +
     '<a class="nut zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Hỏi mua qua Zalo</a>' +
@@ -284,9 +285,60 @@ function moCt(x) {
     '<div class="ghi-ct">Bấm nút, câu hỏi kèm mã ' + e(x.ma) + ' được chép sẵn để bạn dán vào tin nhắn.</div>' +
     '<a class="sang-trang" href="' + linkSp(x) + '">Xem trang chi tiết <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>';
   veNutThem();
+  noiChonCt(x);
   $('#ct').classList.add('mo'); document.body.style.overflow = 'hidden';
   document.title = x.ten + ' · Ngọc Trầm Store';
 }
+/* 13/12: màu + số lượng trong khung xem nhanh — giống trang chi tiết: chưa có trong giỏ thì gắn vào nút "Thêm vào giỏ"
+   (data-mau-chon / data-sl-chon, chung.js đọc khi bấm); đã có trong giỏ thì đổi thẳng trong giỏ. */
+var chonCtK = '';
+function noiChonCt(x) {
+  var ct = $('#chonThem'), k = String(khoa(x)); chonCtK = ct ? k : '';
+  if (!ct) return;
+  var coMau = !!(x.mau && x.mau.length > 1), mc = coMau ? mauDau(x, k) : '',
+      n = x.toiDa > 1 ? (GIO.co(k) ? Math.min(GIO.sl(k), x.toiDa) : 1) : 1;
+  function ganNut() {
+    $$('#ttCt [data-gio]').forEach(function (b) { if (coMau) b.dataset.mauChon = mc; if (x.toiDa > 1) b.dataset.slChon = n; });
+    var them = [mc ? 'màu ' + mc : '', n > 1 ? n + ' chiếc' : ''].filter(Boolean).join(', ');
+    $$('#ttCt [data-chep]').forEach(function (a) { a.dataset.chep = x.ma + (them ? ' (' + them + ')' : ''); });
+  }
+  function veSo() {
+    var so = ct.querySelector('[data-ct-so]'); if (!so) return;
+    so.textContent = n;
+    ct.querySelector('[data-ct-sl="-1"]').disabled = n <= 1; ct.querySelector('[data-ct-sl="1"]').disabled = n >= x.toiDa;
+  }
+  ct.onclick = function (ev) {
+    var m = ev.target.closest('[data-ct-mau]'), s = ev.target.closest('[data-ct-sl]');
+    if (m) {
+      mc = m.dataset.ctMau;
+      ct.querySelectorAll('[data-ct-mau]').forEach(function (b) { var on = b === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      lanChu(ct.querySelector('[data-ct-ten]'), mc);
+      var bg = $('#bang'), ia = +m.dataset.anh || 0;   // lật tới ảnh của màu đó
+      if (ia < bg.children.length) bg.scrollTo({left: ia * bg.clientWidth, behavior: GIAM ? 'auto' : 'smooth'});
+      if (GIO.co(k)) GIO.datMau(k, mc);
+    } else if (s && !s.disabled) {
+      var cu = n; n = Math.max(1, Math.min(x.toiDa, n + +s.dataset.ctSl)); veSo();
+      var so = ct.querySelector('[data-ct-so]'); so.classList.remove('nay'); void so.offsetWidth; so.classList.add('nay');
+      if (GIO.co(k) && n !== cu) GIO.datSl(k, n);
+    } else return;
+    ganNut();
+  };
+  noiChonCt.dongBo = function () {   // đổi trong ngăn giỏ → khung xem nhanh hiện đúng như giỏ
+    if (!GIO.co(k) || !$('#ct').classList.contains('mo')) return;
+    if (coMau) {
+      var m2 = mauDau(x, k);
+      if (m2 !== mc) {
+        mc = m2;
+        ct.querySelectorAll('[data-ct-mau]').forEach(function (b) { var on = b.dataset.ctMau === mc; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        lanChu(ct.querySelector('[data-ct-ten]'), mc);
+      }
+    }
+    if (x.toiDa > 1) { n = Math.min(GIO.sl(k), x.toiDa); veSo(); }
+    ganNut();
+  };
+  ganNut();
+}
+document.addEventListener('gio-doi', function () { if (chonCtK && noiChonCt.dongBo) noiChonCt.dongBo(); });
 function dongCt(im) {
   $('#ct').classList.remove('mo'); if (!$('#menu').classList.contains('mo')) document.body.style.overflow = '';
   document.title = 'Ngọc Trầm Store · Phỉ thuý & Trang sức vàng';

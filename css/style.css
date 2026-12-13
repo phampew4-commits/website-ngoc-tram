@@ -381,6 +381,7 @@ section[id]{scroll-margin-top:calc(68px*var(--z))}
 .ct .gia-ct{font:500 clamp(calc(32.75px*var(--z)),calc(30.333px*var(--z)) + 0.671vw,calc(40px*var(--z)))/1 var(--serif);color:var(--muc);margin:calc(30px*var(--z)) 0 calc(8px*var(--z));font-variant-numeric:lining-nums}
 .ct .gia-ct+small{font-size:calc(12px*var(--z));letter-spacing:.2em;text-transform:uppercase;color:var(--mo)}
 .ct .mt{color:var(--mo);font-size:clamp(calc(13.25px*var(--z)),calc(13px*var(--z)) + 0.069vw,calc(14px*var(--z)));margin:calc(26px*var(--z)) 0 0;padding-top:calc(22px*var(--z));border-top:1px solid var(--vien)}
+.ct .chon-them{margin:calc(24px*var(--z)) 0 0;gap:calc(14px*var(--z))}
 .ct .hang{display:grid;gap:calc(10px*var(--z));margin-top:auto;padding-top:calc(30px*var(--z))}
 .ct .hang .nut{justify-content:center;padding:calc(16px*var(--z))}
 .ct .ghi-ct{font-size:clamp(calc(11.75px*var(--z)),calc(11.667px*var(--z)) + 0.023vw,calc(12px*var(--z)));color:var(--mo);margin-top:calc(12px*var(--z));text-align:center}

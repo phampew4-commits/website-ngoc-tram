@@ -152,26 +152,7 @@ function dungTrang(x) {
 /* 12/12: chọn màu (món nhiều màu, data x.mau) + số lượng (món có sẵn nhiều chiếc, x.toiDa) ngay trên trang chi tiết.
    Chưa có trong giỏ: lựa chọn gắn vào nút "Thêm vào giỏ" (data-mau-chon / data-sl-chon), chung.js đọc khi bấm.
    Đã có trong giỏ: đổi ở đây là đổi luôn trong giỏ. */
-var CHAM_MAU = {'Lục đế': '#178a3c', 'Lam băng': '#a3d4cb', 'Xanh táo': '#7cc243', 'Lam thuỷ': '#5aa7b3'};
-function mauDau(x, k) { var mc = GIO.mau(k); return x.mau.some(function (m) { return m.ten === mc; }) ? mc : x.mau[0].ten; }
-function htmlChon(x) {
-  var k = String(khoa(x)), h = '';
-  if (x.mau && x.mau.length > 1) {
-    var mc = mauDau(x, k);
-    h += '<div class="chon-dong"><span class="chon-nhan">Màu <b data-ct-ten>' + e(mc) + '</b></span><div class="mau-chon" role="group" aria-label="Chọn màu">' +
-      x.mau.map(function (m) {
-        return '<button type="button" data-ct-mau="' + e(m.ten) + '" data-anh="' + (+m.anh || 0) + '" aria-pressed="' + (m.ten === mc) + '"' + (m.ten === mc ? ' class="on"' : '') + '>' +
-          '<i style="background:' + (CHAM_MAU[m.ten] || 'var(--muc)') + '"></i>' + e(m.ten) + '</button>';
-      }).join('') + '</div></div>';
-  }
-  if (x.toiDa > 1) {
-    var n = GIO.co(k) ? Math.min(GIO.sl(k), x.toiDa) : 1;
-    h += '<div class="chon-dong"><span class="chon-nhan">Số lượng</span><div class="sl-chon lon" role="group" aria-label="Số lượng">' +
-      '<button type="button" data-ct-sl="-1" aria-label="Bớt một"' + (n <= 1 ? ' disabled' : '') + '>−</button><b data-ct-so>' + n + '</b>' +
-      '<button type="button" data-ct-sl="1" aria-label="Thêm một"' + (n >= x.toiDa ? ' disabled' : '') + '>+</button></div></div>';
-  }
-  return h ? '<div class="chon-them" id="chonThem" data-hien>' + h + '</div>' : '';
-}
+/* CHAM_MAU, mauDau, htmlChon: chuyển sang chung.js (13/12) để khung xem nhanh trang chủ dùng chung */
 function noiChon(x) {
   var ct = $('#chonThem'); if (!ct) return;
   var k = String(khoa(x)), coMau = !!(x.mau && x.mau.length > 1);
