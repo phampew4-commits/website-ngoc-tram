@@ -62,7 +62,7 @@ function dungTrang(x) {
   if (!document.querySelector('link[rel=canonical]') && /^sp\//.test(linkSp(x))) {   // link cũ ?ma= → báo Google trang chính là sp/<mã>.html
     var cn = document.createElement('link'); cn.rel = 'canonical'; cn.href = new URL(linkSp(x), document.baseURI).href; document.head.appendChild(cn);
   }
-  var md = document.querySelector('meta[name="description"]'); if (md && !CHE_SI) md.content = x.ten + ' – ' + gia(x.gia) + '. Ảnh thật, mã ' + x.ma + ', hỏi mua qua Zalo.';
+  var md = document.querySelector('meta[name="description"]'); if (md && !CHE_SI) md.content = x.moTaWeb ? (x.ten + ' – ' + gia(x.gia) + '. ' + x.moTaWeb).slice(0, 300) : x.ten + ' – ' + gia(x.gia) + '. Ảnh thật, mã ' + x.ma + ', hỏi mua qua Zalo.';
   var gs = CHE_SI ? giaSiCua(x) : 0, ban = /bán/i.test(tt);
   if (CHE_SI) {
     document.title = x.ten + ' · Giá sỉ · Ngọc Trầm Store';
@@ -116,7 +116,8 @@ function dungTrang(x) {
         '</ul>' +
         '<div class="mo-rong" data-hien>' +
           '<details open><summary>Thông tin sản phẩm</summary><div class="tl"><div>' +
-            (x.mo_ta && x.mo_ta.length > 30 && !/^đi kèm/i.test(x.mo_ta) ? '<p class="mo-ta-sp">' + e(x.mo_ta) + '</p>' : '') +
+            /* 13/12: mô tả web tự viết theo khuôn anh duyệt (xuat_du_lieu mo_ta_web); món cũ chưa có thì dùng mô tả kho như trước */
+            (x.moTaWeb ? '<p class="mo-ta-sp">' + e(x.moTaWeb) + '</p>' : x.mo_ta && x.mo_ta.length > 30 && !/^đi kèm/i.test(x.mo_ta) ? '<p class="mo-ta-sp">' + e(x.mo_ta) + '</p>' : '') +
             (x.ct && x.ct.length ? '<p class="nhan-tp">Chi tiết món</p><ul class="ds-ct">' + x.ct.map(function (d) { return '<li>' + e(d) + '</li>'; }).join('') + '</ul>' : '') +
             '<dl class="bang-ts">' +
             thongSo(x).map(function (r) { return '<div><dt>' + e(r[0]) + '</dt><dd>' + e(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
