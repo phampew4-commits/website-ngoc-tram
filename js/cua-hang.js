@@ -92,6 +92,7 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
   /* đọc bộ lọc từ địa chỉ trang */
   var q = new URLSearchParams(location.search);
   Object.keys(chon).forEach(function (k) { chon[k] = (q.get(k) || '').split(',').filter(Boolean); });
+  chon.loai = chon.loai.filter(function (l) { return THU_TU.indexOf(l) >= 0; });   /* 13/12: link cũ ?loai=chuoitram (chưa public) → xem tất cả */
   if (q.get('sx')) sxCh = q.get('sx');
   if (q.get('q')) { tuCh = q.get('q'); $('#chTim').value = tuCh; }
   var mk = /^(\d+)-(\d+)$/.exec(q.get('khoang') || '');
