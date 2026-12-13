@@ -35,7 +35,7 @@
     if (sessionStorage.getItem('tc-nap') || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     sessionStorage.setItem('tc-nap', '1');
     g.classList.add('tc-cho'); document.getElementById('tcNap').hidden = false;
-    setTimeout(function () { if (g.classList.contains('tc-cho')) { g.classList.remove('tc-cho'); g.classList.add('tc-mo'); } }, 2600);   // lưới an toàn
+    setTimeout(function () { if (g.classList.contains('tc-cho')) { g.classList.remove('tc-cho'); g.classList.add('tc-mo'); } }, 4000);   // lưới an toàn (13/12 tối: 2,6 → 4 giây vì màn chờ giờ đợi tối đa 3 giây)
   } catch (er) {}
 })();</script>
 
@@ -286,7 +286,7 @@
 <script src="js/cau-hinh.js?v=f695239bdb"></script>
 <script src="js/chung.js?v=c418abb9c6"></script>
 <script src="js/khach.js?v=4b23764062"></script>
-<script src="js/trang-chu.js?v=e364858efb"></script>
+<script src="js/trang-chu.js?v=05b585b9c9"></script>
 <script src="js/tk-3d.js?v=f42438428d"></script>
 <script src="js/lucian-web.js?v=b9fabcdeeb"></script>
 <script src="js/bui-vang.js?v=3cfde211e4"></script>

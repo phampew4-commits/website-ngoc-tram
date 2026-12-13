@@ -784,7 +784,7 @@ function dungLap() {
   var nap = $('#tcNap'), g = document.documentElement;
   if (!nap) return;
   if (nap.hidden || !g.classList.contains('tc-cho')) { nap.remove(); return; }
-  var so = nap.querySelector('.tc-nap-so b span'), vach = nap.querySelector('.tc-nap-vach i'), xong = {dom: 10}, hien = 0, HAN = 1500, ket = false;
+  var so = nap.querySelector('.tc-nap-so b span'), vach = nap.querySelector('.tc-nap-vach i'), xong = {dom: 10}, hien = 0, HAN = 3000, ket = false;   /* 13/12 tối: 1,5 → 3 giây để kịp chờ video đầu trang chạy được */
   function dich() { if (performance.now() > HAN) return 100; var t = 0; for (var k in xong) t += xong[k]; return Math.min(100, t); }
   var chuXong = function () { xong.chu = 18; };
   xong.trang = 20;   /* 13/12 tối: KHÔNG tải sẵn các trang khác lúc màn chờ nữa (giành băng thông với video / ảnh đầu trang) — chung.js tự tải sẵn sau khi trang hiện + lúc rảnh */
@@ -793,7 +793,15 @@ function dungLap() {
   Promise.resolve(dsVideo).then(function () { return taiDuLieu; }).then(function () {
     setTimeout(function () {
       var m = $('#chieu img, #chieu video'); if (!m) { xong.anh = 20; return; }
-      var src = m.tagName === 'VIDEO' ? m.getAttribute('poster') : (m.currentSrc || m.src);
+      /* 13/12 tối (anh): ô đầu là video → chờ video chạy được (đủ dữ liệu phát liền) rồi mới vén màn, vén ra là thấy video chạy luôn */
+      if (m.tagName === 'VIDEO') {
+        var du = function () { xong.anh = 20; };
+        if (m.readyState >= 3) return du();
+        m.addEventListener('canplay', du, {once: true}); m.addEventListener('error', du, {once: true});
+        var s0 = m.querySelector('source'); if (s0) s0.addEventListener('error', du, {once: true});
+        return;
+      }
+      var src = m.currentSrc || m.src;
       var im = new Image(); im.referrerPolicy = 'no-referrer';
       im.onload = im.onerror = function () { xong.anh = 20; };
       im.src = src;
