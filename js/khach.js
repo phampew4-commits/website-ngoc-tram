@@ -43,7 +43,7 @@ var KHACH = {bat: false, user: null, ho: null, nghe: [function () { if (window.v
     return KHACH.doc().get().then(function (d) {
       KHACH.ho = d.exists ? d.data() : null;
       if (!KHACH.ho) {   // lần đầu: tạo hồ sơ
-        KHACH.ho = {ten: KHACH.user.displayName || '', email: KHACH.user.email || '', sdt: '', diaChi: '', thietKe: [], yeuThich: [],
+        KHACH.ho = {ten: KHACH.user.displayName || KHACH.tenMoi || '', email: KHACH.user.email || '', sdt: '', diaChi: '', thietKe: [], yeuThich: [],
                     tao: firebase.firestore.FieldValue.serverTimestamp()};
         return KHACH.doc().set(KHACH.ho, {merge: true});
       }

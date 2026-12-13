@@ -13,6 +13,21 @@ function guiDatLai(email) {
     throw er;
   });
 }
+/* 13/12 · Đăng nhập Zalo (Firebase không có sẵn): nút → trang Zalo (máy tính hiện mã QR để quét bằng app Zalo, điện thoại mở app)
+   → Zalo trả về tai-khoan.html?code=…&state=… → máy chủ nhỏ trên Cloudflare (may-chu-dang-nhap/worker.js) đổi code lấy vé Firebase.
+   app: App ID ở developers.zalo.me · may: địa chỉ máy chủ Cloudflare. Để trống thì nút Zalo báo "đang cài đặt". */
+/* Facebook: app Meta chưa được duyệt (cần xác minh doanh nghiệp + xét duyệt) → khách ngoài chưa đăng nhập được. Duyệt xong đổi thành true. */
+var FB_BAT = false;
+var ZALO = {app: '1257625218513622755', may: 'https://ngoc-tram-dang-nhap.phampew4.workers.dev'};
+var ZL = (function () {
+  var q = new URLSearchParams(location.search), c = q.get('code'), st = q.get('state'), luu = null;
+  if (!c || !st) return null;
+  try { luu = JSON.parse(localStorage.getItem('zalo-vao') || 'null'); } catch (er) {}
+  try { localStorage.removeItem('zalo-vao'); } catch (er) {}
+  if (!luu || luu.s !== st || Date.now() - luu.t > 15 * 60e3) return {loi: 'Phiên đăng nhập Zalo đã hết hạn. Bạn bấm lại nút Zalo nhé.'};
+  if (luu.sau && !sau) sau = luu.sau;
+  return {code: c, v: luu.v};
+})();
 var HD = (function () { var q = new URLSearchParams(location.search); return q.get('oobCode') && q.get('mode') ? {mode: q.get('mode'), code: q.get('oobCode')} : null; })();
 function loiVn(err) {
   var m = {
@@ -21,7 +36,9 @@ function loiVn(err) {
     'auth/user-not-found': 'Chưa có tài khoản với email này.', 'auth/email-already-in-use': 'Email này đã có tài khoản — bạn đăng nhập nhé.',
     'auth/weak-password': 'Mật khẩu cần ít nhất 6 ký tự.', 'auth/too-many-requests': 'Thử quá nhiều lần, đợi vài phút rồi thử lại.',
     'auth/user-disabled': 'Tài khoản đang bị khoá. Bạn nhắn Zalo cửa hàng để được hỗ trợ.',
-    'auth/popup-closed-by-user': 'Bạn đã đóng cửa sổ đăng nhập Google.',
+    'auth/popup-closed-by-user': 'Bạn đã đóng cửa sổ đăng nhập.', 'auth/cancelled-popup-request': 'Bạn đã đóng cửa sổ đăng nhập.',
+    'auth/operation-not-allowed': 'Cách đăng nhập này cửa hàng đang cài đặt — bạn dùng Google hoặc email trước nhé.',
+    'auth/account-exists-with-different-credential': 'Email của bạn đã có tài khoản ở cửa hàng (đăng nhập bằng Google hoặc mật khẩu). Bạn đăng nhập bằng cách cũ nhé.',
     'auth/expired-action-code': 'Link này đã hết hạn. Bạn gửi lại link mới nhé.', 'auth/invalid-action-code': 'Link này đã được dùng hoặc không còn hiệu lực. Bạn gửi lại link mới nhé.', 'auth/network-request-failed': 'Mất kết nối mạng, thử lại nhé.'
   };
   return m[err && err.code] || 'Có lỗi xảy ra, bạn thử lại nhé.';
@@ -32,11 +49,11 @@ if (!KHACH.bat) {
     '<a class="nut dac" href="index.html">Về trang chủ</a></div>';
 } else {
   o.innerHTML = '<div class="tk-hop giua"><p class="dan">Đang tải…</p></div>';
-  KHACH.san.then(function () { KHACH.nghe.push(ve); if (HD) veHanhDong(); else ve(KHACH.user); });
+  KHACH.san.then(function () { KHACH.nghe.push(ve); if (HD) veHanhDong(); else if (ZL) veZaloVe(); else ve(KHACH.user); });
 }
 
 function ve(u) {
-  if (HD) return;   // đang xử lý link từ email, đừng vẽ đè
+  if (HD || ZL) return;   // đang xử lý link từ email / Zalo trả về, đừng vẽ đè
   if (!u) return veDangNhap('vao');
   if (sau && !ve.daVe) { ve.daVe = true; location.replace(sau); return; }
   veHoSo();
@@ -86,7 +103,10 @@ function veDangNhap(che) {
     '<h1>' + (dk ? 'Đăng <em>ký</em>' : qm ? 'Lấy lại <em>mật khẩu</em>' : 'Đăng <em>nhập</em>') + '</h1>' +
     '<p class="dan">' + (qm ? 'Nhập email, cửa hàng gửi link đặt lại mật khẩu vào hộp thư của bạn.' : 'Lưu thiết kế chuỗi, món yêu thích và thông tin giao hàng để lần sau mua nhanh hơn.') + '</p>' +
     '<div class="tk-vao-luoi"><div class="tk-the">' +
-    (qm ? '' : '<button class="nut nut-gg" id="nutGg"><svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.6 6.7 2.6 12s4.2 9.5 9.4 9.5c5.4 0 9-3.8 9-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg>Tiếp tục với Google</button><div class="hoac"><span>hoặc</span></div>') +
+    (qm ? '' : '<button class="nut nut-gg" id="nutGg"><svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.6 6.7 2.6 12s4.2 9.5 9.4 9.5c5.4 0 9-3.8 9-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg>Tiếp tục với Google</button>' +
+      '<div class="tk-mxh' + (FB_BAT ? '' : ' mot') + '">' + (FB_BAT ? '<button class="nut nut-gg nut-fb" id="nutFb" aria-label="Tiếp tục với Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0866FF"/><path fill="#fff" d="M13.4 22.4v-7.1h2.4l.4-2.9h-2.8v-1.8c0-.8.3-1.4 1.4-1.4h1.5V6.6c-.3 0-1.2-.1-2.2-.1-2.2 0-3.6 1.3-3.6 3.7v2.2H8.1v2.9h2.4v7.1z"/></svg>Facebook</button>' : '') +
+      '<button class="nut nut-gg nut-zl" id="nutZl" aria-label="Tiếp tục với Zalo — quét mã QR"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#0068FF"/><text x="12" y="15.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="8.6" fill="#fff">Zalo</text></svg>' + (FB_BAT ? 'Zalo' : 'Tiếp tục với Zalo') + ' <small>quét QR</small></button></div>' +
+      '<div class="hoac"><span>hoặc</span></div>') +
     '<form id="fTk" novalidate>' +
       (dk ? '<label>Họ tên<input name="ten" autocomplete="name" required></label>' : '') +
       '<label>Email<input name="email" type="email" autocomplete="email" required></label>' +
@@ -99,21 +119,25 @@ function veDangNhap(che) {
       (dk ? 'Đã có tài khoản? <a href="#" data-che="vao">Đăng nhập</a>'
        : qm ? '<a href="#" data-che="vao">← Quay lại đăng nhập</a>'
        : '<a href="#" data-che="qm">Quên mật khẩu?</a> · Chưa có tài khoản? <a href="#" data-che="dk">Đăng ký</a>') +
-    '</div>' + (dk || qm ? '' : '<p class="tk-luuy">Đăng nhập lần đầu bằng Google là bạn tạo tài khoản và đồng ý với <a href="bao-mat.html" target="_blank">Chính sách bảo mật</a> và <a href="dieu-khoan.html" target="_blank">Điều khoản</a>.</p>') + '</div>' + canhTk(dk, qm) + '</div></div>';
+    '</div>' + (dk || qm ? '' : '<p class="tk-luuy">Đăng nhập lần đầu bằng Google' + (FB_BAT ? ', Facebook' : '') + ' hoặc Zalo là bạn tạo tài khoản và đồng ý với <a href="bao-mat.html" target="_blank">Chính sách bảo mật</a> và <a href="dieu-khoan.html" target="_blank">Điều khoản</a>.</p>') + '</div>' + canhTk(dk, qm) + '</div></div>';
   chayCanh();
   o.querySelectorAll('[data-che]').forEach(function (a) { a.onclick = function (ev) { ev.preventDefault(); veDangNhap(a.dataset.che); }; });
   var loi = function (s) { var p = $('#loiTk'); p.hidden = !s; p.textContent = s || ''; };
   var the = o.querySelector('.tk-the') || o.querySelector('.tk-hop');
   var rung = function () { if (GIAM || !the) return; the.classList.remove('rung'); void the.offsetWidth; the.classList.add('rung'); };   // sai thì thẻ lắc đầu nhẹ
   if (the) the.addEventListener('animationend', function (ev) { if (ev.animationName === 'tkRung') the.classList.remove('rung'); });
-  if ($('#nutGg')) $('#nutGg').onclick = function () {
+  var vaoMxh = function (loai) {
     if (dk && !$('#fTk').dongY.checked) { loi('Bạn tích ô đồng ý bên dưới trước nhé.'); rung(); return; }
-    var p = new firebase.auth.GoogleAuthProvider();
+    loi('');
+    if (loai === 'zl') return vaoZalo().catch(function (er) { loi(er && er.tin || 'Chưa mở được Zalo, bạn thử lại nhé.'); rung(); });
+    var p = loai === 'fb' ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.GoogleAuthProvider();
+    if (loai === 'fb') p.addScope('email');
     KHACH.auth.signInWithPopup(p).catch(function (er) {
       if (er.code === 'auth/popup-blocked' || er.code === 'auth/operation-not-supported-in-this-environment') return KHACH.auth.signInWithRedirect(p);
       loi(loiVn(er)); rung();
     });
   };
+  [['#nutGg', 'gg'], ['#nutFb', 'fb'], ['#nutZl', 'zl']].forEach(function (x) { var n = $(x[0]); if (n) n.onclick = function () { vaoMxh(x[1]); }; });
   $('#fTk').onsubmit = function (ev) {
     ev.preventDefault(); loi('');
     var f = ev.target, b = f.querySelector('button'), email = f.email.value.trim();
@@ -192,6 +216,38 @@ function veHanhDong() {
   hdXong();
 }
 
+/* ---------- đăng nhập Zalo ---------- */
+function b64u(b) { var t = ''; new Uint8Array(b).forEach(function (x) { t += String.fromCharCode(x); }); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function vaoZalo() {
+  if (!ZALO.app || !ZALO.may) return Promise.reject({tin: 'Đăng nhập Zalo cửa hàng đang cài đặt — bạn dùng Google hoặc email trước nhé.'});
+  var v = b64u(crypto.getRandomValues(new Uint8Array(32))), st = b64u(crypto.getRandomValues(new Uint8Array(12)));
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function (h) {
+    // localStorage: trên điện thoại Zalo có thể mở lại web ở tab khác
+    localStorage.setItem('zalo-vao', JSON.stringify({v: v, s: st, t: Date.now(), sau: sau}));
+    location.href = 'https://oauth.zaloapp.com/v4/permission?app_id=' + encodeURIComponent(ZALO.app) +
+      '&redirect_uri=' + encodeURIComponent(location.origin + '/tai-khoan.html') + '&code_challenge=' + b64u(h) + '&state=' + st;
+  });
+}
+function veZaloVe() {
+  var xong = function () { ZL = null; try { history.replaceState(null, '', 'tai-khoan.html'); } catch (er) {} };
+  var hong = function (tin) { xong(); veDangNhap('vao'); var p = $('#loiTk'); if (p) { p.hidden = false; p.textContent = tin; } };
+  if (ZL.loi) return hong(ZL.loi);
+  o.innerHTML = '<div class="tk-hop giua"><span class="nho">Zalo</span><h1>Đang <em>đăng nhập</em></h1><p class="dan">Chờ chút, cửa hàng đang nhận thông tin từ Zalo…</p></div>';
+  fetch(ZALO.may.replace(/\/$/, '') + '/zalo', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({code: ZL.code, v: ZL.v})})
+    .then(function (r) { return r.json().catch(function () { return {}; }); })
+    .then(function (d) {
+      if (!d.token) throw {tin: 'Zalo chưa xác nhận được. Bạn thử lại nhé.'};
+      KHACH.tenMoi = d.ten || '';   // khach.js lấy tên này khi tạo hồ sơ lần đầu (Zalo không có email)
+      return KHACH.auth.signInWithCustomToken(d.token).then(function (kq) {
+        var u = kq.user, doi = {};
+        if (!u.displayName && d.ten) doi.displayName = d.ten;
+        if (!u.photoURL && d.anh) doi.photoURL = d.anh;
+        return Object.keys(doi).length ? u.updateProfile(doi).catch(function () {}) : null;
+      });
+    })
+    .then(function () { xong(); ve(KHACH.user); }, function (er) { hong(er && er.tin || loiVn(er)); });
+}
+
 /* ---------- hồ sơ ---------- */
 function veHoSo() {
   var h = KHACH.ho || {}, u = KHACH.user;
@@ -263,6 +319,14 @@ function xeGiao(tt) {
 var ioXe = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
   es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('xe-di'); ioXe.unobserve(x.target); } });
 }, {threshold: .4}) : null;
+/* 13/12: mã vận đơn cửa hàng nhập trong app (donHang.vanDon {ten, ma, link, ghiChu}); link chỉ nhận https */
+function veVanDon(vd) {
+  if (!vd || !(vd.ma || vd.link || vd.ghiChu)) return '';
+  var link = /^https:\/\//.test(vd.link || '') ? vd.link : '';
+  return '<div class="don-vd"><span>' + e(vd.ten || 'Vận chuyển') + (vd.ma ? ' · Mã vận đơn <b>' + e(vd.ma) + '</b>' : '') + '</span>' +
+    (link ? '<a href="' + e(link) + '" target="_blank" rel="noopener">' + (vd.ma ? 'Tra cứu hành trình' : 'Theo dõi đơn') + ' ›</a>' : '') +
+    (vd.ghiChu ? '<small>' + e(vd.ghiChu) + '</small>' : '') + '</div>';
+}
 function veDonCuaToi() {
   var khung = $('#tkDon'); if (!khung) return;
   KHACH.db.collection('donHang').where('uid', '==', KHACH.user.uid).limit(30).get().then(function (kq) {
@@ -271,6 +335,7 @@ function veDonCuaToi() {
       var ng = d.luc && d.luc.seconds ? new Date(d.luc.seconds * 1000).toLocaleDateString('vi-VN') : '';
       return '<li><div class="don-dau"><b>' + e(d.ma || '') + '</b><span class="chip-don tt-' + e(d.trangThai || 'moi') + '">' + e(TEN_TT[d.trangThai] || 'Cửa hàng đã nhận') + '</span></div>' +
         xeGiao(d.trangThai || 'moi') +
+        veVanDon(d.vanDon) +
         '<div class="don-mon">' + (d.mon || []).map(function (m) { return e(m.ten) + ' <small>#' + e(m.ma) + '</small>'; }).join(' · ') + '</div>' +
         '<div class="don-chan"><span>' + ng + (d.traTien ? ' · ' + e(TEN_TRA[d.traTien] || TEN_TRA.cod) : '') + '</span><b>' + gia(d.tong || 0) + '</b></div></li>';
     }).join('') + '</ul>' : '<p class="dan">Chưa có đơn nào. Chọn món rồi bấm “Thêm vào giỏ” để đặt mua.</p>');

@@ -1231,6 +1231,12 @@ body.khoa-cuon{overflow:hidden}
 .don-mon small{letter-spacing:.06em}
 .don-chan{display:flex;justify-content:space-between;align-items:baseline;margin-top:calc(8px*var(--z));font-size:clamp(calc(12.125px*var(--z)),calc(12px*var(--z)) + 0.035vw,calc(12.5px*var(--z)));color:var(--mo)}
 .don-chan b{font:400 clamp(calc(15.5px*var(--z)),calc(15px*var(--z)) + 0.139vw,calc(17px*var(--z))) var(--serif);color:var(--muc)}
+/* 13/12: mã vận đơn trong "Đơn đã đặt" */
+.don-vd{display:flex;flex-wrap:wrap;align-items:baseline;gap:calc(4px*var(--z)) calc(12px*var(--z));margin-top:calc(8px*var(--z));padding:calc(10px*var(--z)) calc(12px*var(--z));border-radius:calc(10px*var(--z));background:var(--giay2);font-size:calc(13.5px*var(--z));color:var(--chu)}
+.don-vd b{letter-spacing:.05em;color:var(--muc)}
+.don-vd a{color:var(--vang-chu);font-weight:600;text-decoration:none;white-space:nowrap}
+.don-vd a:hover{text-decoration:underline}
+.don-vd small{flex-basis:100%;color:var(--mo)}
 
 /* =========================================================
    NÚT NHỎ TRÊN THẺ SẢN PHẨM (giỏ · yêu thích · xem nhanh)
@@ -2549,3 +2555,10 @@ img.mo-dan.nap{animation:ro-net .75s var(--muot)}
 #fHd input[readonly]{opacity:.65;cursor:default}
 /* 13/12 · mở hộp tìm / giỏ / bảng bật lên (khoá cuộn) thì thanh cuộn biến mất → cả trang giật ngang 15px trên máy hiện thanh cuộn. Giữ sẵn chỗ thanh cuộn. */
 html{scrollbar-gutter:stable}
+/* 13/12 · nút Facebook + Zalo (QR) dưới nút Google, 2 cột */
+.tk-mxh{display:grid;grid-template-columns:1fr 1fr;gap:calc(10px*var(--z));margin-top:calc(10px*var(--z))}
+.tk-mxh .nut-gg{padding:calc(13px*var(--z)) calc(10px*var(--z));gap:calc(9px*var(--z));letter-spacing:.04em;white-space:nowrap;min-width:0}
+.tk-mxh .nut-gg small{font-size:.82em;color:var(--mo);letter-spacing:0}
+.tk-mxh .nut-gg svg{flex-shrink:0}
+@media (max-width:360px){.tk-mxh .nut-gg small{display:none}.tk-mxh .nut-gg{letter-spacing:0;gap:calc(7px*var(--z));padding-left:calc(6px*var(--z));padding-right:calc(6px*var(--z))}}
+.tk-mxh.mot{grid-template-columns:1fr}

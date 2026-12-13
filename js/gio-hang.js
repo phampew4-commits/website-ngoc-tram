@@ -183,6 +183,7 @@ function veDat(muaDuoc, tong) {
     oNhap('ten', 'Họ tên', h.ten, 'autocomplete="name" required') +
     oNhap('sdt', 'Số điện thoại', h.sdt, 'type="tel" inputmode="numeric" autocomplete="tel" required') +
     oNhap('diaChi', 'Địa chỉ giao hàng', h.diaChi, 'autocomplete="street-address" required', true) +
+    (KHACH.user.email ? '' : oNhap('email', 'Email nhận hoá đơn <small>(không bắt buộc)</small>', h.email, 'type="email" inputmode="email" autocomplete="email"')) +   // 13/12: khách đăng nhập Zalo không có email → tự điền để nhận thư xác nhận + mã vận đơn
     oNhap('ghiChu', 'Ghi chú <small>(không bắt buộc)</small>', '', 'placeholder="Cỡ tay, cách gói, giờ nhận hàng…"', true) +
     veCachTra(tong) +
     '<label class="dong-y"><input type="checkbox" name="dongY" required><span>Tôi đồng ý để Ngọc Trầm dùng họ tên, số điện thoại, địa chỉ ở trên để xác nhận, giao đơn này và bảo hành, theo ' +
@@ -270,6 +271,8 @@ function guiDon(muaDuoc, tong) {
   if (ten.length < 2) return loi('Bạn điền họ tên giúp cửa hàng nhé.', f.ten);
   if (sdt.replace(/\D/g, '').length < 9) return loi('Số điện thoại chưa đúng.', f.sdt);
   if (diaChi.length < 8) return loi('Bạn điền địa chỉ giao hàng đầy đủ hơn nhé.', f.diaChi);
+  var email = KHACH.user.email || (f.email ? f.email.value.trim() : '');
+  if (email && !/^[^@\s<>"',;]+@[^@\s<>"',;]+\.[a-z]{2,}$/i.test(email)) return loi('Email chưa đúng — bỏ trống cũng được.', f.email);
   if (!f.dongY.checked) return loi('Bạn tích ô đồng ý ngay trên nút đặt mua giúp cửa hàng nhé.', f.dongY);
   loi('');
 
@@ -279,7 +282,7 @@ function guiDon(muaDuoc, tong) {
   $('#nutDat').classList.add('dang'); $('#nutDat').setAttribute('aria-label', 'Đang gửi đơn'); datBuoc(2, 0);
   var ma = maDon();
   var don = {
-    ma: ma, uid: KHACH.user.uid, email: KHACH.user.email || '',
+    ma: ma, uid: KHACH.user.uid, email: email.slice(0, 120),
     ten: ten.slice(0, 80), sdt: sdt.slice(0, 20), diaChi: diaChi.slice(0, 300), ghiChu: ghiChu.slice(0, 500),
     mon: muaDuoc.map(function (g) {
       var m = {ma: String(g.x.ma), k: String(khoa(g.x)), ten: String(g.x.ten).slice(0, 150), gia: g.x.gia, anh: (g.x.anh || [])[0] || ''};
@@ -292,7 +295,7 @@ function guiDon(muaDuoc, tong) {
     luc: firebase.firestore.FieldValue.serverTimestamp()
   };
   KHACH.db.collection('donHang').add(don)
-    .then(function () { return KHACH.ghi({ten: ten, sdt: sdt, diaChi: diaChi}).catch(function () {}); })
+    .then(function () { var ho = {ten: ten, sdt: sdt, diaChi: diaChi}; if (!KHACH.user.email && email) ho.email = email.slice(0, 120); return KHACH.ghi(ho).catch(function () {}); })
     .then(function () {
       muaDuoc.forEach(function (g) { GIO.bo(g.k); });
       var n = $('#nutDat'); if (n) { n.classList.add('xong'); n.setAttribute('aria-label', 'Đã gửi đơn'); }   // dấu tích trong nút rồi mới sang trang cảm ơn
@@ -310,7 +313,8 @@ function veXong(don) {
     '<div class="dau-tick gh-ve"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path class="gh-ve-vong" d="M32 3a29 29 0 1 1 0 58a29 29 0 1 1 0-58" pathLength="1"/>' +
       '<path class="gh-ve-tick" d="M20 33l8.5 8.5L45 24" pathLength="1"/></svg></div>' +
     '<span class="nho">Đã nhận đơn</span><h1>Cảm ơn <em>' + e(don.ten.split(' ').pop()) + '</em></h1>' +
-    '<p class="dan">Đơn <b>' + e(don.ma) + '</b> · ' + don.soMon + ' món · ' + gia(don.tong) + '<br>Cửa hàng đã nhận được và sẽ nhắn vào số ' + e(don.sdt) + ' để xác nhận, gửi video món thật rồi mới giao.</p>' +
+    '<p class="dan">Đơn <b>' + e(don.ma) + '</b> · ' + don.soMon + ' món · ' + gia(don.tong) + '<br>Cửa hàng đã nhận được và sẽ nhắn vào số ' + e(don.sdt) + ' để xác nhận, gửi video món thật rồi mới giao.' +
+      (don.email ? '<br>Email xác nhận kèm hoá đơn sẽ gửi tới <b>' + e(don.email) + '</b>.' : '') + '</p>' +
     (don.traTien === 'cod' ? '' : '<div class="xong-ck"><h3>' + (don.traTien === 'coc' ? 'Cọc giữ món' : 'Chuyển khoản cho đơn này') + '</h3>' +
       khungTk(don.traTien, don.canTra, don.ma) +
       '<p class="gio-luuy">Chuyển xong bạn nhắn Zalo giúp cửa hàng, đơn được xác nhận nhanh hơn.</p></div>') +

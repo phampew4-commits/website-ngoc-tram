@@ -532,24 +532,6 @@
    ],
    "sp": [
     {
-     "id": "sp026698",
-     "ma": "SP026698",
-     "ten": "Lư đồng cây IB278",
-     "mo": "",
-     "anh": "1IuMbeLZNCkhsqJumDjbMeCb_8lrGBCN-",
-     "anhThem": [
-      "1Y03I4xSjLcGAnL-Ew9Y0_iSKKeuFbdhv",
-      "1BWnbOVggUNUFBtGcfsE2fhcRgZKlQzeO"
-     ],
-     "quyCach": [
-      {
-       "id": "qc1",
-       "ten": "1 chiếc",
-       "gia": 300000
-      }
-     ]
-    },
-    {
      "id": "sp026700",
      "ma": "SP026700",
      "ten": "Lư đồng khắc chữ IB238",
