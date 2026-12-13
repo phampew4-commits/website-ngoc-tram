@@ -46,7 +46,10 @@ function thongSo(x) {
   var t = x.ten + ' ' + (x.mo_ta || ''), r = [];
   r.push(['Dòng sản phẩm', LOAI[x.loai].ten]);
   var ngoc = nhanSp(x).replace(/ · \d\dK$/, '');   // bỏ phần vàng; món 2 màu: "Lục đế · Lam băng"
-  if (/ · /.test(ngoc)) r.push(['Màu ngọc', ngoc.split(' · ').join(', ')]);
+  if (x.mauNgoc && !(x.mau && x.mau.length > 1)) {   /* 13/12: màu ghi trong kho app (AI xem ảnh) */
+    r.push(['Màu', x.mauNgoc]);
+    if (ngoc && ngoc !== LOAI[x.loai].ngan && !/ · /.test(ngoc)) r.push([x.tram ? 'Loại hạt' : 'Chất ngọc', ngoc]);
+  } else if (/ · /.test(ngoc)) r.push(['Màu ngọc', ngoc.split(' · ').join(', ')]);
   else if (ngoc && ngoc !== LOAI[x.loai].ngan) r.push([x.tram ? 'Loại hạt' : 'Chất ngọc', ngoc]);
   var co = /(\d+(?:[.,]\d+)?) ly/.exec(x.ten); if (co && x.loai !== 'charm') r.push(['Cỡ hạt', co[1].replace('.', ',') + ' ly']);
   var v = /vàng (\d\dK)/i.exec(t); if (v) r.push([x.loai === 'chuoi' ? 'Charm' : 'Chất liệu vàng', 'Vàng ' + v[1].toUpperCase()]);

@@ -896,7 +896,12 @@ function lanSo(o, tu, den) {
   o._lan = setTimeout(function () { o.textContent = b; }, 950 + j * 40);
 }
 /* 12/12 → 13/12: chọn màu (x.mau) + số lượng (x.toiDa) — dùng ở trang chi tiết và khung xem nhanh trang chủ */
-var CHAM_MAU = {'Lục đế': '#178a3c', 'Lam băng': '#a3d4cb', 'Xanh táo': '#7cc243', 'Lam thuỷ': '#5aa7b3'};
+var CHAM_MAU = {'Lục đế': '#178a3c', 'Lam băng': '#a3d4cb', 'Xanh táo': '#7cc243', 'Lam thuỷ': '#5aa7b3',
+  /* 13/12: chấm màu cho dòng "Màu" của mọi món (màu lấy từ kho app hoặc tên món) */
+  'Xanh két': '#1d6b52', 'Xanh lá': '#3f9a4a', 'Lam': '#6f9fc4', 'Trắng': '#f3f1ea', 'Vàng': '#ddb24a', 'Hoàng phỉ': '#d9a441',
+  'Đỏ': '#b5342b', 'Hồng': '#e6a3b1', 'Tím': '#9479b8', 'Đen': '#2a2a2a', 'Nâu': '#7a4e2d', 'Băng trong': '#e4ece9',
+  'Hoa bay': 'linear-gradient(135deg,#eef1ea 45%,#2f8f5b 46%,#2f8f5b 58%,#eef1ea 59%)',
+  'Đa bảo': 'conic-gradient(#b5342b 0 25%,#2f8f5b 0 50%,#ddb24a 0 75%,#6f9fc4 0)'};
 function mauDau(x, k) { var mc = GIO.mau(k); return x.mau.some(function (m) { return m.ten === mc; }) ? mc : x.mau[0].ten; }
 function htmlChon(x) {
   var k = String(khoa(x)), h = '';
@@ -907,14 +912,18 @@ function htmlChon(x) {
         return '<button type="button" data-ct-mau="' + e(m.ten) + '" data-anh="' + (+m.anh || 0) + '" aria-pressed="' + (m.ten === mc) + '"' + (m.ten === mc ? ' class="on"' : '') + '>' +
           '<i style="background:' + (CHAM_MAU[m.ten] || 'var(--muc)') + '"></i>' + e(m.ten) + '</button>';
       }).join('') + '</div></div>';
+  } else {   // 13/12 (anh): món một màu vẫn hiện dòng Màu — chỉ để xem, không bấm chọn
+    var ds = String(x.mauSp || '').split(/\s*,\s*/).filter(Boolean);
+    h += '<div class="chon-dong"><span class="chon-nhan">Màu</span><div class="mau-mot">' +
+      (ds.length ? ds.map(function (m) { var c = CHAM_MAU[m]; return '<span>' + (c ? '<i style="background:' + c + '"></i>' : '') + e(m) + '</span>'; }).join('')
+                 : '<span>Như trong ảnh</span>') + '</div></div>';
   }
-  if (x.toiDa > 1) {
-    var n = GIO.co(k) ? Math.min(GIO.sl(k), x.toiDa) : 1;
-    h += '<div class="chon-dong"><span class="chon-nhan">Số lượng</span><div class="sl-chon lon" role="group" aria-label="Số lượng">' +
-      '<button type="button" data-ct-sl="-1" aria-label="Bớt một"' + (n <= 1 ? ' disabled' : '') + '>−</button><b data-ct-so>' + n + '</b>' +
-      '<button type="button" data-ct-sl="1" aria-label="Thêm một"' + (n >= x.toiDa ? ' disabled' : '') + '>+</button></div></div>';
-  }
-  return h ? '<div class="chon-them" id="chonThem" data-hien>' + h + '</div>' : '';
+  /* 13/12 (anh): luôn có ô số lượng; món chỉ còn 1 chiếc thì nút + mờ */
+  var td = x.toiDa > 1 ? x.toiDa : 1, n = td > 1 && GIO.co(k) ? Math.min(GIO.sl(k), td) : 1;
+  h += '<div class="chon-dong"><span class="chon-nhan">Số lượng <small class="con-sl">Còn ' + td + ' chiếc</small></span><div class="sl-chon lon" role="group" aria-label="Số lượng">' +
+    '<button type="button" data-ct-sl="-1" aria-label="Bớt một"' + (n <= 1 ? ' disabled' : '') + '>−</button><b data-ct-so>' + n + '</b>' +
+    '<button type="button" data-ct-sl="1" aria-label="Thêm một"' + (n >= td ? ' disabled' : '') + '>+</button></div></div>';
+  return '<div class="chon-them" id="chonThem" data-hien>' + h + '</div>';
 }
 
 function lanChu(o, moi) {   // chữ đổi (tên màu…) lăn như một ô số

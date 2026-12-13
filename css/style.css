@@ -462,6 +462,11 @@ section[id]{scroll-margin-top:calc(68px*var(--z))}
 .mau-chon.nho{margin-top:calc(6px*var(--z));gap:calc(6px*var(--z))}
 .mau-chon.nho button{min-height:calc(30px*var(--z));padding:0 calc(12px*var(--z));font-size:calc(12px*var(--z))}
 .sl-chon.lon{margin:0;justify-self:start}
+.mau-mot{display:flex;flex-wrap:wrap;gap:calc(8px*var(--z))}
+.mau-mot span{display:inline-flex;align-items:center;gap:calc(8px*var(--z));min-height:calc(40px*var(--z));padding:0 calc(16px*var(--z));border:1px solid var(--vien);border-radius:99px;font-size:calc(13.5px*var(--z));color:var(--chu)}
+.mau-mot span:has(i){padding-left:calc(11px*var(--z))}
+.mau-mot i{width:calc(18px*var(--z));height:calc(18px*var(--z));border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.chon-nhan .con-sl{margin-left:calc(8px*var(--z));font-size:calc(12px*var(--z));letter-spacing:.06em;text-transform:none;color:var(--mo)}
 .sl-chon.lon button{width:calc(44px*var(--z));height:calc(44px*var(--z));font-size:calc(19px*var(--z));touch-action:manipulation}
 .sl-chon.lon b{min-width:calc(40px*var(--z));font-size:calc(16px*var(--z));line-height:calc(44px*var(--z))}
 .sl-chon.lon b.nay{animation:so-nay .3s var(--muot)}
