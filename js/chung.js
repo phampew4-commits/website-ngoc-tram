@@ -901,7 +901,9 @@ var CHAM_MAU = {'Lục đế': '#178a3c', 'Lam băng': '#a3d4cb', 'Xanh táo': '
   'Xanh két': '#1d6b52', 'Xanh lá': '#3f9a4a', 'Lam': '#6f9fc4', 'Trắng': '#f3f1ea', 'Vàng': '#ddb24a', 'Hoàng phỉ': '#d9a441',
   'Đỏ': '#b5342b', 'Hồng': '#e6a3b1', 'Tím': '#9479b8', 'Đen': '#2a2a2a', 'Nâu': '#7a4e2d', 'Băng trong': '#e4ece9',
   'Hoa bay': 'linear-gradient(135deg,#eef1ea 45%,#2f8f5b 46%,#2f8f5b 58%,#eef1ea 59%)',
-  'Đa bảo': 'conic-gradient(#b5342b 0 25%,#2f8f5b 0 50%,#ddb24a 0 75%,#6f9fc4 0)'};
+  'Đa bảo': 'conic-gradient(#b5342b 0 25%,#2f8f5b 0 50%,#ddb24a 0 75%,#6f9fc4 0)',
+  /* 13/12: 5 màu còn lại trong bảng AI của app (mau_ai.MAU) */
+  'Chính dương': '#1fb84f', 'Monet': 'conic-gradient(#c9b6e4, #bfe0c9, #f1e3a6, #c9b6e4)', 'Xanh dương': '#3d6fc4', 'Cam': '#e58a3a', 'Xám': '#9a9a9a'};
 function mauDau(x, k) { var mc = GIO.mau(k); return x.mau.some(function (m) { return m.ten === mc; }) ? mc : x.mau[0].ten; }
 function htmlChon(x) {
   var k = String(khoa(x)), h = '';

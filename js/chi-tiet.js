@@ -46,8 +46,8 @@ function thongSo(x) {
   var t = x.ten + ' ' + (x.mo_ta || ''), r = [];
   r.push(['Dòng sản phẩm', LOAI[x.loai].ten]);
   var ngoc = nhanSp(x).replace(/ · \d\dK$/, '');   // bỏ phần vàng; món 2 màu: "Lục đế · Lam băng"
-  if (x.mauNgoc && !(x.mau && x.mau.length > 1)) {   /* 13/12: màu ghi trong kho app (AI xem ảnh) */
-    r.push(['Màu', x.mauNgoc]);
+  if (x.mauSp && !(x.mau && x.mau.length > 1)) {   /* 13/12: màu trong kho app (AI xem ảnh) hoặc đoán từ tên */
+    r.push(['Màu', x.mauSp]);
     if (ngoc && ngoc !== LOAI[x.loai].ngan && !/ · /.test(ngoc)) r.push([x.tram ? 'Loại hạt' : 'Chất ngọc', ngoc]);
   } else if (/ · /.test(ngoc)) r.push(['Màu ngọc', ngoc.split(' · ').join(', ')]);
   else if (ngoc && ngoc !== LOAI[x.loai].ngan) r.push([x.tram ? 'Loại hạt' : 'Chất ngọc', ngoc]);
@@ -182,7 +182,7 @@ function noiChon(x) {
     if (!b) return;
     datVong(b, truot && !GIAM);
     var kh = $('#khungAnh'), c = CHAM_MAU[b.dataset.ctMau];
-    if (kh) kh.style.setProperty('--mau-ngoc', c ? c + '80' : 'transparent');   // quầng màu ngọc hắt dưới ảnh
+    if (kh) kh.style.setProperty('--mau-ngoc', c && c[0] === '#' ? c + '80' : 'transparent');   // quầng màu ngọc hắt dưới ảnh
     if (truot && !GIAM) { var i = b.querySelector('i'); i.classList.remove('do'); void i.offsetWidth; i.classList.add('do'); }
   }
   if (hopMau) {
