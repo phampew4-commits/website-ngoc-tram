@@ -15,7 +15,7 @@ var LOAI = {
   matday: {ten: 'Mặt dây',         ngan: 'Mặt dây'},
   tramdot: {ten: 'Trầm đốt',       ngan: 'Trầm đốt'}   // trầm đốt nhà làm (data/tram-dot.json) — KHÔNG nằm trong THU_TU, chỉ dùng cho giỏ
 };
-var THU_TU = ['vong', 'tron', 'chuoi', 'chuoitram', 'charm', 'nhan', 'lac', 'khuyen', 'matday'];
+var THU_TU = ['vong', 'tron', 'chuoi', 'charm', 'nhan', 'lac', 'khuyen', 'matday'];   // 13/12: anh chưa public Chuỗi trầm — bật lại: thêm 'chuoitram' sau 'chuoi' + CHUOI_TRAM_LEN_WEB = True (noi-bo/xuat_du_lieu.py)
 var ds = [], loc = 'tat', tu = '', sx = 'moi', soHien = 0, MOI_LAN = 16;
 var GIAM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

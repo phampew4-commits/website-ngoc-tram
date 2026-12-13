@@ -128,7 +128,13 @@ function demLoai() { var d = {}; ds.forEach(function (x) { d[x.loai] = (d[x.loai
 
 function dungBst() {
   var dem = demLoai(), ls = THU_TU.filter(function (l) { return dem[l]; });
-  var mon = ls.map(function (l) { var c = conHang(l); return c[Math.min(1, c.length - 1)]; });
+  /* 13/12: anh chọn ảnh từng dòng trong app (Nội dung trang › Bộ sưu tập → van['bst.anh<loai>']); trống / đã bán → tự chọn */
+  var con = conHang();
+  var mon = ls.map(function (l) {
+    var m = ((ND.van || {})['bst.anh' + l] || '').trim(), x = m && con.filter(function (y) { return y.ma === m || y.id === m; })[0];
+    if (x && x.anh && x.anh[0]) return x;
+    var c = conHang(l); return c[Math.min(1, c.length - 1)];
+  });
   /* #276: mỗi dòng ngọc một ảnh thật của chính dòng đó — máy tính: ảnh nổi theo chuột; điện thoại: ảnh nhỏ cạnh tên */
   $('#dsBst').innerHTML = ls.map(function (l, i) {
     var a = mon[i];
