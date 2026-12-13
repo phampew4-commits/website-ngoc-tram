@@ -2577,3 +2577,4 @@ html{scrollbar-gutter:stable}
 [data-nd][hidden]{display:none!important}
 .hero p[hidden]+.nut{margin-top:calc(34px*var(--z))}
 .hero p{text-wrap:balance}   /* 13/12: dòng phụ chia đều hai dòng, không rơi một chữ lẻ */
+.hero h1 .dong-chu>span{white-space:nowrap}   /* 13/12: mỗi dòng tiêu đề giữ nguyên một dòng (anh chê ngắt dòng lạ) */

@@ -822,3 +822,17 @@ function dungLap() {
     setTimeout(function () { nap.remove(); }, 1000);
   }
 })();
+
+/* 13/12: tiêu đề đầu trang — mỗi dòng giữ trọn một dòng (CSS nowrap); máy hẹp mà dòng dài hơn khung thì thu nhỏ chữ vừa đủ */
+(function vuaTieuDe() {
+  var h = $('.hero h1'); if (!h) return;
+  function vua() {
+    h.style.fontSize = '';
+    var n = h.parentNode, cs = getComputedStyle(n), khung = n.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var dai = 0; [].forEach.call(h.querySelectorAll('.dong-chu>span'), function (s) { dai = Math.max(dai, s.scrollWidth); });
+    if (dai > khung && khung > 0) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * khung / dai * .97).toFixed(1) + 'px';
+  }
+  vua();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(vua);
+  var hen; addEventListener('resize', function () { clearTimeout(hen); hen = setTimeout(vua, 120); });
+})();
