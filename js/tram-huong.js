@@ -131,7 +131,7 @@
      Mỗi <svg data-ve>: --p (0→1) — bắt đầu vẽ khi đỉnh hình chạm 85% màn hình, xong khi tâm hình tới 55%. */
   var wrap = document.getElementById('hanhTrinh'), soi = wrap.querySelector('.th-soi'), net = soi.querySelector('.net'),
       but = soi.querySelector('.dau-but'), quang = soi.querySelector('.quang');
-  var L = 0, ys = [], pts = [], wTop = 0, ves = [], dong = [], hen2, raf = 0, dangOn = -1;
+  var L = 0, NM = 1, phienMau = 0, ys = [], pts = [], wTop = 0, ves = [], dong = [], hen2, raf = 0, dangOn = -1;
   var navK = document.querySelector('.th-dieu .khung'), navA = trong(document, '.th-dieu a');
 
   function C(a, b) { var dy = (b.y - a.y) / 2; return ' C' + a.x + ' ' + (a.y + dy) + ' ' + b.x + ' ' + (b.y - dy) + ' ' + b.x + ' ' + b.y; }
@@ -158,8 +158,14 @@
     var cuoi = {x: bien[ben], y: Math.min(H - 10, cur.y + 90)}; d += khuyu(cur, cuoi);
     net.setAttribute('d', d);
     L = net.getTotalLength(); net.style.strokeDasharray = L + ' ' + L;
-    var N = Math.min(1200, Math.ceil(L / 10));   // 12/12: lấy mẫu thưa hơn (trước 2400 điểm → máy yếu đứng hình) ys = []; pts = [];
-    for (var i = 0, m = -1e9; i <= N; i++) { var p = net.getPointAtLength(L * i / N); m = Math.max(m, p.y); ys.push(m); pts.push(p); }
+    var N = Math.min(1200, Math.ceil(L / 10)); ys = []; pts = []; NM = N;   /* 12/12: lấy mẫu thưa hơn (trước 2400 điểm). 13/12: trước đây "ys = []; pts = [];" nằm lọt trong chú thích // nên mỗi lần tính lại bị cộng dồn */
+    /* 13/12: lấy mẫu từng đợt ~6ms, nhường máy giữa các đợt (trước làm một mạch ~0,9 giây trên điện thoại → trang đứng) */
+    var phien = ++phienMau, i = 0, m = -1e9;
+    (function lay() {
+      if (phien !== phienMau) return;
+      for (var het = performance.now() + 6; i <= N && performance.now() < het; i++) { var p = net.getPointAtLength(L * i / N); m = Math.max(m, p.y); ys.push(m); pts.push(p); }
+      if (i <= N) setTimeout(lay, 0); else if (!raf) raf = requestAnimationFrame(ve);
+    })();
     ves = trong(document, '[data-ve]').map(function (el) { var r = el.getBoundingClientRect(); return {el: el, top: r.top + scrollY, h: r.height, p: -1}; });
     dong = trong(document, '.th-dong[data-loai]').map(function (s) { var r = s.getBoundingClientRect(); return {top: r.top + scrollY, bot: r.bottom + scrollY}; });
     ve();
@@ -171,7 +177,7 @@
     else {
       var y = scrollY + vh * .8 - wTop, lo = 0, hi = ys.length - 1;
       while (lo < hi) { var g = (lo + hi) >> 1; if (ys[g] < y) lo = g + 1; else hi = g; }
-      var len = L * lo / Math.max(1, ys.length - 1);
+      var len = L * lo / Math.max(1, NM);
       net.style.strokeDashoffset = L - len;
       var p = pts[lo], an = !p || len <= 1 || len >= L - 1;
       but.style.display = quang.style.display = an ? 'none' : '';

@@ -26,7 +26,7 @@
   D.head.appendChild(css);
 
   var SP = null;
-  var taiSp = function () { return SP ? Promise.resolve(SP) : fetch('data/san-pham.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+  var taiSp = function () { return SP ? Promise.resolve(SP) : (typeof taiJson === 'function' ? taiJson('data/san-pham.json') : fetch('data/san-pham.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })).then(function (d) {   /* 13/12: dùng chung bản đã tải của chung.js (trước tải lại lần 2, 108KB) */
     SP = (Array.isArray(d) ? d : (d.san_pham || [])).map(function (x) { var a = x.anh; if (typeof a === 'string') { try { a = JSON.parse(a.replace(/'/g, '"')); } catch (er) { a = [a]; } } return Object.assign({}, x, { anh: a || [] }); });
     return SP; }).catch(function () { return SP = []; }); };
   var ngay = function (s) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(s || ''); return m ? new Date(+m[3], m[2] - 1, +m[1]).getTime() : 0; };

@@ -440,18 +440,20 @@
     for (var j = 0; j < M; j++) { var pt = p.getPointAtLength(L * j / (M - 1)); ra.push(tx ? tx(pt) : [pt.x, pt.y]); }
     p.remove(); return ra;
   }
-  try {
-    HINH.forEach(function (h) {
-      h.slot = [];
-      for (var i = 0; i < SO_K; i++) h.slot.push({p: mau(h.k[i]), loai: 'k', o: 1});
-      for (var j = 0; j < SO_THAN; j++) {
-        var t = h.than[j];
-        if (t) h.slot.push({p: mau(t[0]), loai: t[1], o: 1});
-        else { var o = []; for (var m = 0; m < M; m++) o.push([h.lua[0], h.lua[1]]); h.slot.push({p: o, loai: '', o: 0}); }   // nét thừa: thu về một điểm, tắt
-      }
-    });
-  } catch (er) { tam.remove(); return; }
-  tam.remove();
+  /* 13/12: lấy mẫu từng hình khi sắp cần (trước tính cả 7 hình lúc mở trang → điện thoại đứng ~0,4 giây) */
+  function chuanBi(h) {
+    if (h.slot) return;
+    var sl = [];
+    for (var i = 0; i < SO_K; i++) sl.push({p: mau(h.k[i]), loai: 'k', o: 1});
+    for (var j = 0; j < SO_THAN; j++) {
+      var t = h.than[j];
+      if (t) sl.push({p: mau(t[0]), loai: t[1], o: 1});
+      else { var o = []; for (var m = 0; m < M; m++) o.push([h.lua[0], h.lua[1]]); sl.push({p: o, loai: '', o: 0}); }   // nét thừa: thu về một điểm, tắt
+    }
+    h.slot = sl;
+  }
+  try { chuanBi(HINH[0]); chuanBi(HINH[1 % HINH.length]); } catch (er) { tam.remove(); return; }
+  var ranh = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
 
   var MAU = {'': [233, 227, 214], tre: [209, 173, 102], k: [226, 206, 166]}, DAY = {'': .9, tre: 1.3, k: .7};
   var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'tdh-ve'); svg.setAttribute('viewBox', '0 0 300 520'); svg.setAttribute('aria-hidden', 'true');
@@ -465,7 +467,7 @@
   function datTen(h) { ten.href = '#' + h.id; ten.querySelector('span').textContent = h.so; ten.querySelector('b').textContent = h.ten; ten.setAttribute('aria-label', 'Xem dòng ' + h.ten); }
   function em(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
   function ve(q) {   // q: tiến độ đổi hình 0..1 (0 = đang ở hình dang)
-    var A = HINH[dang], B = HINH[toi];
+    var A = HINH[dang], B = HINH[toi].slot ? HINH[toi] : A;   /* hình kế chưa tính xong (đang chờ lúc rảnh) → lúc giữ hình q=0 nên chưa cần tới */
     for (var i = 0; i < duong.length; i++) {
       var a = A.slot[i], b = B.slot[i], tre = i * .035, e = em(Math.max(0, Math.min(1, (q - tre) / (1 - .035 * duong.length + .035 * 3))));
       if (q <= 0) e = 0; if (q >= 1) e = 1;
@@ -490,9 +492,9 @@
     var dt = Math.min(.05, (now - (truoc || now)) / 1000 || .016); truoc = now; t += dt;
     if (!bd) bd = now;
     var q = 0;
-    if (pha === 'giu') { if (now - bd > GIU) { pha = 'doi'; bd = now; } }
+    if (pha === 'giu') { if (now - bd > GIU) { if (!HINH[toi].slot) chuanBi(HINH[toi]); pha = 'doi'; bd = now; } }
     else { q = Math.min(1, (now - bd) / DOI); if (q > .5 && ten.dataset.i !== String(toi)) { ten.dataset.i = toi; ten.classList.remove('moi'); void ten.offsetWidth; ten.classList.add('moi'); datTen(HINH[toi]); }
-      if (q >= 1) { dang = toi; toi = (toi + 1) % HINH.length; pha = 'giu'; bd = now; q = 0; } }
+      if (q >= 1) { dang = toi; toi = (toi + 1) % HINH.length; pha = 'giu'; bd = now; q = 0; var hk = HINH[toi]; if (!hk.slot) ranh(function () { try { chuanBi(hk); } catch (er) {} }); } }
     ve(q); requestAnimationFrame(lap);
   }
   function batLai() { if (GIAM || chay || !thay || document.hidden) return; chay = true; truoc = 0; bd = 0; requestAnimationFrame(lap); }

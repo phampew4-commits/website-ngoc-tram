@@ -498,7 +498,7 @@ $('#bang').addEventListener('scroll', function () {
   if (!ten) { o.remove(); $('#quyLuoi').classList.add('khong-video'); return; }
   var bia = 'video/' + ten.replace(/\.\w+$/, '') + '.jpg';
   o.hidden = false;
-  o.innerHTML = '<video muted loop playsinline autoplay preload="metadata" poster="' + bia + '" aria-label="Video cửa hàng Ngọc Trầm">' +
+  o.innerHTML = '<video muted loop playsinline preload="none" poster="' + bia + '" aria-label="Video cửa hàng Ngọc Trầm">' +
     '<source src="video/' + ten + '" type="video/mp4"></video>';
   var v = o.querySelector('video');
   /* khung theo đúng khổ video: video vuông mà nhét vào khung dọc 9:16 thì bị cắt dải giữa rồi phóng gần gấp đôi → mềm */
@@ -516,13 +516,13 @@ $('#bang').addEventListener('scroll', function () {
       '<span>' + gia(x.gia) + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
     o.appendChild(a);
   });
-  if (GIAM) { v.removeAttribute('autoplay'); v.removeAttribute('loop'); v.controls = true; return; }   // giảm chuyển động: khách tự bấm xem
+  if (GIAM) { v.removeAttribute('loop'); v.controls = true; return; }   // giảm chuyển động: khách tự bấm xem
   new IntersectionObserver(function (es) {
     es.forEach(function (x) {
       if (x.isIntersecting) { v.preload = 'auto'; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
       else v.pause();
     });
-  }, {threshold: .25}).observe(o);
+  }, {threshold: .01, rootMargin: '300px 0px'}).observe(o);   /* 13/12: bắt đầu tải trước khi cuộn tới ~300px */
 })();
 
 /* =====================================================================
@@ -787,7 +787,7 @@ function dungLap() {
   var so = nap.querySelector('.tc-nap-so b span'), vach = nap.querySelector('.tc-nap-vach i'), xong = {dom: 10}, hien = 0, HAN = 1500, ket = false;
   function dich() { if (performance.now() > HAN) return 100; var t = 0; for (var k in xong) t += xong[k]; return Math.min(100, t); }
   var chuXong = function () { xong.chu = 18; };
-  taiTruocTrang(function (p) { xong.trang = Math.round(20 * p); });   // 13/12: tranh thủ lúc chờ, tải sẵn các trang chính
+  xong.trang = 20;   /* 13/12 tối: KHÔNG tải sẵn các trang khác lúc màn chờ nữa (giành băng thông với video / ảnh đầu trang) — chung.js tự tải sẵn sau khi trang hiện + lúc rảnh */
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(chuXong, chuXong); else chuXong();
   taiDuLieu.then(function () { xong.dl = 32; }, function () { xong.dl = 32; });
   Promise.resolve(dsVideo).then(function () { return taiDuLieu; }).then(function () {

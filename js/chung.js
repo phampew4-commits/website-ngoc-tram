@@ -148,7 +148,7 @@ function dungChanTrang() {
         ['Chọn size', 'chon-size.html'], ['Cẩm nang ngọc', 'cam-nang.html'], ['Hỏi đáp', veTrang + '#hoi-dap']]) +
       cot('Ngọc Trầm', [['Về Ngọc Trầm', 've-ngoc-tram.html'], ['Liên hệ & cửa hàng', 'lien-he.html'], ['Chính sách bảo mật', 'bao-mat.html'], ['Điều khoản sử dụng', 'dieu-khoan.html'], ['Cookie', 'bao-mat.html#cookie']].concat(LIEN_HE.fanpage.map(function (f) { return [String(f.ten).replace(/\s+Thiên nhiên$/i, ''), f.link, 1]; }))) +
       '<div class="cot-bd">' +
-        '<div class="ban-do"><iframe title="Bản đồ Ngọc Trầm Store" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + encodeURIComponent(LIEN_HE.toaDo) + '&z=16&hl=vi&output=embed"></iframe></div>' +
+        '<div class="ban-do"><iframe title="Bản đồ Ngọc Trầm Store" loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-src="https://maps.google.com/maps?q=' + encodeURIComponent(LIEN_HE.toaDo) + '&z=16&hl=vi&output=embed"></iframe></div>' +
         '<p>' + e(LIEN_HE.diaChi) + '</p>' +
         '<a class="chi-duong" href="' + e(LIEN_HE.banDo) + '" target="_blank" rel="noopener">Chỉ đường <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' +
       '</div>' +
@@ -156,6 +156,13 @@ function dungChanTrang() {
     '<div class="dai-tt"><div class="khung"><span>Thanh toán: ' + cachTraNgan() + '</span><span>Giao hàng: Vietnam Post · Toàn quốc</span><span>Ship miễn phí đơn từ 1.000.000đ</span></div></div>' +
     '<div class="ban-quyen"><span>© ' + new Date().getFullYear() + ' Ngọc Trầm Store</span><span>Jade &amp; Agarwood · Việt Nam · Est. 2013</span></div>' +
     '<div class="chu-lon" aria-hidden="true"><span>Ngọc Trầm</span></div>';
+  /* 13/12: bản đồ Google chỉ nạp khi khách cuộn gần tới chân trang */
+  var bd = document.querySelector('.ban-do iframe[data-src]');
+  if (bd) {
+    var napBd = function () { if (bd.dataset.src) { bd.src = bd.dataset.src; bd.removeAttribute('data-src'); } };
+    if ('IntersectionObserver' in window) { var ioBd = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { napBd(); ioBd.disconnect(); } }, {rootMargin: '400px 0px'}); ioBd.observe(bd); }
+    else napBd();
+  }
   // dải "Mới về": 6 món mới nhất (ưu tiên chuỗi, nhẫn, khuyên, mặt dây)
   taiDuLieu.then(function () {
     var r = ds.slice().sort(function (a, b) { return (a.loai === 'charm') - (b.loai === 'charm') || ngaySo(b.ngay) - ngaySo(a.ngay); }).slice(0, 12);
@@ -1187,11 +1194,12 @@ function nhanSp(x) {
   var ngoc = x.tram || /trầm/.test(t) ? 'Trầm hương' : mau.length ? mau.join(' · ') : /hoà điền|hòa điền/.test(t) ? 'Hoà điền' : /ngọc bích/.test(t) ? 'Ngọc bích' : /phỉ|phit/.test(t) ? 'Phỉ thuý' : LOAI[x.loai].ngan;
   return ngoc + (v ? ' · ' + v[1] : '');
 }
+var CO_RE = !window.matchMedia || matchMedia('(hover:hover)').matches;
 function the(x, i) {
   var k = e(khoa(x)), ban = x.tt === 'Đã bán';
   return '<div class="sp" data-hien style="--i:' + (i % 4) + '" data-k="' + k + '"><div class="h">' +
     '<span class="nhan">' + e(nhanSp(x)) + '</span>' + (x.tt && x.tt !== 'Còn hàng' ? '<span class="tt">' + e(x.tt) + '</span>' : '') +
-    hinh(x.anh[0], x.ten, 700) + (x.anh[1] ? hinh(x.anh[1], x.ten, 700, ' class="sau"') : '') +
+    hinh(x.anh[0], x.ten, 700) + (x.anh[1] && CO_RE ? hinh(x.anh[1], x.ten, 700, ' class="sau"') : '') +   /* 13/12: ảnh thứ 2 chỉ hiện khi rê chuột → máy cảm ứng không tải (bớt nửa số ảnh lưới) */
     '<div class="viec">' +
       (ban || !x.gia ? '' : '<button class="tron" data-gio="' + k + '" aria-label="Thêm vào giỏ">' + IC_GIO + '</button>') +
       '<button class="tron" data-yt="' + e(x.ma) + '" aria-label="Lưu vào yêu thích">' + IC_TIM + '</button>' +
