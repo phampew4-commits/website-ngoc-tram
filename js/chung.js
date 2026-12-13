@@ -466,8 +466,14 @@ function dongMenuDt() {   // đóng màn hình menu trên điện thoại
     }
     if (ev.target.closest('a')) dongMenuDt();   // bấm một mục con → đóng menu
   });
+  /* 13/12: iPad (màn > 900px) chạm vào tên mục → Safari phát mouseover (mở bảng) rồi click (đóng lại) nên phải bấm mũi tên.
+     Chạm bằng tay thì bỏ qua mouseover / focusin, chỉ để click đóng mở. */
+  var chamLuc = 0;
+  nav.addEventListener('pointerdown', function (ev) { if (ev.pointerType !== 'mouse') chamLuc = Date.now(); }, {passive: true});
+  nav.addEventListener('touchstart', function () { chamLuc = Date.now(); }, {passive: true});
+  var vuaCham = function () { return Date.now() - chamLuc < 900; };
   nav.addEventListener('mouseover', function (ev) {
-    if (dienThoai()) return;
+    if (dienThoai() || vuaCham()) return;
     var li = ev.target.closest('.co-mega');
     clearTimeout(megaDoi);
     if (li && ev.target.closest('.mega')) return moMega(li);   // chuột đã vào bảng đang mở → giữ
@@ -476,9 +482,9 @@ function dongMenuDt() {   // đóng màn hình menu trên điện thoại
     if (li) moMega(li);
     else if (ev.target.closest('.menu-ds')) dongMega(true);
   });
-  nav.addEventListener('mouseleave', function () { clearTimeout(megaDoi); if (!dienThoai()) dongMega(true); });
+  nav.addEventListener('mouseleave', function () { clearTimeout(megaDoi); if (!dienThoai() && !vuaCham()) dongMega(true); });
   nav.addEventListener('focusin', function (ev) {
-    if (dienThoai()) return;
+    if (dienThoai() || vuaCham()) return;
     var li = ev.target.closest('.co-mega');
     if (li) moMega(li); else moMega(null);
   });
