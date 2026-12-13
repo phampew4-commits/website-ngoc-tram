@@ -23,7 +23,10 @@ var KHACH = {bat: false, user: null, ho: null, nghe: [function () { if (window.v
   KHACH.san = !KHACH.bat ? Promise.resolve(null) : choRanh().then(function () { return napScript(sdk[0]); })
     .then(function () { return Promise.all([napScript(sdk[1]), napScript(sdk[2])]); })
     .then(function () {
-      firebase.initializeApp({apiKey: fb.apiKey, authDomain: fb.authDomain, projectId: fb.projectId, appId: fb.appId});
+      /* 13/12: trang trung gian đăng nhập tự host ở /__/auth/ (chép từ firebaseapp.com) → đăng nhập Google chuyển cả trang,
+         không mở tab phụ; cùng tên miền nên Safari/Chrome không chặn. Máy lạ (bản xem thử…) vẫn dùng firebaseapp.com. */
+      var mienAuth = /^ngoctramjewelry\.com$/.test(location.host) ? location.host : fb.authDomain;
+      firebase.initializeApp({apiKey: fb.apiKey, authDomain: mienAuth, projectId: fb.projectId, appId: fb.appId});
       KHACH.auth = firebase.auth(); KHACH.db = firebase.firestore();
       KHACH.auth.languageCode = 'vi';
       return new Promise(function (xong) {

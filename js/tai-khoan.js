@@ -50,6 +50,10 @@ if (!KHACH.bat) {
 } else {
   o.innerHTML = '<div class="tk-hop giua"><p class="dan">Đang tải…</p></div>';
   KHACH.san.then(function () { KHACH.nghe.push(ve); if (HD) veHanhDong(); else if (ZL) veZaloVe(); else ve(KHACH.user); });
+  /* quay về từ Google/Facebook mà lỗi (vd tài khoản đã đăng ký kiểu khác) → hiện lỗi ở màn đăng nhập */
+  KHACH.san.then(function () { return KHACH.auth && KHACH.auth.getRedirectResult(); }).catch(function (er) {
+    if (KHACH.user) return; veDangNhap('vao'); var p = $('#loiTk'); if (p) { p.hidden = false; p.textContent = loiVn(er); }
+  });
 }
 
 function ve(u) {
@@ -132,10 +136,9 @@ function veDangNhap(che) {
     if (loai === 'zl') return vaoZalo().catch(function (er) { loi(er && er.tin || 'Chưa mở được Zalo, bạn thử lại nhé.'); rung(); });
     var p = loai === 'fb' ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.GoogleAuthProvider();
     if (loai === 'fb') p.addScope('email');
-    KHACH.auth.signInWithPopup(p).catch(function (er) {
-      if (er.code === 'auth/popup-blocked' || er.code === 'auth/operation-not-supported-in-this-environment') return KHACH.auth.signInWithRedirect(p);
-      loi(loiVn(er)); rung();
-    });
+    /* 13/12: chuyển cả trang sang Google rồi quay về (không mở tab phụ tự tắt) — lỗi khi quay về hiện ở getRedirectResult */
+    var nut = $(loai === 'fb' ? '#nutFb' : '#nutGg'); if (nut) { nut.disabled = true; nut.classList.add('dang'); }
+    KHACH.auth.signInWithRedirect(p).catch(function (er) { if (nut) { nut.disabled = false; nut.classList.remove('dang'); } loi(loiVn(er)); rung(); });
   };
   [['#nutGg', 'gg'], ['#nutFb', 'fb'], ['#nutZl', 'zl']].forEach(function (x) { var n = $(x[0]); if (n) n.onclick = function () { vaoMxh(x[1]); }; });
   $('#fTk').onsubmit = function (ev) {

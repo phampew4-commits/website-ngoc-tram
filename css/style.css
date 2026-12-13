@@ -2562,3 +2562,4 @@ html{scrollbar-gutter:stable}
 .tk-mxh .nut-gg svg{flex-shrink:0}
 @media (max-width:360px){.tk-mxh .nut-gg small{display:none}.tk-mxh .nut-gg{letter-spacing:0;gap:calc(7px*var(--z));padding-left:calc(6px*var(--z));padding-right:calc(6px*var(--z))}}
 .tk-mxh.mot{grid-template-columns:1fr}
+.nut-gg.dang{opacity:.6;cursor:progress;pointer-events:none}
