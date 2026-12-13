@@ -137,9 +137,15 @@ function veDangNhap(che) {
     var p = loai === 'fb' ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.GoogleAuthProvider();
     if (loai === 'fb') p.addScope('email');
     /* 13/12: chuyển cả trang sang Google rồi quay về (không mở tab phụ tự tắt) — lỗi khi quay về hiện ở getRedirectResult */
-    var nut = $(loai === 'fb' ? '#nutFb' : '#nutGg'); if (nut) { nut.disabled = true; nut.classList.add('dang'); }
-    KHACH.auth.signInWithRedirect(p).catch(function (er) { if (nut) { nut.disabled = false; nut.classList.remove('dang'); } loi(loiVn(er)); rung(); });
+    var nut = $(loai === 'fb' ? '#nutFb' : '#nutGg');
+    var chuyen = function () {
+      if (nut) { nut.disabled = true; nut.classList.add('dang'); }
+      KHACH.auth.signInWithRedirect(p).catch(function (er) { if (nut) { nut.disabled = false; nut.classList.remove('dang'); } loi(loiVn(er)); rung(); });
+    };
+    if (loai === 'gg') return motCham(chuyen, loi, rung);   // Google: thử khung One Tap nhỏ ở góc trước, không hiện được thì chuyển trang
+    chuyen();
   };
+  napGsi().catch(function () {});   // nạp sẵn thư viện Google để bấm là khung One Tap hiện ngay
   [['#nutGg', 'gg'], ['#nutFb', 'fb'], ['#nutZl', 'zl']].forEach(function (x) { var n = $(x[0]); if (n) n.onclick = function () { vaoMxh(x[1]); }; });
   $('#fTk').onsubmit = function (ev) {
     ev.preventDefault(); loi('');
@@ -220,6 +226,45 @@ function veHanhDong() {
 }
 
 /* ---------- đăng nhập Zalo ---------- */
+/* ---------- Google One Tap (13/12) ----------
+   Khung nhỏ của Google ở góc trên trang, liệt kê tài khoản Google đang đăng nhập trên trình duyệt; bấm một lần là vào, không rời trang.
+   Google chỉ hiện khi khách đã đăng nhập Google trên trình duyệt (và chưa tắt khung gần đây) — không hiện thì chuyển trang như cũ.
+   Mã client là client web Firebase tự tạo (công khai); Google Cloud đã cho phép nguồn ngoctramjewelry.com + localhost:8790. */
+var GSI_ID = '655585162253-kljqk5n3e2pt67dn3g01h4910oti77kj.apps.googleusercontent.com', gsiHua = null, gsiSau = null;
+function napGsi() {
+  if (!gsiHua) gsiHua = new Promise(function (ok, hong) {
+    if (window.google && google.accounts && google.accounts.id) return ok();
+    var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = ok; s.onerror = function () { gsiHua = null; hong(); }; document.head.appendChild(s);
+  }).then(function () {
+    google.accounts.id.initialize({client_id: GSI_ID, use_fedcm_for_prompt: true, itp_support: true, auto_select: false,
+      cancel_on_tap_outside: true, context: 'signin', callback: function (r) { if (gsiSau) gsiSau(r); }});
+  });
+  return gsiHua;
+}
+function motCham(chuyen, loi, rung) {
+  var xong = false, thoi = function (f) { if (xong) return; xong = true; f(); };
+  gsiSau = function (r) {   // khách chọn tài khoản trong khung → đăng nhập Firebase bằng mã Google trả về
+    thoi(function () {
+      KHACH.auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential))
+        .catch(function (er) { loi(loiVn(er)); rung(); });
+    });
+  };
+  var cho = setTimeout(function () { thoi(chuyen); }, 2500);   // thư viện Google nạp không kịp → chuyển trang luôn
+  napGsi().then(function () {
+    clearTimeout(cho);
+    if (xong) return;
+    google.accounts.id.prompt(function (n) {
+      if (n.isNotDisplayed && n.isNotDisplayed()) return thoi(chuyen);
+      if (n.isSkippedMoment && n.isSkippedMoment()) {
+        var ly = n.getSkippedReason ? n.getSkippedReason() : '';
+        if (ly === 'user_cancel' || ly === 'tap_outside') { xong = true; return; }   // khách tự đóng khung → để yên, bấm lại nút thì hỏi lại
+        thoi(chuyen);
+      }
+    });
+  }, function () { clearTimeout(cho); thoi(chuyen); });
+}
+
 function b64u(b) { var t = ''; new Uint8Array(b).forEach(function (x) { t += String.fromCharCode(x); }); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function vaoZalo() {
   if (!ZALO.app || !ZALO.may) return Promise.reject({tin: 'Đăng nhập Zalo cửa hàng đang cài đặt — bạn dùng Google hoặc email trước nhé.'});
