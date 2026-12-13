@@ -107,7 +107,7 @@ html.dau-an .si-thanh{top:0}
 .gia-sp.si-gia b{color:var(--muc)}
 .gia-sp.si-gia small{color:var(--vang-chu)}
 .si-nhan{display:inline-flex;align-items:center;gap:calc(6px*var(--z));padding:calc(4px*var(--z)) calc(10px*var(--z));border-radius:99px;margin-left:calc(8px*var(--z));
-  background:color-mix(in srgb,var(--vang) 14%,transparent);color:var(--vang);font:500 calc(11px*var(--z))/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;vertical-align:middle}
+  background:color-mix(in srgb,var(--vang) 14%,transparent);color:var(--vang);font:500 calc(12px*var(--z))/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;vertical-align:middle}
 .hang-mua [data-si-ds]{display:inline-flex;align-items:center;justify-content:center;gap:calc(8px*var(--z))}
 .hang-mua [data-si-ds] svg{width:calc(18px*var(--z));height:calc(18px*var(--z))}
 .hang-mua [data-si-ds].on{background:var(--muc);border-color:var(--muc);color:#fff}

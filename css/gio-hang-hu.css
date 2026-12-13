@@ -24,7 +24,7 @@
 .gio-xong + .gh-buoc,.gh-buoc + .gio-xong{padding-top:0}
 @media (max-width:520px){
   .gh-buoc{--r:calc(13px*var(--z));margin-bottom:calc(28px*var(--z))}
-  .gh-ten{letter-spacing:.04em;font-size:calc(10px*var(--z))}
+  .gh-ten{letter-spacing:.04em;font-size:calc(11.5px*var(--z))}
 }
 
 /* ---------- #025 / #434 ô nhập đặt hàng: nhãn nổi, viền sáng nhẹ, tích khi đúng, rung khi sai ---------- */
@@ -157,7 +157,7 @@
 .xe-dau{fill:var(--vang)}
 .xe-kinh{fill:var(--the)}
 .xe-banh{fill:var(--dem);stroke:var(--the);stroke-width:1.6}
-.tk-nhan-giao{position:relative;height:calc(18px*var(--z));margin-top:calc(7px*var(--z));font-size:calc(11px*var(--z));letter-spacing:.04em;color:var(--mo)}
+.tk-nhan-giao{position:relative;height:calc(18px*var(--z));margin-top:calc(7px*var(--z));font-size:calc(12px*var(--z));letter-spacing:.04em;color:var(--mo)}
 .tk-nhan-giao span{position:absolute;top:0;left:calc(var(--k)/3*100%);translate:-50% 0;white-space:nowrap;line-height:1.4}
 .tk-nhan-giao span:first-child{translate:calc(-16px*var(--z)) 0}
 .tk-nhan-giao span:last-child{translate:calc(-100% + 16px*var(--z)) 0}

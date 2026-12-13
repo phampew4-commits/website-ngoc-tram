@@ -15,7 +15,7 @@ html.tc-mo .tc-nap .tc-nap-b{transform:translateY(101%)}
 .tc-nap-ten{position:absolute;left:calc(32px*var(--z));top:calc(22px*var(--z));display:flex;align-items:center;gap:calc(10px*var(--z));font:400 clamp(calc(17.75px*var(--z)),calc(17px*var(--z)) + 0.208vw,calc(20px*var(--z)))/1 var(--serif);transition:opacity .3s}
 .tc-nap-ten img{width:calc(30px*var(--z));height:calc(30px*var(--z))}
 .tc-nap-so{position:absolute;left:calc(32px*var(--z));right:calc(32px*var(--z));bottom:calc(34px*var(--z));transition:opacity .3s}
-.tc-nap-so small{display:block;font-size:calc(10.5px*var(--z));letter-spacing:.28em;text-transform:uppercase;color:var(--mo)}
+.tc-nap-so small{display:block;font-size:calc(12px*var(--z));letter-spacing:.28em;text-transform:uppercase;color:var(--mo)}
 .tc-nap-so b{display:block;font:300 clamp(calc(72px*var(--z)),11vw,calc(150px*var(--z)))/.9 var(--serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums;margin-top:calc(8px*var(--z))}
 .tc-nap-so b i{font-style:italic;font-size:.32em;color:var(--vang);margin-left:.08em;vertical-align:top}
 .tc-nap-vach{display:block;height:1px;margin-top:calc(16px*var(--z));background:var(--vien)}
@@ -86,7 +86,7 @@ html.tc-cho .hero .tieu-de .tc-tu{translate:0 140%!important}
   translate:-120% 0;animation:tc-vet 6s 2.4s cubic-bezier(.45,0,.2,1) infinite}
 @keyframes tc-vet{0%{translate:-120% 0}22%,100%{translate:330% 0}}
 @media (hover:hover){.tc-tin:hover{background:rgba(20,38,46,.55);box-shadow:inset 0 0 0 1px rgba(232,214,170,.6)}.tc-tin:hover>svg{translate:calc(3px*var(--z)) 0}}
-@media (max-width:480px){.tc-tin{gap:calc(7px*var(--z));font-size:calc(11px*var(--z));letter-spacing:0;padding:calc(6px*var(--z)) calc(12px*var(--z));max-width:100%}.tc-tin .tc-tin-cham{display:none}}
+@media (max-width:480px){.tc-tin{gap:calc(7px*var(--z));font-size:calc(12px*var(--z));letter-spacing:0;padding:calc(6px*var(--z)) calc(12px*var(--z));max-width:100%}.tc-tin .tc-tin-cham{display:none}}
 
 /* ---------- #348 huy hiệu chữ chạy vòng tròn (mục Câu chuyện) ---------- */
 .chuyen .ke{position:relative}
@@ -115,7 +115,7 @@ html.tc-cho .hero .tieu-de .tc-tu{translate:0 140%!important}
 .tc-lap.tc-chay .tc-vach::after{animation:tc-vach var(--tg,3200ms) linear forwards}
 .tc-lap:hover .tc-vach::after{animation-play-state:paused}
 @keyframes tc-vach{to{transform:scaleX(1)}}
-.tc-dong .tc-di{font:500 calc(10.5px*var(--z)) var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--muc);margin-left:calc(6px*var(--z));white-space:nowrap}
+.tc-dong .tc-di{font:500 calc(12px*var(--z)) var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--muc);margin-left:calc(6px*var(--z));white-space:nowrap}
 
 /* ---------- #276 danh sách dòng ngọc: dải ảnh trượt theo dòng đang rê · điện thoại: ảnh nhỏ cạnh tên ---------- */
 .xem-chuot .tc-dai{position:absolute;inset:0;transition:translate .7s var(--muot)}

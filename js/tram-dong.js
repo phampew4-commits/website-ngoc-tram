@@ -16,7 +16,7 @@
 
   /* ================= #426 DẢI SỐ THẬT (lấy từ data/tram-dot.json) =================
      Dựng khung ngay (chiều cao cố định, khỏi xô trang khi số về), điền số khi dữ liệu tải xong. */
-  var gtri = document.querySelector('.th-gtri'), dai = null;
+  var gtri = null /* 13/12: bỏ dải số (dấu hiệu kiểu AI theo Taste Skill) */, dai = null;
   if (gtri) {
     dai = document.createElement('section');
     dai.className = 'td-so';

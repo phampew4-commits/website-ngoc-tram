@@ -886,7 +886,7 @@ if (TRANG === 've-ngoc-tram') (function () {
     /* #426 dải số liệu: từng chữ số lăn như đồng hồ đếm khi cuộn tới; rê chuột lên một số thì nó lăn lại một vòng.
        CHỈ số thật: số năm từ năm thành lập (cc.nam, mặc định 2013) tới năm nay · số món đang bán trong data/san-pham.json
        · số loại sản phẩm đang có hàng (LOAI) · số dòng ngọc đang có hàng · số dòng trầm nhà làm trong data/tram-dot.json. */
-    var hop = $('#vntSo'); if (!hop) return;
+    var hop = $('#vntSo'); if (hop) hop.remove(); return;   /* 13/12: bỏ dải số (dấu hiệu kiểu AI theo Taste Skill) */
     var nam0 = +(v['cc.nam'] || 2013), soNam = new Date().getFullYear() - nam0;
     var loaiCo = THU_TU.filter(function (k) { return con.some(function (x) { return x.loai === k; }); }).length;
     var dongNgoc = NGOC_TIM.filter(function (t) { return con.some(function (x) { return ngocCua(x).indexOf(t) >= 0; }); }).length;
