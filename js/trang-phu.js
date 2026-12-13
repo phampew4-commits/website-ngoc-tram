@@ -317,7 +317,7 @@ if (TRANG === 'chinh-sach') (function () {
   if (tt.ck !== false) cachTra.push('Chuyển khoản ngân hàng' + (tt.tenNganHang ? ' (' + tt.tenNganHang + ')' : '') + ' — số tài khoản và mã QR hiện ở bước đặt hàng.');
   if (tt.cod !== false) cachTra.push('Thanh toán khi nhận hàng (COD) — được kiểm tra hàng trước khi trả tiền.');
   if (tt.coc) cachTra.push('Với đơn giá trị cao, cửa hàng xin bạn cọc trước' + (tt.cocPhanTram ? ' ' + tt.cocPhanTram + '%' : '') + ' giá trị đơn.');
-  cachTra.push('Miễn phí ship cho đơn từ 1.500.000đ đặt online và chuyển khoản trước toàn bộ.');
+  cachTra.push('Miễn phí ship cho đơn từ ' + gia(NGUONG_SHIP) + '.');
   var MUC = [
     {id: 'giao-hang', ten: 'Giao hàng', ds: CHINH_SACH.giao},
     {id: 'thanh-toan', ten: 'Thanh toán', ds: cachTra},

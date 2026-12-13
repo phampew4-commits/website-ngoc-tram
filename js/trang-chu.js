@@ -630,9 +630,9 @@ var CO_CHUOT = matchMedia('(hover:hover) and (pointer:fine)').matches;
 (function nhanTin() {
   var a = $('#tcTin'); if (!a || typeof NGUONG_SHIP === 'undefined' || !NGUONG_SHIP) return;
   a.innerHTML = '<span class="tc-tin-cham"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg></span>' +
-    '<span>Miễn ship đơn từ <b>' + gia(NGUONG_SHIP) + '</b> · chuyển khoản trước</span>' +
+    '<span>Miễn ship đơn từ <b>' + gia(NGUONG_SHIP) + '</b></span>' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  a.setAttribute('aria-label', 'Miễn ship đơn từ ' + gia(NGUONG_SHIP) + ' khi chuyển khoản trước — xem chính sách giao hàng');
+  a.setAttribute('aria-label', 'Miễn ship đơn từ ' + gia(NGUONG_SHIP) + ' — xem chính sách giao hàng');
   a.hidden = false;
   a.addEventListener('click', function () { var d = document.getElementById('hd-giao'); if (d) d.open = true; });   // cuộn tới do chung.js lo
 })();

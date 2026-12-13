@@ -153,7 +153,7 @@ function dungChanTrang() {
         '<a class="chi-duong" href="' + e(LIEN_HE.banDo) + '" target="_blank" rel="noopener">Chỉ đường <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' +
       '</div>' +
     '</div></div>' +
-    '<div class="dai-tt"><div class="khung"><span>Thanh toán: ' + cachTraNgan() + '</span><span>Giao hàng: Vietnam Post · Toàn quốc</span><span>Ship miễn phí đơn từ 1.500.000đ chuyển khoản trước</span></div></div>' +
+    '<div class="dai-tt"><div class="khung"><span>Thanh toán: ' + cachTraNgan() + '</span><span>Giao hàng: Vietnam Post · Toàn quốc</span><span>Ship miễn phí đơn từ 1.000.000đ</span></div></div>' +
     '<div class="ban-quyen"><span>© ' + new Date().getFullYear() + ' Ngọc Trầm Store</span><span>Jade &amp; Agarwood · Việt Nam · Est. 2013</span></div>' +
     '<div class="chu-lon" aria-hidden="true"><span>Ngọc Trầm</span></div>';
   // dải "Mới về": 6 món mới nhất (ưu tiên chuỗi, nhẫn, khuyên, mặt dây)
@@ -986,13 +986,13 @@ function veNganYt() {
 }
 
 /* ---------- UPSALE ----------
-   Miễn ship theo đúng chính sách: đặt online, chuyển khoản trước toàn bộ, đơn từ NGUONG_SHIP. */
-var NGUONG_SHIP = +((CH.thanhToan || {}).mienShip) || 1500000;
+   Miễn ship theo đúng chính sách: đơn từ NGUONG_SHIP (13/12 anh: từ 1 triệu, bỏ điều kiện chuyển khoản trước). */
+var NGUONG_SHIP = +((CH.thanhToan || {}).mienShip) || 1000000;
 function thanhShip(tong) {
   var du = tong >= NGUONG_SHIP, p = Math.min(100, Math.round(tong / NGUONG_SHIP * 100));
   return '<div class="thanh-ship' + (du ? ' du' : '') + '" style="--p:' + p + '%">' +
-    '<p>' + (du ? '<b>Đơn đủ điều kiện miễn ship</b> khi chuyển khoản trước toàn bộ.'
-                : 'Thêm <b>' + gia(NGUONG_SHIP - tong) + '</b> nữa để được <b>miễn ship</b> (chuyển khoản trước).') + '</p>' +
+    '<p>' + (du ? '<b>Đơn được miễn ship.</b>'
+                : 'Thêm <b>' + gia(NGUONG_SHIP - tong) + '</b> nữa để được <b>miễn ship</b>.') + '</p>' +
     '<span class="vach-ship"><i></i></span></div>';
 }
 function charmHop(x, n, bo) {   // charm hợp với chuỗi x: cùng dòng ngọc, cùng loại vàng; bỏ charm chuỗi đã gắn sẵn

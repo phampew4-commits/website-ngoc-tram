@@ -51,6 +51,7 @@ function thongSo(x) {
   var co = /(\d+(?:[.,]\d+)?) ly/.exec(x.ten); if (co && x.loai !== 'charm') r.push(['Cỡ hạt', co[1].replace('.', ',') + ' ly']);
   var v = /vàng (\d\dK)/i.exec(t); if (v) r.push([x.loai === 'chuoi' ? 'Charm' : 'Chất liệu vàng', 'Vàng ' + v[1].toUpperCase()]);
   else if (/bạc|925/i.test(t)) r.push([x.loai === 'chuoi' ? 'Chất liệu charm' : 'Chất liệu', /phủ vàng/i.test(t) ? 'Bạc 925 phủ vàng' : 'Bạc 925']);
+  if (x.nn) r.push([x.loai === 'chuoi' ? 'Chế tác charm' : 'Chế tác', 'Hàng nước ngoài']);   // 13/12: món mã sẵn có vàng (xuat_du_lieu nuoc_ngoai)
   r.push(['Mã sản phẩm', x.ma]);
   r.push(['Tình trạng', x.tt || 'Còn hàng']);
   return r;
@@ -105,8 +106,8 @@ function dungTrang(x) {
           '<button class="nut nut-yt" id="nutYt" data-ma="' + e(x.ma) + '"><span>♡</span> Lưu vào yêu thích</button>' +
         '</div>' +
         (x.gia && !/bán/i.test(tt) ? '<p class="ship-sp" data-hien><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>' +
-          (x.gia >= NGUONG_SHIP ? '<span>Món này được <b>miễn ship</b> khi chuyển khoản trước.</span>'
-                                : '<span>Mua thêm <b>' + gia(NGUONG_SHIP - x.gia) + '</b> để được <b>miễn ship</b> (chuyển khoản trước).</span>') + '</p>' : '') +
+          (x.gia >= NGUONG_SHIP ? '<span>Món này được <b>miễn ship</b>.</span>'
+                                : '<span>Mua thêm <b>' + gia(NGUONG_SHIP - x.gia) + '</b> để được <b>miễn ship</b>.</span>') + '</p>' : '') +
         (CHE_SI ? '</div>' : '') +
         '<div id="phoiCharm"></div>' +
         '<ul class="cam-ket-sp" data-hien>' +
