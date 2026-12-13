@@ -66,6 +66,7 @@ $$('[data-nd]').forEach(function (el) {
     el.innerHTML = String(v).split('\n').filter(function (l) { return l.trim(); })
       .map(function (l) { return '<span class="dong-chu"><span>' + ndHtml(l) + '</span></span>'; }).join('');
   else el.innerHTML = ndHtml(v).replace(/\n/g, '<br>');
+  el.hidden = false;   /* 13/12: dòng để trống sẵn (vd hero.nho, hero.moTa) chỉ hiện khi anh điền trong app */
 });
 $$('[data-nguon]').forEach(function (el) {   // nguồn câu ca dao dưới tiêu đề (vd cc.tieu → ô cc.tieuNguon trong app); để trống thì ẩn
   var v = (ND.van || {})[el.dataset.nd + 'Nguon']; if (el.dataset.nd && v != null) el.dataset.nguon = String(v).trim();

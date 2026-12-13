@@ -2572,3 +2572,8 @@ html{scrollbar-gutter:stable}
 @media (max-width:360px){.tk-mxh .nut-gg small{display:none}.tk-mxh .nut-gg{letter-spacing:0;gap:calc(7px*var(--z));padding-left:calc(6px*var(--z));padding-right:calc(6px*var(--z))}}
 .tk-mxh.mot{grid-template-columns:1fr}
 .nut-gg.dang{opacity:.6;cursor:progress;pointer-events:none}
+
+/* 13/12: dòng chữ để trống sẵn (hero.nho, hero.moTa) chỉ hiện khi anh điền trong app */
+[data-nd][hidden]{display:none!important}
+.hero p[hidden]+.nut{margin-top:calc(34px*var(--z))}
+.hero p{text-wrap:balance}   /* 13/12: dòng phụ chia đều hai dòng, không rơi một chữ lẻ */
