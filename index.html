@@ -31,9 +31,8 @@
 <script>(function () {
   try {
     var g = document.documentElement;
-    /* 13/12: hiện mỗi lần mở tab mới (tải lại trong cùng tab thì thôi); lúc màn chờ chạy, trang chủ tải sẵn các trang chính */
-    if (sessionStorage.getItem('tc-nap') || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    sessionStorage.setItem('tc-nap', '1');
+    /* 13/12 tối (anh): hiện MỌI lần vào trang chủ (cả tải lại, cả bấm từ trang khác về). Bỏ qua khi link có #mục hoặc máy bật giảm chuyển động */
+    if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     g.classList.add('tc-cho'); document.getElementById('tcNap').hidden = false;
     setTimeout(function () { if (g.classList.contains('tc-cho')) { g.classList.remove('tc-cho'); g.classList.add('tc-mo'); } }, 4000);   // lưới an toàn (13/12 tối: 2,6 → 4 giây vì màn chờ giờ đợi tối đa 3 giây)
   } catch (er) {}
