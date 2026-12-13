@@ -914,10 +914,6 @@ function htmlChon(x) {
         return '<button type="button" data-ct-mau="' + e(m.ten) + '" data-anh="' + (+m.anh || 0) + '" aria-pressed="' + (m.ten === mc) + '"' + (m.ten === mc ? ' class="on"' : '') + '>' +
           '<i style="background:' + (CHAM_MAU[m.ten] || 'var(--muc)') + '"></i>' + e(m.ten) + '</button>';
       }).join('') + '</div></div>';
-  } else {   // 13/12 (anh): món một màu vẫn hiện dòng Màu — chỉ để xem, không bấm chọn
-    var ds = String(x.mauSp || '').split(/\s*,\s*/).filter(Boolean);
-    if (ds.length) h += '<div class="chon-dong"><span class="chon-nhan">Màu</span><div class="mau-mot">' +   /* 13/12 (anh): chưa có màu thật thì ẩn dòng, không ghi chữ tạm */
-      ds.map(function (m) { var c = CHAM_MAU[m]; return '<span>' + (c ? '<i style="background:' + c + '"></i>' : '') + e(m) + '</span>'; }).join('') + '</div></div>';
   }
   /* 13/12 (anh): luôn có ô số lượng; món chỉ còn 1 chiếc thì nút + mờ */
   var td = x.toiDa > 1 ? x.toiDa : 1, n = td > 1 && GIO.co(k) ? Math.min(GIO.sl(k), td) : 1;
