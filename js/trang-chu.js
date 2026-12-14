@@ -56,7 +56,8 @@ function dungHeroVoi(vids) {
     if (v) {
       var bia = 'video/' + v.replace(/\.\w+$/, '') + '.jpg';
       // 12/12: cả lượt đầu (3 ô máy tính / 1 ô điện thoại) tải ngay, lượt sau tải trước trong lúc lượt này đang chạy
-      nen = '<video muted loop playsinline preload="' + (i < dauLuot ? 'auto' : 'none') + '" poster="' + bia + '" aria-hidden="true"' + (i < dauLuot ? ' fetchpriority="high"' : '') + '><source src="video/' + v + '" type="video/mp4"></video>';
+      /* 14/12 (anh: iPad tải video lâu): chỉ ô đầu tải ngay; ô 2, 3 của lượt đầu chờ ô trước chạy được rồi mới tải (xem phat) */
+      nen = '<video muted loop playsinline preload="' + (i === 0 ? 'auto' : i < dauLuot ? 'metadata' : 'none') + '" poster="' + bia + '" aria-hidden="true"' + (i === 0 ? ' fetchpriority="high"' : '') + '><source src="video/' + v + '" type="video/mp4"></video>';
     } else nen = hinh(x.anh[0], x.ten, 1200, i ? '' : ' fetchpriority="high"');
     return '<div class="o-hero" data-i="' + i + '">' + nen + '</div>';
   }).join('');
@@ -66,12 +67,24 @@ function dungHeroVoi(vids) {
   function moiSlide() { return ngang.matches ? Math.min(3, N) : 1; }
   function soSlide() { return ngang.matches ? Math.ceil(N / moiSlide()) : Math.min(3, N); }   // 13/12: máy tính 9 món = 3 slide × 3; điện thoại cũng 3 slide (1 món/slide)
   function oCua(sl) { var k = moiSlide(), r = []; for (var j = 0; j < k; j++) r.push((sl * k + j) % N); return r; }
+  var luotPhat = 0;
+  function chay(v) { v.preload = 'auto'; try { v.currentTime = 0; } catch (er) {} var p = v.play(); if (p && p.catch) p.catch(function () {}); }
   function phat(hien) {   // chỉ video các ô đang hiện chạy; cuộn khỏi đầu trang thì dừng hết
+    var ma = ++luotPhat, hang = [];
     o.forEach(function (t, i) {
       var v = t.querySelector('video'); if (!v) return;
-      if (trongMan && !GIAM && hien.indexOf(i) >= 0) { v.preload = 'auto'; try { v.currentTime = 0; } catch (er) {} var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      if (trongMan && !GIAM && hien.indexOf(i) >= 0) hang.push(v);
       else v.pause();
     });
+    /* 14/12: ô đã tải sẵn (lượt sau) thì chạy luôn cả loạt; chưa có dữ liệu thì chạy lần lượt — ô trước chạy được (hoặc chờ quá 3 giây) mới tới ô sau,
+       để 3 video không giành mạng của nhau (iPad / máy tính trước đây cả 3 cùng chờ ~3–5 giây) */
+    (function tiep(k) {
+      if (ma !== luotPhat || k >= hang.length) return;
+      var v = hang[k]; chay(v);
+      if (v.readyState >= 3) return tiep(k + 1);
+      var xong = false, di = function () { if (xong) return; xong = true; clearTimeout(h); v.removeEventListener('canplay', di); tiep(k + 1); }, h = setTimeout(di, 3000);
+      v.addEventListener('canplay', di);
+    })(0);
     taiTruoc(hien);
   }
   var henTai;
