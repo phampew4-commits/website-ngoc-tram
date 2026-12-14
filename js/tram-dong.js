@@ -131,7 +131,7 @@
       });
     }
     if (gan.buoc) {
-      var rb = buoc.getBoundingClientRect(), q = kep((vh * 1.02 - rb.top) / (vh * .55));
+      var rb = buoc.getBoundingClientRect(), q = kep((vh * 1.02 - rb.top) / Math.max(60, Math.min(vh * .55, rb.height + vh * .12)));   /* 14/12: dựng phẳng xong khi đáy hàng thẻ chạm 90% màn */
       q = Math.round(q * q * (3 - 2 * q) * 400) / 400;
       if (q !== dungCu) { dungCu = q; buoc.style.setProperty('--dung', q); }
     }

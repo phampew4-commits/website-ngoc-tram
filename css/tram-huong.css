@@ -671,3 +671,16 @@ html.chup .th-tho-khoi path{animation:none!important;stroke-dashoffset:0;opacity
 .th-x-vid{transition:opacity .35s}
 @media (max-width:760px){.th-x-chu > .th-x-tab{order:1;justify-self:start}}
 @media (prefers-reduced-motion:reduce){.th-x-moc-ds.vao li{animation:none}}
+
+/* 14/12 (anh: full màn máy tính mà mục Nhà làm không nằm gọn trong màn): hình vòm co theo chiều cao màn, khoảng cách gọn lại,
+   màn thấp thì thẻ bước gọn hơn — để chữ + hình + 3 thẻ vừa một màn */
+@media (min-width:761px){.th-nha .th-gt{margin-bottom:calc(52px*var(--z))}}
+@media (min-width:901px){
+  .th-nha .th-gt-anh{width:min(100%,calc(430px*var(--z)),calc((100svh - 470px*var(--z)) * .8))}
+}
+@media (min-width:761px) and (max-height:780px){
+  .th-nha .th-buoc li{padding:calc(18px*var(--z)) calc(20px*var(--z))}
+  .th-nha .th-buoc svg{width:calc(86px*var(--z));height:calc(64px*var(--z));margin-bottom:calc(10px*var(--z))}
+}
+/* 3 bước thì xếp 3 cột luôn từ cỡ iPad (trước 2 cột → thẻ thứ 3 nằm lẻ một hàng, mục dài hơn màn) */
+@media (min-width:761px) and (max-width:1000px){.th-nha .th-buoc{grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(14px*var(--z))}.th-nha .th-buoc li{padding:calc(20px*var(--z)) calc(16px*var(--z))}.th-nha .th-buoc svg{width:calc(88px*var(--z));height:calc(66px*var(--z))}}

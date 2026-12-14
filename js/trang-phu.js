@@ -553,7 +553,7 @@ if (TRANG === 've-ngoc-tram') (function () {
   function sangDan() {
     cho = 0;
     var r = bu.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
-    var p = kep((innerHeight * .62 - r.top) / r.height, 0, 1), z = soZ();
+    var p = kep((innerHeight * .62 - r.top) / Math.max(60, r.height - innerHeight * .28), 0, 1), z = soZ();   /* 14/12: sáng hết khi đáy dòng thời gian chạm 90% màn (trước phải cuộn tới khi đáy lên 62%) */
     bu.style.setProperty('--p', p.toFixed(4));
     [].forEach.call(bu.querySelectorAll('.meo'), function (m) { m.classList.toggle('sang', m.offsetTop + 40 * z <= p * r.height); });
   }

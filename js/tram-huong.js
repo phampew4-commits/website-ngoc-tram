@@ -166,7 +166,14 @@
       for (var het = performance.now() + 6; i <= N && performance.now() < het; i++) { var p = net.getPointAtLength(L * i / N); m = Math.max(m, p.y); ys.push(m); pts.push(p); }
       if (i <= N) setTimeout(lay, 0); else if (!raf) raf = requestAnimationFrame(ve);
     })();
-    ves = trong(document, '[data-ve]').map(function (el) { var r = el.getBoundingClientRect(); return {el: el, top: r.top + scrollY, h: r.height, p: -1}; });
+    /* 14/12: đo vị trí theo khung HTML chứa hình (offsetTop, bỏ qua transform) — trước đo lúc chữ tiêu đề còn trượt xuống / hàng thẻ còn nghiêng nên vị trí lệch, nét gạch dưới tiêu đề vẽ muộn */
+    ves = trong(document, '[data-ve]').map(function (el) {
+      var n = el; while (n && !(n instanceof HTMLElement)) n = n.parentNode;
+      var y = 0; for (var m = n; m; m = m.offsetParent) y += m.offsetTop;
+      if (n === el) return {el: el, top: y, h: n.offsetHeight, p: -1};
+      var rs = el.getBoundingClientRect(), rp = n.getBoundingClientRect();   /* hình nằm trong thẻ: cộng khoảng cách hình–thẻ (cùng chịu transform nên vẫn đúng) */
+      return {el: el, top: y + rs.top - rp.top, h: rs.height, p: -1};
+    });
     dong = trong(document, '.th-dong[data-loai]').map(function (s) { var r = s.getBoundingClientRect(); return {top: r.top + scrollY, bot: r.bottom + scrollY}; });
     ve();
   }
@@ -182,8 +189,12 @@
       var p = pts[lo], an = !p || len <= 1 || len >= L - 1;
       but.style.display = quang.style.display = an ? 'none' : '';
       if (!an) { but.setAttribute('cx', p.x); but.setAttribute('cy', p.y); quang.setAttribute('cx', p.x); quang.setAttribute('cy', p.y); }
+      var cuoi = document.documentElement.scrollHeight - vh;
       ves.forEach(function (v) {
-        var bd = v.top - vh * .85, kt = v.top + v.h / 2 - vh * .55, q = Math.max(0, Math.min(1, (scrollY - bd) / Math.max(80, kt - bd)));
+        /* 14/12 (anh: full màn kéo tới mà icon vẽ chưa hết): trước chỉ xong khi tâm hình lên tới 55% màn → hình đã hiện trọn mà còn dở.
+           Giờ xong muộn nhất khi đáy hình chạm 90% màn, và không bao giờ muộn hơn chỗ cuộn hết trang */
+        var kt = Math.min(v.top + v.h / 2 - vh * .55, v.top + v.h - vh * .9, cuoi), bd = Math.min(v.top - vh * .85, kt - 80),
+            q = Math.max(0, Math.min(1, (scrollY - bd) / Math.max(1, kt - bd)));
         if (Math.abs(q - v.p) > .002) { v.p = q; v.el.style.setProperty('--p', q.toFixed(3)); }
       });
     }
@@ -384,7 +395,7 @@
     var pB = -1;
     if (olB) {
       var rb = olB.getBoundingClientRect();
-      if (rb.bottom > -100 && rb.top < vh + 100) pB = docB ? kep((vh * .62 - rb.top) / rb.height) : kep((vh * .86 - rb.top) / (vh * .42));
+      if (rb.bottom > -100 && rb.top < vh + 100) pB = docB ? kep((vh * .62 - rb.top) / Math.max(60, rb.height - vh * .28)) : kep((vh * .86 - rb.top) / Math.max(40, Math.min(vh * .42, rb.height - vh * .1)));   /* 14/12: sáng hết khi đáy hàng thẻ chạm ~96% màn (máy tính) / 90% (điện thoại) — trước phải cuộn quá mới sáng đủ */
     }
     var lui = -1;
     if (the2 && the2.style.getPropertyValue('--cao')) {
