@@ -2586,3 +2586,6 @@ html{scrollbar-gutter:stable}
 .buoc p{margin:0 auto}
 @media (max-width:860px){.buoc{gap:calc(52px*var(--z))}.buoc svg{width:calc(110px*var(--z));height:calc(96px*var(--z))}}
 .moi-tk p[hidden]+.tk-buoc{margin-top:calc(34px*var(--z))}   /* 13/12: bỏ đoạn mô tả Tự thiết kế → giữ khoảng cách tiêu đề với ba bước */
+/* 14/12 (anh: chữ lệch): letter-spacing để thừa một khoảng sau chữ cuối → chữ lệch trái; trừ khoảng đó ở lề phải. Nhãn dài xuống dòng thì giữa dòng, khít dòng */
+.sp .nhan{padding-right:calc(10px*var(--z) - .22em);text-align:center;line-height:1.45}
+.sp .moi{padding-right:calc(9px*var(--z) - .2em);line-height:1.45}
