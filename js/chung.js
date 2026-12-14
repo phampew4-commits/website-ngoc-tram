@@ -1195,10 +1195,14 @@ function nhanSp(x) {
   return ngoc + (v ? ' · ' + v[1] : '');
 }
 var CO_RE = !window.matchMedia || matchMedia('(hover:hover)').matches;
+/* 14/12 anh dặn: món nhập vào app trong 30 ngày gần nhất có nhãn "Mới" (x.nhap = yyyy-mm-dd, xuat_du_lieu ghi) */
+var MOC_MOI = (function () { var d = new Date(Date.now() - 30 * 864e5); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+function laMoi(x) { return !!(x && x.nhap && x.nhap >= MOC_MOI); }
 function the(x, i) {
   var k = e(khoa(x)), ban = x.tt === 'Đã bán';
   return '<div class="sp" data-hien style="--i:' + (i % 4) + '" data-k="' + k + '"><div class="h">' +
-    '<span class="nhan">' + e(nhanSp(x)) + '</span>' + (x.tt && x.tt !== 'Còn hàng' ? '<span class="tt">' + e(x.tt) + '</span>' : '') +
+    (x.tt && x.tt !== 'Còn hàng' ? '<span class="nhan">' + e(nhanSp(x)) + '</span><span class="tt">' + e(x.tt) + '</span>'
+      : laMoi(x) ? '<span class="nhan-o"><span class="nhan">' + e(nhanSp(x)) + '</span><span class="moi">Mới</span></span>' : '<span class="nhan">' + e(nhanSp(x)) + '</span>') +
     hinh(x.anh[0], x.ten, 700) + (x.anh[1] && CO_RE ? hinh(x.anh[1], x.ten, 700, ' class="sau"') : '') +   /* 13/12: ảnh thứ 2 chỉ hiện khi rê chuột → máy cảm ứng không tải (bớt nửa số ảnh lưới) */
     '<div class="viec">' +
       (ban || !x.gia ? '' : '<button class="tron" data-gio="' + k + '" aria-label="Thêm vào giỏ">' + IC_GIO + '</button>') +
