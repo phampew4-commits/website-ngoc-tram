@@ -2589,3 +2589,12 @@ html{scrollbar-gutter:stable}
 /* 14/12 (anh: chữ lệch): letter-spacing để thừa một khoảng sau chữ cuối → chữ lệch trái; trừ khoảng đó ở lề phải. Nhãn dài xuống dòng thì giữa dòng, khít dòng */
 .sp .nhan{padding-right:calc(10px*var(--z) - .22em);text-align:center;line-height:1.45}
 .sp .moi{padding-right:calc(9px*var(--z) - .2em);line-height:1.45}
+/* 14/12: tiêu đề trang Thiết kế ngắt dòng cân (điện thoại trước để mồ côi chữ "bạn") */
+.tk-dau h1,.tk-dau h1 .dong-chu>span{text-wrap:balance}
+/* 14/12: thẻ Gợi ý menu Tự thiết kế — slide ảnh chuỗi mix (mờ dần sang ảnh sau, ảnh đang hiện phóng rất chậm) */
+.mega-slide{position:relative}
+.mega-slide .ms{position:absolute;inset:0;opacity:0;transition:opacity 1s var(--muot)}
+.mega-slide .ms.on{opacity:1}
+.mega-slide .ms img{width:100%;height:100%;object-fit:cover;transition:scale 4s linear}
+.mega-slide .ms.on img{scale:1.06}
+@media (prefers-reduced-motion:reduce){.mega-slide .ms img{transition:none}.mega-slide .ms.on img{scale:1}}

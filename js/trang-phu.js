@@ -541,12 +541,12 @@ if (TRANG === 'lien-he') (function () {
 })();
 
 /* ================= VỀ NGỌC TRẦM ================= */
-if (TRANG === 've-ngoc-tram') (function () {
-  var v = ND.van || {};
-  /* #370 đường thời gian: cuộn xuống thì đường giữa sáng dần từ trên, tới bước nào chấm bước đó bật sáng; cuộn lên thì tắt lại */
-  var bu = $('#vntBuoc');
-  bu.innerHTML = [1, 2, 3].map(function (i) {
-    return '<div class="meo" data-hien style="--i:' + (i - 1) + '"><i class="tl-cham" aria-hidden="true"></i><span class="so">0' + i + '</span><b>' + e(v['quy.b' + i + 't'] || '') + '</b><p>' + e(v['quy.b' + i + 'n'] || '') + '</p></div>';
+/* #370 đường thời gian các bước (trang Cách chọn từng món): cuộn xuống thì đường giữa sáng dần từ trên, tới bước nào chấm bước đó bật sáng; cuộn lên thì tắt lại.
+   14/12: tách thành hàm dùng chung — trước nằm trong trang Về Ngọc Trầm */
+function dongThoiGian(bu, buoc) {
+  if (!bu) return;
+  bu.innerHTML = buoc.map(function (x, i) {
+    return '<div class="meo" data-hien style="--i:' + i + '"><i class="tl-cham" aria-hidden="true"></i><span class="so">' + ('0' + (i + 1)).slice(-2) + '</span><b>' + e(x[0]) + '</b><p>' + e(x[1]) + '</p></div>';
   }).join('') + '<i class="tl-ray" aria-hidden="true"><i class="tl-sang"></i></i>';
   bu.classList.add('vnt-tl');
   var cho = 0;
@@ -559,6 +559,10 @@ if (TRANG === 've-ngoc-tram') (function () {
   }
   addEventListener('scroll', function () { if (!cho) cho = requestAnimationFrame(sangDan); }, {passive: true});
   addEventListener('resize', sangDan); sangDan();
+}
+
+if (TRANG === 've-ngoc-tram') (function () {
+  var v = ND.van || {};
 
   /* #214 lưới bento cho các cam kết: ô to nhỏ đan nhau, rê chuột (hoặc cuộn tới trên điện thoại) thì cảnh nhỏ trong ô chạy */
   var CANH = [
@@ -605,7 +609,8 @@ if (TRANG === 've-ngoc-tram') (function () {
   /* #346 câu ẩn trong vòng tròn: rê chuột lên câu lớn đầu trang, trong vòng tròn hiện câu "Không có hai viên ngọc giống nhau."
      (câu đầu của đoạn cc.quet, sửa ở app). Bấm giữ thì vòng tròn tràn đầy khung. Điện thoại: hiện cả hai câu, câu sau nằm dưới. */
   (function () {
-    var h1 = $('.vnt-dau h1'), cau = (String(v['cc.quet'] || '').match(/^[^.!?]+[.!?]/) || [])[0];
+    var h1 = $('.vnt-dau h1'), cau = (String(v['cc.quet'] || '').match(/^[^.!?,:;\u2014]+/) || [])[0];   /* 14/12: chỉ lấy vế đầu (tới dấu phẩy/hai chấm…) — câu dài tràn khỏi vòng, chữ to vỡ */
+    if (cau) cau = cau.trim() + '.';
     if (!h1 || !cau) return;
     h1.classList.add('co-an');
     h1.insertAdjacentHTML('beforeend', '<span class="an-cau" aria-hidden="true"><span>' + e(cau.trim()) + '</span></span><i class="an-vong" aria-hidden="true"></i>');
@@ -633,7 +638,7 @@ if (TRANG === 've-ngoc-tram') (function () {
       var q = viTri(ev); demo = null; daRe = true;
       R = parseFloat(getComputedStyle(h1).fontSize) * 1.05;
       if (q.trong) {   // tâm vòng giữ trong khung chữ → vòng không chạm mép khung (mép bị cắt vuông)
-        var mx = R * 1.4, my = R * .75; q.x = kep(q.x, mx, Math.max(mx, lop.offsetWidth - mx)); q.y = kep(q.y, my, Math.max(my, lop.offsetHeight - my));
+        var mx = R * 1.4, my = R * 1.02;   /* 14/12: trước my = .75R → vòng lòi khỏi khung, đáy bị cắt bằng */ q.x = kep(q.x, mx, Math.max(mx, lop.offsetWidth - mx)); q.y = kep(q.y, my, Math.max(my, lop.offsetHeight - my));
         if (!r && !day) { sp.x = q.x; sp.y = q.y; } pos = {x: q.x, y: q.y}; if (!day) rT = R;
       }
       else if (!day) rT = 0;
@@ -654,12 +659,24 @@ if (TRANG === 've-ngoc-tram') (function () {
     var con = conHang('');
     /* dải số liệu #vntSo: dựng ở phần #426 cuối file (số lăn khi cuộn tới) */
     var x = con.filter(function (y) { return y.loai === 'chuoi'; })[0] || con[0];
-    if (x) $('#vntAnh').innerHTML = hinh(x.anh[1] || x.anh[0], '', 1600, ' fetchpriority="high"');
+    if (x && !$('#vntAnh img')) $('#vntAnh').innerHTML = hinh(x.anh[1] || x.anh[0], '', 1600, ' fetchpriority="high"');   /* 14/12: đầu trang đã có ảnh cửa hàng thì giữ */
     daiAnh(con.filter(function (y) { return y !== x && y.loai === 'chuoi' && y.anh && y.anh.length; }).slice(0, 8));
     theoDoi($('#noi'));
   });
   theoDoi($('#noi'));
   requestAnimationFrame(function () { setTimeout(function () { $$('.vnt-dau .tieu-de,.vnt-dau [data-hien]').forEach(function (x) { x.classList.add('hien'); }); }, 150); });
+
+  /* 14/12 mục "Ở cửa hàng": địa chỉ, giờ mở cửa, link chỉ đường lấy từ cài đặt (app › Quản trị web); video chỉ tải + chạy khi cuộn tới */
+  (function () {
+    var L = CH.lienHe || {}, p = $('#vntChDc'), bd = $('#vntChBanDo');
+    if (p && L.diaChi) p.textContent = 'Cửa hàng ở ' + L.diaChi + (L.gio ? ', mở cửa ' + L.gio : '') + '. Ngọc, trầm và charm vàng bày ngay tại đây, bạn ghé xem tận tay trước khi chọn.';
+    if (bd) { if (L.banDo) bd.href = L.banDo; else { bd.removeAttribute('target'); bd.href = 'lien-he.html'; } }
+    var vd = $('.vnt-ch video'); if (!vd || IT) return;
+    if (!('IntersectionObserver' in window)) { vd.preload = 'auto'; vd.play().catch(function () {}); return; }
+    new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting) { vd.preload = 'auto'; var q = vd.play(); if (q && q.catch) q.catch(function () {}); } else vd.pause();
+    }, {rootMargin: '200px 0px'}).observe(vd);
+  })();
 
   /* #241 dải ảnh món thật chạy ngang khi cuộn dọc (máy tính: ghim khung lại; điện thoại / giảm chuyển động: vuốt ngang bình thường).
      Số mã to phía sau mỗi ảnh trôi trễ hơn dải một chút cho có chiều sâu. */
@@ -700,6 +717,23 @@ if (TRANG === 've-ngoc-tram') (function () {
     addEventListener('resize', doLai); if (mq.addEventListener) mq.addEventListener('change', doLai);
     doLai();
   }
+})();
+
+/* ================= CÁCH CHỌN TỪNG MÓN (14/12) =================
+   Các bước lấy chữ từ cài đặt web (quy.b1…b3 — sửa ở app); bước chụp ảnh lấy đúng ý câu Hỏi đáp "Ảnh trên web có phải ảnh thật?".
+   Ô "Charm vàng" lấy nguyên câu lưu ý trong chính sách (chinhSach.luuY) nếu có. */
+if (TRANG === 'cach-chon') (function () {
+  var v = ND.van || {};
+  dongThoiGian($('#ccBuoc'), [
+    [v['quy.b1t'] || 'Chọn ngọc', v['quy.b1n'] || 'Từng viên ngọc được xem dưới ánh sáng tự nhiên — màu, độ trong, vân ngọc — trước khi vào kho.'],
+    [v['quy.b2t'] || 'Phối charm vàng', v['quy.b2n'] || 'Chuỗi được phối với charm vàng theo tông ngọc, để mỗi bộ là một thiết kế không lặp lại.'],
+    ['Chụp ảnh thật, gắn mã', 'Mỗi món được chụp riêng và gắn một mã. Ảnh trên web là ảnh của chính món đó; màu ngọc có thể chênh nhẹ theo màn hình, bạn cứ xin thêm video trước khi chốt.'],
+    [v['quy.b3t'] || 'Đóng hộp & gửi đi', v['quy.b3n'] || 'Mỗi món được kiểm tra lần cuối, gửi video cho bạn xem trước, rồi đóng hộp cẩn thận và giao tận nơi.']
+  ]);
+  var luuY = ((CH.chinhSach || {}).luuY || [])[0];
+  if (luuY) { var o = $('#ccVang'); if (o) o.textContent = luuY; }
+  theoDoi($('#noi'));
+  requestAnimationFrame(function () { setTimeout(function () { $$('.vnt-dau .tieu-de,.vnt-dau [data-hien]').forEach(function (x) { x.classList.add('hien'); }); }, 150); });
 })();
 
 /* ================= 404 ================= */

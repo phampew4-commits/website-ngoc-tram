@@ -85,3 +85,11 @@
   .pd-the.pd-cho{opacity:1!important}
   .pd-cau .pd-w{transition:none}
 }
+/* 14/12 (anh: "title load hiện lên 2 lần"): trước khi JS tách chữ, khung .dong-chu đã kịp trồi lên (lớp .hien) rồi bị tách lại chạy lần nữa.
+   Giờ tiêu đề đứng chờ ẩn cho tới khi tách xong; JS hỏng/chậm quá 2,5 giây thì tự hiện */
+@media (prefers-reduced-motion:no-preference){
+  :is(.tp-dau,.ch-dau2,.si-dau,.vnt-dau,.tk-dau) h1:not(.pd-tach) .dong-chu>span{translate:0 140%;transition:none;animation:pd-cho-du 0s linear 2.5s forwards}
+  :is(.tp-404,.trang-gio,.trang-tk) h1:not(.pd-tach):not(:has(.dong-chu)){opacity:0;animation:pd-cho-du-mo 0s linear 2.5s forwards}
+}
+@keyframes pd-cho-du{to{translate:0 0}}
+@keyframes pd-cho-du-mo{to{opacity:1}}

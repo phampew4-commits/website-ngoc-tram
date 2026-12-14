@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://ngoctramjewelry.com/cach-chon.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.kiotviet.vn https://img.vietqr.io https://www.gstatic.com; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://cdn.jsdelivr.net https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' https://maps.google.com https://www.google.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cách chọn từng món · Ngọc Trầm Store</title>
+<meta name="description" content="Cách Ngọc Trầm chọn ngọc, phối charm vàng, chụp ảnh thật và đóng hộp cho từng món — và cách đọc thông tin một món trên web.">
+<meta property="og:title" content="Ngọc Trầm Store">
+<meta property="og:description" content="Phỉ thuý & trang sức vàng — mỗi món một mã, ảnh thật, giá rõ ràng.">
+<meta property="og:image" content="img/logo.png">
+<meta name="theme-color" content="#14262e">
+<link rel="icon" href="img/hoa.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="data/san-pham.json?v=4c5c9044c1" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=b7c5f14349">
+<link rel="stylesheet" href="css/trang-phu-hu.css?v=4399a303a3">
+<link rel="stylesheet" href="css/phu-dong.css?v=0a5d547a06">
+</head>
+
+<body class="trang-trong trang-phu" data-trang="cach-chon">
+
+<header class="dau" id="dau">
+  <div class="khung">
+    <a class="hieu" href="index.html"><img src="img/hoa.png" alt=""><b>Ngọc Trầm</b></a>
+    <nav class="menu" id="menu" aria-label="Danh mục chính"></nav>
+    <div class="phai">
+      <button class="mo-menu" id="moMenu" aria-label="Mở menu"><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+
+<main class="tp" id="noi">
+<section class="vnt-dau cc-dau"><div class="vnt-anh"><picture><source media="(max-width:760px)" srcset="img/cua-hang/quay-ngoc-doc-800.jpg"><img src="img/cua-hang/quay-ngoc-doc-1600.jpg" alt="" fetchpriority="high" decoding="async"></picture></div><div class="khung">
+  <nav class="duong" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a><span>/</span><span>Cách chọn từng món</span></nav>
+  <span class="nho" data-hien>Từ viên ngọc tới tay bạn</span>
+  <h1 class="tieu-de"><span class="dong-chu"><span>Cách Ngọc Trầm</span></span><span class="dong-chu"><span><em>chọn từng món</em></span></span></h1>
+</div></section>
+<section class="tp-phan tp-toi"><div class="khung">
+  <div class="tp-tieu"><span class="so-phan">—</span><h2>Bốn bước cho mỗi món</h2></div>
+  <div class="vnt-buoc" id="ccBuoc"></div>
+</div></section>
+<section class="tp-phan"><div class="khung">
+  <div class="tp-tieu"><span class="so-phan">—</span><h2>Đọc thông tin một món</h2></div>
+  <div class="cc-doc">
+    <div class="meo" data-hien style="--i:0"><b>Mã sản phẩm</b><p>Mỗi món có một mã riêng. Gửi mã cho cửa hàng là đúng món bạn hỏi, kể cả khi cần bảo hành sau này.</p></div>
+    <div class="meo" data-hien style="--i:1"><b>Ảnh thật</b><p>Ảnh chụp chính món đó, không phải ảnh mẫu. Muốn xem kỹ hơn, bạn cứ nhắn xin thêm video trước khi chốt.</p></div>
+    <div class="meo" data-hien style="--i:2"><b>Cỡ hạt</b><p>Cỡ hạt ghi theo ly (1 ly = 1 mm). Hạt càng lớn chuỗi càng đầy tay. Chưa chắc cỡ tay, xem <a href="chon-size.html">hướng dẫn đo cỡ tay</a>.</p></div>
+    <div class="meo" data-hien style="--i:3"><b>Charm vàng</b><p id="ccVang">Tuổi vàng ghi rõ trên từng món. Charm vàng là charm trang sức, không phải vàng tích sản.</p></div>
+  </div>
+</div></section>
+<section class="tp-phan vnt-di"><div class="khung vnt-di-ds">
+  <a href="cua-hang.html"><small>Mua sắm</small><b>Xem tất cả sản phẩm</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a href="ve-ngoc-tram.html"><small>Từ năm 2013</small><b>Câu chuyện Ngọc Trầm</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a href="chon-size.html"><small>Đo một lần</small><b>Chọn cỡ tay</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a href="lien-he.html"><small>Ghé thăm</small><b>Liên hệ &amp; cửa hàng</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div></section>
+</main>
+
+
+<footer class="lh" id="lien-he">
+  <div class="tren">
+    <img class="hoa-nen" src="img/hoa.png" alt="">
+    <span class="nho" data-hien data-nd="lh.nho">Liên hệ</span>
+    <h2 class="tieu-de" data-nd="lh.tieu">
+      <span class="dong-chu"><span>Cần tư vấn?</span></span>
+      <span class="dong-chu"><span><em>Nhắn cho Ngọc Trầm.</em></span></span>
+    </h2>
+    <p data-hien data-nd="lh.moTa">Gửi mã sản phẩm hoặc ảnh mẫu bạn thích, cửa hàng sẽ tìm và phối giúp bạn.</p>
+    <div class="hang" data-hien>
+      <a class="nut dac" href="#" data-zalo style="background:#0068ff;border-color:#0068ff">Nhắn Zalo</a>
+      <a class="nut sang" href="#" data-fb>Messenger</a>
+    </div>
+  </div>
+  <div id="chanTrang"></div>
+</footer>
+<div class="thong-bao" id="thongBao"></div>
+
+<script src="js/cau-hinh.js?v=82653463f7"></script>
+<script src="js/chung.js?v=f49d3be814"></script>
+<script src="js/khach.js?v=4b23764062"></script>
+<script src="js/trang-phu.js?v=14930a35dc"></script>
+<script src="js/phu-dong.js?v=d9fa2a593e"></script>
+</body>
+</html>

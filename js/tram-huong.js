@@ -170,10 +170,14 @@
     ves = trong(document, '[data-ve]').map(function (el) {
       var n = el; while (n && !(n instanceof HTMLElement)) n = n.parentNode;
       var y = 0; for (var m = n; m; m = m.offsetParent) y += m.offsetTop;
-      if (n === el) return {el: el, top: y, h: n.offsetHeight, p: -1};
-      var rs = el.getBoundingClientRect(), rp = n.getBoundingClientRect();   /* hình nằm trong thẻ: cộng khoảng cách hình–thẻ (cùng chịu transform nên vẫn đúng) */
-      return {el: el, top: y + rs.top - rp.top, h: rs.height, p: -1};
+      var o;
+      if (n === el) o = {el: el, top: y, h: n.offsetHeight, p: -1};
+      else { var rs = el.getBoundingClientRect(), rp = n.getBoundingClientRect();   /* hình nằm trong thẻ: cộng khoảng cách hình–thẻ (cùng chịu transform nên vẫn đúng) */
+        o = {el: el, top: y + rs.top - rp.top, h: rs.height, p: -1}; }
+      o.nho = o.h < 160; el.classList.toggle('ve-nho', o.nho);
+      return o;
     });
+    setTimeout(function () { ves.forEach(function (v) { if (v.nho) v.el.classList.add('ve-chay'); }); }, 60);   /* bật chuyển động sau lần đặt --p đầu, để hình dưới màn không vẽ ngược lúc mở trang */
     dong = trong(document, '.th-dong[data-loai]').map(function (s) { var r = s.getBoundingClientRect(); return {top: r.top + scrollY, bot: r.bottom + scrollY}; });
     ve();
   }
@@ -191,6 +195,13 @@
       if (!an) { but.setAttribute('cx', p.x); but.setAttribute('cy', p.y); quang.setAttribute('cx', p.x); quang.setAttribute('cy', p.y); }
       var cuoi = document.documentElement.scrollHeight - vh;
       ves.forEach(function (v) {
+        /* 14/12 (anh: "mấy hình này không vẽ nữa à"): hình nhỏ (icon thẻ bước, nét gạch dưới tiêu đề) cuộn theo thì vẽ xong trong ~80px, không kịp thấy.
+           Giờ hình nhỏ vẽ theo thời gian: hiện gần trọn trong màn thì tự vẽ 1,6 giây (CSS chuyển --p), lùi hẳn xuống dưới màn thì xoá để lần sau vẽ lại */
+        if (v.nho) {
+          var tren = v.top - scrollY, on = v.p === 1 ? tren < vh + 20 : tren + v.h < vh * .94;
+          if ((on ? 1 : 0) !== v.p) { v.p = on ? 1 : 0; v.el.style.setProperty('--pv', v.p); }
+          return;
+        }
         /* 14/12 (anh: full màn kéo tới mà icon vẽ chưa hết): trước chỉ xong khi tâm hình lên tới 55% màn → hình đã hiện trọn mà còn dở.
            Giờ xong muộn nhất khi đáy hình chạm 90% màn, và không bao giờ muộn hơn chỗ cuộn hết trang */
         var kt = Math.min(v.top + v.h / 2 - vh * .55, v.top + v.h - vh * .9, cuoi), bd = Math.min(v.top - vh * .85, kt - 80),

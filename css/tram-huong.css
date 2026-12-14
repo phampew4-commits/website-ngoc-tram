@@ -688,3 +688,10 @@ html.chup .th-tho-khoi path{animation:none!important;stroke-dashoffset:0;opacity
 .th-song{background:var(--giay2);-webkit-mask-image:none;mask-image:none}
 /* mờ hai mép chỉ áp lên chữ, không áp lên nền — trước mặt nạ làm nền hai mép trong suốt, lộ màu trang phía sau thành hai mảng sáng */
 .th-song svg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.th-hero-dan{text-wrap:balance}   /* 14/12: điện thoại không để mồ côi chữ cuối */
+/* 14/12: hình nhỏ vẽ theo thời gian khi hiện trong màn — JS đặt --pv 0/1; --pv khai báo kiểu số nên chuyển mượt, --p của nét vẽ lấy theo nó
+   (khai báo biến riêng --pv để không đụng --p của các hiệu ứng khác) */
+@property --pv{syntax:'<number>';inherits:true;initial-value:1}
+.th-ve.ve-nho{--p:var(--pv)}
+.th-ve.ve-nho.ve-chay{transition:--pv 1.6s cubic-bezier(.45,.05,.25,1)}
+.th-ve.ve-nho.ve-chay[style*="--pv: 0"]{transition-duration:.01s}
