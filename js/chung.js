@@ -283,10 +283,10 @@ function dungMenu() {
         lk([['Câu chuyện Ngọc Trầm', 've-ngoc-tram.html', 0, 'ic/cau-chuyen'], ['Cách chọn từng món', 'cach-chon.html', 0, 'ic/chon-mon'], ['Cảm nhận khách hàng', v + '#cam-nhan', 0, 'ic/cam-nhan'], ['Liên hệ & cửa hàng', 'lien-he.html', 0, 'ic/lien-he']]) + '</ul></div>' +
       '<div class="mega-cot"><h3>Theo dõi</h3><ul class="mega-ds mega-dong">' +
         lk([['Facebook', (LIEN_HE.fanpage[0] || {}).link, 1, 'ic/facebook'], ['Instagram', LIEN_HE.instagram, 1, 'ic/instagram'], ['TikTok', LIEN_HE.tiktok, 1, 'ic/tiktok']].filter(function (x) { return x[1]; })) + '</ul></div>' +
-      '<a class="mega-the" id="megaTheVe" href="ve-ngoc-tram.html"><span class="h"></span>' +
+      '<a class="mega-the" id="megaTheVe" href="ve-ngoc-tram.html"><span class="h"><img src="img/cua-hang/quay-ngoc-doc-800.jpg" alt="" loading="lazy" decoding="async" style="object-position:50% 22%"></span>' +
         '<span class="nho">Từ năm 2013</span><b>Ngọc bất trác, bất thành khí</b>' +
         '<span class="di">Đọc câu chuyện<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>' +
-      '<a class="mega-the" id="megaTheLh" href="lien-he.html"><span class="h"></span>' +
+      '<a class="mega-the" id="megaTheLh" href="lien-he.html"><span class="h"><img src="img/cua-hang/quay-ngoc-ngang-800.jpg" alt="" loading="lazy" decoding="async" style="object-position:58% 40%"></span>' +
         '<span class="nho">' + e(LIEN_HE.diaChi || 'Cửa hàng') + '</span><b>Ghé xem ngọc tận tay</b>' +
         '<span class="di">Bản đồ &amp; giờ mở cửa<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>' +
     '</div></div>';
@@ -350,9 +350,7 @@ function dungMenu() {
         cu.classList.remove('on'); toi.classList.add('on');
       }, 3200);
     })();
-    var ve = day.filter(function (x) { return x.anh[1]; });
-    if (ve[1]) $('#megaTheVe').querySelector('.h').innerHTML = hinh(ve[1].anh[1], '', 500);
-    if (ve[2]) $('#megaTheLh').querySelector('.h').innerHTML = hinh(ve[2].anh[1], '', 500);
+    /* 14/12: 2 thẻ menu Ngọc Trầm dùng ảnh cửa hàng anh gửi (cố định trong mã), không lấy ảnh món nữa */
     if (dem.charm) $('#megaSoCharm').textContent = dem.charm + ' charm vàng 14K – 18K';
   }).catch(function () {});
   Promise.resolve().then(function () { return taiTramDot; }).then(function () {   // taiTramDot khai báo phía dưới file → đợi hết lượt chạy đầu
