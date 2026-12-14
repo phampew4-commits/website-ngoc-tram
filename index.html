@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" href="data/san-pham.json?v=1a1d140d9a" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/thiet-ke.json?v=f2db16d205" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=63b07c40cc">
+<link rel="stylesheet" href="css/style.css?v=e948b396f1">
 <link rel="stylesheet" href="css/trang-chu-hu.css?v=7fa96ae1dc">
 <link rel="stylesheet" href="css/bui-vang.css?v=5390291c95">
 </head>
@@ -111,15 +111,15 @@
     <div class="buoc">
       <article data-hien>
         <svg viewBox="0 0 150 130"><circle pathLength="1" cx="40" cy="40" r="14"/><circle pathLength="1" cx="70" cy="34" r="14"/><circle pathLength="1" cx="100" cy="40" r="14"/><circle pathLength="1" cx="118" cy="66" r="14"/><circle pathLength="1" cx="28" cy="68" r="14"/><path pathLength="1" d="M64 74c0 0 0 14 11 24c11-10 11-24 11-24c-6-5-16-5-22 0z"/><path pathLength="1" d="M75 60v14"/></svg>
-        <div><span class="so">01</span><h3 data-nd="quy.b1t">Chọn ngọc</h3><p data-nd="quy.b1n">Từng viên phỉ thuý, ngọc bích được xem dưới ánh sáng tự nhiên (màu, độ trong, vân ngọc) trước khi vào kho.</p></div>
+        <div><h3 data-nd="quy.b1t">Chọn ngọc</h3><p data-nd="quy.b1n">Từng viên phỉ thuý, ngọc bích được xem dưới ánh sáng tự nhiên (màu, độ trong, vân ngọc) trước khi vào kho.</p></div>
       </article>
       <article data-hien>
         <svg viewBox="0 0 150 130"><path pathLength="1" d="M20 30c30 50 80 50 110 0"/><circle pathLength="1" cx="45" cy="58" r="7"/><circle pathLength="1" cx="75" cy="66" r="7"/><circle pathLength="1" cx="105" cy="58" r="7"/><path pathLength="1" d="M75 73v10"/><path pathLength="1" d="M66 92a9 9 0 1018 0c0-8-9-9-9-9s-9 1-9 9z"/><path pathLength="1" d="M75 101v8"/></svg>
-        <div><span class="so">02</span><h3 data-nd="quy.b2t">Phối charm vàng</h3><p data-nd="quy.b2n">Chuỗi được phối với charm vàng 14K – 18K theo tông ngọc, để mỗi bộ là một thiết kế không lặp lại.</p></div>
+        <div><h3 data-nd="quy.b2t">Phối charm vàng</h3><p data-nd="quy.b2n">Chuỗi được phối với charm vàng 14K – 18K theo tông ngọc, để mỗi bộ là một thiết kế không lặp lại.</p></div>
       </article>
       <article data-hien>
         <svg viewBox="0 0 150 130"><rect pathLength="1" x="30" y="50" width="90" height="60" rx="3"/><path pathLength="1" d="M24 50h102v-14H24z"/><path pathLength="1" d="M75 36v74"/><path pathLength="1" d="M75 36c-14-22-34-10-22 0M75 36c14-22 34-10 22 0"/></svg>
-        <div><span class="so">03</span><h3 data-nd="quy.b3t">Đóng hộp &amp; gửi đi</h3><p data-nd="quy.b3n">Mỗi món được kiểm tra lần cuối, gửi video cho bạn xem trước, rồi đóng hộp cẩn thận và giao tận nơi.</p></div>
+        <div><h3 data-nd="quy.b3t">Đóng hộp &amp; gửi đi</h3><p data-nd="quy.b3n">Mỗi món được kiểm tra lần cuối, gửi video cho bạn xem trước, rồi đóng hộp cẩn thận và giao tận nơi.</p></div>
       </article>
     </div>
     </div>
@@ -132,7 +132,7 @@
     <div class="trai">
       <span class="nho" data-hien data-nd="tk.nho">Mới · Xưởng phối chuỗi</span>
       <h2 class="tieu-de" data-nd="tk.tieu"><span class="dong-chu"><span>Tự tay thiết kế</span></span><span class="dong-chu"><span>chuỗi của riêng bạn</span></span></h2>
-      <p data-hien data-nd="tk.moTa">Chọn dây ngọc, nhập cỡ tay, gắn charm vàng vào đúng vị trí bạn muốn. Mẫu hiện ngay trên màn hình kèm giá ước tính, xong thì gửi thiết kế để Ngọc Trầm xâu giúp bạn.</p>
+      <p data-hien data-nd="tk.moTa" hidden></p>
       <ol class="tk-buoc" data-hien role="tablist" aria-label="Ba bước thiết kế">
         <li role="presentation"><button type="button" role="tab"><b>01</b><span><strong>Chọn dây ngọc</strong><small>Phỉ thuý, trầm hương, đủ cỡ hạt</small></span><i></i></button></li>
         <li role="presentation"><button type="button" role="tab"><b>02</b><span><strong>Nhập cỡ tay</strong><small>Tự tính số hạt vừa cổ tay</small></span><i></i></button></li>
@@ -159,7 +159,7 @@
 <section class="chuyen" id="cau-chuyen">
   <div class="phong" id="phong" data-bui="toi">
     <video class="phong-anh" muted loop playsinline preload="none" poster="img/cau-chuyen.jpg?v=2" data-src="video/nen-cau-chuyen.mp4" aria-hidden="true"></video>
-    <h2 class="tieu-de" data-nd="cc.tieu" data-nguon="Ngọc không mài giũa thì không thành đồ quý · sách Lễ Ký">
+    <h2 class="tieu-de" data-nd="cc.tieu" data-nguon="Ngọc không mài giũa thì không thành đồ quý">
       <span class="dong-chu"><span>Ngọc bất trác,</span></span>
       <span class="dong-chu"><span><em>bất thành khí.</em></span></span>
     </h2>
@@ -192,7 +192,7 @@
   <div class="khung">
     <div class="giua">
       <h2 class="tieu-de" data-nd="sp.tieu"><span class="dong-chu"><span>Tất cả sản phẩm</span></span></h2>
-      <p class="dan" data-hien data-nd="sp.moTa">Mỗi món chỉ có một, ai chốt trước giữ trước. Bấm vào món để xem đủ ảnh và hỏi mua.</p>
+      <p class="dan" data-hien data-nd="sp.moTa" hidden></p>
       <p class="tc-dong" id="tcDong" data-hien hidden></p>
     </div>
     <div class="loc">
@@ -281,7 +281,7 @@
 </div>
 <div class="thong-bao" id="thongBao"></div>
 
-<script src="js/cau-hinh.js?v=14a37fe6a4"></script>
+<script src="js/cau-hinh.js?v=82653463f7"></script>
 <script src="js/chung.js?v=fb40a2eb72"></script>
 <script src="js/khach.js?v=4b23764062"></script>
 <script src="js/trang-chu.js?v=4b1b690b7a"></script>

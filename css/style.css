@@ -2578,3 +2578,8 @@ html{scrollbar-gutter:stable}
 .hero p[hidden]+.nut{margin-top:calc(34px*var(--z))}
 .hero p{text-wrap:balance}   /* 13/12: dòng phụ chia đều hai dòng, không rơi một chữ lẻ */
 .hero h1 .dong-chu>span{white-space:nowrap}   /* 13/12: mỗi dòng tiêu đề giữ nguyên một dòng (anh chê ngắt dòng lạ) */
+/* 13/12 (anh): mục "Cách Ngọc Trầm chọn từng món" bỏ số 01/02/03, hình vẽ nằm trên, chữ canh giữa */
+.buoc article,.buoc article:nth-child(n){grid-template-columns:1fr;justify-items:center;text-align:center;gap:calc(14px*var(--z))}
+.buoc p{margin:0 auto}
+@media (max-width:860px){.buoc{gap:calc(52px*var(--z))}.buoc svg{width:calc(110px*var(--z));height:calc(96px*var(--z))}}
+.moi-tk p[hidden]+.tk-buoc{margin-top:calc(34px*var(--z))}   /* 13/12: bỏ đoạn mô tả Tự thiết kế → giữ khoảng cách tiêu đề với ba bước */
