@@ -684,3 +684,7 @@ html.chup .th-tho-khoi path{animation:none!important;stroke-dashoffset:0;opacity
 }
 /* 3 bước thì xếp 3 cột luôn từ cỡ iPad (trước 2 cột → thẻ thứ 3 nằm lẻ một hàng, mục dài hơn màn) */
 @media (min-width:761px) and (max-width:1000px){.th-nha .th-buoc{grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(14px*var(--z))}.th-nha .th-buoc li{padding:calc(20px*var(--z)) calc(16px*var(--z))}.th-nha .th-buoc svg{width:calc(88px*var(--z));height:calc(66px*var(--z))}}
+/* 14/12 (anh: background cho đồng bộ): dải chữ lượn sóng cùng nền với mục "Cần biết" ngay dưới (trước sáng hơn một tông, lộ đường nối) */
+.th-song{background:var(--giay2);-webkit-mask-image:none;mask-image:none}
+/* mờ hai mép chỉ áp lên chữ, không áp lên nền — trước mặt nạ làm nền hai mép trong suốt, lộ màu trang phía sau thành hai mảng sáng */
+.th-song svg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
