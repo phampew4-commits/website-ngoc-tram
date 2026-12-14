@@ -215,7 +215,6 @@ function dungMenu() {
     '<div class="mega-chan"><div class="mega-chan-trong">' +
       '<a href="cua-hang.html">Tất cả sản phẩm</a><a href="cua-hang.html?sx=moi">Mới về</a><a href="chon-size.html">Hướng dẫn chọn size</a>' +
       '<button type="button" data-mo-tim>Tìm theo tên hoặc mã</button>' +
-      '<span class="ghi">Mỗi món chỉ có một — ai chốt trước giữ trước.</span>' +
     '</div></div></div>';
 
   /* 12/12: Trầm đốt thành menu lớn — các dòng trầm + số món đọc từ data/tram-dot.json (thêm dòng mới là tự hiện) */
