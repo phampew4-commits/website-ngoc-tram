@@ -1,9 +1,8 @@
 /* =========================================================
-   MÀU HỢP THEO NGÀY SINH (16/12/2026 anh dặn: khách nhập ngày tháng năm sinh, web hiện khách hợp màu gì)
-   - Gắn vào <form data-hop-mau> + khối kết quả <div data-hop-mau-kq>; CSS: css/hop-mau.css
-   - Ngày sinh dương lịch → năm âm lịch (sinh trước mồng 1 Tết thì tính năm trước) → can chi → mệnh nạp âm → màu.
-   - Mọi thứ tính ngay trên máy khách, không gửi đi đâu. Chỉ khi khách đã đăng nhập và tự bấm "Lưu ngày sinh"
-     mới ghi khach/{uid}.ngaySinh = "YYYY-MM-DD" (app dùng ô này để gửi thư chúc sinh nhật, anh dặn 16/12: mặc định là gửi, không hỏi khách).
+   MÀU HỢP THEO NGÀY SINH (16/12/2026 anh dặn: khách nhập ngày sinh, web hiện khách hợp màu gì)
+   - Chỉ còn phần TÍNH + phần lõi thẻ kết quả. Nơi hiện: thẻ "Màu hợp mệnh" ở trang Tài khoản (veMauHop trong js/tai-khoan.js).
+     Mục "Sinh ngày nào, hợp màu nào" ở trang chủ anh bảo bỏ cùng ngày — đừng thêm lại. CSS: css/hop-mau.css
+   - Ngày sinh dương lịch → năm âm lịch (sinh trước mồng 1 Tết thì tính năm trước) → can chi → mệnh nạp âm → màu. Tính ngay trên máy khách.
    - window.hopMau.tinh(ngay, thang, nam) trả {loi} hoặc {namAm, canChi, napAm, menh, truocTet, tet:[ngay,thang]}.
    ========================================================= */
 (function () {
@@ -44,75 +43,21 @@
     var namAm = truoc ? nam - 1 : nam, na = napAm(namAm);
     return {ngay: ngay, thang: thang, nam: nam, namAm: namAm, canChi: canChi(namAm), napAm: na, menh: na.split(' ').pop(), truocTet: truoc, tet: t};
   }
-  window.hopMau = {tinh: tinh, tetCua: tetCua, canChi: canChi, napAm: napAm, MAU: MAU, CUA: CUA, SINH_RA: SINH_RA};
-
-  var form = document.querySelector('form[data-hop-mau]'), kq = document.querySelector('[data-hop-mau-kq]');
-  if (!form || !kq) return;
   function e(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function hai(n) { return (n < 10 ? '0' : '') + n; }
-  function iso(r) { return r.nam + '-' + hai(r.thang) + '-' + hai(r.ngay); }
-
-  /* ba ô chọn: ngày, tháng, năm (năm mới nhất ở trên) */
-  var sN = form.elements.ngay, sT = form.elements.thang, sY = form.elements.nam, i, h;
-  for (h = '<option value="">Ngày</option>', i = 1; i <= 31; i++) h += '<option value="' + i + '">' + i + '</option>'; sN.innerHTML = h;
-  for (h = '<option value="">Tháng</option>', i = 1; i <= 12; i++) h += '<option value="' + i + '">Tháng ' + i + '</option>'; sT.innerHTML = h;
-  for (h = '<option value="">Năm</option>', i = Math.min(new Date().getFullYear(), NAM_CUOI); i >= NAM_DAU; i--) h += '<option value="' + i + '">' + i + '</option>'; sY.innerHTML = h;
-
   function vien(k) {
     var m = MAU[k];
     return '<li><i style="--a:' + m[1] + ';--b:' + m[2] + '"></i><b>' + m[0] + '</b>' + (m[3] ? '<small>' + m[3] + '</small>' : '') + '</li>';
   }
-  var hienTai = null;
-  function ve(r) {
-    hienTai = r;
+  /* phần lõi của thẻ kết quả (năm, mệnh, hai nhóm màu) cho thẻ "Màu hợp mệnh" ở trang Tài khoản (js/tai-khoan.js) */
+  function theKq(r) {
     var me = SINH_RA[r.menh];
-    kq.className = 'hm-kq co';
-    kq.setAttribute('data-menh', r.menh);
-    kq.innerHTML =
-      '<p class="hm-nam">Sinh ' + hai(r.ngay) + '/' + hai(r.thang) + '/' + r.nam + ' · năm ' + e(r.canChi) + '</p>' +
+    return '<p class="hm-nam">Sinh ' + hai(r.ngay) + '/' + hai(r.thang) + '/' + r.nam + ' · năm ' + e(r.canChi) + '</p>' +
       '<h3 class="hm-menh">Mệnh ' + e(r.menh) + ' <small>' + e(r.napAm) + '</small></h3>' +
       (r.truocTet ? '<p class="hm-tet">Bạn sinh trước Tết ' + r.nam + ' (mồng 1 là ' + hai(r.tet[0]) + '/' + hai(r.tet[1]) + '), nên tính theo năm âm lịch ' + e(r.canChi) + '.</p>' : '') +
       '<div class="hm-nhom"><span class="hm-nhan">Màu của mệnh ' + e(r.menh) + '</span><ul class="hm-mau">' + CUA[r.menh].map(vien).join('') + '</ul></div>' +
-      '<div class="hm-nhom"><span class="hm-nhan">Màu tương sinh · ' + e(me) + ' sinh ' + e(r.menh) + '</span><ul class="hm-mau">' + CUA[me].map(vien).join('') + '</ul></div>' +
-      '<div class="hm-nut"><a class="nut dac" href="' + (document.getElementById('san-pham') ? '#san-pham' : 'san-pham.html') + '">Xem sản phẩm</a>' +
-        '<a class="nut" href="' + (typeof linkZalo === 'function' ? linkZalo() : 'lien-he.html') + '" target="_blank" rel="noopener">Nhờ Ngọc Trầm chọn giúp</a></div>' +
-      '<p class="hm-luu" data-luu></p>' +
-      '<p class="hm-ghi">Gợi ý theo quan niệm ngũ hành, để bạn tham khảo khi chọn màu.</p>';
-    veLuu();
+      '<div class="hm-nhom"><span class="hm-nhan">Màu tương sinh · ' + e(me) + ' sinh ' + e(r.menh) + '</span><ul class="hm-mau">' + CUA[me].map(vien).join('') + '</ul></div>';
   }
-  /* dòng lưu ngày sinh: chỉ hiện khi web có bật tài khoản khách */
-  function veLuu() {
-    var o = kq.querySelector('[data-luu]'); if (!o || !hienTai) return;
-    var K = window.KHACH;
-    if (!K || !K.bat) { o.hidden = true; return; }
-    o.hidden = false;
-    if (!K.user) { o.innerHTML = '<a href="tai-khoan.html">Đăng nhập</a> để lưu ngày sinh vào tài khoản của bạn.'; return; }
-    if (K.ho && K.ho.ngaySinh === iso(hienTai)) { o.textContent = 'Ngày sinh này đã lưu trong tài khoản của bạn.'; return; }
-    o.innerHTML = '<button type="button" class="hm-luu-nut">Lưu ngày sinh vào tài khoản</button><small>Đến sinh nhật, Ngọc Trầm gửi lời chúc qua email.</small>';
-    o.firstChild.onclick = function () {
-      var b = this; b.disabled = true;
-      K.ghi({ngaySinh: iso(hienTai)}).then(function () { veLuu(); if (typeof baoTin === 'function') baoTin('Đã lưu ngày sinh'); })
-        .catch(function () { b.disabled = false; if (typeof baoTin === 'function') baoTin('Lưu không được, thử lại nhé'); });
-    };
-  }
-  function bao(loi) {
-    var o = form.querySelector('.hm-loi'); if (!o) return;
-    o.textContent = loi || ''; o.hidden = !loi;
-  }
-  function xem(tuBam) {
-    var r = tinh(sN.value, sT.value, sY.value);
-    if (r.loi) { if (tuBam || (sN.value && sT.value && sY.value)) bao(r.loi); return; }
-    bao(''); ve(r);
-    if (tuBam && innerWidth < 900) kq.scrollIntoView({behavior: 'smooth', block: 'nearest'});
-  }
-  form.addEventListener('submit', function (ev) { ev.preventDefault(); xem(true); });
-  [sN, sT, sY].forEach(function (s) { s.addEventListener('change', function () { s.classList.toggle('co', !!s.value); if (sN.value && sT.value && sY.value) xem(false); else bao(''); }); });
+  window.hopMau = {tinh: tinh, tetCua: tetCua, canChi: canChi, napAm: napAm, MAU: MAU, CUA: CUA, SINH_RA: SINH_RA, theKq: theKq};
 
-  /* khách đã đăng nhập và có ngày sinh trong tài khoản: điền sẵn + hiện luôn kết quả */
-  function tuTaiKhoan() {
-    var K = window.KHACH, m = K && K.ho && /^(\d{4})-(\d{2})-(\d{2})$/.exec(K.ho.ngaySinh || '');
-    if (m && !hienTai) { sY.value = +m[1]; sT.value = +m[2]; sN.value = +m[3]; [sN, sT, sY].forEach(function (s) { s.classList.add('co'); }); xem(false); }
-    else veLuu();
-  }
-  if (window.KHACH && KHACH.nghe) { KHACH.nghe.push(tuTaiKhoan); if (KHACH.user) tuTaiKhoan(); }
 })();

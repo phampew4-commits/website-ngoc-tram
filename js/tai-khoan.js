@@ -302,7 +302,7 @@ function veZaloVe() {
    nút mũi tên lún .86 rồi nảy lại; hôm nay có chấm; phím mũi tên / PageUp / PageDown đi từng ngày, tuần, tháng.
    Khác bản gốc vì đây là NGÀY SINH: mở ra từ ô bấm, chọn được 01/01/1930 → hôm nay (bản gốc: hôm nay → 4 tháng tới), bấm tên tháng để nhảy thẳng
    tới năm rồi tháng (lật từng tháng về mấy chục năm trước thì không dùng nổi), tuần bắt đầu thứ Hai, ô 36px cho ngón tay. CSS: .ns-* trong style.css */
-function lichNgaySinh(goc) {
+function lichNgaySinh(goc, khiDoi) {
   if (!goc) return;
   var q = function (s) { return goc.querySelector(s); };
   var o = q('.ns-o'), gt = q('.ns-gt'), an = q('input[type=hidden]'), the = q('.ns-c'), td = q('.ns-td'), tdChu = q('.ns-td b'), navs = goc.querySelectorAll('.ns-nav'),
@@ -321,7 +321,7 @@ function lichNgaySinh(goc) {
   function doc(d) { return WDF[d.getDay()] + ', ngày ' + d.getDate() + ' tháng ' + (d.getMonth() + 1) + ' năm ' + d.getFullYear(); }
   function btn(day) { return grid.querySelector('[data-day="' + day + '"]'); }
   function inView(d) { return !!d && d.getFullYear() === view.getFullYear() && d.getMonth() === view.getMonth(); }
-  function veO() { gt.textContent = sel ? chu(sel) : 'Chọn ngày sinh'; o.classList.toggle('trong', !sel); an.value = sel ? sel.getFullYear() + '-' + hai(sel.getMonth() + 1) + '-' + hai(sel.getDate()) : ''; }
+  function veO() { gt.textContent = sel ? chu(sel) : 'Chọn ngày sinh'; o.classList.toggle('trong', !sel); var cu = an.value; an.value = sel ? sel.getFullYear() + '-' + hai(sel.getMonth() + 1) + '-' + hai(sel.getDate()) : ''; if (khiDoi && an.value !== cu) khiDoi(an.value); }
   /* vòng chọn chỉ có một, chạy tới chỗ ngày được chọn như lò xo */
   function moveSel(jump) {
     var b = inView(sel) ? btn(sel.getDate()) : null;
@@ -437,6 +437,17 @@ function lichNgaySinh(goc) {
   veO();
 }
 
+/* ---------- thẻ Màu hợp mệnh (cột phải, cạnh form) ---------- */
+/* Dùng lại phần tính + phần lõi thẻ kết quả của js/hop-mau.js (window.hopMau). Chỉ nói mệnh + màu hợp / tương sinh, "để tham khảo"; không gắn màu vào sản phẩm. */
+function veMauHop(ns, lanDau) {
+  var k = $('#tkMauKq'); if (!k || !window.hopMau) return;
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ns || ''), r = m ? hopMau.tinh(+m[3], +m[2], +m[1]) : null;
+  k.innerHTML = r && !r.loi
+    ? hopMau.theKq(r) + '<p class="hm-ghi">Gợi ý theo quan niệm ngũ hành, để bạn tham khảo khi chọn màu.</p><a class="nut" href="cua-hang.html">Xem sản phẩm</a>'
+    : '<p class="dan">Chọn ngày sinh ở phần Thông tin giao hàng để xem màu hợp mệnh của bạn.</p>';
+  if (!lanDau) { k.classList.remove('doi'); void k.offsetWidth; k.classList.add('doi'); }
+}
+
 /* ---------- hồ sơ ---------- */
 function veHoSo() {
   var h = KHACH.ho || {}, u = KHACH.user;
@@ -462,13 +473,14 @@ function veHoSo() {
               '<div class="ns-nam" role="listbox" aria-label="Năm" hidden></div><div class="ns-thang" role="listbox" aria-label="Tháng" hidden></div></div>' +
             '<div class="ns-chan"><button type="button" class="ns-xoa">Bỏ ngày sinh</button><button type="button" class="ns-xong">Xong</button></div>' +
             '<p class="ns-live" role="status"></p></div></div>' +
-        '<p class="tk-nho">Ngày sinh dùng để <a href="index.html#mau-hop">gợi ý màu hợp mệnh</a> và gửi lời chúc sinh nhật. Bỏ trống bất cứ lúc nào.</p>' +
         '<button class="nut dac" type="submit">Lưu thông tin</button></form></section>' +
-      '<section class="tk-the"><h2>Thiết kế đã lưu <small>' + tk.length + '</small></h2>' +
+      '<div class="tk-cot"><section class="tk-the"><h2>Thiết kế đã lưu <small>' + tk.length + '</small></h2>' +
         (tk.length ? '<ul class="ds-tk">' + tk.map(function (x) {
           return '<li><a href="thiet-ke.html#' + e(x.hash) + '"><b>' + e(x.ten || 'Thiết kế') + '</b><small>' + new Date(x.luc).toLocaleDateString('vi-VN') + ' · ' + e(x.moTa || '') + '</small></a>' +
             '<span>' + (x.gia ? '≈ ' + gia(x.gia) : '') + '</span><button class="xoa-tk" data-bo="' + e(x.hash) + '" aria-label="Bỏ thiết kế">✕</button></li>'; }).join('') + '</ul>'
           : '<p class="dan">Chưa có thiết kế nào. <a href="thiet-ke.html">Thử tự thiết kế chuỗi</a>, rồi bấm "Lưu vào tài khoản".</p>') + '</section>' +
+        /* 16/12 anh dặn: màu hợp mệnh hiện luôn ở ô trống cạnh form (không dẫn sang trang chủ). Đổi theo ngày vừa chọn trong lịch, chưa cần bấm Lưu. */
+        (window.hopMau ? '<section class="tk-the tk-mau"><h2>Màu hợp mệnh</h2><div id="tkMauKq"></div></section>' : '') + '</div>' +
     '</div>' +
     '<section class="tk-the tk-don" id="tkDon"><h2>Đơn đã đặt</h2><p class="dan">Đang xem lại…</p></section>' +
     '<section class="tk-yt"><h2>Món yêu thích <small>' + yt.length + '</small></h2><div class="luoi" id="luoiYt"></div>' +
@@ -488,7 +500,8 @@ function veHoSo() {
         baoTin(er && er.code === 'auth/requires-recent-login' ? 'Vì an toàn, bạn đăng xuất, đăng nhập lại rồi bấm xoá lần nữa nhé' : 'Xoá chưa được, bạn thử lại hoặc nhắn Zalo cửa hàng');
       });
   };
-  lichNgaySinh($('#nsHop'));
+  veMauHop(h.ngaySinh, true);
+  lichNgaySinh($('#nsHop'), veMauHop);
   $('#fHo').onsubmit = function (ev) {
     ev.preventDefault(); var f = ev.target, b = f.querySelector('button'); b.disabled = true;
     var ns = /^\d{4}-\d{2}-\d{2}$/.test(f.ngaySinh.value) ? f.ngaySinh.value : '';

@@ -2600,8 +2600,6 @@ html{scrollbar-gutter:stable}
 @media (prefers-reduced-motion:reduce){.mega-slide .ms img{transition:none}.mega-slide .ms.on img{scale:1}}
 
 /* 16/12 trang Tài khoản: ô ngày sinh + ô tích nhận lời chúc sinh nhật */
-.tk-the .tk-nho{margin:calc(-4px*var(--z)) 0 0;font-size:calc(13px*var(--z));color:var(--mo)}
-.tk-the .tk-nho a{color:var(--muc);text-decoration:underline;text-underline-offset:.3em}
 
 /* 16/12 lịch chọn ngày sinh ở trang Tài khoản — theo mẫu lucianlabs "date-picker" (u431): cùng thông số chuyển động, đổi màu sang màu web.
    --o = cỡ một ô ngày (bản gốc 32px; ở đây 36px cho ngón tay). JS: lichNgaySinh trong js/tai-khoan.js */
@@ -2670,3 +2668,14 @@ html{scrollbar-gutter:stable}
 .tk-the:has(.ns-c:not([hidden])){position:relative;z-index:6}
 .tk-luoi:has(.ns-c:not([hidden])){position:relative;z-index:6}
 @media (prefers-reduced-motion:reduce){.ns-c,.ns-sel,.ns-nav,.ns-n,.ns-t,.ns-td svg{transition:none}.ns-g.is-l,.ns-g.is-r,.ns-nam.vao,.ns-thang.vao{animation:none}}
+
+/* 16/12 trang Tài khoản: cột phải xếp Thiết kế đã lưu + thẻ Màu hợp mệnh (dùng lại lớp .hm-* của css/hop-mau.css, thu chữ cho vừa thẻ) */
+.tk-cot{display:grid;gap:calc(24px*var(--z));align-content:start;min-width:0}
+.tk-mau .hm-menh{font-size:clamp(calc(28px*var(--z)),2.6vw,calc(36px*var(--z)))}
+.tk-mau .hm-nhom{margin-top:calc(20px*var(--z));padding-top:calc(18px*var(--z))}
+.tk-mau .hm-ghi{margin-top:calc(22px*var(--z))}
+.tk-mau .nut{margin-top:calc(18px*var(--z));min-height:48px;justify-content:center}
+.tk-mau .dan{margin:0}
+#tkMauKq.doi{animation:hm-len .7s var(--muot)}
+@media (max-width:560px){.tk-mau .nut{width:100%}}
+@media (prefers-reduced-motion:reduce){#tkMauKq.doi{animation:none}}

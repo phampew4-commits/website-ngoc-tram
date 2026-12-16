@@ -16,9 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" href="data/san-pham.json?v=517d2d6160" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/thiet-ke.json?v=f2db16d205" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=65e88cf852">
+<link rel="stylesheet" href="css/style.css?v=8b435820c4">
 <link rel="stylesheet" href="css/trang-chu-hu.css?v=7fa96ae1dc">
-<link rel="stylesheet" href="css/hop-mau.css?v=6151fe6e0e">
 <link rel="stylesheet" href="css/bui-vang.css?v=5390291c95">
 </head>
 <body>
@@ -182,38 +181,6 @@
 
 </div>
 
-<!-- ========== MÀU HỢP THEO NGÀY SINH ========== -->
-<!-- 16/12 anh dặn: khách nhập ngày tháng năm sinh, web hiện khách hợp màu gì. js/hop-mau.js tính ngay trên máy khách (không gửi đi), css/hop-mau.css -->
-<section class="hm" id="mau-hop">
-  <div class="khung hm-luoi">
-    <div class="hm-trai">
-      <span class="nho" data-hien>Màu hợp mệnh</span>
-      <h2 class="tieu-de"><span class="dong-chu"><span>Sinh ngày nào,</span></span><span class="dong-chu"><span>hợp màu nào</span></span></h2>
-      <p class="hm-mo" data-hien>Nhập ngày sinh dương lịch của bạn. Ngọc Trầm đổi sang năm âm lịch, tìm mệnh ngũ hành rồi gợi ý những màu hợp với mệnh ấy.</p>
-      <form class="hm-form" data-hop-mau data-hien novalidate>
-        <label>Ngày<select name="ngay" autocomplete="bday-day"></select></label>
-        <label>Tháng<select name="thang" autocomplete="bday-month"></select></label>
-        <label>Năm<select name="nam" autocomplete="bday-year"></select></label>
-        <p class="hm-loi" role="alert" hidden></p>
-        <button class="nut dac" type="submit">Xem màu hợp</button>
-      </form>
-      <p class="hm-rieng" data-hien>Ngày sinh được tính ngay trên máy của bạn, không gửi đi đâu.</p>
-    </div>
-    <div class="hm-kq" data-hop-mau-kq aria-live="polite" data-hien>
-      <div class="hm-cho">
-        <ul aria-hidden="true">
-          <li><i style="--a:#ffffff;--b:#cfc9bd"></i>Kim</li>
-          <li><i style="--a:#9fd3a0;--b:#2f7a47"></i>Mộc</li>
-          <li><i style="--a:#8fb6de;--b:#274f86"></i>Thuỷ</li>
-          <li><i style="--a:#e0705f;--b:#9c2a21"></i>Hoả</li>
-          <li><i style="--a:#f3d98a;--b:#c79a2e"></i>Thổ</li>
-        </ul>
-        <p>Chọn ngày sinh, mệnh và màu hợp của bạn sẽ hiện ở đây.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ========== CHỮ CHẠY ========== -->
 <div class="chay" id="chay">
   <div class="hang" data-huong="-1"></div>
@@ -321,6 +288,5 @@
 <script src="js/tk-3d.js?v=f42438428d"></script>
 <script src="js/lucian-web.js?v=b9fabcdeeb"></script>
 <script src="js/bui-vang.js?v=3cfde211e4"></script>
-<script src="js/hop-mau.js?v=cbeabfacbd"></script>
 </body>
 </html>
