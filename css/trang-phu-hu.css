@@ -777,9 +777,12 @@ canvas.ls2-bay{width:100%;height:100%;overflow:visible}
 .vnt-lk1{white-space:nowrap}
 .vnt-lk1 svg{width:calc(16px*var(--z));height:calc(16px*var(--z));flex:none}
 
-/* 16/12 Đội ngũ khi mới có hai người sáng lập: máy tính xếp tiêu đề bên trái, hai thẻ bên phải */
-@media (min-width:1001px){
-  .vnt-dn.n2 .khung{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:calc(72px*var(--z));align-items:start}
-  .vnt-dn.n2 .vnt-dn-dau{margin-bottom:0}
-  .vnt-dn.n2 .vnt-dn-luoi{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 16/12 Đội ngũ theo mẫu "Our own little squad" anh gửi: tiêu đề + dòng dẫn ở trên, thẻ xếp hàng bên dưới, canh trái.
+   Mới có hai người sáng lập (.n2): hai cột rộng vừa đọc, ảnh hình hoa cỡ như mẫu; điện thoại xếp dọc từng người. */
+.vnt-dn.n2 .vnt-dn-luoi{grid-template-columns:repeat(2,minmax(0,calc(400px*var(--z))));gap:calc(48px*var(--z)) calc(72px*var(--z))}
+.vnt-dn.n2 .vnt-dn-anh{width:calc(210px*var(--z))}
+.vnt-dn.n2 .vnt-dn-o p{font-size:calc(15px*var(--z));line-height:1.75}
+@media (max-width:640px){
+  .vnt-dn.n2 .vnt-dn-luoi{grid-template-columns:1fr;gap:calc(44px*var(--z))}
+  .vnt-dn.n2 .vnt-dn-anh{width:calc(150px*var(--z));margin-bottom:calc(18px*var(--z))}
 }
