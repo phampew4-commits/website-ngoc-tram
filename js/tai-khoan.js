@@ -375,6 +375,12 @@ function veVanDon(vd) {
     (link ? '<a href="' + e(link) + '" target="_blank" rel="noopener">' + (vd.ma ? 'Tra cứu hành trình' : 'Theo dõi đơn') + ' ›</a>' : '') +
     (vd.ghiChu ? '<small>' + e(vd.ghiChu) + '</small>' : '') + '</div>';
 }
+/* 16/12: đơn huỷ — lý do cửa hàng chọn trong app (donHang.huy {chuKhach, ghiChu}) */
+function veHuy(d) {
+  var h = d.huy; if (d.trangThai !== 'huy' || !h || !(h.chuKhach || h.ghiChu)) return '';
+  return '<div class="don-vd">' + (h.chuKhach ? '<span>' + e(h.chuKhach) + '</span>' : '') +
+    (h.ghiChu ? '<small>Lời nhắn của cửa hàng: ' + e(h.ghiChu) + '</small>' : '') + '</div>';
+}
 function veDonCuaToi() {
   var khung = $('#tkDon'); if (!khung) return;
   KHACH.db.collection('donHang').where('uid', '==', KHACH.user.uid).limit(30).get().then(function (kq) {
@@ -383,7 +389,7 @@ function veDonCuaToi() {
       var ng = d.luc && d.luc.seconds ? new Date(d.luc.seconds * 1000).toLocaleDateString('vi-VN') : '';
       return '<li><div class="don-dau"><b>' + e(d.ma || '') + '</b><span class="chip-don tt-' + e(d.trangThai || 'moi') + '">' + e(TEN_TT[d.trangThai] || 'Cửa hàng đã nhận') + '</span></div>' +
         xeGiao(d.trangThai || 'moi') +
-        veVanDon(d.vanDon) +
+        veVanDon(d.vanDon) + veHuy(d) +
         '<div class="don-mon">' + (d.mon || []).map(function (m) { return e(m.ten) + ' <small>#' + e(m.ma) + '</small>'; }).join(' · ') + '</div>' +
         '<div class="don-chan"><span>' + ng + (d.traTien ? ' · ' + e(TEN_TRA[d.traTien] || TEN_TRA.cod) : '') + '</span><b>' + gia(d.tong || 0) + '</b></div></li>';
     }).join('') + '</ul>' : '<p class="dan">Chưa có đơn nào. Chọn món rồi bấm “Thêm vào giỏ” để đặt mua.</p>');

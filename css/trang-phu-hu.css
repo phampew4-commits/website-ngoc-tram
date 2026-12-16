@@ -392,7 +392,11 @@ html.dau-an .doc-thanh{transform:none}
 }
 
 /* 14/12 (anh: lỗi giao diện vòng soi): chữ ẩn nhỏ hơn chữ tiêu đề một chút cho gọn trong vòng */
-@media (hover:hover) and (prefers-reduced-motion:no-preference){.an-cau{font-size:.78em;line-height:1.15}.an-cau span{max-width:13ch}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){   /* 14/12: 2 dòng cùng cỡ, cùng dòng với tiêu đề lớp trên */
+  .an-cau{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0;font-style:normal;line-height:inherit}
+  .an-cau .an-d{position:absolute;left:0;right:0;top:50%;display:block;max-width:none;white-space:nowrap;text-align:center;line-height:1.1;translate:0 -50%}
+  .an-cau em{color:var(--vang);font-style:italic}
+}
 
 /* ---------- 14/12 Câu chuyện Ngọc Trầm: mục "Ở cửa hàng" (ảnh banner anh gửi) ---------- */
 .vnt-ch .khung{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:calc(56px*var(--z));align-items:center}
@@ -424,3 +428,342 @@ html.dau-an .doc-thanh{transform:none}
 .cc-doc .meo a{color:var(--vang-chu);text-decoration:underline;text-underline-offset:.2em}
 @media (max-width:1000px){.cc-doc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.cc-doc{grid-template-columns:1fr}}
+
+/* ---------- 14/12 Lời người sáng lập: ảnh lớn bên trái, thư bên phải trên nền giấy đậm (học bố cục trang About của Cozyleigh) ---------- */
+.vnt-thu{background:var(--giay2)}
+.vnt-thu-luoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(90px*var(--z));align-items:center}
+.vnt-thu-anh{margin:0;aspect-ratio:4/5;max-height:86svh;border-radius:calc(18px*var(--z));overflow:hidden;background:var(--giay)}
+.vnt-thu-anh img{width:100%;height:100%;object-fit:cover;object-position:50% 24%;display:block}
+.vnt-thu-o{max-width:calc(520px*var(--z))}
+.vnt-thu-o .nho{display:block;color:var(--vang-chu);margin-bottom:calc(16px*var(--z))}
+.vnt-thu-o h2{font-size:clamp(calc(30px*var(--z)),3.4vw,calc(48px*var(--z)));line-height:1.15;margin:0 0 calc(28px*var(--z));text-wrap:balance}
+.vnt-thu-o p{margin:0 0 calc(18px*var(--z));color:var(--mo);font-size:clamp(calc(15.5px*var(--z)),1.15vw,calc(17px*var(--z)));line-height:1.85;text-wrap:pretty}
+.vnt-thu-o p:empty{display:none}
+.vnt-thu-o p[data-nd="cc.doan"]::first-letter{float:left;font:300 3.4em/.86 var(--serif);color:var(--vang);margin:.06em .12em 0 0}
+.vnt-thu-o .vnt-ky{margin-top:calc(30px*var(--z));font:italic 300 clamp(calc(18px*var(--z)),1.5vw,calc(22px*var(--z)))/1.4 var(--serif);color:var(--vang-chu)}
+.vnt-thu-o .vnt-ky::before{content:"— "}
+@media (max-width:900px){
+  .vnt-thu-luoi{grid-template-columns:1fr;gap:calc(36px*var(--z))}
+  .vnt-thu-anh{aspect-ratio:4/3;max-height:none}
+  .vnt-thu-o{max-width:none}
+}
+
+/* ---------- 14/12 Lịch sử: logo hoa sen bay theo độ kéo; tới mỗi mốc logo phóng to, ảnh mốc đó hiện ra sau khuôn logo rồi tràn màn.
+   (học hiệu ứng zoom logo mở banner — trang anh gửi). Logo = img/hoa-vec.svg (vẽ lại vector từ hoa.png để phóng to không vỡ; phóng bằng width/height chứ không scale); khuôn ảnh = img/hoa-sao.svg (ngôi sao 4 cánh ở lõi, cùng khung). Giảm chuyển động: ảnh + chữ xếp dọc. ---------- */
+.vnt-ls2{position:relative;background:color-mix(in srgb,var(--nen-ls,var(--giay2)),var(--the) calc(var(--het,0) * 100%))}
+.ls2-ghim{position:relative}
+section.vnt-ls2.chay{overflow:visible;padding:0}   /* bỏ đệm 90px của section chung — anh bảo khúc màu thừa */
+.vnt-ls2.chay .ls2-ghim{position:sticky;top:0;height:100svh;overflow:hidden}
+.ls2-mo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--gap,16px);text-align:center;pointer-events:none;opacity:var(--mo,1)}
+.ls2-mo p{margin:0;font:400 clamp(calc(30px*var(--z)),4.2vw,calc(60px*var(--z)))/1.08 var(--sans);letter-spacing:-.02em;color:var(--muc)}
+.ls2-mo p span{display:block}
+.ls2-mo em{display:block;font:italic 400 1.08em/1.05 var(--serif);letter-spacing:0;color:var(--vang-chu)}
+.ls2-tren{translate:0 calc(var(--mo-y,0) * -1px)}
+.ls2-duoi{translate:0 calc(var(--mo-y,0) * 1px)}
+.ls2-lop{position:absolute;inset:0;margin:0;visibility:hidden;background:var(--dem);
+  -webkit-mask:url(../img/hoa-sao.svg) center/var(--m,0px) var(--m,0px) no-repeat;mask:url(../img/hoa-sao.svg) center/var(--m,0px) var(--m,0px) no-repeat}
+.ls2-lop.hien{visibility:visible}
+.ls2-lop.tran{-webkit-mask:none;mask:none}
+.ls2-lop img{width:100%;height:100%;object-fit:cover;display:block;scale:var(--k,1.25)}
+.ls2-lop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,28,34,.1) 40%,rgba(14,28,34,.78));opacity:var(--c,0)}
+.ls2-chu{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:0 max(calc(24px*var(--z)),calc((100vw - 1240px*var(--z)) / 2)) calc(84px*var(--z));color:#fff;opacity:var(--c,0);translate:0 calc((1 - var(--c,0)) * 30px)}
+.ls2-so{display:block;font:300 clamp(calc(56px*var(--z)),7vw,calc(110px*var(--z)))/1 var(--serif);color:transparent;-webkit-text-stroke:1px rgba(240,220,170,.8);margin-bottom:calc(14px*var(--z))}
+.ls2-nam{display:block;font-size:calc(12px*var(--z));letter-spacing:.26em;text-transform:uppercase;color:var(--vang2);margin-bottom:calc(10px*var(--z))}
+.ls2-chu h3{font:300 clamp(calc(28px*var(--z)),3.4vw,calc(52px*var(--z)))/1.12 var(--serif);color:#fff;margin:0 0 calc(12px*var(--z));max-width:18ch}
+.ls2-chu p{margin:0;max-width:calc(460px*var(--z));color:rgba(255,255,255,.82);line-height:1.7}
+.ls2-logo{position:absolute;left:50%;top:50%;z-index:3;width:var(--Lz,150px);height:var(--Lz,150px);margin:calc(var(--Lz,150px) / -2) 0 0 calc(var(--Lz,150px) / -2);pointer-events:none;
+  background:linear-gradient(140deg,#e6c98c 0%,#b8893f 38%,#8a5a26 70%,#5f3c17 100%);
+  -webkit-mask:url(../img/hoa-vec.svg) center/contain no-repeat;mask:url(../img/hoa-vec.svg) center/contain no-repeat;
+  translate:var(--lx,0px) var(--ly,0px);rotate:var(--lr,0deg);opacity:var(--lo,1)}
+.ls2-moc{position:absolute;left:50%;bottom:calc(30px*var(--z));z-index:2;display:flex;gap:calc(10px*var(--z));translate:-50% 0;opacity:var(--dm,0);transition:opacity .4s}
+.ls2-moc i{width:calc(7px*var(--z));height:calc(7px*var(--z));border-radius:50%;background:rgba(255,255,255,.4);transition:background .3s,scale .3s}
+.ls2-moc i.on{background:var(--vang2);scale:1.4}
+@media (max-width:760px){
+  .ls2-chu{padding-bottom:calc(64px*var(--z))}
+  .ls2-chu h3{font-size:calc(28px*var(--z))}
+  .ls2-chu p{font-size:calc(14.5px*var(--z))}
+  .ls2-so{font-size:calc(52px*var(--z))}
+}
+/* giảm chuyển động / chưa có JS: mỗi mốc một khối ảnh có chữ, xếp dọc */
+.vnt-ls2:not(.chay) .ls2-mo,.vnt-ls2:not(.chay) .ls2-logo,.vnt-ls2:not(.chay) .ls2-moc{display:none}
+.vnt-ls2:not(.chay) .ls2-lop{position:relative;visibility:visible;height:80svh;-webkit-mask:none;mask:none;--c:1;--k:1}
+
+/* mục Ở cửa hàng chỉ còn video (2 ảnh nhỏ chuyển sang Lịch sử) */
+.vnt-ch-luoi.mot{display:block;height:auto}
+.vnt-ch-luoi.mot .vnt-ch-o{aspect-ratio:720/1058;max-width:calc(460px*var(--z));max-height:82svh;margin-left:auto}
+@media (max-width:900px){.vnt-ch-luoi.mot .vnt-ch-o{margin:0 auto;max-width:100%;max-height:none}}
+.vnt-quet-boc .vnt-quet{max-width:calc(820px*var(--z));margin:0 auto!important;text-align:center;text-wrap:balance}
+
+/* =========== 14/12 Trang Câu chuyện theo bố cục trang About của Cozyleigh: nền sáng, chia đôi chữ/ảnh, link gạch chân =========== */
+/* link chữ gạch chân (thay nút tròn) */
+.vnt-lk{display:flex;flex-wrap:wrap;gap:calc(12px*var(--z)) calc(28px*var(--z));margin-top:calc(26px*var(--z))}
+.vnt-lk a,.vnt-lk1{display:inline-flex;align-items:center;gap:calc(8px*var(--z));color:var(--muc);font-size:calc(14px*var(--z));text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:1px;text-decoration-color:rgba(29,58,70,.35);transition:text-decoration-color .3s}
+.vnt-lk a:hover,.vnt-lk1:hover{text-decoration-color:currentColor}
+.vnt-lk svg{width:calc(14px*var(--z));height:calc(14px*var(--z));transition:translate .3s var(--muot)}
+.vnt-lk a:hover svg{translate:calc(3px*var(--z)) 0}
+
+/* 1. đầu trang chia đôi */
+.vnt-dau.sang{display:block;min-height:0;padding:calc(130px*var(--z)) 0 calc(96px*var(--z));background:var(--giay);color:var(--muc);text-align:left;overflow:visible}
+.vnt-dau.sang::after{display:none}
+.vnt-dau-luoi{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:calc(72px*var(--z));align-items:center}
+.vnt-dau.sang .duong{justify-content:flex-start;color:var(--mo);margin-bottom:calc(22px*var(--z))}
+.vnt-dau.sang .duong a{color:var(--mo)}
+.vnt-dau.sang h1{font-size:clamp(calc(38px*var(--z)),4.6vw,calc(70px*var(--z)));color:var(--muc);margin:0}
+.vnt-dau.sang h1 em{color:var(--vang)}
+.vnt-dau.sang .pd-tach em .pd-tu{--e1:var(--vang);--e2:#c49a4e;--e3:#f0dcaa}
+.vnt-dau-dan{margin:calc(26px*var(--z)) 0 0;max-width:calc(470px*var(--z));font:300 clamp(calc(18px*var(--z)),1.5vw,calc(22px*var(--z)))/1.5 var(--serif);color:var(--muc);text-wrap:pretty}
+.vnt-dau-anh{margin:0;aspect-ratio:4/5;max-height:76svh;width:100%;border-radius:calc(18px*var(--z));overflow:hidden;background:var(--giay2);justify-self:end}
+.vnt-dau.sang .vnt-dau-anh img{width:100%;height:100%;object-fit:cover;object-position:28% 30%;opacity:1;animation:none;display:block}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .vnt-dau.sang h1.co-an{margin-inline:0}
+  .vnt-dau.sang .an-cau{background:var(--dem);color:#fff}
+  .vnt-dau.sang .an-cau em{color:var(--vang2)}
+}
+@media (max-width:900px){
+  .vnt-dau.sang{padding:calc(100px*var(--z)) 0 calc(60px*var(--z))}
+  .vnt-dau-luoi{grid-template-columns:1fr;gap:calc(36px*var(--z))}
+  .vnt-dau-anh{aspect-ratio:4/3;max-height:none;justify-self:stretch}
+}
+
+/* 2. thư người sáng lập: chữ thư dùng chữ có chân, ký tên căn phải, ảnh có chú thích */
+.vnt-thu-anh{aspect-ratio:auto;max-height:none;overflow:visible;background:none;border-radius:0}
+.vnt-thu-anh .vta-h{display:block;aspect-ratio:4/5;max-height:80svh;border-radius:calc(18px*var(--z));overflow:hidden;background:var(--giay)}
+.vnt-thu-anh figcaption{margin-top:calc(12px*var(--z));font-size:calc(13px*var(--z));color:var(--mo)}
+.vnt-thu-o p{font-family:var(--serif);font-weight:300;color:var(--muc);font-size:clamp(calc(17px*var(--z)),1.3vw,calc(19px*var(--z)));line-height:1.7}
+.vnt-thu-o p[data-nd="cc.doan"]::first-letter{float:none;font:inherit;color:inherit;margin:0}
+.vnt-thu-o .vnt-ky{text-align:right}
+@media (max-width:900px){.vnt-thu-anh .vta-h{aspect-ratio:4/3;max-height:none}}
+
+/* câu chuyển ý sau Lịch sử */
+.vnt-gt{padding:calc(110px*var(--z)) 0}
+
+/* 4. Ở cửa hàng: video trái, chữ phải */
+.vnt-ch{background:var(--the)}
+.vnt-ch-luoi2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:calc(80px*var(--z));align-items:center}
+.vnt-ch-vd{margin:0;aspect-ratio:720/1058;max-height:78svh;max-width:calc(440px*var(--z));width:100%;justify-self:end;border-radius:calc(18px*var(--z));overflow:hidden;background:var(--giay2)}
+.vnt-ch-vd video{width:100%;height:100%;object-fit:cover;display:block}
+.vnt-ch-luoi2 .vnt-ch-dau{max-width:calc(480px*var(--z))}
+@media (max-width:900px){
+  .vnt-ch-luoi2{grid-template-columns:1fr;gap:calc(32px*var(--z))}
+  .vnt-ch-vd{justify-self:stretch;max-width:none;max-height:none;aspect-ratio:4/5}
+  .vnt-ch-luoi2 .vnt-ch-dau{order:-1}
+}
+
+/* 5. Điều Ngọc Trầm giữ: cột kẻ trên, không thẻ */
+.vnt-giu h2{margin:0 0 calc(44px*var(--z))}
+.vnt-giu .vnt-ck,.vnt-giu .vnt-ck.bento{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:calc(48px*var(--z));grid-auto-rows:auto;gap:calc(36px*var(--z))}
+.vnt-giu .vnt-ck-o,.vnt-giu .vnt-ck.bento .vnt-ck-o{grid-column:auto!important;grid-row:auto!important;padding:calc(24px*var(--z)) 0 0;border:0;border-top:1px solid var(--vien);border-radius:0;background:none;box-shadow:none!important;translate:none!important;overflow:visible}
+.vnt-giu .vnt-ck.bento .ck-canh,.vnt-giu .vnt-ck.bento .vnt-ck-o:nth-child(2) .ck-canh{position:static;width:calc(64px*var(--z));height:calc(64px*var(--z));translate:none;margin:0 0 calc(14px*var(--z)) calc(-8px*var(--z));opacity:1}
+.vnt-giu .vnt-ck-o span{font-size:calc(13px*var(--z));-webkit-text-stroke:0;color:var(--vang-chu);letter-spacing:.2em;margin-bottom:calc(8px*var(--z))}
+.vnt-giu .vnt-ck-o b{margin-top:0;font-size:clamp(calc(19px*var(--z)),1.5vw,calc(22px*var(--z)))}
+@media (max-width:1000px){.vnt-giu .vnt-ck,.vnt-giu .vnt-ck.bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 6. Bắt đầu từ đâu */
+.vnt-bd{background:var(--giay2);padding:calc(100px*var(--z)) 0}
+.vnt-bd-luoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(80px*var(--z));align-items:center}
+.vnt-bd-chu .nho{display:block;color:var(--vang-chu);margin-bottom:calc(14px*var(--z))}
+.vnt-bd-chu h2{font-size:clamp(calc(30px*var(--z)),3.4vw,calc(46px*var(--z)));line-height:1.15;color:var(--muc);margin:0 0 calc(18px*var(--z))}
+.vnt-bd-chu p{color:var(--mo);max-width:calc(440px*var(--z));margin:0 0 calc(30px*var(--z))}
+.vnt-bd-nut{display:flex;flex-wrap:wrap;align-items:center;gap:calc(16px*var(--z)) calc(26px*var(--z))}
+.vnt-bd-nut .nut svg{width:calc(14px*var(--z));height:calc(14px*var(--z))}
+.vnt-bd-anh{display:block;aspect-ratio:4/3;border-radius:calc(18px*var(--z));overflow:hidden;background:var(--giay)}
+.vnt-bd-anh img{width:100%;height:100%;object-fit:cover;display:block;transition:scale 1.2s var(--muot)}
+.vnt-bd-anh:hover img{scale:1.04}
+@media (max-width:900px){.vnt-bd{padding:calc(68px*var(--z)) 0}.vnt-bd-luoi{grid-template-columns:1fr;gap:calc(32px*var(--z))}}
+/* 14/12: chữ ẩn chỉ dùng trong vòng tròn rê chuột; máy cảm ứng không hiện dòng nhỏ dưới tiêu đề */
+@media (hover:none),(prefers-reduced-motion:reduce){.vnt-dau .an-cau{display:none}}
+
+/* 14/12 Video thật (như "Watch a day at the studio" của Cozyleigh): 3 thẻ video tự chạy khi cuộn tới */
+.vnt-vd-dau{margin-bottom:calc(40px*var(--z))}
+.vnt-vd-dau .nho{display:block;color:var(--vang-chu);margin-bottom:calc(12px*var(--z))}
+.vnt-vd-dau h2{margin:0 0 calc(10px*var(--z))}
+.vnt-vd-dau p{margin:0;color:var(--mo)}
+.vnt-vd-luoi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(24px*var(--z))}
+.vnt-vd-h{position:relative;aspect-ratio:4/5;border-radius:calc(14px*var(--z));overflow:hidden;background:var(--dem);margin-bottom:calc(16px*var(--z))}
+.vnt-vd-h video{width:100%;height:100%;object-fit:cover;display:block}
+.vnt-vd-nut{position:absolute;left:50%;top:50%;width:calc(56px*var(--z));height:calc(56px*var(--z));margin:calc(-28px*var(--z)) 0 0 calc(-28px*var(--z));border-radius:50%;background:rgba(255,253,248,.92);color:var(--muc);display:grid;place-items:center;transition:opacity .4s,scale .4s var(--muot);pointer-events:none}
+.vnt-vd-nut svg{width:calc(22px*var(--z));height:calc(22px*var(--z));margin-left:calc(3px*var(--z))}
+.vnt-vd-o.chay .vnt-vd-nut{opacity:0;scale:.7}
+.vnt-vd-o h3{font:400 clamp(calc(19px*var(--z)),1.5vw,calc(22px*var(--z)))/1.3 var(--serif);color:var(--muc);margin:0 0 calc(6px*var(--z))}
+.vnt-vd-o p{margin:0 0 calc(12px*var(--z));color:var(--mo);font-size:calc(14px*var(--z));line-height:1.6}
+@media (max-width:900px){.vnt-vd-luoi{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(-24px*var(--z));padding-inline:calc(24px*var(--z))}.vnt-vd-luoi::-webkit-scrollbar{display:none}.vnt-vd-o{scroll-snap-align:start}}
+
+/* 14/12: anh giữ đầu trang tối tràn ảnh; chữ dùng bản mới (câu giới thiệu + 2 link gạch chân) */
+.vnt-dau:not(.sang) .vnt-dau-dan{margin:calc(26px*var(--z)) auto 0;max-width:calc(560px*var(--z));color:rgba(255,255,255,.88);text-align:center}
+.vnt-dau:not(.sang) .vnt-lk{justify-content:center}
+.vnt-dau:not(.sang) .vnt-lk a{color:#fff;text-decoration-color:rgba(255,255,255,.45)}
+.vnt-dau:not(.sang) .vnt-lk a:hover{text-decoration-color:#fff}
+
+/* 14/12 Đội ngũ: ảnh khung hình hoa bốn cánh, vai trò nhỏ, tên chữ có chân, vài dòng giới thiệu */
+.vnt-dn-dau{margin-bottom:calc(48px*var(--z))}
+.vnt-dn-dau .nho{display:block;color:var(--vang-chu);margin-bottom:calc(12px*var(--z))}
+.vnt-dn-dau h2{margin:0}
+.vnt-dn-dau p{margin:calc(12px*var(--z)) 0 0;color:var(--mo);max-width:calc(560px*var(--z))}
+.vnt-dn-luoi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(40px*var(--z)) calc(32px*var(--z))}
+.vnt-dn-luoi.it3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vnt-dn-anh{display:block;width:78%;aspect-ratio:1;margin-bottom:calc(22px*var(--z));background:var(--giay2);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 3c13 0 21 9 22 19 10 1 25 9 25 28s-15 27-25 28c-1 10-9 19-22 19s-21-9-22-19C18 77 3 69 3 50s15-27 25-28C29 12 37 3 50 3z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 3c13 0 21 9 22 19 10 1 25 9 25 28s-15 27-25 28c-1 10-9 19-22 19s-21-9-22-19C18 77 3 69 3 50s15-27 25-28C29 12 37 3 50 3z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.vnt-dn-anh img{width:100%;height:100%;object-fit:cover;display:block}
+.vnt-dn-anh.chu{display:grid;place-items:center;font:300 calc(54px*var(--z))/1 var(--serif);color:var(--vang);background:var(--giay2)}
+.vnt-dn-o small{display:block;font-size:calc(12.5px*var(--z));color:var(--mo);margin-bottom:calc(4px*var(--z))}
+.vnt-dn-o h3{font:400 clamp(calc(21px*var(--z)),1.7vw,calc(25px*var(--z)))/1.25 var(--serif);color:var(--muc);margin:0 0 calc(12px*var(--z))}
+.vnt-dn-o p{margin:0;color:var(--mo);font-size:calc(14.5px*var(--z));line-height:1.7}
+@media (max-width:1000px){.vnt-dn-luoi,.vnt-dn-luoi.it3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.vnt-dn-luoi,.vnt-dn-luoi.it3{gap:calc(32px*var(--z)) calc(18px*var(--z))}.vnt-dn-anh{width:100%}.vnt-dn-o p{font-size:calc(13.5px*var(--z))}}
+
+/* 14/12 Lịch sử: nền là 4 cảnh Tùng · Cúc · Trúc · Mai (hình nét vàng, img/canh/*.webp), mỗi mốc một cảnh.
+   Cây đung đưa quanh gốc; sang mốc thì cảnh trôi ngang (cây trôi nhanh hơn khung → có chiều sâu), logo lướt qua. Anh bỏ thuỷ mặc vì trông già. */
+.ls2-canh{position:absolute;inset:0;pointer-events:none;opacity:calc(1 - var(--het,0))}
+.vnt-ls2:not(.chay) .ls2-canh{display:none}
+.ls2-c{position:absolute;inset:0;translate:calc((var(--i) - var(--cx,0)) * 100vw) 0}
+.ls2-c .c-cay{position:absolute;display:block;translate:calc((var(--i) - var(--cx,0)) * 22vw) 0;animation:ls2-dua 6s ease-in-out infinite alternate}
+.c-tung{left:-1%;top:6%;width:min(44vw,720px);transform-origin:0% 12%;animation-duration:7s!important}
+.c-cuc{right:4%;bottom:0;height:86%;transform-origin:52% 100%;animation-delay:-2s!important}
+.c-truc{left:4%;bottom:0;height:94%;transform-origin:50% 100%;animation-duration:5s!important;animation-delay:-1s!important}
+.c-mai{right:-1%;top:0;width:min(38vw,640px);transform-origin:100% 0%;animation-duration:6.5s!important;animation-delay:-3s!important}
+@keyframes ls2-dua{0%{rotate:-1.8deg}100%{rotate:1.8deg}}
+.c-truc{animation-name:ls2-dua-truc!important}
+@keyframes ls2-dua-truc{0%{rotate:-1.2deg;skew:1deg 0}100%{rotate:1.6deg;skew:-1.5deg 0}}
+@media (max-width:760px){
+  .ls2-c .c-cay{opacity:.75}
+  .c-tung{width:78vw;top:3%}
+  .c-cuc{height:50%;right:-10%}
+  .c-truc{height:58%;left:-6%}
+  .c-mai{width:74vw}
+}
+
+/* 14/12 anh thấy đơn điệu → mỗi cảnh nhiều lớp trôi khác tốc độ: cây chính;
+   màu nền ngả theo cảnh (JS đặt --nen-ls); lá/hoa rơi theo cảnh vẽ trên canvas .ls2-roi */
+.ls2-roi{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:calc(1 - var(--het,0))}
+.vnt-ls2:not(.chay) .ls2-roi{display:none}
+@media (max-width:760px){
+}
+/* 14/12 anh bảo cây đè lên logo không đẹp → cây chỉ ở mép, chừa vùng giữa (logo + nhãn).
+   Màn ngang: cây hai bên, rộng tối đa = nửa màn trừ chỗ logo. Màn dọc: cây trên/dưới, cao tối đa = nửa màn trừ chỗ logo. */
+.c-tung{width:min(44vw,720px,calc(50vw - var(--L,150px) * .85))}
+.c-mai{width:min(38vw,640px,calc(50vw - var(--L,150px) * .85))}
+.c-cuc{height:auto;width:min(30vw,520px,calc(50vw - var(--L,150px) * .85));right:3%}
+.c-truc{height:auto;width:min(24vw,440px,calc(50vw - var(--L,150px) * .85));left:5%}
+@media (orientation:portrait){
+  .c-tung,.c-mai{width:auto;max-width:92vw;height:calc(50% - var(--L,150px) / 2 - 64px)}
+  .c-cuc,.c-truc{width:auto;max-width:80vw;height:calc(50% - var(--L,150px) / 2 - 64px)}
+  .c-cuc{right:4%}.c-truc{left:6%}
+  .c0 .c-cay{opacity:calc(1 - var(--intro,0) * .55)}
+}
+/* 14/12 bỏ lớp cành gần (lẫn sang cảnh khác) + nhãn dưới logo; màn dọc: trăng cảnh tùng xuống dưới phải để không chồng lên cây */
+/* 14/12 anh bảo đặt cây ở góc: tùng trên trái · mai trên phải · trúc dưới trái · cúc dưới phải.
+   Mỗi cây gói trong ô góc: không rộng quá nửa màn, không cao quá nửa màn (trừ chỗ logo) → không bao giờ lấn vào giữa. Đè các luật vị trí cũ. */
+.ls2-c .c-cay{width:auto;height:auto;max-width:calc(50vw - var(--L,150px) * .6);max-height:calc(50% - var(--L,150px) * .6);top:auto;right:auto;bottom:auto;left:auto}
+.ls2-c .c-cay.c-tung{top:0;left:0;transform-origin:0% 20%}
+.ls2-c .c-cay.c-mai{top:0;right:0;transform-origin:100% 0%}
+.ls2-c .c-cay.c-truc{bottom:0;left:2%;transform-origin:50% 100%}
+.ls2-c .c-cay.c-cuc{bottom:0;right:2%;transform-origin:50% 100%}
+/* 14/12 anh: 4 góc quá nhiều → chỉ 2 góc chéo: cây treo (tùng, mai) góc trên trái, cây mọc (cúc, trúc) góc dưới phải; mai + trúc lật ngang cho hướng vào giữa */
+.ls2-c .c-cay.c-mai{top:0;left:0;right:auto;scale:-1 1;transform-origin:100% 0%}
+.ls2-c .c-cay.c-truc{bottom:0;right:2%;left:auto;scale:-1 1}
+
+/* 14/12 đôi vàng anh mỗi cảnh một dáng (anh dặn): tùng = đậu âu yếm + tổ · cúc = một con đậu, một con chao cánh · trúc = bám thân trúc so le · mai = bay ra từ góc.
+   Cây + chim gói trong .c-cay (khung đung đưa) để chim nhún theo cành. Khung rộng theo ô góc: không quá nửa màn trừ chỗ logo. */
+.ls2-c span.c-cay{display:block;max-width:none;max-height:none;height:auto}
+.ls2-c span.c-tung{width:min(666px,calc(50vw - var(--L,150px) * .6),calc((50svh - var(--L,150px) * .6) * 1.047))}
+.ls2-c span.c-cuc{width:min(527px,calc(50vw - var(--L,150px) * .6),calc((50svh - var(--L,150px) * .6) * .694))}
+.ls2-c span.c-truc{width:min(433px,calc(50vw - var(--L,150px) * .6),calc((50svh - var(--L,150px) * .6) * .524))}
+.ls2-c span.c-mai{width:min(549px,calc(50vw - var(--L,150px) * .6),calc((50svh - var(--L,150px) * .6) * 1.183))}
+.c-anh{display:block;width:100%;height:auto}
+.c-doi{position:absolute;display:block;transition:opacity .35s}
+.c-doi.bay{opacity:0}
+.c-chim{position:absolute;display:block;height:auto}
+.d-tung{left:42%;top:46%;width:20%;transform-origin:50% 53%;animation:ch-rui 3.6s ease-in-out infinite}
+.d-cuc{left:15.8%;top:-10%;width:40%}
+.d-truc{left:19%;top:20%;width:45%}
+.c-to{position:absolute;left:21.5%;top:45%;width:13%;height:auto;transition:opacity .35s}
+/* chim đậu: nhún, nghiêng đầu, rỉa lông — mỗi con một nhịp */
+.d-cuc .ch1,.d-truc .ch1,.d-truc .ch2{transform-origin:50% 85%;animation:ch-nhun 4.2s ease-in-out infinite}
+.d-truc .ch2{animation-duration:5.1s;animation-delay:-1.7s}
+.d-truc .ch1{transform-origin:70% 75%}.d-truc .ch2{transform-origin:20% 60%}
+.d-cuc .ch2{transform-origin:40% 60%;animation:ch-chao 1.1s ease-in-out infinite alternate,ch-luon 4.6s ease-in-out infinite}
+@keyframes ch-nhun{0%,100%{rotate:0deg;translate:0 0}18%{rotate:-6deg}26%{rotate:2deg}34%{rotate:-1deg}52%{rotate:0deg;translate:0 -2px}58%{translate:0 0}74%{rotate:5deg}80%{rotate:-2deg;translate:0 1px}88%{rotate:0deg}}
+@keyframes ch-rui{0%,100%{rotate:0deg;scale:1}25%{rotate:-2deg;scale:1.015}50%{rotate:1deg;scale:1}70%{rotate:2.2deg;scale:1.02}}
+@keyframes ch-chao{from{translate:0 -6px;rotate:-4deg}to{translate:0 5px;rotate:3deg}}
+@keyframes ch-luon{0%,100%{margin-left:0}50%{margin-left:-4%}}
+/* đôi chim mai: JS đặt --mx/--my/--mo theo độ kéo (bay ra từ góc trên trái), CSS chao nhẹ */
+.d-mai{left:0;top:0;width:min(17vw,230px);translate:var(--mx,-30vw) var(--my,-20vh);opacity:var(--mo,0);transition:none}
+.d-mai .ch1{animation:ch-chao 1.3s ease-in-out infinite alternate}
+.d-mai .ch2{animation:ch-chao 1.05s ease-in-out infinite alternate-reverse}
+@media (max-width:760px){.d-mai{width:34vw}}
+/* cỡ cây: chỉ cần giới hạn 1 chiều là không chạm logo — màn ngang giới hạn rộng (nửa màn trừ logo), màn dọc giới hạn cao */
+@media (orientation:landscape){
+  .ls2-c span.c-tung{width:min(666px,calc(50vw - var(--L,150px) * .7),calc(84svh * 1.047))}
+  .ls2-c span.c-cuc{width:min(527px,calc(50vw - var(--L,150px) * .7),calc(84svh * .694))}
+  .ls2-c span.c-truc{width:min(433px,calc(50vw - var(--L,150px) * .7),calc(88svh * .524))}
+  .ls2-c span.c-mai{width:min(549px,calc(50vw - var(--L,150px) * .7),calc(70svh * 1.183))}
+}
+@media (orientation:portrait){
+  .ls2-c span.c-tung{width:min(666px,90vw,calc((50svh - var(--L,150px) * .7) * 1.047))}
+  .ls2-c span.c-cuc{width:min(527px,80vw,calc((50svh - var(--L,150px) * .7) * .694))}
+  .ls2-c span.c-truc{width:min(433px,80vw,calc((50svh - var(--L,150px) * .7) * .524))}
+  .ls2-c span.c-mai{width:min(549px,90vw,calc((50svh - var(--L,150px) * .7) * 1.183))}
+}
+/* mai: lật chính hình cây (gốc lật ở giữa ảnh), khung giữ nguyên ở góc trên trái — lật cả khung với gốc 100% làm cành văng ra ngoài màn */
+.ls2-c span.c-cay.c-mai{scale:none;transform-origin:0% 0%}
+.c-mai .c-anh{scale:-1 1}
+/* 14/12 anh: đôi vàng anh ngồi trong tổ âu yếm nhau — tổ nằm trên (che chân), chim ngồi lọt giữa miệng tổ */
+.d-tung{left:20.3%;top:33.6%;width:16%}
+.c-to{left:21.5%;top:45%;width:13%}
+/* 14/12 đôi vàng anh làm lại: tổ có đôi chim (to-doi) / tổ trống (to-trong) đổi qua lại; chim bay 3 nhịp cánh + chim chao cánh hút mật nằm ở lớp .ls2-bay, JS đặt vị trí */
+.c-to2{position:absolute;left:14.5%;top:32.5%;width:26%;aspect-ratio:519/452;display:block}
+.c-to2 img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .22s}
+.c-to2 .to-nen,.c-to2 .to-chim{opacity:0}
+.c-to2.co-doi .to-nen,.c-to2.co-doi .to-chim{opacity:1}.c-to2.co-doi .to-trong{opacity:0}
+.c-to2 .to-nen{clip-path:inset(44% 0 0 0)}
+.c-to2 .to-chim{clip-path:inset(0 0 54% 0);transform-origin:50% 46%;animation:to-au 4.2s ease-in-out infinite}
+@keyframes to-au{0%,100%{rotate:0deg;translate:0 0}22%{rotate:-2.2deg;translate:-.6% .3%}40%{rotate:-.6deg}62%{rotate:2deg;translate:.5% .2%}80%{rotate:.5deg;translate:0 -.4%}}
+.c-moc{position:absolute;width:0;height:0}
+.d-truc .c-chim{transition:opacity .16s}
+.ls2-bay{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:calc(1 - var(--het,0))}
+.vnt-ls2:not(.chay) .ls2-bay{display:none}
+.ls2-bay .bv{position:absolute;left:0;top:0;width:0;height:0;opacity:0;will-change:transform}
+.ls2-bay .bf{position:absolute;left:0;top:0;width:var(--fw,120px);aspect-ratio:515/484;opacity:calc(1 - var(--hut,0))}
+.ls2-bay .bh{position:absolute;width:calc(var(--fw,120px) * .64);aspect-ratio:447/603;left:calc(var(--fw,120px) * -.0673);top:calc(var(--fw,120px) * -.2462);opacity:var(--hut,0)}
+.ls2-bay img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+
+/* 14/12 anh dặn vẽ lại cây cho hợp với chim: tùng có chạc cành đỡ tổ, trúc có cành ngang cho chim đậu, mai có 2 bông nở chìa sang phải cho chim hút mật.
+   Cây vẽ đúng chiều cho góc của nó nên không lật hình nữa. */
+.ls2-c span.c-cay.c-truc{scale:none;transform-origin:85% 100%}
+.c-mai .c-anh{scale:none}
+.c-to2{left:36.5%;top:36.5%;width:30%}
+.c-doi.d-truc{left:34%;top:30.5%;width:22%;aspect-ratio:276/502}
+.d-truc .ch1,.d-truc .ch2{transform-origin:50% 63%}
+@media (orientation:landscape){
+  .ls2-c span.c-tung{width:min(640px,calc(50vw - var(--L,150px) * .7),calc(84svh * .9127))}
+  .ls2-c span.c-truc{width:min(540px,calc(50vw - var(--L,150px) * .7),calc(90svh * .6621))}
+  .ls2-c span.c-mai{width:min(500px,calc(50vw - var(--L,150px) * .7),calc(62svh * 1.003))}
+}
+@media (orientation:portrait){
+  .ls2-c span.c-tung{width:min(640px,84vw,calc((50svh - var(--L,150px) * .9) * .9127))}
+  .ls2-c span.c-truc{width:min(540px,80vw,calc((50svh - var(--L,150px) * .7) * .6621))}
+  .ls2-c span.c-mai{width:min(500px,70vw,calc((50svh - var(--L,150px) * .8) * 1.003))}
+}
+/* cỡ cây: lấy cỡ lớn hơn trong 2 cách né logo (né theo chiều ngang hoặc né theo chiều dọc), mọi hướng màn */
+@media all{
+  .ls2-c span.c-tung{width:min(640px,max(min(calc(50vw - var(--L,150px) * .7),calc(66svh * .9127)),min(84vw,calc((50svh - var(--L,150px) * .9) * .9127))))}
+  .ls2-c span.c-truc{width:min(540px,max(min(calc(50vw - var(--L,150px) * .7),calc(74svh * .6621)),min(80vw,calc((50svh - var(--L,150px) * .7) * .6621))))}
+  .ls2-c span.c-mai{width:min(500px,max(min(calc(50vw - var(--L,150px) * .7),calc(62svh * 1.003)),min(62vw,calc((50svh - var(--L,150px) * .8) * 1.003))))}
+}
+
+/* đôi chim đậu cành trúc: nhún cả đôi (hình đôi chim tựa đầu vào nhau, tách riêng từng con sẽ hở mép) */
+.d-truc .ch1,.d-truc .ch2{animation:none}
+.c-doi.d-truc{transform-origin:50% 63%;animation:ch-rui 3.8s ease-in-out infinite}
+/* 14/12 anh chê trúc khẳng khiu → vẽ lại bụi trúc xum xuê, nhánh cong có đốt; chim đậu ở đoạn nhánh nằm ngang (40–55% ngang, 53% dọc).
+   Cỡ: màn ngang né logo theo chiều ngang; màn dọc cho thân trúc cao lên bên phải logo, chỉ cần tán nhánh nằm dưới logo. */
+.ls2-c span.c-truc{width:min(540px,max(min(calc(50vw - var(--L,150px) * 1.1),calc(80svh * .6517)),min(66vw,calc((50svh - var(--L,150px) * .7) * .973),calc(110vw - var(--L,150px) * 1.6))))}
+.c-doi.d-truc{left:38.5%;top:39.7%;width:18%}
+
+/* 14/12 chim khớp xương vẽ trên canvas .ls2-bay; tổ trong khung tùng chỉ còn hình tổ trống (chim ngồi vào thì canvas vẽ đè vành trước) */
+canvas.ls2-bay{width:100%;height:100%;overflow:visible}
+.c-to2 .to-trong{opacity:1}
+
+/* 15/12 bỏ đôi chim; cây "vươn ra" khi cảnh trượt tới (thu nhỏ nhẹ lúc còn ở xa), khóm trúc ngả theo cơn gió (JS đặt --gio) */
+.vnt-ls2 .ls2-c span.c-cay{scale:calc(1 - min(1, max(var(--i) - var(--cx,0), var(--cx,0) - var(--i))) * .16)}
+.c-truc .c-anh{rotate:calc(var(--gio,0) * -2.6deg);transform-origin:72% 100%}

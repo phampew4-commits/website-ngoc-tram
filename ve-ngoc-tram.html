@@ -15,9 +15,9 @@
 <link rel="icon" href="img/hoa.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" href="data/san-pham.json?v=446fab1588" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+<link rel="preload" href="data/san-pham.json?v=a5720013fe" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=a6eee3584a">
-<link rel="stylesheet" href="css/trang-phu-hu.css?v=a6c84274d8">
+<link rel="stylesheet" href="css/trang-phu-hu.css?v=567e9f5e0c">
 <link rel="stylesheet" href="css/phu-dong.css?v=f8ea3e10dc">
 </head>
 
@@ -34,44 +34,90 @@
 </header>
 
 <main class="tp" id="noi">
-<section class="vnt-dau"><div class="vnt-anh" id="vntAnh"><picture><source media="(max-width:760px)" srcset="img/cua-hang/ngoc-tram-do-800.jpg"><img src="img/cua-hang/ngoc-tram-do-1600.jpg" alt="" fetchpriority="high" decoding="async" style="object-position:32% 30%"></picture></div><div class="khung">
+<section class="vnt-dau"><div class="vnt-anh" id="vntAnh"><picture><source media="(max-width:760px)" srcset="img/cua-hang/ngoc-tram-do-800.jpg"><img src="img/cua-hang/ngoc-tram-do-1600.jpg" alt="" style="object-position:32% 30%" fetchpriority="high" decoding="async"></picture></div><div class="khung">
   <nav class="duong" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a><span>/</span><span>Câu chuyện Ngọc Trầm</span></nav>
-  <span class="nho" data-hien data-nd="cc.nho">Từ năm 2013</span>
-  <h1 class="tieu-de" data-nd="ve.tieu" data-nguon="Câu xưa của người chơi ngọc"><span class="dong-chu"><span>Người dưỡng ngọc,</span></span><span class="dong-chu"><span><em>ngọc dưỡng người.</em></span></span></h1>
+  <h1 class="tieu-de" data-nd="ve.tieu"><span class="dong-chu"><span>Người dưỡng ngọc,</span></span><span class="dong-chu"><span><em>ngọc dưỡng người.</em></span></span></h1>
+  <p class="vnt-dau-dan" data-hien>Phỉ thuý, trầm hương và charm vàng, chọn tay từng món tại cửa hàng ở Kinh Bắc, Bắc Ninh.</p>
+  <div class="vnt-lk" data-hien><a href="cua-hang.html">Xem sản phẩm<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="#lich-su">Lịch sử từ 2013</a></div>
 </div></section>
-<section class="tp-phan vnt-gt"><div class="khung sz-hai">
-  <div data-hien><h2 data-nd="cc.h3">Một cách làm, giữ suốt hơn mười năm</h2><p data-nd="cc.doan">Ngọc Trầm Store bắt đầu từ phỉ thuý và trầm hương. Đến hôm nay chúng tôi vẫn chọn tay từng viên ngọc, chụp ảnh thật và ghi giá rõ ràng cho từng món.</p></div>
-  <p class="vnt-quet" data-hien data-nd="cc.quet">Không có hai viên ngọc giống nhau. Vì thế mỗi món ở Ngọc Trầm chỉ có một — một mã, một bộ ảnh thật, một mức giá rõ ràng — để bạn biết chính xác thứ mình sẽ đeo trên tay.</p>
-</div>
-<div class="khung vnt-khung-boc"><figure class="vnt-khung" id="vntKhung" hidden></figure></div>
-<div class="khung vnt-so" id="vntSo"></div></section>
-<section class="tp-phan vnt-ch" id="o-cua-hang"><div class="khung">
+<!-- 14/12 Đội ngũ (như "Our own little squad" của Cozyleigh): dựng từ cài đặt cc.dn1ten / cc.dn1vai / cc.dn1gt / cc.dn1anh … (tối đa 6 người).
+     Chưa có ai thì cả mục ẩn — không để chữ tạm trên web. -->
+<section class="tp-phan vnt-dn" id="doi-ngu" hidden><div class="khung">
+  <div class="vnt-dn-dau" data-hien><span class="nho">Đội ngũ</span><h2 data-nd="cc.dnTieu">Những người làm nên Ngọc Trầm</h2><p data-nd="cc.dnGt" hidden></p></div>
+  <div class="vnt-dn-luoi" id="vntDn"></div>
+</div></section>
+<section class="tp-phan vnt-thu"><div class="khung vnt-thu-luoi">
+  <figure class="vnt-thu-anh" data-hien><span class="vta-h"><img src="img/cua-hang/quay-ngoc-doc-800.jpg" srcset="img/cua-hang/quay-ngoc-doc-800.jpg 800w, img/cua-hang/quay-ngoc-doc-1600.jpg 1290w" sizes="(max-width:900px) 92vw, 42vw" alt="" loading="lazy" decoding="async"></span><figcaption>Cửa hàng Ngọc Trầm · Kinh Bắc, Bắc Ninh</figcaption></figure>
+  <div class="vnt-thu-o" data-hien>
+    <span class="nho">Lời người sáng lập</span>
+    <h2 data-nd="cc.h3">Từ một quầy vòng nhỏ năm 2013</h2>
+    <p data-nd="cc.doan">Năm 2013, khi còn là sinh viên, tôi mở một quầy vòng đá nhỏ của riêng mình.</p>
+    <p data-nd="cc.d2"></p>
+    <p data-nd="cc.d3"></p>
+    <p class="vnt-ky" data-nd="cc.ky">Người sáng lập Ngọc Trầm</p>
+  </div>
+</div></section>
+<!-- 14/12 Lịch sử: ảnh mỗi mốc đang tạm dùng ảnh cửa hàng anh gửi — tìm được ảnh xưa thì thay src ở đây -->
+<section class="vnt-ls2" id="lich-su" aria-label="Lịch sử Ngọc Trầm"><div class="ls2-ghim">
+  <div class="ls2-canh" aria-hidden="true"><div class="ls2-c c0" style="--i:0"><span class="c-cay c-tung"><img class="c-anh" src="img/canh/tung.webp" alt="" decoding="async"></span></div><div class="ls2-c c1" style="--i:1"><span class="c-cay c-cuc"><img class="c-anh" src="img/canh/cuc.webp" alt="" decoding="async"></span></div><div class="ls2-c c2" style="--i:2"><span class="c-cay c-truc"><img class="c-anh" src="img/canh/truc.webp" alt="" decoding="async"></span></div><div class="ls2-c c3" style="--i:3"><span class="c-cay c-mai"><img class="c-anh" src="img/canh/mai.webp" alt="" decoding="async"><i class="c-moc" data-r="5.5" style="left:17%;top:52.5%"></i><i class="c-moc" data-r="5.5" style="left:43.5%;top:21%"></i><i class="c-moc" data-r="4.5" style="left:45%;top:49%"></i><i class="c-moc" data-r="5.5" style="left:59.5%;top:37%"></i><i class="c-moc" data-r="5" style="left:69.5%;top:44.5%"></i><i class="c-moc" data-r="5" style="left:30.5%;top:71%"></i><i class="c-moc" data-r="5.5" style="left:65.5%;top:65.5%"></i><i class="c-moc" data-r="5.5" style="left:73%;top:78.5%"></i><i class="c-moc" data-r="4.5" style="left:7%;top:20%"></i></span></div></div>
+  <canvas class="ls2-roi" aria-hidden="true"></canvas><canvas class="ls2-bay" aria-hidden="true"></canvas>
+  <div class="ls2-mo">
+    <p class="ls2-tren"><span>Hơn mười năm,</span> <em>một nghề.</em></p>
+    <p class="ls2-duoi"><span>Từ quầy vòng nhỏ</span> <em>tới hôm nay.</em></p>
+  </div>
+    <figure class="ls2-lop" style="--i:0"><img src="img/cua-hang/quay-ngoc-ngang-800.jpg" srcset="img/cua-hang/quay-ngoc-ngang-800.jpg 800w, img/cua-hang/quay-ngoc-ngang-1600.jpg 1290w" sizes="100vw" alt="" loading="lazy" fetchpriority="low" decoding="async" style="object-position:58% 50%"><figcaption class="ls2-chu"><span class="ls2-so" aria-hidden="true">01</span><span class="ls2-nam" data-nd="cc.m1t">2013</span><h3 data-nd="cc.m1h">Quầy vòng đá đầu tiên</h3><p data-nd="cc.m1n">Một quầy nhỏ mở từ thời sinh viên, với số vốn ít ỏi.</p></figcaption></figure>
+    <figure class="ls2-lop" style="--i:1"><img src="img/cua-hang/tram-can-800.jpg" srcset="img/cua-hang/tram-can-800.jpg 800w, img/cua-hang/tram-can-1600.jpg 1600w" sizes="100vw" alt="" loading="lazy" fetchpriority="low" decoding="async" style="object-position:50% 45%"><figcaption class="ls2-chu"><span class="ls2-so" aria-hidden="true">02</span><span class="ls2-nam" data-nd="cc.m2t">Những năm đầu</span><h3 data-nd="cc.m2h">Chắt chiu từng đơn hàng</h3><p data-nd="cc.m2n">Từng viên đá, từng đơn hàng đầu tiên đều được nâng niu qua nhiều tháng ngày.</p></figcaption></figure>
+    <figure class="ls2-lop" style="--i:2"><img src="img/cua-hang/ao-hong-800.jpg" srcset="img/cua-hang/ao-hong-800.jpg 800w, img/cua-hang/ao-hong-1600.jpg 1290w" sizes="100vw" alt="" loading="lazy" fetchpriority="low" decoding="async" style="object-position:50% 30%"><figcaption class="ls2-chu"><span class="ls2-so" aria-hidden="true">03</span><span class="ls2-nam" data-nd="cc.m3t">Khi thị trường chững lại</span><h3 data-nd="cc.m3h">Chọn ở lại với nghề</h3><p data-nd="cc.m3n">Nhiều nơi bán vòng chuyển sang nghề khác. Ngọc Trầm vẫn ở lại.</p></figcaption></figure>
+    <figure class="ls2-lop" style="--i:3"><img src="img/cua-hang/tram-khoi-800.jpg" srcset="img/cua-hang/tram-khoi-800.jpg 800w, img/cua-hang/tram-khoi-1600.jpg 1600w" sizes="100vw" alt="" loading="lazy" fetchpriority="low" decoding="async" style="object-position:50% 40%"><figcaption class="ls2-chu"><span class="ls2-so" aria-hidden="true">04</span><span class="ls2-nam" data-nd="cc.m4t">Hôm nay</span><h3 data-nd="cc.m4h">Sỉ và lẻ khắp cả nước</h3><p data-nd="cc.m4n">Phỉ thuý, trầm hương và charm vàng, gửi tới khách trên mọi miền.</p></figcaption></figure>
+  <i class="ls2-logo" aria-hidden="true"></i>
+  <div class="ls2-moc" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</div></section>
+<section class="tp-phan vnt-ch" id="o-cua-hang"><div class="khung vnt-ch-luoi2">
+  <figure class="vnt-ch-vd" data-hien><video muted loop playsinline preload="none" poster="img/cua-hang/tram-khoi-800.jpg" aria-hidden="true"><source src="img/cua-hang/tram-khoi.mp4" type="video/mp4"></video></figure>
   <div class="vnt-ch-dau" data-hien>
     <span class="nho">Ở cửa hàng</span>
     <h2>Ghé xem ngọc, <em>ngửi trầm tận nơi</em></h2>
     <p id="vntChDc">Ngọc, trầm và charm vàng bày ngay tại cửa hàng, bạn ghé xem tận tay trước khi chọn.</p>
-    <div class="hang"><a class="nut dac" id="vntChBanDo" href="lien-he.html" target="_blank" rel="noopener">Chỉ đường</a><a class="nut" href="lien-he.html">Liên hệ &amp; giờ mở cửa</a></div>
-  </div>
-  <div class="vnt-ch-luoi">
-    <figure class="vnt-ch-o lon" data-hien style="--i:0"><video muted loop playsinline preload="none" poster="img/cua-hang/tram-khoi-800.jpg" aria-hidden="true"><source src="img/cua-hang/tram-khoi.mp4" type="video/mp4"></video></figure>
-    <figure class="vnt-ch-o" data-hien style="--i:1"><img src="img/cua-hang/ao-hong-800.jpg" srcset="img/cua-hang/ao-hong-800.jpg 800w, img/cua-hang/ao-hong-1600.jpg 1290w" sizes="(max-width:760px) 50vw, 30vw" alt="Góc trưng bày tại cửa hàng Ngọc Trầm" loading="lazy" decoding="async"></figure>
-    <figure class="vnt-ch-o" data-hien style="--i:2"><img src="img/cua-hang/tram-can-800.jpg" srcset="img/cua-hang/tram-can-800.jpg 800w, img/cua-hang/tram-can-1600.jpg 1600w" sizes="(max-width:760px) 50vw, 30vw" alt="Khối trầm hương tại cửa hàng Ngọc Trầm" loading="lazy" decoding="async"></figure>
+    <div class="vnt-lk"><a id="vntChBanDo" href="lien-he.html" target="_blank" rel="noopener">Chỉ đường<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="lien-he.html">Liên hệ &amp; giờ mở cửa</a></div>
   </div>
 </div></section>
 <section class="vnt-dai" id="vntDai" hidden aria-label="Vài món đang có tại cửa hàng"><div class="vd-ghim">
-  <div class="khung vd-dau"><div><span class="nho">Mỗi món chỉ có một</span><h2>Một mã · một bộ ảnh thật</h2></div></div>
+  <div class="khung vd-dau"><div><span class="nho">Đang có ở cửa hàng</span><h2>Vài món chọn sẵn cho bạn</h2></div></div>
   <div class="vd-ray"><div class="vd-dai" id="vntDaiDs"></div></div>
   <div class="khung vd-tien"><i aria-hidden="true"><i id="vntDaiP"></i></i><a href="cua-hang.html">Xem tất cả món</a></div>
 </div></section>
-<section class="tp-phan"><div class="khung">
-  <div class="tp-tieu"><span class="so-phan">—</span><h2>Điều Ngọc Trầm giữ</h2></div>
+<section class="tp-phan vnt-giu"><div class="khung">
+  <h2>Điều Ngọc Trầm giữ</h2>
   <div class="vnt-ck" id="vntCk"></div>
 </div></section>
-<section class="tp-phan vnt-di"><div class="khung vnt-di-ds">
-  <a href="cua-hang.html"><small>Mua sắm</small><b>Xem tất cả sản phẩm</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-  <a href="cach-chon.html"><small>Từ viên ngọc tới tay bạn</small><b>Cách chọn từng món</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-  <a href="index.html#cam-nhan"><small>Khách nói gì</small><b>Cảm nhận khách hàng</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-  <a href="lien-he.html"><small>Ghé thăm</small><b>Liên hệ &amp; cửa hàng</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<section class="tp-phan vnt-vd"><div class="khung">
+  <div class="vnt-vd-dau" data-hien><span class="nho">Video thật</span><h2>Xem Ngọc Trầm làm việc</h2><p>Từ xưởng làm trầm tới từng món ngọc trên tay.</p></div>
+  <div class="vnt-vd-luoi">
+    <article class="vnt-vd-o" data-hien style="--i:0">
+      <div class="vnt-vd-h"><video muted loop playsinline preload="none" poster="img/may-ep-nu-tram.jpg" data-src="video/may-ep-nu-tram.mp4" aria-hidden="true"></video><span class="vnt-vd-nut" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg></span></div>
+      <h3>Ép nụ trầm</h3><p>Bột trầm được nén vào khuôn, nụ rời khuôn theo băng chuyền.</p>
+      <a class="vnt-lk1" href="tram-huong.html">Xem trầm nhà làm<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </article>
+    <article class="vnt-vd-o" data-hien style="--i:1">
+      <div class="vnt-vd-h"><video muted loop playsinline preload="none" poster="img/may-se-nhang-tram.jpg" data-src="video/may-se-nhang-tram.mp4" aria-hidden="true"></video><span class="vnt-vd-nut" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg></span></div>
+      <h3>Se nhang trầm có tăm</h3><p>Bột trầm se quanh tăm, lăn cho đều rồi gom thành bó.</p>
+      <a class="vnt-lk1" href="tram-huong.html">Xem trầm nhà làm<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </article>
+    <article class="vnt-vd-o" data-hien style="--i:2">
+      <div class="vnt-vd-h"><video muted loop playsinline preload="none" poster="img/cau-chuyen.jpg?v=2" data-src="video/nen-cau-chuyen.mp4" aria-hidden="true"></video><span class="vnt-vd-nut" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg></span></div>
+      <h3>Video từng món</h3><p>Mỗi món được quay video trên tay để bạn xem trước khi chốt.</p>
+      <a class="vnt-lk1" href="https://www.tiktok.com/@ngc.trm.store2025" target="_blank" rel="noopener" id="vntVdTiktok">Xem trên TikTok<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </article>
+  </div>
+</div></section>
+<section class="vnt-bd"><div class="khung vnt-bd-luoi">
+  <div class="vnt-bd-chu" data-hien>
+    <span class="nho">Bắt đầu từ đâu</span>
+    <h2>Chọn một món hợp tay</h2>
+    <p>Mỗi món đang có đều có mã riêng và ảnh chụp thật. Chưa chắc cỡ tay hay kiểu chuỗi, bạn cứ nhắn Ngọc Trầm.</p>
+    <div class="vnt-bd-nut"><a class="nut dac" href="cua-hang.html">Xem sản phẩm<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="vnt-lk1" href="cach-chon.html">Cách chọn từng món</a></div>
+  </div>
+  <a class="vnt-bd-anh" id="vntBdAnh" href="cua-hang.html" tabindex="-1" aria-hidden="true" data-hien></a>
 </div></section>
 </main>
 
@@ -94,10 +140,10 @@
 </footer>
 <div class="thong-bao" id="thongBao"></div>
 
-<script src="js/cau-hinh.js?v=82653463f7"></script>
+<script src="js/cau-hinh.js?v=07b7d35b25"></script>
 <script src="js/chung.js?v=261e9cb12f"></script>
 <script src="js/khach.js?v=4b23764062"></script>
-<script src="js/trang-phu.js?v=13c10da39d"></script>
-<script src="js/phu-dong.js?v=d9fa2a593e"></script>
+<script src="js/trang-phu.js?v=78e9fc2984"></script>
+<script src="js/phu-dong.js?v=97963c2012"></script>
 </body>
 </html>

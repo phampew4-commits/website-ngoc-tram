@@ -223,7 +223,7 @@
     'chinh-sach': ['#csNoi', /quay video/i],
     'cam-nang': ['#cnGiuNgoc', /Ngọc đẹp nhất/i],
     'lien-he': ['.lh-meo', /ánh sáng tự nhiên/i],
-    've-ngoc-tram': ['.vnt-gt [data-nd="cc.doan"]', /chọn tay|ảnh thật/i],
+    /* 14/12: anh bảo xoá câu trích chạy chữ ở trang Câu chuyện */
     'qua-tang': ['#qtDv', /đóng hộp/i],
     'chon-size': ['.tp-dau .dan', /vừa tay/i]
   };
