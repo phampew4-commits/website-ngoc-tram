@@ -97,7 +97,9 @@
   },
   "trangChu": {
     "noiBat": [],
-    "an": []
+    "an": [
+      "SP007513"
+    ]
   },
   "thietKe": {
     "toiDaCharm": 12,
@@ -215,7 +217,20 @@
       "cc.dn2ten": "Đặng Huyền Trang",
       "cc.dn2vai": "Đồng sáng lập",
       "cc.dn2gt": "",
-      "cc.dnGt": ""
+      "cc.dnGt": "",
+      "bst.anhvong": "",
+      "bst.anhtron": "",
+      "bst.anhchuoi": "",
+      "bst.anhcharm": "",
+      "bst.anhnhan": "",
+      "bst.anhlac": "",
+      "bst.anhkhuyen": "",
+      "bst.anhmatday": "",
+      "cc.dn3ten": "Tuấn Đặng",
+      "cc.dn3vai": "Sale",
+      "cc.dn3chu": "T",
+      "cc.dn4ten": "Thu Trang",
+      "cc.dn4vai": "Sale"
     },
     "camKet": [
       "Ngọc tự nhiên",

@@ -895,11 +895,11 @@ if (TRANG === 've-ngoc-tram') (function () {
     var ds = [];
     for (var i = 1; i <= 6; i++) {
       var ten = String(v['cc.dn' + i + 'ten'] || '').trim(); if (!ten) continue;
-      ds.push({ten: ten, vai: String(v['cc.dn' + i + 'vai'] || '').trim(), gt: String(v['cc.dn' + i + 'gt'] || '').trim(), anh: String(v['cc.dn' + i + 'anh'] || '').trim()});
+      ds.push({ten: ten, vai: String(v['cc.dn' + i + 'vai'] || '').trim(), gt: String(v['cc.dn' + i + 'gt'] || '').trim(), anh: String(v['cc.dn' + i + 'anh'] || '').trim(), chu: String(v['cc.dn' + i + 'chu'] || '').trim()});
     }
     if (!ds.length) return;
     luoi.innerHTML = ds.map(function (x, i) {
-      var tat = x.ten.split(/\s+/).pop().charAt(0);
+      var tat = x.chu || x.ten.split(/\s+/).pop().charAt(0);   /* cc.dn<i>chu: chữ hiện khi chưa có ảnh, cho tên viết kiểu tên trước họ sau (Tuấn Đặng) */
       return '<div class="vnt-dn-o" data-hien style="--i:' + i + '">' +
         (x.anh ? '<span class="vnt-dn-anh"><img src="' + e(x.anh) + '" alt="' + e(x.ten) + '" loading="lazy" decoding="async"></span>' : '<span class="vnt-dn-anh chu" aria-hidden="true">' + e(tat) + '</span>') +
         '<h3>' + e(x.ten) + '</h3>' + (x.vai ? '<small>' + e(x.vai) + '</small>' : '') + (x.gt ? '<p>' + e(x.gt) + '</p>' : '') + '</div>';   /* 16/12 anh dặn: chức vụ ghi ngay dưới tên */
