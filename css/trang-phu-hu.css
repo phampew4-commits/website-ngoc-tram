@@ -583,7 +583,7 @@ section.vnt-ls2.chay{overflow:visible;padding:0}   /* bỏ đệm 90px của sec
 .vnt-vd-h video{width:100%;height:100%;object-fit:cover;display:block}
 .vnt-vd-nut{position:absolute;left:50%;top:50%;width:calc(56px*var(--z));height:calc(56px*var(--z));margin:calc(-28px*var(--z)) 0 0 calc(-28px*var(--z));border-radius:50%;background:rgba(255,253,248,.92);color:var(--muc);display:grid;place-items:center;transition:opacity .4s,scale .4s var(--muot);pointer-events:none}
 .vnt-vd-nut svg{width:calc(22px*var(--z));height:calc(22px*var(--z));margin-left:calc(3px*var(--z))}
-.vnt-vd-o.chay .vnt-vd-nut{opacity:0;scale:.7}
+.vnt-vd-o.phat .vnt-vd-nut{opacity:0;scale:.7}
 .vnt-vd-o h3{font:400 clamp(calc(19px*var(--z)),1.5vw,calc(22px*var(--z)))/1.3 var(--serif);color:var(--muc);margin:0 0 calc(6px*var(--z))}
 .vnt-vd-o p{margin:0 0 calc(12px*var(--z));color:var(--mo);font-size:calc(14px*var(--z));line-height:1.6}
 @media (max-width:900px){.vnt-vd-luoi{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(-24px*var(--z));padding-inline:calc(24px*var(--z))}.vnt-vd-luoi::-webkit-scrollbar{display:none}.vnt-vd-o{scroll-snap-align:start}}
@@ -767,3 +767,12 @@ canvas.ls2-bay{width:100%;height:100%;overflow:visible}
 /* 15/12 bỏ đôi chim; cây "vươn ra" khi cảnh trượt tới (thu nhỏ nhẹ lúc còn ở xa), khóm trúc ngả theo cơn gió (JS đặt --gio) */
 .vnt-ls2 .ls2-c span.c-cay{scale:calc(1 - min(1, max(var(--i) - var(--cx,0), var(--cx,0) - var(--i))) * .16)}
 .c-truc .c-anh{rotate:calc(var(--gio,0) * -2.6deg);transform-origin:72% 100%}
+
+/* 16/12 Lời hai người sáng lập: hai lá thư (anh Lưu Trí Cường, chị Đặng Huyền Trang) xếp dọc bên phải; trên máy tính ảnh đứng yên trong lúc đọc hết hai thư */
+.vnt-la + .vnt-la{margin-top:calc(52px*var(--z));padding-top:calc(48px*var(--z));border-top:1px solid color-mix(in srgb,var(--vang) 38%,transparent)}
+.vnt-la .vnt-ky{margin-bottom:0}
+@media (min-width:901px){.vnt-thu-luoi{align-items:start}.vnt-thu-anh{position:sticky;top:calc(96px*var(--z))}}
+
+/* 16/12 nút chữ có mũi tên (.vnt-lk1) ở mục Video thật: mũi tên chưa có cỡ nên phình to, chữ rớt từng dòng */
+.vnt-lk1{white-space:nowrap}
+.vnt-lk1 svg{width:calc(16px*var(--z));height:calc(16px*var(--z));flex:none}

@@ -917,8 +917,8 @@ if (TRANG === 've-ngoc-tram') (function () {
         var o = x.target, vd = o.querySelector('video');
         if (x.intersectionRatio >= .6) {
           if (!vd.src) { vd.src = vd.dataset.src; vd.preload = 'auto'; }
-          var q = vd.play(); if (q && q.catch) q.catch(function () {}); o.classList.add('chay');
-        } else { vd.pause(); o.classList.remove('chay'); }
+          var q = vd.play(); if (q && q.catch) q.catch(function () {}); o.classList.add('phat');   /* đừng dùng lớp 'chay': style.css có .chay (dải chữ chạy) đệm 90px + nền, làm ô video thụt xuống */
+        } else { vd.pause(); o.classList.remove('phat'); }
       });
     }, {threshold: [0, .6]});
     ds.forEach(function (o) { io.observe(o); });
