@@ -1261,7 +1261,7 @@ if (TRANG === 'cach-chon') (function () {
   if (nk && window.ResizeObserver) new ResizeObserver(nkDo).observe(nk);
 
   /* Mục "Đọc thông tin một món" (16/12 lần 2, anh: "dùng nhiều sản phẩm làm minh hoạ, nội dung bên phải thay đổi có animation"):
-     lấy tối đa 5 MÓN THẬT đang còn hàng, mỗi loại một món (chuỗi có charm, vòng khối, nhẫn vàng, mặt dây, charm). Ảnh bên trái lần lượt
+     lấy tối đa 10 MÓN THẬT đang còn hàng (chuỗi có charm, vòng khối, nhẫn vàng, charm vàng chế tác, mặt dây, lắc, khuyên). Ảnh bên trái lần lượt
      đổi món, 6 dòng bên phải đổi theo đúng thông tin của món đó. Dòng 1, 2, 6 món nào cũng có; dòng 3–5 tuỳ loại.
      Chữ giải thích lấy từ dữ liệu / mô tả của chính món (hàm cau), loại nào thiếu dữ liệu thì bỏ loại đó, không để chữ tạm; không còn món nào thì ẩn cả mục.
      Hàng ảnh nhỏ (điện thoại: ngay dưới ảnh lớn; máy tính: đầu cột phải, trên 6 dòng, để không bị khuất mép dưới màn hình) + vòng đếm theo lucian #057 (ảnh đang xem to ra 44 → 58px, vòng quanh nó đầy dần theo thời gian còn lại; kéo ảnh lớn quá 50px thì sang món kế).
@@ -1277,52 +1277,53 @@ if (TRANG === 'cach-chon') (function () {
     function chatLieu(x) { var m = /(vàng\s*\d+K|bạc\s*925)/i.exec(x.ten + ' ' + mo(x)); return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1).replace(/\s+/, ' ') : ''; }
     var DO_TAY = ' Chưa chắc cỡ tay, xem <a href="chon-size.html">hướng dẫn đo cỡ tay</a>.', LY = 'Kích thước ghi theo ly (1 ly = 1 mm).',
         CO = /Kích thước ([\d,]+ × [\d,]+) ly/, chon = [];
-    (function () {   /* chuỗi có charm đi kèm */
-      var ds = conHang('chuoi').filter(function (x) { return coAnh(x) && x.tp && x.tp.length >= 2 && /\d+\s*ly/i.test(x.ten); });
-      var x = giua(ds.filter(function (y) { return y.nn; })) || giua(ds); if (!x) return;
-      chon.push([x, [
-        ['Cỡ hạt', (x.ten.match(/(\d+(?:[.,]\d+)?)\s*ly/i) || [])[1] + ' ly', 'Cỡ hạt ghi theo ly (1 ly = 1 mm). Hạt càng lớn chuỗi càng đầy tay.' + DO_TAY],
-        ['Charm đi kèm', x.tp.length + ' chi tiết', e(x.tp.slice(0, 3).join(' · ')) + (x.tp.length > 3 ? ' …' : '') + '. Trang món liệt kê đủ từng charm và tuổi vàng của charm đó.'],
-        ['Charm vàng', x.nn ? 'Chế tác nước ngoài' : 'Tuổi vàng ghi theo từng charm', e(luuY || 'Charm vàng là charm trang sức, không phải vàng tích sản.')]
-      ]]);
-    })();
-    (function () {   /* vòng khối: ni, bản, dày */
-      var SO = /Ni ([\d,]+) mm, bản ([\d,]+) mm, dày ([\d,]+) mm/;
-      var x = giua(conHang('vong').filter(function (y) { return coAnh(y) && SO.test(mo(y)) && /một khối ngọc liền/.test(mo(y)); })); if (!x) return;
-      var m = SO.exec(mo(x));
-      chon.push([x, [
-        ['Ni vòng', m[1] + ' mm', 'Ni là đường kính lòng trong của vòng.' + DO_TAY],
-        ['Bản và độ dày', 'Bản ' + m[2] + ' · dày ' + m[3] + ' mm', x.ten.indexOf(m[1] + '-' + m[2] + '-' + m[3]) >= 0 ? 'Ba số trong tên món lần lượt là ni, bản và dày, tính bằng mm.' : 'Số đo thân vòng tính bằng mm.'],
-        ['Thân vòng', 'Một khối ngọc liền', cau(x, /một khối ngọc liền/)]
-      ]]);
-    })();
-    (function () {   /* nhẫn vàng chế tác nước ngoài */
-      var ds = conHang('nhan').filter(function (y) { return coAnh(y) && y.nn && /vàng\s*\d+K/i.test(y.ten) && /chế tác nước ngoài/.test(mo(y)) && /over size/.test(mo(y)); });
-      var x = ds.filter(function (y) { return TQ_UU.indexOf(y.ma) >= 0; })[0] || giua(ds); if (!x) return;
-      chon.push([x, [
-        ['Chất liệu', chatLieu(x), 'Tuổi vàng ghi ngay trong tên món.'],
-        ['Chế tác', 'Chế tác nước ngoài', cau(x, /chế tác nước ngoài/)],
-        ['Cỡ nhẫn', 'Over size', cau(x, /over size/)]
-      ]]);
-    })();
-    (function () {   /* mặt dây có ghi kích thước */
-      var x = giua(conHang('matday').filter(function (y) { return coAnh(y) && chatLieu(y) && CO.test(mo(y)) && /Giá chưa kèm dây chuyền/.test(mo(y)); })); if (!x) return;
-      chon.push([x, [
-        ['Chất liệu', chatLieu(x), /^vàng/i.test(chatLieu(x)) ? 'Tuổi vàng ghi ngay trong tên món.' : 'Chất liệu ghi ngay trong tên món.'],
-        ['Kích thước', CO.exec(mo(x))[1] + ' ly', LY],
-        ['Dây chuyền', 'Chưa kèm dây', cau(x, /Giá chưa kèm dây chuyền/)]
-      ]]);
-    })();
-    (function () {   /* charm lẻ: ưu tiên mẫu có sẵn nhiều chiếc để dòng Số lượng có cả hai kiểu */
-      var ds = conHang('charm').filter(function (y) { return coAnh(y) && CO.test(mo(y)) && /Gắn được vào chuỗi ngọc, vòng hoặc lắc/.test(mo(y)); });
-      var x = ds.filter(function (y) { return y.toiDa > 1; })[0] || ds[0]; if (!x) return;
-      chon.push([x, [
-        ['Kích thước', CO.exec(mo(x))[1] + ' ly', LY],
-        ['Cách dùng', 'Gắn vào chuỗi, vòng, lắc', 'Gắn được vào chuỗi ngọc, vòng hoặc lắc; xem thử cách phối ở trang <a href="thiet-ke.html">Tự thiết kế chuỗi</a>.'],
-        ['Giá', gia(x.gia), 'Giá ghi trên trang là giá của một chiếc.']
-      ]]);
-    })();
-    chon = chon.filter(function (c) { return c[1].every(function (d) { return d[1] && d[2]; }); });
+    /* 16/12 lần 3 (anh: "5 mẫu thấy hơi ít", "dùng charm chế tác, không dùng charm ngọc trơn"): tối đa 10 món.
+       Mỗi loại trả về 1–2 món; xếp xen kẽ để hàng ảnh nhỏ đủ loại trước rồi mới tới món thứ hai của chuỗi, vòng, nhẫn. */
+    var TUOI = 'Tuổi vàng ghi ngay trong tên món.', NN = /chế tác nước ngoài/;
+    function hai(ds, uu) {   /* 2 món khác tên: món được ưu tiên (nếu có) hoặc món tầm giữa, rồi một món ở khoảng 1/5 phía giá cao */
+      var a = (uu && ds.filter(uu)) || [], kq = [a[0] || giua(ds), a[1] || ds[Math.floor(ds.length / 5)]].filter(Boolean);
+      return kq[1] && kq[1].ten === kq[0].ten ? [kq[0]] : kq;
+    }
+    function vangNN(loai, dong3) {   /* món vàng chế tác nước ngoài: chất liệu, chế tác, và một dòng riêng của loại */
+      return hai(conHang(loai).filter(function (y) { return coAnh(y) && y.nn && /^vàng/i.test(chatLieu(y)) && NN.test(mo(y)) && dong3[2].test(mo(y)); }),
+                 function (y) { return TQ_UU.indexOf(y.ma) >= 0; }).map(function (x) {
+        return [x, [['Chất liệu', chatLieu(x), TUOI], ['Chế tác', 'Chế tác nước ngoài', cau(x, NN)], [dong3[0], dong3[1], dong3[3] || cau(x, dong3[2])]]];
+      });
+    }
+    var LOAI = {
+      chuoi: hai(conHang('chuoi').filter(function (x) { return coAnh(x) && x.nn && x.tp && x.tp.length >= 2 && /\d+\s*ly/i.test(x.ten); })).map(function (x) {
+        return [x, [
+          ['Cỡ hạt', (x.ten.match(/(\d+(?:[.,]\d+)?)\s*ly/i) || [])[1] + ' ly', 'Cỡ hạt ghi theo ly (1 ly = 1 mm). Hạt càng lớn chuỗi càng đầy tay.' + DO_TAY],
+          ['Charm đi kèm', x.tp.length + ' chi tiết', e(x.tp.slice(0, 3).join(' · ')) + (x.tp.length > 3 ? ' …' : '') + '. Trang món liệt kê đủ từng charm và tuổi vàng của charm đó.'],
+          ['Charm vàng', 'Chế tác nước ngoài', e(luuY || 'Charm vàng là charm trang sức, không phải vàng tích sản.')]
+        ]];
+      }),
+      vong: (function () {
+        var SO = /Ni ([\d,]+) mm, bản ([\d,]+) mm, dày ([\d,]+) mm/;
+        return hai(conHang('vong').filter(function (y) { return coAnh(y) && SO.test(mo(y)) && /một khối ngọc liền/.test(mo(y)); })).map(function (x) {
+          var m = SO.exec(mo(x));
+          return [x, [
+            ['Ni vòng', m[1] + ' mm', 'Ni là đường kính lòng trong của vòng.' + DO_TAY],
+            ['Bản và độ dày', 'Bản ' + m[2] + ' · dày ' + m[3] + ' mm', x.ten.indexOf(m[1] + '-' + m[2] + '-' + m[3]) >= 0 ? 'Ba số trong tên món lần lượt là ni, bản và dày, tính bằng mm.' : 'Số đo thân vòng tính bằng mm.'],
+            ['Thân vòng', 'Một khối ngọc liền', cau(x, /một khối ngọc liền/)]
+          ]];
+        });
+      })(),
+      nhan: vangNN('nhan', ['Cỡ nhẫn', 'Over size', /over size/]),
+      charm: vangNN('charm', ['Cách dùng', 'Gắn vào chuỗi, vòng, lắc', /Gắn được vào chuỗi ngọc, vòng hoặc lắc/, 'Gắn được vào chuỗi ngọc, vòng hoặc lắc; xem thử cách phối ở trang <a href="thiet-ke.html">Tự thiết kế chuỗi</a>.']).slice(0, 1),   /* charm vàng chế tác, không lấy charm ngọc trơn */
+      matday: [giua(conHang('matday').filter(function (y) { return coAnh(y) && chatLieu(y) && CO.test(mo(y)) && /Giá chưa kèm dây chuyền/.test(mo(y)); }))].filter(Boolean).map(function (x) {
+        return [x, [
+          ['Chất liệu', chatLieu(x), /^vàng/i.test(chatLieu(x)) ? TUOI : 'Chất liệu ghi ngay trong tên món.'],
+          ['Kích thước', CO.exec(mo(x))[1] + ' ly', LY],
+          ['Dây chuyền', 'Chưa kèm dây', cau(x, /Giá chưa kèm dây chuyền/)]
+        ]];
+      }),
+      lac: vangNN('lac', ['Cách đeo', 'Đeo riêng hoặc đeo chồng', /Lắc dáng mảnh/]).slice(0, 1),
+      khuyen: vangNN('khuyen', ['Cách đeo', 'Hằng ngày lẫn đi tiệc', /Khuyên nhỏ gọn/]).slice(0, 1)
+    };
+    ['chuoi', 'vong', 'nhan', 'charm', 'matday', 'lac', 'khuyen'].forEach(function (k) { if (LOAI[k][0]) chon.push(LOAI[k][0]); });
+    ['chuoi', 'vong', 'nhan'].forEach(function (k) { if (LOAI[k][1]) chon.push(LOAI[k][1]); });
+    chon = chon.filter(function (c) { return c[1].every(function (d) { return d[1] && d[2]; }); }).slice(0, 10);
     var n = chon.length;
     if (!n) { hop.closest('section').hidden = true; return; }
     var dong = chon.map(function (c) {
@@ -1343,24 +1344,45 @@ if (TRANG === 'cach-chon') (function () {
         return '<span class="cc-ch-o' + (k === map[0] ? ' on' : '') + '"' + (k === map[0] ? '' : ' aria-hidden="true"') + '>' + s + '</span>';
       }).join('') + '</' + the + '>';
     }
+    /* 16/12 dòng "Ảnh thật": 4 ảnh nhỏ của chính món đang xem (2 × 2) bên trái, bấm ảnh nào thì ảnh đó hiện to ở ô bên phải (anh: "hiện 4 ảnh nhỏ demo,
+       bấm vào ảnh nào thì ảnh đó hiện ra phía bên phải"). Ảnh to chỉ tải khi tới lượt món đó / khi bấm; đổi món thì cả bộ ảnh đổi theo như các ô chữ. */
+    function boAnh(x, dau) {
+      var a = x.anh.slice(0, 4);
+      return '<span class="cc-tv-nho">' + a.map(function (id, k) {
+          return '<button type="button" class="cc-tv-nut"' + (k ? '' : ' aria-current="true"') + ' aria-label="Xem ảnh ' + (k + 1) + ' của ' + e(x.ten) + '"><img ' + (dau ? 'loading="lazy" src' : 'data-src') + '="' + anh(id, 160) + '" alt="" decoding="async" referrerpolicy="no-referrer" draggable="false"></button>';
+        }).join('') + '</span><span class="cc-tv-to">' + a.map(function (id, k) {
+          return '<img ' + (dau && !k ? 'loading="lazy" src' : 'data-src') + '="' + anh(id, 500) + '" alt="' + (k ? '' : e(x.ten)) + '"' + (k ? '' : ' class="on"') + ' decoding="async" referrerpolicy="no-referrer" draggable="false">';
+        }).join('') + '</span>';
+    }
     var VONG = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="tr" cx="20" cy="20" r="18.5"/><circle class="pr" cx="20" cy="20" r="18.5" pathLength="100"/></svg>';
     hop.innerHTML = '<div class="cc-mon-trai" data-hien><div class="cc-mon-khung">' + chon.map(function (c, i) {
         var x = c[0], nguon = (i < 2 ? 'src' : 'data-src') + '="' + anh(x.anh[0], 900) + '"';
         return '<a class="cc-mon-anh' + (i ? '' : ' on') + '" href="' + linkSp(x) + '"' + (i ? ' aria-hidden="true" tabindex="-1"' : '') + '><img ' + nguon + ' alt="' + e(x.ten) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">' +
           '<span class="cc-mon-ten"><small>Món đang có tại cửa hàng</small><b>' + e(x.ten) + '</b><i>' + gia(x.gia) + '</i></span></a>';
       }).join('') + '</div></div><div class="cc-mon-phai">' +
-      (n > 1 ? '<div class="cc-mon-chon" data-hien>' + chon.map(function (c, i) {
+      (n > 1 ? '<div class="cc-mon-chon" data-hien><div class="cc-mon-day">' + chon.map(function (c, i) {
         return '<button type="button" class="cc-mon-nut"' + (i ? '' : ' aria-current="true"') + ' aria-label="Xem món ' + (i + 1) + ': ' + e(c[0].ten) + '"><i><img src="' + anh(c[0].anh[0], 160) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false"></i>' + VONG + '</button>';
-      }).join('') + '<span class="cc-mon-dem" aria-hidden="true">1 / ' + n + '</span></div>' : '') +
+      }).join('') + '</div><span class="cc-mon-dem" aria-hidden="true">1 / ' + n + '</span></div>' : '') +
       '<ol class="cc-mon-ds">' + dong[0].map(function (d, i) {
         function cot(j, thoat) { return dong.map(function (r) { return thoat ? e(r[i][j]) : r[i][j]; }); }
         return '<li data-hien style="--i:' + (i % 3) + ';--j:' + i + '"><span class="so">' + ('0' + (i + 1)).slice(-2) + '</span><div>' +
-          taoChong('small', '', cot(0, 1)) + taoChong('b', ' cc-lan', cot(1, 1)) + taoChong('p', '', cot(2)) + '</div></li>';
+          taoChong('small', '', cot(0, 1)) + taoChong('b', ' cc-lan', cot(1, 1)) + taoChong('p', '', cot(2)) +
+          (i === 1 ? taoChong('span', ' cc-tv', chon.map(function (c, k) { return boAnh(c[0], !k); })) : '') + '</div></li>';
       }).join('') + '</ol></div>';
     theoDoi(hop);
+    function taiTv(i) {
+      var o = hop.querySelectorAll('.cc-tv > .cc-ch-o')[i]; if (!o) return;
+      [].forEach.call(o.querySelectorAll('.cc-tv-nho img[data-src], .cc-tv-to img.on[data-src]'), function (im) { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+    }
+    hop.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('.cc-tv-nut'); if (!b) return;
+      var o = b.closest('.cc-ch-o'), nho = [].slice.call(o.querySelectorAll('.cc-tv-nut')), to = [].slice.call(o.querySelectorAll('.cc-tv-to img')), k = nho.indexOf(b);
+      nho.forEach(function (t, j) { if (j === k) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+      to.forEach(function (t, j) { if (j === k && t.dataset.src) { t.src = t.dataset.src; t.removeAttribute('data-src'); } t.classList.toggle('on', j === k); });
+    });
     if (n < 2) return;
     function tim(s) { return [].slice.call(hop.querySelectorAll(s)); }   /* $$ của web chỉ tìm cả trang, không nhận gốc */
-    var oCh = tim('[data-ch]'), oAnh = tim('.cc-mon-anh'), nut = tim('.cc-mon-nut'), dem = hop.querySelector('.cc-mon-dem'), kg = hop.querySelector('.cc-mon-khung');
+    var oCh = tim('[data-ch]'), oAnh = tim('.cc-mon-anh'), nut = tim('.cc-mon-nut'), dem = hop.querySelector('.cc-mon-dem'), kg = hop.querySelector('.cc-mon-khung'), day = hop.querySelector('.cc-mon-day');
     function taiAnh(k) { var im = oAnh[k].querySelector('img'); if (im.dataset.src) { im.src = im.dataset.src; im.removeAttribute('data-src'); } }
     var bo = doiCanh({goc: hop, xem: hop.querySelector('.cc-mon-chon'), nguong: .5, n: n, ms: 7000,
       hien: function (i, cu) {
@@ -1375,9 +1397,13 @@ if (TRANG === 'cach-chon') (function () {
           a.classList.toggle('on', k === i);
           if (k === i) { a.removeAttribute('aria-hidden'); a.removeAttribute('tabindex'); } else { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
         });
-        taiAnh(i); taiAnh((i + 1) % n);
+        taiAnh(i); taiAnh((i + 1) % n); taiTv(i); taiTv((i + 1) % n);
         nut.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); b.style.setProperty('--p', 0); });
         dem.textContent = (i + 1) + ' / ' + n;
+        if (day.scrollWidth > day.clientWidth + 2) {   /* nhiều món hơn bề ngang (điện thoại): tự trượt dải ảnh nhỏ để ảnh đang xem nằm giữa; chỉ cuộn dải, không đụng tới trang */
+          var dich = nut[i].offsetLeft - (day.clientWidth - nut[i].offsetWidth) / 2;
+          if (day.scrollTo && !IT) day.scrollTo({left: dich, behavior: 'smooth'}); else day.scrollLeft = dich;
+        }
       },
       tienDo: function (i, p) { nut[i].style.setProperty('--p', p.toFixed(3)); }});
     nut.forEach(function (b, k) { b.addEventListener('click', function () { bo.toi(k); }); });

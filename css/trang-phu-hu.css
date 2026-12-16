@@ -418,8 +418,9 @@ html.dau-an .doc-thanh{transform:none}
 }
 
 /* ---------- 14/12 trang Cách chọn từng món ---------- */
-.cc-dau .vnt-anh img{object-position:50% 26%}
-@media (max-width:760px){.cc-dau .vnt-anh img{object-position:50% 30%}}
+/* 16/12 ảnh nền đầu trang anh gửi (ảnh ngang 3:2, người mẫu lệch trái): máy tính giữ mặt + chuỗi cổ + vòng tay trong khung; điện thoại dùng bản đã cắt dọc quanh người mẫu */
+.cc-dau .vnt-anh img{object-position:50% 18%;opacity:.6}
+@media (max-width:760px){.cc-dau .vnt-anh img{object-position:46% 30%}}
 .cc-anh{padding:calc(80px*var(--z)) 0 0}
 .cc-anh figure{margin:0;width:100%;border-radius:calc(18px*var(--z));overflow:hidden;aspect-ratio:21/9;background:var(--giay2)}
 .cc-anh img{width:100%;height:100%;object-fit:cover;object-position:50% 80%;display:block}
@@ -570,7 +571,10 @@ html.dau-an .doc-thanh{transform:none}
 .cc-mon-ten small{font-size:calc(11.5px*var(--z));letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.8)}
 .cc-mon-ten b{--k:1;font:400 clamp(calc(18px*var(--z)),calc(17px*var(--z)) + .3vw,calc(22px*var(--z)))/1.25 var(--serif)}
 .cc-mon-ten i{--k:2;font-style:normal;font-size:calc(14px*var(--z));color:var(--vang2);font-variant-numeric:lining-nums}
-.cc-mon-chon{display:flex;align-items:center;gap:calc(10px*var(--z));min-height:calc(58px*var(--z));margin-bottom:calc(14px*var(--z))}
+.cc-mon-chon{display:flex;align-items:center;gap:calc(12px*var(--z));margin-bottom:calc(10px*var(--z))}
+/* dải ảnh nhỏ: nhiều món hơn bề ngang thì vuốt ngang được (điện thoại), ẩn thanh cuộn; đệm 4px để vòng đếm và viền chọn không bị cắt */
+.cc-mon-day{position:relative;display:flex;align-items:center;gap:calc(10px*var(--z));flex:1;min-width:0;min-height:calc(66px*var(--z));padding:calc(4px*var(--z));margin:0 calc(-4px*var(--z));overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cc-mon-day::-webkit-scrollbar{display:none}
 .cc-mon-nut{position:relative;width:calc(44px*var(--z));height:calc(44px*var(--z));flex:none;border:0;padding:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:width .5s var(--pop-nay),height .5s var(--pop-nay)}
 .cc-mon-nut i{position:absolute;inset:calc(4px*var(--z));border-radius:50%;overflow:hidden;background:var(--giay2);filter:grayscale(.7);opacity:.6;transition:filter .4s,opacity .4s,inset .4s}
 .cc-mon-nut i img{width:100%;height:100%;object-fit:cover;display:block}
@@ -582,7 +586,7 @@ html.dau-an .doc-thanh{transform:none}
 .cc-mon-nut .tr{stroke:var(--vien)}
 .cc-mon-nut .pr{stroke:var(--vang);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0) * 100)}
 .cc-mon-nut:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
-.cc-mon-dem{margin-left:auto;font-size:calc(12.5px*var(--z));letter-spacing:.12em;color:var(--mo);font-variant-numeric:lining-nums tabular-nums}
+.cc-mon-dem{flex:none;margin-left:auto;white-space:nowrap;font-size:calc(12.5px*var(--z));letter-spacing:.12em;color:var(--mo);font-variant-numeric:lining-nums tabular-nums}
 .cc-mon-ds{list-style:none;margin:0;padding:0;display:grid}
 .cc-mon-ds li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(18px*var(--z));padding:calc(18px*var(--z)) 0;border-top:1px solid var(--vien);transition-delay:calc(var(--i,0) * 80ms)}
 .cc-mon-ds li:last-child{border-bottom:1px solid var(--vien)}
@@ -595,6 +599,18 @@ html.dau-an .doc-thanh{transform:none}
 .cc-ch-o{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;transform:translateY(6px);transition:none}
 .cc-ch-o.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease-out calc(var(--j,0) * 45ms),transform .45s ease-out calc(var(--j,0) * 45ms)}
 .cc-ch-o.ra{opacity:0;visibility:visible;transform:none;transition:opacity .3s}
+/* dòng "Ảnh thật": 4 ảnh nhỏ 2 × 2 bên trái, ảnh đang chọn hiện to bên phải; hai nửa bằng nhau nên luôn vuông vức, co theo bề ngang ô */
+.cc-mon-ds .cc-tv{margin-top:calc(14px*var(--z));max-width:calc(260px*var(--z))}
+.cc-tv .cc-ch-o{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(8px*var(--z));align-items:start}
+.cc-tv-nho{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(6px*var(--z))}
+.cc-tv-nut{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:calc(8px*var(--z));background:var(--giay2);cursor:pointer;opacity:.6;-webkit-tap-highlight-color:transparent;transition:opacity .3s,box-shadow .3s}
+.cc-tv-nut img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.cc-tv-nut[aria-current="true"]{opacity:1;box-shadow:0 0 0 calc(1.5px*var(--z)) var(--giay),0 0 0 calc(3px*var(--z)) var(--vang)}
+.cc-tv-nut:focus-visible{outline:2px solid var(--vang);outline-offset:3px}
+.cc-tv-to{position:relative;display:block;aspect-ratio:1;border-radius:calc(10px*var(--z));overflow:hidden;background:var(--giay2)}
+.cc-tv-to img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .45s var(--pop-mo),transform .9s var(--muot)}
+.cc-tv-to img.on{opacity:1;transform:none}
+@media (hover:hover){.cc-tv-nut:hover{opacity:.9}}
 .cc-lan{overflow:hidden;padding-bottom:.08em}
 .cc-lan .cc-ch-o{transform:translateY(100%)}
 .cc-lan .cc-ch-o.on{transform:none;transition:transform .5s var(--pop-nay) calc(var(--j,0) * 45ms),opacity .3s var(--pop-mo) calc(var(--j,0) * 45ms)}
@@ -607,7 +623,7 @@ html.dau-an .doc-thanh{transform:none}
   .cc-mon-ds li:nth-last-child(2){border-bottom:1px solid var(--vien)}
 }
 @media (hover:hover){.cc-mon-anh.on:hover img{transform:scale(1.04)}.cc-mon-nut:hover i{opacity:.9}}
-@media (prefers-reduced-motion:reduce){.cc-mon-anh,.cc-mon-anh img,.cc-mon-ten > *,.cc-mon-nut,.cc-mon-nut i,.cc-ch-o{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.cc-mon-anh,.cc-mon-anh img,.cc-mon-ten > *,.cc-mon-nut,.cc-mon-nut i,.cc-ch-o,.cc-tv-nut,.cc-tv-to img{transition:none!important}}
 @media (prefers-reduced-motion:reduce){.cc-ht .cc-vd,.cc-chu{transition:none}}
 @media (max-width:1000px){.cc-doc.cc-ba{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.cc-doc.cc-doi{grid-template-columns:1fr}}
