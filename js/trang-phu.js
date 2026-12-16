@@ -983,14 +983,134 @@ if (TRANG === 've-ngoc-tram') (function () {
    Ô "Charm vàng" lấy nguyên câu lưu ý trong chính sách (chinhSach.luuY) nếu có. */
 if (TRANG === 'cach-chon') (function () {
   var v = ND.van || {};
-  dongThoiGian($('#ccBuoc'), [
-    [v['quy.b1t'] || 'Chọn ngọc', v['quy.b1n'] || 'Từng viên ngọc được xem dưới ánh sáng tự nhiên — màu, độ trong, vân ngọc — trước khi vào kho.'],
-    [v['quy.b2t'] || 'Phối charm vàng', v['quy.b2n'] || 'Chuỗi được phối với charm vàng theo tông ngọc, để mỗi bộ là một thiết kế không lặp lại.'],
-    ['Chụp ảnh thật, gắn mã', 'Mỗi món được chụp riêng và gắn một mã. Ảnh trên web là ảnh của chính món đó; màu ngọc có thể chênh nhẹ theo màn hình, bạn cứ xin thêm video trước khi chốt.'],
-    [v['quy.b3t'] || 'Đóng hộp & gửi đi', v['quy.b3n'] || 'Mỗi món được kiểm tra lần cuối, gửi video cho bạn xem trước, rồi đóng hộp cẩn thận và giao tận nơi.']
-  ]);
   var luuY = ((CH.chinhSach || {}).luuY || [])[0];
-  if (luuY) { var o = $('#ccVang'); if (o) o.textContent = luuY; }
+  /* 16/12 NHẬT KÝ MỘT CHUYẾN NHẬP HÀNG — anh kể quy trình đi nhập hàng, chê bản thẻ chữ "toàn là text", rồi dặn:
+     "chia sẻ như kể lại một hành trình, có ảnh video minh hoạ, tham khảo lucianlabs".
+     · Lời kể bám đúng lời anh (xưng "mình"), không thêm chi tiết anh chưa kể; chặng cuối lấy từ cài đặt web (quy.b3 — sửa ở app).
+     · Ảnh / video thật cắt từ kho video của anh (img/cach-chon/, video không tiếng 3–7 giây, lặp) — chọn đoạn chỉ thấy tay và ngọc.
+     · lucian #318 (scroll-draw-route): đường nối các chặng bằng đường cong C a.x my b.x my b.x b.y, vẽ tới đâu theo độ cuộn tới đó
+       (mốc = 55% chiều cao màn hình như bản gốc), máy bay nhỏ M12 0L-8 -8L-4 0L-8 8z bay ở đầu nét và quay theo hướng đường;
+       tới chặng nào chấm chặng đó bật (lò xo .45s) và lời kể hiện ra (mờ .35s, trượt 10px + phóng nhẹ .5s lò xo).
+     · lucian #282 (clip-reveal-photos): ảnh / video hé mở từ khe giữa — --c đi từ 1 (khép) về 0 (mở) khi mép trên đi từ 90% xuống 42% màn hình;
+       khe = inset(0 c·46%), hình bên trong scale(1 + c·.3), chú thích mờ 1 − c·3 và trượt c·30px.
+     Người dùng tắt chuyển động: đường vẽ sẵn, mọi chặng hiện sẵn, video đứng yên ở ảnh tĩnh. */
+  var NK = [
+    {noi: 'Bắc Ninh', t: 'Lên đường', n: ['Mỗi đợt nhập hàng, mình sang tận Myanmar hoặc Trung Quốc để tự tay chọn từng món.', 'Có khi chủ hàng báo về một lô đẹp, mình bay ngay trong ngày để kịp tới xem.']},
+    {noi: 'Myanmar', t: 'Một sạp riêng giữa chợ ngọc', n: ['Ở Myanmar, Ngọc Trầm có một sạp hàng riêng. Các thương nhân mang ngọc tới tận bàn để chào hàng.', 'Món nào mình cũng cầm lên xem trước đã.'],
+      vd: ['myanmar-sap', 'Bàn chọn vòng ở chợ ngọc Myanmar'], anh: ['anh-cho-ngoc', 'Một góc chợ ngọc']},
+    {noi: 'Myanmar', t: 'Chọn bằng mắt trước', n: ['Món nào cũng được chọn lọc bằng mắt thường trước: màu, độ trong, vân ngọc.', 'Nhà mình chỉ lấy hàng từ trung phẩm trở lên. Ngọc rẻ bất thường trên mạng dễ là ảnh một kiểu, hàng tới tay một kiểu.'],
+      vd: ['chon-bang-mat', 'Soi một viên đá thô ở sạp']},
+    {noi: 'Myanmar', t: 'Có giấy sẵn, vẫn đem đi kiểm định', n: ['Món nào định lấy, mình đem đi kiểm định rồi mới chốt, kể cả khi thương nhân đã có giấy sẵn.', 'Nhập hàng nhiều năm, Ngọc Trầm đã có quá nhiều bài học về hàng giả.'],
+      vd: ['kiem-dinh', 'Giấy kiểm định đi theo từng món'], anh: ['anh-tui-giay', 'Mỗi món một tờ giấy']},
+    {noi: 'Trung Quốc', t: 'Xưởng ngọc và những sạp quen', n: ['Ở Trung Quốc, Ngọc Trầm có xưởng gia công ngọc, nên phôi mua ở đây thường được chế tác ngay.', 'Mình còn tới các chợ ngọc lớn, lấy hàng ở những sạp uy tín của người thân: giá tốt, chất lượng bảo đảm thì mới lấy. Bạn hàng làm ăn với nhau lâu năm nên mình rất tin.'],
+      vd: ['xuong-ngoc', 'Xưởng gia công ngọc']},
+    {noi: 'Trung Quốc', t: 'Gửi phôi tới xưởng vàng', n: ['Với món chế tác vàng, mình đem phôi tới một xưởng vàng quen. Xưởng vẽ thiết kế, hoặc các bạn nhân viên nhà mình phác thảo sơ để xưởng vẽ chi tiết.', 'Chốt bản vẽ rồi mới làm. Bên này họ không làm vàng 10K, nên món nào ra lò cũng là vàng từ 14K, nước vàng đẹp.'],
+      vd: ['che-tac-vang', 'Charm ngọc bọc vàng vừa làm xong'], anh: ['anh-charm', 'Một khay charm khác']},
+    {noi: 'Bắc Ninh', t: 'Hàng về tới nhà', n: ['Chọn xong, hàng được đóng gói gửi về Việt Nam. Về tới nhà, chúng mình kiểm hàng, nhập từng mã và chụp tỉ mỉ từng món.', 'Món tới tay bạn là chính món trong ảnh. Có những món nhà mình chỉ làm đúng một chiếc, không có chiếc thứ hai.'],
+      vd: ['kiem-hang', 'Lô vòng vừa về tới cửa hàng']},
+    {noi: 'Tới tay bạn', t: v['quy.b3t'] || 'Đóng hộp & gửi đi', n: [v['quy.b3n'] || 'Mỗi món được kiểm tra lần cuối, gửi video cho bạn xem trước, rồi đóng hộp cẩn thận và giao tận nơi.'],
+      vd: ['dong-hop', 'Đóng hộp tại cửa hàng']}
+  ];
+  var nk = $('#ccNk');
+  if (nk) nk.innerHTML = '<svg class="nk-svg" aria-hidden="true" focusable="false"><path class="nk-nen"/><path class="nk-ve"/><path class="nk-bay" d="M12 0L-8 -8L-4 0L-8 8z"/></svg><ol class="nk-ds">' + NK.map(function (x, i) {
+    var hinh2 = '';
+    if (x.vd) hinh2 += '<figure class="nk-mo nk-vd"><div class="nk-khe cc-vd"><video muted loop playsinline preload="none" data-poster="img/cach-chon/' + x.vd[0] + '.jpg" data-src="img/cach-chon/' + x.vd[0] + '.mp4" aria-label="' + e(x.vd[1]) + '"></video></div><figcaption>' + e(x.vd[1]) + '</figcaption></figure>';
+    if (x.anh) hinh2 += '<figure class="nk-mo nk-anh"><div class="nk-khe"><img src="img/cach-chon/' + x.anh[0] + '.jpg" alt="' + e(x.anh[1]) + '" loading="lazy" decoding="async"></div><figcaption>' + e(x.anh[1]) + '</figcaption></figure>';
+    return '<li class="nk-o' + (i ? '' : ' nk-dau') + (x.vd ? '' : ' nk-khong') + (x.anh ? ' nk-doi' : '') + '"><i class="nk-cham" aria-hidden="true"><i></i></i>' +
+      '<div class="nk-chu"><small>' + (i ? 'Chặng ' + ('0' + i).slice(-2) + ' · ' : '') + e(x.noi) + '</small><h3>' + e(x.t) + '</h3>' + x.n.map(function (c) { return '<p>' + e(c) + '</p>'; }).join('') + '</div>' +
+      (hinh2 ? '<div class="nk-hinh">' + hinh2 + '</div>' : '') + '</li>';
+  }).join('') + '</ol>';
+  var nkSvg = nk && nk.querySelector('.nk-svg'), nkNen = nk && nk.querySelector('.nk-nen'), nkVe = nk && nk.querySelector('.nk-ve'), nkBay = nk && nk.querySelector('.nk-bay'),
+      nkO = nk ? $$('.nk-o', nk) : [], nkMo = $$('.nk-mo'), ccVd = $$('.cc-vd video'), nkL = 0, nkBang = [], nkCho = 0;
+  function nkDo() {   // đo lại vị trí các chấm rồi dựng đường (#318: nối bằng đường cong, tay nắm ở giữa hai chặng theo chiều dọc)
+    if (!nk) return;
+    var kr = nk.getBoundingClientRect(); if (!kr.width) return;
+    var P = nkO.map(function (o) { var c = o.querySelector('.nk-cham').getBoundingClientRect(); return [c.left + c.width / 2 - kr.left, c.top + c.height / 2 - kr.top]; });
+    var d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+    for (var i = 1; i < P.length; i++) { var a = P[i - 1], b = P[i], my = ((a[1] + b[1]) / 2).toFixed(1); d += ' C' + a[0].toFixed(1) + ' ' + my + ' ' + b[0].toFixed(1) + ' ' + my + ' ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1); }
+    nkSvg.setAttribute('width', kr.width); nkSvg.setAttribute('height', kr.height); nkSvg.setAttribute('viewBox', '0 0 ' + kr.width.toFixed(1) + ' ' + kr.height.toFixed(1));
+    nkNen.setAttribute('d', d); nkVe.setAttribute('d', d);
+    nkL = nkVe.getTotalLength(); nkVe.style.strokeDasharray = nkL.toFixed(1) + ' ' + nkL.toFixed(1);
+    nkBang = []; for (var s = 0; s <= 400; s++) { var pt = nkVe.getPointAtLength(nkL * s / 400); nkBang.push([pt.y, nkL * s / 400]); }
+    nkO.forEach(function (o, k) { o._l = k ? nkDai(P[k][1]) : 0; });
+    ccXem();
+  }
+  function nkDai(y) {   // độ dài đường ứng với độ cao y
+    if (!nkBang.length || y <= nkBang[0][0]) return 0;
+    for (var i = 1; i < nkBang.length; i++) if (nkBang[i][0] >= y) return nkBang[i - 1][1] + (nkBang[i][1] - nkBang[i - 1][1]) * (y - nkBang[i - 1][0]) / Math.max(.01, nkBang[i][0] - nkBang[i - 1][0]);
+    return nkL;
+  }
+  function ccAnh(vd) { if (vd.dataset.poster) { vd.poster = vd.dataset.poster; vd.removeAttribute('data-poster'); } }
+  function ccChay(vd) {
+    ccAnh(vd); if (IT) return;
+    if (vd.dataset.src) { vd.src = vd.dataset.src; vd.removeAttribute('data-src'); }
+    vd.muted = true;
+    if (vd.paused) { var pr = vd.play(); if (pr && pr.catch) pr.catch(function () {}); }
+  }
+  function ccXem() {
+    nkCho = 0;
+    var vh = innerHeight;
+    if (nk && nkL) {
+      var kr = nk.getBoundingClientRect();
+      if (kr.bottom > -300 && kr.top < vh + 300) {
+        var len = IT ? nkL : Math.max(0, Math.min(nkL, nkDai(vh * .55 - kr.top)));
+        nkVe.style.strokeDashoffset = (nkL - len).toFixed(1);
+        var p1 = nkVe.getPointAtLength(len), p2 = nkVe.getPointAtLength(Math.min(nkL, len + 2));
+        nkBay.setAttribute('transform', 'translate(' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1) + ') rotate(' + (len >= nkL - 1 ? 90 : Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI).toFixed(1) + ')');
+        nkBay.style.opacity = IT || len >= nkL - 1 ? 0 : 1;
+        nkO.forEach(function (o) { o.classList.toggle('on', len >= o._l - 2); });
+      }
+    }
+    nkMo.forEach(function (f) {   // #282
+      var r = f.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) return;
+      f.style.setProperty('--c', IT ? 0 : Math.max(0, Math.min(1, (r.top - vh * .42) / (vh * .48))).toFixed(3));
+    });
+    ccVd.forEach(function (x) {
+      var r = x.getBoundingClientRect();
+      if (r.bottom > -vh * .8 && r.top < vh * 1.8) ccAnh(x);
+      if (r.bottom > vh * .12 && r.top < vh * .88) ccChay(x); else if (!x.paused) x.pause();
+    });
+  }
+  function ccHen() { if (!nkCho) nkCho = requestAnimationFrame(ccXem); }
+  addEventListener('scroll', ccHen, {passive: true}); addEventListener('resize', nkDo);
+  nkDo(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(nkDo);
+  setTimeout(nkDo, 700); setTimeout(nkDo, 2000);
+  if (nk && window.ResizeObserver) new ResizeObserver(nkDo).observe(nk);
+
+  /* Mục "Đọc thông tin một món": lấy MỘT MÓN THẬT đang còn hàng (chuỗi có charm đi kèm) rồi chỉ vào từng dòng thông tin của chính món đó.
+     Không có món phù hợp thì ẩn cả mục (không để chữ tạm). */
+  taiDuLieu.then(function () {
+    var hop = $('#ccMon'); if (!hop) return;
+    var ds = conHang('chuoi').filter(function (x) { return x.anh && x.anh.length && x.tp && x.tp.length >= 2 && /\d+\s*ly/i.test(x.ten); });
+    var nn = ds.filter(function (y) { return y.nn; }), x = nn[Math.floor(nn.length / 2)] || ds[Math.floor(ds.length / 2)];   /* món tầm giữa, không lấy món đắt nhất */
+    if (!x) { hop.closest('section').hidden = true; return; }
+    var ly = (x.ten.match(/(\d+(?:[.,]\d+)?)\s*ly/i) || [])[1], nhieu = x.toiDa > 1;
+    var dong = [
+      ['Mã sản phẩm', x.ma, 'Mỗi món có một mã riêng. Gửi mã cho cửa hàng là đúng món bạn hỏi, kể cả khi cần bảo hành sau này.'],
+      ['Ảnh thật', x.anh.length + ' ảnh của chính món này', 'Không phải ảnh mẫu. Muốn xem kỹ hơn, bạn cứ nhắn xin thêm video trước khi chốt.'],
+      ['Cỡ hạt', ly + ' ly', 'Cỡ hạt ghi theo ly (1 ly = 1 mm). Hạt càng lớn chuỗi càng đầy tay. Chưa chắc cỡ tay, xem <a href="chon-size.html">hướng dẫn đo cỡ tay</a>.'],
+      ['Charm đi kèm', x.tp.length + ' chi tiết', e(x.tp.slice(0, 3).join(' · ')) + (x.tp.length > 3 ? ' …' : '') + '. Trang món liệt kê đủ từng charm và tuổi vàng của charm đó.'],
+      ['Charm vàng', x.nn ? 'Chế tác nước ngoài' : 'Tuổi vàng ghi theo từng charm', e(luuY || 'Charm vàng là charm trang sức, không phải vàng tích sản.')],
+      ['Số lượng', nhieu ? 'Có sẵn ' + x.toiDa + ' chiếc' : 'Chỉ một chiếc', nhieu ? 'Ngọc tự nhiên nên vân và sắc mỗi chiếc có thể khác nhẹ so với ảnh.' : 'Món bạn nhận là chính món trong ảnh.']
+    ];
+    hop.innerHTML = '<a class="cc-mon-anh" data-hien href="' + linkSp(x) + '">' + hinh(x.anh[0], x.ten, 900) +
+        '<span class="cc-mon-ten"><small>Món đang có tại cửa hàng</small><b>' + e(x.ten) + '</b><i>' + gia(x.gia) + '</i></span></a>' +
+      '<ol class="cc-mon-ds">' + dong.map(function (d, i) {
+        return '<li data-hien style="--i:' + (i % 3) + '"><span class="so">' + ('0' + (i + 1)).slice(-2) + '</span><div><small>' + d[0] + '</small><b>' + e(d[1]) + '</b><p>' + d[2] + '</p></div></li>';
+      }).join('') + '</ol>';
+    theoDoi(hop);
+  });
+  /* 16/12 mục "Khi món về tới tay bạn": lấy nguyên câu trong chính sách (sửa ở app là trang này đổi theo), không chép cứng.
+     Lúc nhận = các câu nói về kiểm tra hàng / quay video; về sau = bảo hành. Nhóm nào không có câu thì ẩn nhóm đó, cả hai trống thì ẩn cả mục. */
+  var sau = $('#ccSau');
+  if (sau) {
+    var luc = CHINH_SACH.giao.filter(function (x) { return /kiểm tra hàng|quay video/i.test(x); }).concat(CHINH_SACH.doi.slice(0, 1));
+    var veSau = CHINH_SACH.bh.filter(function (x) { return !/^không bảo hành/i.test(x); });
+    var o2 = function (tieu, ds, i) { return ds.length ? '<div class="meo" data-hien style="--i:' + i + '"><b>' + tieu + '</b><ul class="ds-tp">' + ds.map(function (x) { return '<li>' + e(x) + '</li>'; }).join('') + '</ul></div>' : ''; };
+    var h = o2('Lúc nhận hàng', luc, 0) + o2('Về sau', veSau, 1);
+    if (h) sau.innerHTML = '<div class="cc-doc cc-doi">' + h + '</div><div class="cnang-di"><a class="nut" href="chinh-sach.html">Xem chính sách đầy đủ' + MUI_DI + '</a></div>';
+    else sau.closest('section').hidden = true;
+  }
   theoDoi($('#noi'));
   requestAnimationFrame(function () { setTimeout(function () { $$('.vnt-dau .tieu-de,.vnt-dau [data-hien]').forEach(function (x) { x.classList.add('hien'); }); }, 150); });
 })();
