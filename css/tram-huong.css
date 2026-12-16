@@ -695,3 +695,7 @@ html.chup .th-tho-khoi path{animation:none!important;stroke-dashoffset:0;opacity
 .th-ve.ve-nho{--p:var(--pv)}
 .th-ve.ve-nho.ve-chay{transition:--pv 1.6s cubic-bezier(.45,.05,.25,1)}
 .th-ve.ve-nho.ve-chay[style*="--pv: 0"]{transition-duration:.01s}
+
+/* 16/12 mục Nhà làm: đoạn gốc nghề (xưởng nhang của gia đình anh Cường) nhỏ hơn đoạn chính một chút, có link sang trang Câu chuyện */
+.th-gt-goc{margin-top:calc(16px*var(--z));font-size:clamp(calc(14.5px*var(--z)),calc(14px*var(--z)) + 0.2vw,calc(16.5px*var(--z)))}
+.th-gt-goc a{color:var(--muc);text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px;white-space:nowrap}

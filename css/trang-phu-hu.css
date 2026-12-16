@@ -786,3 +786,6 @@ canvas.ls2-bay{width:100%;height:100%;overflow:visible}
   .vnt-dn.n2 .vnt-dn-luoi{grid-template-columns:1fr;gap:calc(44px*var(--z))}
   .vnt-dn.n2 .vnt-dn-anh{width:calc(150px*var(--z));margin-bottom:calc(18px*var(--z))}
 }
+
+/* 16/12 câu mở Lịch sử dài hơn ("Từ xưởng nhang, quầy vòng"): màn hẹp thu chữ theo bề ngang để mỗi hàng nằm trọn một dòng */
+@media (max-width:560px){.ls2-mo p{font-size:min(calc(30px*var(--z)),6.3vw)}.ls2-mo p span,.ls2-mo em{white-space:nowrap}}
