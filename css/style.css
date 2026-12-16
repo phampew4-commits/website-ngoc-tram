@@ -2676,6 +2676,9 @@ html{scrollbar-gutter:stable}
 .tk-mau .hm-ghi{margin-top:calc(22px*var(--z))}
 .tk-mau .nut{margin-top:calc(18px*var(--z));min-height:48px;justify-content:center}
 .tk-mau .dan{margin:0}
+/* 16/12 anh gửi ảnh mục Xoá tài khoản: đoạn chữ thụt vào so với tiêu đề + nút. Lớp .dan mặc định căn giữa (margin auto, rộng 460px) — hợp đầu trang, lệch trong các khối căn trái của trang Tài khoản */
+.tk-the .dan,.tk-yt .dan,.tk-xoa .dan{margin-left:0;margin-right:0}
+.tk-xoa .dan{max-width:none}
 #tkMauKq.doi{animation:hm-len .7s var(--muot)}
 @media (max-width:560px){.tk-mau .nut{width:100%}}
 @media (prefers-reduced-motion:reduce){#tkMauKq.doi{animation:none}}
