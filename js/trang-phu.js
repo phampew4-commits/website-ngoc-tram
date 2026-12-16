@@ -902,7 +902,7 @@ if (TRANG === 've-ngoc-tram') (function () {
       var tat = x.ten.split(/\s+/).pop().charAt(0);
       return '<div class="vnt-dn-o" data-hien style="--i:' + i + '">' +
         (x.anh ? '<span class="vnt-dn-anh"><img src="' + e(x.anh) + '" alt="' + e(x.ten) + '" loading="lazy" decoding="async"></span>' : '<span class="vnt-dn-anh chu" aria-hidden="true">' + e(tat) + '</span>') +
-        (x.vai ? '<small>' + e(x.vai) + '</small>' : '') + '<h3>' + e(x.ten) + '</h3>' + (x.gt ? '<p>' + e(x.gt) + '</p>' : '') + '</div>';
+        '<h3>' + e(x.ten) + '</h3>' + (x.vai ? '<small>' + e(x.vai) + '</small>' : '') + (x.gt ? '<p>' + e(x.gt) + '</p>' : '') + '</div>';   /* 16/12 anh dặn: chức vụ ghi ngay dưới tên */
     }).join('');
     if (ds.length === 3) luoi.classList.add('it3');
     if (ds.length === 2) sec.classList.add('n2');   /* chỉ có hai người: tiêu đề bên trái, hai thẻ bên phải cho khỏi trống nửa hàng */
