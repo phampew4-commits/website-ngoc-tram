@@ -776,3 +776,10 @@ canvas.ls2-bay{width:100%;height:100%;overflow:visible}
 /* 16/12 nút chữ có mũi tên (.vnt-lk1) ở mục Video thật: mũi tên chưa có cỡ nên phình to, chữ rớt từng dòng */
 .vnt-lk1{white-space:nowrap}
 .vnt-lk1 svg{width:calc(16px*var(--z));height:calc(16px*var(--z));flex:none}
+
+/* 16/12 Đội ngũ khi mới có hai người sáng lập: máy tính xếp tiêu đề bên trái, hai thẻ bên phải */
+@media (min-width:1001px){
+  .vnt-dn.n2 .khung{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:calc(72px*var(--z));align-items:start}
+  .vnt-dn.n2 .vnt-dn-dau{margin-bottom:0}
+  .vnt-dn.n2 .vnt-dn-luoi{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

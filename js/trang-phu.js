@@ -905,6 +905,7 @@ if (TRANG === 've-ngoc-tram') (function () {
         (x.vai ? '<small>' + e(x.vai) + '</small>' : '') + '<h3>' + e(x.ten) + '</h3>' + (x.gt ? '<p>' + e(x.gt) + '</p>' : '') + '</div>';
     }).join('');
     if (ds.length === 3) luoi.classList.add('it3');
+    if (ds.length === 2) sec.classList.add('n2');   /* chỉ có hai người: tiêu đề bên trái, hai thẻ bên phải cho khỏi trống nửa hàng */
     sec.hidden = false; theoDoi(sec);
   })();
 
