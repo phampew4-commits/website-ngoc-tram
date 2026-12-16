@@ -1003,9 +1003,13 @@ if (TRANG === 'cach-chon') (function () {
     {noi: 'Myanmar', t: 'Có giấy sẵn, vẫn đem đi kiểm định', n: ['Món nào định lấy, mình đem đi kiểm định rồi mới chốt, kể cả khi thương nhân đã có giấy sẵn.', 'Nhập hàng nhiều năm, Ngọc Trầm đã có quá nhiều bài học về hàng giả.'],
       vd: ['kiem-dinh', 'Giấy kiểm định đi theo từng món'], anh: ['anh-tui-giay', 'Mỗi món một tờ giấy']},
     {noi: 'Trung Quốc', t: 'Xưởng ngọc và những sạp quen', n: ['Ở Trung Quốc, Ngọc Trầm có xưởng gia công ngọc, nên phôi mua ở đây thường được chế tác ngay.', 'Mình còn tới các chợ ngọc lớn, lấy hàng ở những sạp uy tín của người thân: giá tốt, chất lượng bảo đảm thì mới lấy. Bạn hàng làm ăn với nhau lâu năm nên mình rất tin.'],
-      vd: ['xuong-ngoc', 'Xưởng gia công ngọc']},
-    {noi: 'Trung Quốc', t: 'Gửi phôi tới xưởng vàng', n: ['Với món chế tác vàng, mình đem phôi tới một xưởng vàng quen. Xưởng vẽ thiết kế, hoặc các bạn nhân viên nhà mình phác thảo sơ để xưởng vẽ chi tiết.', 'Chốt bản vẽ rồi mới làm. Bên này họ không làm vàng 10K, nên món nào ra lò cũng là vàng từ 14K, nước vàng đẹp.'],
-      vd: ['che-tac-vang', 'Charm ngọc bọc vàng vừa làm xong'], anh: ['anh-charm', 'Một khay charm khác']},
+      /* 16/12 anh thêm thư mục video "nhặt hàng tháng 11": lấy đoạn soi đèn (chỉ thấy tay) và đoạn chồng vòng trên phong bì */
+      vd: [['xuong-ngoc', 'Xưởng gia công ngọc'], ['nhat-soi-den', 'Soi đèn từng chiếc vòng trước khi nhặt'], ['nhat-lo-vong', 'Một lô vòng ở sạp quen']]},
+    /* 16/12 anh chê video khay charm xấu, dặn chặng này dùng ẢNH BẢN VẼ / ẢNH VẼ TAY. Chưa có ảnh nên chặng chỉ có chữ (không để hình tạm).
+       Có ảnh thì chép vào img/cach-chon/ rồi thêm:  anh: [['ban-ve-1', 'chú thích'], ['ban-ve-2', 'chú thích']]  — từ 2 hình là tự thành slide kéo. */
+    {noi: 'Trung Quốc', t: 'Gửi phôi tới xưởng vàng', n: ['Với món chế tác vàng, mình đem phôi tới một xưởng vàng quen. Xưởng vẽ thiết kế, hoặc các bạn nhân viên nhà mình phác thảo sơ để xưởng vẽ chi tiết.', 'Chốt bản vẽ với xưởng rồi mới làm.']},
+    /* thành quả: ảnh thật các món chế tác vàng 14K đang có trên web (điền sau khi tải dữ liệu, xem TQ_UU bên dưới) */
+    {noi: 'Trung Quốc', t: 'Thành quả: trang sức vàng 14K', n: ['Gia công xong, mình có những món trang sức vàng 14K như thế này. Bên này họ không làm vàng 10K, nước vàng lên rất đẹp.', 'Từ đó nhà mình có những món tinh xảo, không đụng hàng.'], sp: 1},
     {noi: 'Bắc Ninh', t: 'Hàng về tới nhà', n: ['Chọn xong, hàng được đóng gói gửi về Việt Nam. Về tới nhà, chúng mình kiểm hàng, nhập từng mã và chụp tỉ mỉ từng món.', 'Món tới tay bạn là chính món trong ảnh. Có những món nhà mình chỉ làm đúng một chiếc, không có chiếc thứ hai.'],
       vd: ['kiem-hang', 'Lô vòng vừa về tới cửa hàng']},
     {noi: 'Tới tay bạn', t: v['quy.b3t'] || 'Đóng hộp & gửi đi', n: [v['quy.b3n'] || 'Mỗi món được kiểm tra lần cuối, gửi video cho bạn xem trước, rồi đóng hộp cẩn thận và giao tận nơi.'],
@@ -1013,15 +1017,22 @@ if (TRANG === 'cach-chon') (function () {
   ];
   var nk = $('#ccNk');
   if (nk) nk.innerHTML = '<svg class="nk-svg" aria-hidden="true" focusable="false"><path class="nk-nen"/><path class="nk-ve"/><path class="nk-bay" d="M12 0L-8 -8L-4 0L-8 8z"/></svg><ol class="nk-ds">' + NK.map(function (x, i) {
-    var hinh2 = '';
-    if (x.vd) hinh2 += '<figure class="nk-mo nk-vd"><div class="nk-khe cc-vd"><video muted loop playsinline preload="none" data-poster="img/cach-chon/' + x.vd[0] + '.jpg" data-src="img/cach-chon/' + x.vd[0] + '.mp4" aria-label="' + e(x.vd[1]) + '"></video></div><figcaption>' + e(x.vd[1]) + '</figcaption></figure>';
-    if (x.anh) hinh2 += '<figure class="nk-mo nk-anh"><div class="nk-khe"><img src="img/cach-chon/' + x.anh[0] + '.jpg" alt="' + e(x.anh[1]) + '" loading="lazy" decoding="async"></div><figcaption>' + e(x.anh[1]) + '</figcaption></figure>';
-    return '<li class="nk-o' + (i ? '' : ' nk-dau') + (x.vd ? '' : ' nk-khong') + (x.anh ? ' nk-doi' : '') + '"><i class="nk-cham" aria-hidden="true"><i></i></i>' +
+    var ds = (x.vd ? (typeof x.vd[0] === 'string' ? [x.vd] : x.vd) : []).map(function (h) { return ['vd'].concat(h); }).concat((x.anh ? (typeof x.anh[0] === 'string' ? [x.anh] : x.anh) : []).map(function (h) { return ['anh'].concat(h); })), doi = ds.length > 1 || x.sp;
+    var hinh2 = ds.map(function (h) {
+      return h[0] === 'vd'
+        ? '<figure class="nk-mo nk-vd"><div class="nk-khe cc-vd"><video muted loop playsinline preload="none" data-poster="img/cach-chon/' + h[1] + '.jpg" data-src="img/cach-chon/' + h[1] + '.mp4" aria-label="' + e(h[2]) + '"></video></div>' + (doi ? '' : '<figcaption>' + e(h[2]) + '</figcaption>') + '</figure>'
+        : '<figure class="nk-mo nk-anh"><div class="nk-khe"><img src="img/cach-chon/' + h[1] + '.jpg" alt="' + e(h[2]) + '" loading="lazy" decoding="async" draggable="false"></div>' + (doi ? '' : '<figcaption>' + e(h[2]) + '</figcaption>') + '</figure>';
+    }).join('');
+    /* chặng có từ 2 hình → slide kéo (anh dặn 16/12): hình đang xem to, hình kề bên nhỏ; kéo hoặc bấm tới hình nhỏ thì nó to ra */
+    if (doi) hinh2 = '<div class="nk-hinh nk-keo"' + (x.sp ? ' id="ccTq"' : '') + ' style="--p:0"><div class="nk-ray">' + hinh2 + '</div><div class="nk-chan"><div class="nk-ct">' + ds.map(function (h) { return '<span>' + e(h[2]) + '</span>'; }).join('') + '</div>' +
+      '<div class="nk-diem">' + ds.map(function (h, k) { return '<button type="button" aria-label="Xem hình ' + (k + 1) + ': ' + e(h[2]) + '"><i></i></button>'; }).join('') + '</div></div></div>';
+    else if (hinh2) hinh2 = '<div class="nk-hinh">' + hinh2 + '</div>';
+    return '<li class="nk-o' + (i ? '' : ' nk-dau') + (hinh2 ? '' : ' nk-khong') + (doi ? ' nk-doi' : '') + '"><i class="nk-cham" aria-hidden="true"><i></i></i>' +
       '<div class="nk-chu"><small>' + (i ? 'Chặng ' + ('0' + i).slice(-2) + ' · ' : '') + e(x.noi) + '</small><h3>' + e(x.t) + '</h3>' + x.n.map(function (c) { return '<p>' + e(c) + '</p>'; }).join('') + '</div>' +
-      (hinh2 ? '<div class="nk-hinh">' + hinh2 + '</div>' : '') + '</li>';
+      hinh2 + '</li>';
   }).join('') + '</ol>';
   var nkSvg = nk && nk.querySelector('.nk-svg'), nkNen = nk && nk.querySelector('.nk-nen'), nkVe = nk && nk.querySelector('.nk-ve'), nkBay = nk && nk.querySelector('.nk-bay'),
-      nkO = nk ? $$('.nk-o', nk) : [], nkMo = $$('.nk-mo'), ccVd = $$('.cc-vd video'), nkL = 0, nkBang = [], nkCho = 0;
+      nkO = $$('#ccNk .nk-o'), nkMo = $$('.nk-mo, .nk-chan'), ccVd = $$('.cc-vd video'), nkL = 0, nkBang = [], nkCho = 0;
   function nkDo() {   // đo lại vị trí các chấm rồi dựng đường (#318: nối bằng đường cong, tay nắm ở giữa hai chặng theo chiều dọc)
     if (!nk) return;
     var kr = nk.getBoundingClientRect(); if (!kr.width) return;
@@ -1062,16 +1073,103 @@ if (TRANG === 'cach-chon') (function () {
       }
     }
     nkMo.forEach(function (f) {   // #282
-      var r = f.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) return;
+      var r = (f.classList.contains('nk-chan') ? f.previousElementSibling : f).getBoundingClientRect();   /* chú thích + chấm của slide hiện cùng lúc với khung hình */
+      if (r.bottom < -200 || r.top > vh + 200) return;
       f.style.setProperty('--c', IT ? 0 : Math.max(0, Math.min(1, (r.top - vh * .42) / (vh * .48))).toFixed(3));
     });
     ccVd.forEach(function (x) {
       var r = x.getBoundingClientRect();
       if (r.bottom > -vh * .8 && r.top < vh * 1.8) ccAnh(x);
-      if (r.bottom > vh * .12 && r.top < vh * .88) ccChay(x); else if (!x.paused) x.pause();
+      var fg = x.closest('.nk-ray .nk-mo'), dangXem = !fg || parseFloat(fg.style.getPropertyValue('--t') || 0) > .5;   /* trong slide kéo: chỉ hình đang xem mới chạy */
+      if (dangXem && r.bottom > vh * .12 && r.top < vh * .88) ccChay(x); else if (!x.paused) x.pause();
     });
   }
   function ccHen() { if (!nkCho) nkCho = requestAnimationFrame(ccXem); }
+  /* Slide kéo các hình của một chặng. p = vị trí đang xem (0 = hình 1, 1 = hình 2…, lẻ khi đang kéo dở); mỗi hình có độ gần t = 1 − |p − i|:
+     hình đang xem rộng 62% khung, hình kề bên 34%, cách nhau 4%; hình xa hơn nằm ngoài khung. Có hình sau thì hình đang xem nằm sát trái
+     và hình sau ló bên phải; tới hình cuối thì hình trước ló bên trái.
+     Cách kéo + đà + dừng lấy theo lucian #339 đã dùng ở hàng gợi ý trang sản phẩm (keoNgang trong chi-tiet.js): nhích quá 6px mới tính là kéo,
+     vận tốc đo trong 100ms cuối, điểm rơi = vị trí + vận tốc × 320, trượt về hình gần điểm rơi nhất trong 420–950ms theo 1 − (1 − t)⁴. */
+  function nkKeo(kh) {
+    function tim(s) { return [].slice.call(kh.querySelectorAll(s)); }   /* $$ của web chỉ tìm cả trang, không nhận gốc */
+    var ray = kh.querySelector('.nk-ray'), o = tim('.nk-mo'), chu = tim('.nk-ct > *'), nut = tim('.nk-diem button'), n = o.length, p = 0, hoat = 0, keo = null, vua = 0;
+    if (n < 2) return;
+    function dat(v) {
+      p = Math.max(0, Math.min(n - 1, v)); kh.style.setProperty('--p', p.toFixed(4));
+      var x = -38 * Math.max(0, Math.min(n - 2, p));
+      for (var i = 0; i < n; i++) {
+        var g = Math.max(0, 1 - Math.abs(p - i)), s = g.toFixed(4);
+        o[i].style.setProperty('--t', s); o[i].style.left = x.toFixed(3) + '%'; x += 34 + 28 * g + 4;
+        if (chu[i]) chu[i].style.setProperty('--t', s); if (nut[i]) nut[i].style.setProperty('--t', s);
+      }
+      ccHen();
+    }
+    function tam() { return Math.max(1, ray.clientWidth * (n > 2 ? .5 : .28)); }   /* quãng tay kéo để sang hẳn hình kế */
+    function huy() { if (hoat) { cancelAnimationFrame(hoat); hoat = 0; } }
+    function xong() {
+      var i = Math.round(p);
+      nut.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      chu.forEach(function (c, k) { c.classList.toggle('on', k === i); });
+    }
+    function truot(dich) {
+      dich = Math.max(0, Math.min(n - 1, Math.round(dich)));
+      huy(); var tu = p, d = dich - tu;
+      if (IT || Math.abs(d) < .002) { dat(dich); xong(); return; }
+      var t0 = performance.now(), ms = Math.min(950, Math.max(420, Math.abs(d) * tam() * 1.1));
+      hoat = requestAnimationFrame(function b(now) {
+        var k = Math.min(1, (now - t0) / ms); dat(tu + d * (1 - Math.pow(1 - k, 4)));
+        if (k < 1) hoat = requestAnimationFrame(b); else { hoat = 0; xong(); }
+      });
+    }
+    dat(0); xong(); kh.classList.add('san');
+    ray.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
+    ray.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType === 'mouse' && ev.button) return;
+      huy(); keo = {x: ev.clientX, p: p, id: ev.pointerId, dang: false, mau: [[ev.timeStamp, p]]};
+    });
+    ray.addEventListener('pointermove', function (ev) {
+      if (!keo || ev.pointerId !== keo.id) return;
+      var dx = ev.clientX - keo.x;
+      if (!keo.dang) { if (Math.abs(dx) < 6) return; keo.dang = true; try { ray.setPointerCapture(ev.pointerId); } catch (er) {} ray.classList.add('dang-keo'); }
+      dat(keo.p - dx / tam());
+      keo.mau.push([ev.timeStamp, p]);
+      while (keo.mau.length > 2 && ev.timeStamp - keo.mau[0][0] > 100) keo.mau.shift();
+    });
+    function tha(ev) {
+      if (!keo || ev.pointerId !== keo.id) return;
+      var k = keo; keo = null;
+      if (!k.dang) { if (ev.type === 'pointercancel') truot(p); return; }   /* máy lấy cử chỉ để cuộn dọc: về hình gần nhất */
+      ray.classList.remove('dang-keo'); vua = 1; setTimeout(function () { vua = 0; }, 60);
+      var a = k.mau[0], b = k.mau[k.mau.length - 1], v = b[0] > a[0] && ev.timeStamp - b[0] < 80 ? (b[1] - a[1]) / (b[0] - a[0]) : 0;
+      truot(Math.max(Math.round(k.p) - 1, Math.min(Math.round(k.p) + 1, p + v * 320)));   /* mỗi lần vung tay đi tối đa một hình */
+    }
+    ray.addEventListener('pointerup', tha); ray.addEventListener('pointercancel', tha);
+    ray.addEventListener('click', function (ev) {   /* bấm vào hình nào thì hình đó to ra; vừa kéo xong thì không tính là bấm */
+      if (vua) { vua = 0; return; }
+      var f = ev.target.closest('.nk-mo'); truot(f ? o.indexOf(f) : p);
+    });
+    nut.forEach(function (b, k) { b.addEventListener('click', function () { truot(k); }); });
+  }
+  $$('.nk-keo').forEach(function (kh) { if (kh.id !== 'ccTq') nkKeo(kh); });
+  /* Chặng "Thành quả": ảnh thật các món chế tác vàng 14K đang còn hàng trên web. Ưu tiên các món em đã xem ảnh (16/12, ảnh rõ, không chữ đè);
+     món nào bán hết thì tự rút khỏi slide, thiếu thì lấy thêm nhẫn / lắc / charm 14K chế tác nước ngoài khác. Dưới 2 món thì bỏ khung hình. */
+  var TQ_UU = ['SP023206', 'SP026895', '23139', 'SP023271', 'SP025826', 'SP026903', '25146', 'SP023215', 'SP023199', 'SP026902'];
+  taiDuLieu.then(function () {
+    var kh = $('#ccTq'); if (!kh) return;
+    var ung = [];
+    ['nhan', 'lac', 'charm', 'khuyen'].forEach(function (l) { ung = ung.concat(conHang(l).filter(function (y) { return y.nn && y.anh && y.anh.length && /14k/i.test(y.ten); })); });
+    var chon = [], ten = {};
+    TQ_UU.forEach(function (m) { var y = ung.filter(function (z) { return String(z.ma) === m; })[0]; if (y && !ten[y.ten]) { ten[y.ten] = 1; chon.push(y); } });
+    ung.forEach(function (y) { if (chon.length < 6 && !ten[y.ten]) { ten[y.ten] = 1; chon.push(y); } });
+    chon = chon.slice(0, 6);
+    if (chon.length < 2) { kh.remove(); nkDo(); return; }
+    kh.querySelector('.nk-ray').innerHTML = chon.map(function (y) {
+      return '<figure class="nk-mo nk-anh"><div class="nk-khe"><img src="' + anh(y.anh[0], 800) + '" alt="' + e(y.ten) + '" loading="lazy" decoding="async" draggable="false"></div></figure>';
+    }).join('');
+    kh.querySelector('.nk-ct').innerHTML = chon.map(function (y) { return '<a href="' + linkSp(y) + '">' + e(y.ten) + ' <span aria-hidden="true">→</span></a>'; }).join('');
+    kh.querySelector('.nk-diem').innerHTML = chon.map(function (y, k) { return '<button type="button" aria-label="Xem hình ' + (k + 1) + ': ' + e(y.ten) + '"><i></i></button>'; }).join('');
+    nkMo = $$('.nk-mo, .nk-chan'); nkKeo(kh); ccXem();
+  });
   addEventListener('scroll', ccHen, {passive: true}); addEventListener('resize', nkDo);
   nkDo(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(nkDo);
   setTimeout(nkDo, 700); setTimeout(nkDo, 2000);
@@ -1091,7 +1189,7 @@ if (TRANG === 'cach-chon') (function () {
       ['Cỡ hạt', ly + ' ly', 'Cỡ hạt ghi theo ly (1 ly = 1 mm). Hạt càng lớn chuỗi càng đầy tay. Chưa chắc cỡ tay, xem <a href="chon-size.html">hướng dẫn đo cỡ tay</a>.'],
       ['Charm đi kèm', x.tp.length + ' chi tiết', e(x.tp.slice(0, 3).join(' · ')) + (x.tp.length > 3 ? ' …' : '') + '. Trang món liệt kê đủ từng charm và tuổi vàng của charm đó.'],
       ['Charm vàng', x.nn ? 'Chế tác nước ngoài' : 'Tuổi vàng ghi theo từng charm', e(luuY || 'Charm vàng là charm trang sức, không phải vàng tích sản.')],
-      ['Số lượng', nhieu ? 'Có sẵn ' + x.toiDa + ' chiếc' : 'Chỉ một chiếc', nhieu ? 'Ngọc tự nhiên nên vân và sắc mỗi chiếc có thể khác nhẹ so với ảnh.' : 'Món bạn nhận là chính món trong ảnh.']
+      ['Số lượng', nhieu ? 'Có sẵn ' + x.toiDa + ' chiếc' : 'Độc bản', nhieu ? 'Ngọc tự nhiên nên vân và sắc mỗi chiếc có thể khác nhẹ so với ảnh.' : 'Món bạn nhận là chính món trong ảnh.']
     ];
     hop.innerHTML = '<a class="cc-mon-anh" data-hien href="' + linkSp(x) + '">' + hinh(x.anh[0], x.ten, 900) +
         '<span class="cc-mon-ten"><small>Món đang có tại cửa hàng</small><b>' + e(x.ten) + '</b><i>' + gia(x.gia) + '</i></span></a>' +
