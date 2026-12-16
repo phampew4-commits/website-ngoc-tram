@@ -296,6 +296,147 @@ function veZaloVe() {
     .then(function () { xong(); ve(KHACH.user); }, function (er) { hong(er && er.tin || loiVn(er)); });
 }
 
+/* ---------- lịch chọn ngày sinh ---------- */
+/* 16/12 anh dặn làm giống lucianlabs: mẫu "date-picker" (u431). Giữ đúng chuyển động bản gốc: một vòng chọn duy nhất nảy kiểu lò xo sang ngày vừa bấm
+   (transform .5s cubic-bezier(.3,1.45,.5,1)) rồi loé sáng 400ms; đổi tháng thì lưới ngày trượt ngang 44px (.42s cubic-bezier(.25,1,.4,1));
+   nút mũi tên lún .86 rồi nảy lại; hôm nay có chấm; phím mũi tên / PageUp / PageDown đi từng ngày, tuần, tháng.
+   Khác bản gốc vì đây là NGÀY SINH: mở ra từ ô bấm, chọn được 01/01/1930 → hôm nay (bản gốc: hôm nay → 4 tháng tới), bấm tên tháng để nhảy thẳng
+   tới năm rồi tháng (lật từng tháng về mấy chục năm trước thì không dùng nổi), tuần bắt đầu thứ Hai, ô 36px cho ngón tay. CSS: .ns-* trong style.css */
+function lichNgaySinh(goc) {
+  if (!goc) return;
+  var q = function (s) { return goc.querySelector(s); };
+  var o = q('.ns-o'), gt = q('.ns-gt'), an = q('input[type=hidden]'), the = q('.ns-c'), td = q('.ns-td'), tdChu = q('.ns-td b'), navs = goc.querySelectorAll('.ns-nav'),
+      wk = q('.ns-wk'), grid = q('.ns-g'), selEl = q('.ns-sel'), kNgay = q('.ns-ngay'), kNam = q('.ns-nam'), kThang = q('.ns-thang'), live = q('.ns-live');
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var WD = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  var WDF = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var first = new Date(1930, 0, 1), last = today;
+  var m0 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(an.value), sel = m0 ? new Date(+m0[1], +m0[2] - 1, +m0[3]) : null;
+  var view = sel ? new Date(sel.getFullYear(), sel.getMonth(), 1) : new Date(1995, 0, 1), che = 'ngay', namChon = view.getFullYear(), hen = 0;
+  wk.innerHTML = WD.map(function (w) { return '<span>' + w + '</span>'; }).join('');
+  function hai(n) { return (n < 10 ? '0' : '') + n; }
+  function key(d) { return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); }
+  function chu(d) { return hai(d.getDate()) + '/' + hai(d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function doc(d) { return WDF[d.getDay()] + ', ngày ' + d.getDate() + ' tháng ' + (d.getMonth() + 1) + ' năm ' + d.getFullYear(); }
+  function btn(day) { return grid.querySelector('[data-day="' + day + '"]'); }
+  function inView(d) { return !!d && d.getFullYear() === view.getFullYear() && d.getMonth() === view.getMonth(); }
+  function veO() { gt.textContent = sel ? chu(sel) : 'Chọn ngày sinh'; o.classList.toggle('trong', !sel); an.value = sel ? sel.getFullYear() + '-' + hai(sel.getMonth() + 1) + '-' + hai(sel.getDate()) : ''; }
+  /* vòng chọn chỉ có một, chạy tới chỗ ngày được chọn như lò xo */
+  function moveSel(jump) {
+    var b = inView(sel) ? btn(sel.getDate()) : null;
+    selEl.classList.toggle('is-jump', !!jump);
+    if (b) { selEl.style.setProperty('--sx', b.offsetLeft + 'px'); selEl.style.setProperty('--sy', b.offsetTop + 'px'); }
+    selEl.style.setProperty('--ss', b ? 1 : 0);
+    if (jump) { void selEl.offsetWidth; selEl.classList.remove('is-jump'); }
+  }
+  function render(dir) {
+    var y = view.getFullYear(), m = view.getMonth(), off = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), html = '';
+    for (var i = 0; i < 42; i++) {
+      var day = i - off + 1;
+      if (day < 1 || day > n) { html += '<span role="gridcell"></span>'; continue; }
+      var d = new Date(y, m, day), isT = key(d) === key(today), ok = key(d) >= key(first) && key(d) <= key(last), isS = !!sel && key(d) === key(sel);
+      html += '<button type="button" role="gridcell" class="ns-d" data-day="' + day + '" tabindex="-1" aria-selected="' + isS + '"' + (isT ? ' aria-current="date"' : '') + ' aria-label="' + doc(d) + (isT ? ', hôm nay' : '') + '"' + (ok ? '' : ' disabled') + '>' + day + '</button>';
+    }
+    grid.innerHTML = html;
+    var focusDay = inView(sel) ? sel.getDate() : (inView(today) ? today.getDate() : 1), fb = btn(focusDay);
+    if (fb && !fb.disabled) fb.tabIndex = 0; else { var en = grid.querySelector('.ns-d:not(:disabled)'); if (en) en.tabIndex = 0; }
+    tdChu.textContent = 'Tháng ' + (m + 1) + ', ' + y;
+    navs[0].disabled = y * 12 + m <= first.getFullYear() * 12 + first.getMonth();
+    navs[1].disabled = y * 12 + m >= last.getFullYear() * 12 + last.getMonth();
+    grid.classList.remove('is-l', 'is-r');
+    if (dir && !rm) { void grid.offsetWidth; grid.classList.add(dir > 0 ? 'is-l' : 'is-r'); }
+    moveSel(true);
+  }
+  function pick(d, focus) {
+    var prev = sel;
+    sel = d;
+    Array.prototype.forEach.call(grid.querySelectorAll('.ns-d'), function (b) { var on = +b.dataset.day === d.getDate(); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+    moveSel(!inView(prev));
+    if (!rm && selEl.animate) { selEl.animate([{ borderRadius: '50%', filter: 'brightness(1.15)' }, { borderRadius: '50%', filter: 'none' }], { duration: 400 }); }
+    live.textContent = doc(d);
+    veO();
+    if (focus) btn(d.getDate()).focus({ preventScroll: true });
+  }
+  function shift(n) {
+    var nv = new Date(view.getFullYear(), view.getMonth() + n, 1);
+    if (nv.getFullYear() * 12 + nv.getMonth() < first.getFullYear() * 12 || key(nv) > key(last)) return false;
+    view = nv; render(n); return true;
+  }
+  /* ba lớp trong cùng một khung: ngày / năm / tháng */
+  function doiChe(c) {
+    che = c;
+    kNgay.hidden = c !== 'ngay'; kNam.hidden = c !== 'nam'; kThang.hidden = c !== 'thang';
+    the.classList.toggle('chon-nam', c !== 'ngay'); td.setAttribute('aria-expanded', c !== 'ngay');
+    var k = c === 'nam' ? kNam : c === 'thang' ? kThang : null;
+    if (k && !rm) { k.classList.remove('vao'); void k.offsetWidth; k.classList.add('vao'); }
+  }
+  function veNam() {
+    var h = '', y, dang = sel ? sel.getFullYear() : 0;   /* chưa chọn ngày nào thì không tô năm nào, chỉ cuộn tới quanh năm đang xem */
+    for (y = last.getFullYear(); y >= first.getFullYear(); y--) h += '<button type="button" role="option" class="ns-n" data-y="' + y + '" aria-selected="' + (y === dang) + '">' + y + '</button>';
+    kNam.innerHTML = h; tdChu.textContent = 'Chọn năm sinh';
+    doiChe('nam');
+    var b = kNam.querySelector('[data-y="' + (dang || view.getFullYear()) + '"]'); if (b) kNam.scrollTop = b.offsetTop - kNam.clientHeight / 2 + b.offsetHeight / 2;
+  }
+  function veThang(y) {
+    namChon = y;
+    for (var h = '', m = 0; m < 12; m++) {
+      var ok = y * 12 + m <= last.getFullYear() * 12 + last.getMonth();
+      h += '<button type="button" role="option" class="ns-t" data-m="' + m + '" aria-selected="' + (!!sel && sel.getFullYear() === y && sel.getMonth() === m) + '"' + (ok ? '' : ' disabled') + '>Tháng ' + (m + 1) + '</button>';
+    }
+    kThang.innerHTML = h; tdChu.textContent = 'Năm ' + y;
+    doiChe('thang');
+  }
+  function ngoai(ev) { if (!goc.contains(ev.target)) dong(); }
+  function phim(ev) { if (ev.key === 'Escape') { dong(); o.focus({ preventScroll: true }); } }
+  function mo() {
+    clearTimeout(hen); the.hidden = false; void the.offsetWidth; the.classList.add('mo'); o.setAttribute('aria-expanded', 'true');
+    if (sel) { view = new Date(sel.getFullYear(), sel.getMonth(), 1); doiChe('ngay'); render(0); } else veNam();
+    document.addEventListener('pointerdown', ngoai, true); document.addEventListener('keydown', phim);
+    var r = the.getBoundingClientRect(); if (r.bottom > innerHeight - 8) the.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'nearest' });
+  }
+  function dong() {
+    if (the.hidden) return;
+    the.classList.remove('mo'); o.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', ngoai, true); document.removeEventListener('keydown', phim);
+    clearTimeout(hen); hen = setTimeout(function () { the.hidden = true; }, 200);
+  }
+  o.addEventListener('click', function () { if (the.hidden || !the.classList.contains('mo')) mo(); else dong(); });
+  td.addEventListener('click', function () { if (che === 'ngay') veNam(); else if (che === 'thang') veNam(); else { doiChe('ngay'); render(0); } });
+  navs[0].addEventListener('click', function () { shift(-1); });
+  navs[1].addEventListener('click', function () { shift(1); });
+  kNam.addEventListener('click', function (ev) { var b = ev.target.closest('.ns-n'); if (b) veThang(+b.dataset.y); });
+  kThang.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.ns-t'); if (!b || b.disabled) return;
+    var cu = view; view = new Date(namChon, +b.dataset.m, 1); doiChe('ngay'); render(key(view) >= key(cu) ? 1 : -1);
+  });
+  grid.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.ns-d'); if (!b || b.disabled) return;
+    pick(new Date(view.getFullYear(), view.getMonth(), +b.dataset.day), false);
+    clearTimeout(hen); hen = setTimeout(dong, 520);   /* chờ vòng chọn nảy xong rồi mới đóng */
+  });
+  /* phím mũi tên: từng ngày / từng tuần; PageUp / PageDown: từng tháng — chọn luôn như bản gốc, Enter thì đóng */
+  grid.addEventListener('keydown', function (ev) {
+    var b = ev.target.closest('.ns-d');
+    if (!b) return;
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(new Date(view.getFullYear(), view.getMonth(), +b.dataset.day), true); dong(); o.focus({ preventScroll: true }); return; }
+    var cur = new Date(view.getFullYear(), view.getMonth(), +b.dataset.day), nd = null;
+    var mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7 }[ev.key];
+    if (mv) nd = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + mv);
+    else if (ev.key === 'PageDown' || ev.key === 'PageUp') nd = new Date(cur.getFullYear(), cur.getMonth() + (ev.key === 'PageDown' ? 1 : -1), Math.min(cur.getDate(), 28));
+    else return;
+    ev.preventDefault(); ev.stopPropagation();
+    if (key(nd) < key(first)) nd = new Date(first);
+    if (key(nd) > key(last)) nd = new Date(last);
+    var dir = (nd.getFullYear() * 12 + nd.getMonth()) - (view.getFullYear() * 12 + view.getMonth());
+    if (dir) { view = new Date(nd.getFullYear(), nd.getMonth(), 1); render(dir); }
+    pick(nd, true);
+  });
+  q('.ns-xoa').addEventListener('click', function () { sel = null; veO(); moveSel(true); dong(); });
+  q('.ns-xong').addEventListener('click', dong);
+  veO();
+}
+
 /* ---------- hồ sơ ---------- */
 function veHoSo() {
   var h = KHACH.ho || {}, u = KHACH.user;
@@ -308,10 +449,21 @@ function veHoSo() {
         '<label>Họ tên<input name="ten" value="' + e(h.ten || '') + '" autocomplete="name"></label>' +
         '<label>Số điện thoại<input name="sdt" value="' + e(h.sdt || '') + '" inputmode="tel" autocomplete="tel"></label>' +
         '<label>Địa chỉ nhận hàng<textarea name="diaChi" rows="3" autocomplete="street-address">' + e(h.diaChi || '') + '</textarea></label>' +
-        /* 16/12 ngày sinh (không bắt buộc): để gợi ý màu hợp mệnh (js/hop-mau.js); app chỉ gửi thư chúc sinh nhật khi khách tự tích chucSn */
-        '<label>Ngày sinh (không bắt buộc)<input type="date" name="ngaySinh" value="' + e(/^\d{4}-\d{2}-\d{2}$/.test(h.ngaySinh || '') ? h.ngaySinh : '') + '" min="1930-01-01" max="' + new Date().toISOString().slice(0, 10) + '" autocomplete="bday"></label>' +
-        '<label class="tk-tich"><input type="checkbox" name="chucSn"' + (h.chucSn === true ? ' checked' : '') + '><span>Nhận lời chúc sinh nhật của Ngọc Trầm qua email</span></label>' +
-        '<p class="tk-nho">Ngày sinh dùng để <a href="index.html#mau-hop">gợi ý màu hợp mệnh</a>. Bỏ trống hoặc bỏ tích bất cứ lúc nào.</p>' +
+        /* 16/12 ngày sinh (không bắt buộc): để gợi ý màu hợp mệnh (js/hop-mau.js) + app gửi thư chúc sinh nhật. Anh dặn mặc định là gửi: ô chucSn tích sẵn, khách bỏ tích (chucSn = false) thì thôi. Cùng ô này quyết định thư chúc năm mới (app: quan_tri_web._quet_nam_moi) */
+        '<div class="ns" id="nsHop"><span class="ns-nhan" id="nsNhan">Ngày sinh (không bắt buộc)</span>' +
+          '<button type="button" class="ns-o" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="nsNhan nsGt"><span class="ns-gt" id="nsGt"></span>' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>' +
+          '<input type="hidden" name="ngaySinh" value="' + e(/^\d{4}-\d{2}-\d{2}$/.test(h.ngaySinh || '') ? h.ngaySinh : '') + '">' +
+          '<div class="ns-c" role="dialog" aria-label="Chọn ngày sinh" hidden>' +
+            '<div class="ns-hd"><button type="button" class="ns-td" aria-live="polite"><b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></button>' +
+              '<button type="button" class="ns-nav" aria-label="Tháng trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>' +
+              '<button type="button" class="ns-nav" aria-label="Tháng sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div>' +
+            '<div class="ns-than"><div class="ns-ngay"><div class="ns-wk" aria-hidden="true"></div><div class="ns-gw"><i class="ns-sel" aria-hidden="true"></i><div class="ns-g" role="grid" aria-label="Ngày"></div></div></div>' +
+              '<div class="ns-nam" role="listbox" aria-label="Năm" hidden></div><div class="ns-thang" role="listbox" aria-label="Tháng" hidden></div></div>' +
+            '<div class="ns-chan"><button type="button" class="ns-xoa">Bỏ ngày sinh</button><button type="button" class="ns-xong">Xong</button></div>' +
+            '<p class="ns-live" role="status"></p></div></div>' +
+        '<label class="tk-tich"><input type="checkbox" name="chucSn"' + (h.chucSn !== false ? ' checked' : '') + '><span>Nhận lời chúc sinh nhật và năm mới của Ngọc Trầm qua email</span></label>' +
+        '<p class="tk-nho">Ngày sinh dùng để <a href="index.html#mau-hop">gợi ý màu hợp mệnh</a> và gửi lời chúc sinh nhật. Bỏ trống hoặc bỏ tích bất cứ lúc nào.</p>' +
         '<button class="nut dac" type="submit">Lưu thông tin</button></form></section>' +
       '<section class="tk-the"><h2>Thiết kế đã lưu <small>' + tk.length + '</small></h2>' +
         (tk.length ? '<ul class="ds-tk">' + tk.map(function (x) {
@@ -337,10 +489,11 @@ function veHoSo() {
         baoTin(er && er.code === 'auth/requires-recent-login' ? 'Vì an toàn, bạn đăng xuất, đăng nhập lại rồi bấm xoá lần nữa nhé' : 'Xoá chưa được, bạn thử lại hoặc nhắn Zalo cửa hàng');
       });
   };
+  lichNgaySinh($('#nsHop'));
   $('#fHo').onsubmit = function (ev) {
     ev.preventDefault(); var f = ev.target, b = f.querySelector('button'); b.disabled = true;
     var ns = /^\d{4}-\d{2}-\d{2}$/.test(f.ngaySinh.value) ? f.ngaySinh.value : '';
-    KHACH.ghi({ten: f.ten.value.trim(), sdt: f.sdt.value.trim(), diaChi: f.diaChi.value.trim(), ngaySinh: ns, chucSn: !!(ns && f.chucSn.checked)})
+    KHACH.ghi({ten: f.ten.value.trim(), sdt: f.sdt.value.trim(), diaChi: f.diaChi.value.trim(), ngaySinh: ns, chucSn: f.chucSn.checked})
       .then(function () { baoTin('Đã lưu thông tin'); }).catch(function () { baoTin('Lưu không được, thử lại nhé'); })
       .then(function () { b.disabled = false; });
   };

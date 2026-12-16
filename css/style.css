@@ -2600,8 +2600,75 @@ html{scrollbar-gutter:stable}
 @media (prefers-reduced-motion:reduce){.mega-slide .ms img{transition:none}.mega-slide .ms.on img{scale:1}}
 
 /* 16/12 trang Tài khoản: ô ngày sinh + ô tích nhận lời chúc sinh nhật */
-.tk-the input[type=date]{min-height:calc(48px*var(--z));-webkit-appearance:none;appearance:none;width:100%}
 .tk-the label.tk-tich{display:flex;align-items:center;gap:calc(12px*var(--z));letter-spacing:0;text-transform:none;font-size:calc(14.5px*var(--z));color:var(--chu);min-height:44px;cursor:pointer}
 .tk-the label.tk-tich input{width:calc(20px*var(--z));height:calc(20px*var(--z));flex:none;padding:0;accent-color:var(--muc)}
 .tk-the .tk-nho{margin:calc(-4px*var(--z)) 0 0;font-size:calc(13px*var(--z));color:var(--mo)}
 .tk-the .tk-nho a{color:var(--muc);text-decoration:underline;text-underline-offset:.3em}
+
+/* 16/12 lịch chọn ngày sinh ở trang Tài khoản — theo mẫu lucianlabs "date-picker" (u431): cùng thông số chuyển động, đổi màu sang màu web.
+   --o = cỡ một ô ngày (bản gốc 32px; ở đây 36px cho ngón tay). JS: lichNgaySinh trong js/tai-khoan.js */
+.ns{position:relative;display:grid;gap:calc(6px*var(--z));--o:36px;--ns-ease:cubic-bezier(.2,.8,.2,1)}
+.ns-nhan{font-size:clamp(calc(11.75px*var(--z)),calc(11.667px*var(--z)) + 0.023vw,calc(12px*var(--z)));letter-spacing:.14em;text-transform:uppercase;color:var(--mo)}
+.ns-o{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:calc(13px*var(--z)) calc(15px*var(--z));border:1px solid var(--vien);border-radius:calc(12px*var(--z));background:var(--the);
+  font:400 clamp(calc(14px*var(--z)),calc(13.667px*var(--z)) + 0.093vw,calc(15px*var(--z))) var(--sans);font-variant-numeric:tabular-nums;color:var(--chu);text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.ns-o.trong .ns-gt{color:var(--mo)}
+.ns-o svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--mo);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ns-o:focus-visible,.ns-o[aria-expanded="true"]{outline:none;border-color:var(--muc);box-shadow:0 0 0 calc(4px*var(--z)) rgba(29,58,70,.08)}
+.ns-c{position:absolute;left:0;top:calc(100% + 8px);z-index:30;width:min(100%,calc(var(--o)*7 + 24px));min-width:min(100%,276px);padding:12px 12px 10px;border-radius:20px;background:var(--the);color:var(--chu);
+  box-shadow:0 0 0 1px var(--vien),0 20px 44px -22px rgba(14,28,34,.5);opacity:0;transform:translateY(-6px) scale(.96);transform-origin:20% 0;transition:opacity .16s var(--ns-ease),transform .34s cubic-bezier(.34,1.45,.64,1)}
+.ns-c[hidden]{display:none}
+.ns-c.mo{opacity:1;transform:none}
+.ns-hd{display:flex;align-items:center;height:32px;padding:0 2px 0 4px}
+.ns-td{flex:1;min-width:0;display:flex;align-items:center;gap:4px;height:30px;padding:0 6px 0 4px;margin-right:auto;border:0;border-radius:9px;background:none;color:var(--muc);cursor:pointer;text-align:left;transition:background-color .15s}
+.ns-td b{font:600 15px/1 var(--sans);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.ns-td svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s cubic-bezier(.34,1.7,.5,1)}
+.ns-td[aria-expanded="true"] svg{transform:rotate(180deg)}
+.ns-td:hover{background:var(--giay2)}
+.ns-nav{width:30px;height:30px;flex:none;padding:0;border:0;border-radius:9px;display:grid;place-items:center;background:none;color:var(--mo);cursor:pointer;transform:scale(var(--k,1));transition:background-color .15s,color .15s,opacity .15s,transform .4s cubic-bezier(.34,1.7,.5,1)}
+.ns-nav:hover:not(:disabled){background:var(--giay2);color:var(--muc)}
+.ns-nav:active:not(:disabled){--k:.86;transition:transform .1s var(--ns-ease)}
+.ns-nav:disabled{opacity:.25;cursor:default}
+.ns-nav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ns-c.chon-nam .ns-nav{visibility:hidden}
+.ns-wk,.ns-g{display:grid;grid-template-columns:repeat(7,1fr)}
+.ns-wk{margin-top:4px}
+.ns-wk span{height:24px;display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--mo)}
+.ns-gw{position:relative;overflow:hidden}
+.ns-g{position:relative;grid-template-rows:repeat(6,var(--o))}
+.ns-g.is-l{animation:ns-l .42s cubic-bezier(.25,1,.4,1)}
+.ns-g.is-r{animation:ns-r .42s cubic-bezier(.25,1,.4,1)}
+@keyframes ns-l{from{opacity:0;transform:translateX(44px)}}
+@keyframes ns-r{from{opacity:0;transform:translateX(-44px)}}
+.ns-sel{position:absolute;left:0;top:0;width:var(--o);height:var(--o);border-radius:50%;background:var(--muc);box-shadow:0 6px 14px -6px var(--muc);transform:translate(var(--sx,0px),var(--sy,0px)) scale(var(--ss,0));transition:transform .5s cubic-bezier(.3,1.45,.5,1);pointer-events:none}
+.ns-sel.is-jump{transition:none}
+.ns-d{position:relative;z-index:1;justify-self:center;width:var(--o);height:var(--o);padding:0;border:0;border-radius:50%;background:none;font:500 13.5px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--chu);cursor:pointer;transition:color .2s var(--ns-ease),background-color .15s}
+.ns-d:hover:not(:disabled):not([aria-selected="true"]){background:color-mix(in srgb,var(--muc) 8%,transparent)}
+.ns-d:disabled{color:var(--mo);opacity:.4;cursor:default}
+.ns-d[aria-selected="true"]{color:#fff;font-weight:700;transition:color .2s var(--ns-ease) .12s}
+.ns-d[aria-current="date"]{font-weight:700;color:var(--vang-chu)}
+.ns-d[aria-current="date"]::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.ns-d[aria-current="date"][aria-selected="true"]{color:#fff}
+.ns .ns-d:focus-visible,.ns .ns-nav:focus-visible,.ns .ns-td:focus-visible,.ns .ns-n:focus-visible,.ns .ns-t:focus-visible{outline:2px solid var(--muc);outline-offset:1px}
+/* lớp chọn năm / tháng: cao bằng đúng lưới ngày (24 + 4 + 6 ô) để khung không đổi cỡ khi lật lớp */
+.ns-nam,.ns-thang{height:calc(28px + var(--o)*6);display:grid;gap:4px;align-content:start}
+.ns-nam[hidden],.ns-thang[hidden],.ns-ngay[hidden]{display:none}
+.ns-nam{grid-template-columns:repeat(4,1fr);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:4px;height:calc(24px + var(--o)*6);scrollbar-width:thin}
+.ns-thang{grid-template-columns:repeat(3,1fr);align-content:center;gap:8px 6px}
+.ns-n,.ns-t{height:40px;padding:0;border:0;border-radius:12px;background:none;font:500 14px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--chu);cursor:pointer;transform:scale(var(--k,1));transition:background-color .15s,color .15s,transform .4s cubic-bezier(.34,1.7,.5,1)}
+.ns-t{height:44px}
+.ns-n:hover,.ns-t:hover:not(:disabled){background:color-mix(in srgb,var(--muc) 8%,transparent)}
+.ns-n:active,.ns-t:active:not(:disabled){--k:.92;transition:transform .1s var(--ns-ease)}
+.ns-n[aria-selected="true"],.ns-t[aria-selected="true"]{background:var(--muc);color:#fff;font-weight:700}
+.ns-t:disabled{opacity:.3;cursor:default}
+.ns-nam.vao,.ns-thang.vao{animation:ns-vao .42s cubic-bezier(.25,1,.4,1)}
+@keyframes ns-vao{from{opacity:0;transform:translateY(12px)}}
+.ns-chan{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:8px;border-top:1px solid var(--vien)}
+.ns-xoa,.ns-xong{height:36px;padding:0 12px;border:0;border-radius:10px;background:none;font:500 13.5px/1 var(--sans);cursor:pointer;transition:background-color .15s}
+.ns-xoa{color:var(--mo);margin-left:-6px}
+.ns-xong{color:var(--muc);font-weight:600;margin-right:-6px}
+.ns-xoa:hover,.ns-xong:hover{background:var(--giay2)}
+.ns-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+/* lịch nổi ra ngoài thẻ: nâng thẻ và hàng chứa nó lên trên các mục phía dưới (vẫn dưới thanh đầu trang z 40) */
+.tk-the:has(.ns-c:not([hidden])){position:relative;z-index:6}
+.tk-luoi:has(.ns-c:not([hidden])){position:relative;z-index:6}
+@media (prefers-reduced-motion:reduce){.ns-c,.ns-sel,.ns-nav,.ns-n,.ns-t,.ns-td svg{transition:none}.ns-g.is-l,.ns-g.is-r,.ns-nam.vao,.ns-thang.vao{animation:none}}

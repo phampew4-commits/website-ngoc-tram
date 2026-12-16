@@ -56,3 +56,5 @@
   .hm-nut .nut{flex:1 1 100%}
 }
 @media (prefers-reduced-motion:reduce){.hm-kq.co{animation:none}}
+
+.hm-luu small{display:block;margin-top:calc(2px*var(--z));font-size:calc(12.5px*var(--z))}
