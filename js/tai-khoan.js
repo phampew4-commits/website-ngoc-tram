@@ -308,6 +308,10 @@ function veHoSo() {
         '<label>Họ tên<input name="ten" value="' + e(h.ten || '') + '" autocomplete="name"></label>' +
         '<label>Số điện thoại<input name="sdt" value="' + e(h.sdt || '') + '" inputmode="tel" autocomplete="tel"></label>' +
         '<label>Địa chỉ nhận hàng<textarea name="diaChi" rows="3" autocomplete="street-address">' + e(h.diaChi || '') + '</textarea></label>' +
+        /* 16/12 ngày sinh (không bắt buộc): để gợi ý màu hợp mệnh (js/hop-mau.js); app chỉ gửi thư chúc sinh nhật khi khách tự tích chucSn */
+        '<label>Ngày sinh (không bắt buộc)<input type="date" name="ngaySinh" value="' + e(/^\d{4}-\d{2}-\d{2}$/.test(h.ngaySinh || '') ? h.ngaySinh : '') + '" min="1930-01-01" max="' + new Date().toISOString().slice(0, 10) + '" autocomplete="bday"></label>' +
+        '<label class="tk-tich"><input type="checkbox" name="chucSn"' + (h.chucSn === true ? ' checked' : '') + '><span>Nhận lời chúc sinh nhật của Ngọc Trầm qua email</span></label>' +
+        '<p class="tk-nho">Ngày sinh dùng để <a href="index.html#mau-hop">gợi ý màu hợp mệnh</a>. Bỏ trống hoặc bỏ tích bất cứ lúc nào.</p>' +
         '<button class="nut dac" type="submit">Lưu thông tin</button></form></section>' +
       '<section class="tk-the"><h2>Thiết kế đã lưu <small>' + tk.length + '</small></h2>' +
         (tk.length ? '<ul class="ds-tk">' + tk.map(function (x) {
@@ -335,7 +339,8 @@ function veHoSo() {
   };
   $('#fHo').onsubmit = function (ev) {
     ev.preventDefault(); var f = ev.target, b = f.querySelector('button'); b.disabled = true;
-    KHACH.ghi({ten: f.ten.value.trim(), sdt: f.sdt.value.trim(), diaChi: f.diaChi.value.trim()})
+    var ns = /^\d{4}-\d{2}-\d{2}$/.test(f.ngaySinh.value) ? f.ngaySinh.value : '';
+    KHACH.ghi({ten: f.ten.value.trim(), sdt: f.sdt.value.trim(), diaChi: f.diaChi.value.trim(), ngaySinh: ns, chucSn: !!(ns && f.chucSn.checked)})
       .then(function () { baoTin('Đã lưu thông tin'); }).catch(function () { baoTin('Lưu không được, thử lại nhé'); })
       .then(function () { b.disabled = false; });
   };

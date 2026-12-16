@@ -2598,3 +2598,10 @@ html{scrollbar-gutter:stable}
 .mega-slide .ms img{width:100%;height:100%;object-fit:cover;transition:scale 4s linear}
 .mega-slide .ms.on img{scale:1.06}
 @media (prefers-reduced-motion:reduce){.mega-slide .ms img{transition:none}.mega-slide .ms.on img{scale:1}}
+
+/* 16/12 trang Tài khoản: ô ngày sinh + ô tích nhận lời chúc sinh nhật */
+.tk-the input[type=date]{min-height:calc(48px*var(--z));-webkit-appearance:none;appearance:none;width:100%}
+.tk-the label.tk-tich{display:flex;align-items:center;gap:calc(12px*var(--z));letter-spacing:0;text-transform:none;font-size:calc(14.5px*var(--z));color:var(--chu);min-height:44px;cursor:pointer}
+.tk-the label.tk-tich input{width:calc(20px*var(--z));height:calc(20px*var(--z));flex:none;padding:0;accent-color:var(--muc)}
+.tk-the .tk-nho{margin:calc(-4px*var(--z)) 0 0;font-size:calc(13px*var(--z));color:var(--mo)}
+.tk-the .tk-nho a{color:var(--muc);text-decoration:underline;text-underline-offset:.3em}
