@@ -751,7 +751,7 @@ if (TRANG === 've-ngoc-tram') (function () {
       ghim.style.setProperty('--intro', (k < 0 ? 1 - kep((P - .8) / .3, 0, 1) : 0).toFixed(3));
       var c0 = Math.floor(cx), c1 = Math.min(n - 1, c0 + 1), f = cx - c0, A = NEN[c0], B = NEN[c1];   // màu nền ngả theo cảnh
       sec.style.setProperty('--nen-ls', 'rgb(' + [0, 1, 2].map(function (j) { return Math.round(A[j] + (B[j] - A[j]) * f); }).join(',') + ')');
-      ROI.cx = cx; ROI.lg = [lx, ly, L * ls]; ROI.lo = lo; ROI.het = het; ROI.P = P;   /* logo đang ở đâu, to bao nhiêu: để khói trầm bám theo */
+      ROI.cx = cx; ROI.lg = [lx, ly, L * ls]; ROI.P = P;
       logo.style.setProperty('--lx', lx.toFixed(1) + 'px'); logo.style.setProperty('--ly', ly.toFixed(1) + 'px');
       logo.style.setProperty('--lr', (lr + 45).toFixed(2) + 'deg');
       logo.style.setProperty('--Lz', (L * ls).toFixed(1) + 'px'); logo.style.setProperty('--lo', lo.toFixed(3));
@@ -771,47 +771,14 @@ if (TRANG === 've-ngoc-tram') (function () {
     }
     addEventListener('scroll', function () { if (!cho) cho = requestAnimationFrame(ve); }, {passive: true});
     addEventListener('resize', doLai); addEventListener('load', doLai); doLai();
-    /* 15/12 anh bỏ đôi chim ("chim 2d không hợp"), giữ tranh tùng cúc trúc mai và thêm: khói trầm bay theo logo, nụ mai nở dần, gió lùa khóm trúc, bụi vàng lấp lánh.
-       Tất cả vẽ trên canvas .ls2-bay, tự chạy theo thời gian. Khói ghi theo toạ độ của cảnh nên logo lướt sang cảnh sau thì khói ở lại thành vệt rồi tan. */
+    /* 15/12 anh bỏ đôi chim ("chim 2d không hợp"), giữ tranh tùng cúc trúc mai và thêm: nụ mai nở dần, gió lùa khóm trúc, bụi vàng lấp lánh.
+       16/12 anh bảo bỏ khói trầm bay theo logo: đừng thêm lại. Tất cả vẽ trên canvas .ls2-bay, tự chạy theo thời gian. */
     (function () {
       var cv = sec.querySelector('canvas.ls2-bay'); if (!cv || !cv.getContext) return;
-      var g = cv.getContext('2d'), DPR = Math.min(2, devicePixelRatio || 1), W = 0, H = 0, truoc = 0, T0 = 0, tk = 1;
+      var g = cv.getContext('2d'), DPR = Math.min(2, devicePixelRatio || 1), W = 0, H = 0, truoc = 0, tk = 1;
       var mai = sec.querySelector('.c3 .c-mai'), maiAnh = mai && mai.querySelector('.c-anh'), trucAnh = sec.querySelector('.c-truc .c-anh');
-      var MAU = '170,126,50', SONG = 6.4;
+      var MAU = '170,126,50';
       function rd(a, b) { return a + Math.random() * (b - a); }
-      /* --- khói trầm: 3 sợi mảnh bốc lên từ đỉnh logo, càng lên càng uốn rộng và nhạt dần --- */
-      var SOI = [0, 1, 2].map(function (j) { return {ds: [], ph: rd(0, 6.28), v: rd(25, 34), lech: (j - 1) * .5, tPhat: -9}; });
-      function khoi(t, dt, cx, an) {
-        var LG = ROI.lg || [0, 0, L], Lz = LG[2], phat = (ROI.lo === undefined || ROI.lo > .6) && Lz < L * 1.2 && !(ROI.het > .02);
-        var sx = W / 2 + LG[0], sy = H / 2 + LG[1] - Lz * .47;
-        SOI.forEach(function (s) {
-          var ds = s.ds, c = ds[ds.length - 1];
-          while (ds.length && t - ds[0].t > SONG) ds.shift();
-          if (phat) {
-            var wx = sx + s.lech * Lz * .012 + cx * W;
-            if (!c || t - c.t > .05 || Math.abs(wx - c.wx) + Math.abs(sy - c.y) > 7) {
-              ds.push({wx: wx, y: sy, t: t, dau: !c || t - s.tPhat > .25 || Math.abs(wx - c.wx) > W * .5}); s.tPhat = t; if (ds.length > 220) ds.shift();
-            }
-          }
-          var px = 0, py = 0, mx = 0, my = 0, co = false;
-          for (var i = 0; i < ds.length; i++) {
-            var p = ds[i], tuoi = t - p.t, bien = tk * Math.min(46, 1.2 + 7.5 * tuoi);
-            var x = p.wx - cx * W + s.lech * 3.5 * tk * tuoi + bien * (Math.sin(p.t * 2.3 + tuoi * 1.2 + s.ph) + .4 * Math.sin(p.t * 4.1 + tuoi * 2 + s.ph * 2));
-            var y = p.y - s.v * tk * tuoi * (1 - .12 * tuoi / SONG);
-            if (p.dau) co = false;
-            if (co) {                                                  /* nối qua trung điểm cho nét khói cong mềm, không gãy khúc */
-              var nx = (px + x) / 2, ny = (py + y) / 2, a = Math.min(1, tuoi / .35) * Math.pow(1 - tuoi / SONG, 1.25) * an;
-              if (a > .01) {
-                g.beginPath(); g.moveTo(mx, my); g.quadraticCurveTo(px, py, nx, ny);
-                g.strokeStyle = 'rgba(' + MAU + ',' + (a * .09).toFixed(3) + ')'; g.lineWidth = tk * (5 + tuoi * 2.4); g.stroke();   /* quầng mờ */
-                g.strokeStyle = 'rgba(' + MAU + ',' + (a * .6).toFixed(3) + ')'; g.lineWidth = tk * (1 + tuoi * .2); g.stroke();    /* nét khói */
-              }
-              mx = nx; my = ny;
-            } else { mx = x; my = y; }
-            px = x; py = y; co = true;
-          }
-        });
-      }
       /* --- nụ mai nở: hoa 5 cánh nét vàng vẽ chồng lên chỗ nụ (mốc .c-moc trong khung mai, data-r = bán kính theo % bề rộng cây) --- */
       var HOA = [].map.call(mai ? mai.querySelectorAll('.c-moc') : [], function (m) {
         return {m: m, r: (+m.getAttribute('data-r') || 5) / 100, b: 0, rot: rd(0, 6.28), d: [0, 1, 2, 3, 4].map(function () { return rd(.88, 1.08); }), nh: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return [i * .698 + rd(-.2, .2), rd(.3, .5)]; })};
@@ -875,13 +842,9 @@ if (TRANG === 've-ngoc-tram') (function () {
       }
       ROI.khoi = function (now) {
         var dt = Math.min(.05, (now - truoc) / 1000 || .016), t = now / 1000, cx = ROI.cx; truoc = now;
-        if (cv.clientWidth !== W || cv.clientHeight !== H) { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR; tk = kep(Math.min(W, H) / 760, .8, 1.25); taoBui(); SOI.forEach(function (s) { s.ds = []; }); }
+        if (cv.clientWidth !== W || cv.clientHeight !== H) { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR; tk = kep(Math.min(W, H) / 760, .8, 1.25); taoBui(); }
         g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); if (!W) return;
-        if (now - T0 > 1500) SOI.forEach(function (s) { s.ds = []; });   /* vừa quay lại mục: bỏ khói cũ */
-        T0 = now;
-        var Lz = (ROI.lg || [0, 0, L])[2], an = 1 - kep((Lz / L - 1.1) / .7, 0, 1);   /* logo phóng to vào banner thì khói tan */
         bui(t, cx); gio(t, dt, cx); hoaMai(t, dt, cx, cv.getBoundingClientRect());
-        g.lineCap = 'round'; khoi(t, dt, cx, an);
       };
     })();
     /* lá/hoa rơi theo cảnh: tùng = lá kim, cúc = cánh dài, trúc = lá trúc, mai = hoa 5 cánh. Chỉ chạy khi mục đang trên màn.
