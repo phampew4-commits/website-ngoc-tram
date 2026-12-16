@@ -449,7 +449,7 @@ function veHoSo() {
         '<label>Họ tên<input name="ten" value="' + e(h.ten || '') + '" autocomplete="name"></label>' +
         '<label>Số điện thoại<input name="sdt" value="' + e(h.sdt || '') + '" inputmode="tel" autocomplete="tel"></label>' +
         '<label>Địa chỉ nhận hàng<textarea name="diaChi" rows="3" autocomplete="street-address">' + e(h.diaChi || '') + '</textarea></label>' +
-        /* 16/12 ngày sinh (không bắt buộc): để gợi ý màu hợp mệnh (js/hop-mau.js) + app gửi thư chúc sinh nhật. Anh dặn mặc định là gửi: ô chucSn tích sẵn, khách bỏ tích (chucSn = false) thì thôi. Cùng ô này quyết định thư chúc năm mới (app: quan_tri_web._quet_nam_moi) */
+        /* 16/12 ngày sinh (không bắt buộc): để gợi ý màu hợp mệnh (js/hop-mau.js) + app gửi thư chúc sinh nhật / năm mới. Anh dặn: mặc định là gửi, KHÔNG hỏi khách (bỏ ô tích) và cũng bỏ luôn dòng "ngừng nhận" — đừng thêm lại. App vẫn bỏ qua hồ sơ có chucSn === false (để cửa hàng tự đặt khi khách nhắn xin dừng). */
         '<div class="ns" id="nsHop"><span class="ns-nhan" id="nsNhan">Ngày sinh (không bắt buộc)</span>' +
           '<button type="button" class="ns-o" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="nsNhan nsGt"><span class="ns-gt" id="nsGt"></span>' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>' +
@@ -462,8 +462,7 @@ function veHoSo() {
               '<div class="ns-nam" role="listbox" aria-label="Năm" hidden></div><div class="ns-thang" role="listbox" aria-label="Tháng" hidden></div></div>' +
             '<div class="ns-chan"><button type="button" class="ns-xoa">Bỏ ngày sinh</button><button type="button" class="ns-xong">Xong</button></div>' +
             '<p class="ns-live" role="status"></p></div></div>' +
-        '<label class="tk-tich"><input type="checkbox" name="chucSn"' + (h.chucSn !== false ? ' checked' : '') + '><span>Nhận lời chúc sinh nhật và năm mới của Ngọc Trầm qua email</span></label>' +
-        '<p class="tk-nho">Ngày sinh dùng để <a href="index.html#mau-hop">gợi ý màu hợp mệnh</a> và gửi lời chúc sinh nhật. Bỏ trống hoặc bỏ tích bất cứ lúc nào.</p>' +
+        '<p class="tk-nho">Ngày sinh dùng để <a href="index.html#mau-hop">gợi ý màu hợp mệnh</a> và gửi lời chúc sinh nhật. Bỏ trống bất cứ lúc nào.</p>' +
         '<button class="nut dac" type="submit">Lưu thông tin</button></form></section>' +
       '<section class="tk-the"><h2>Thiết kế đã lưu <small>' + tk.length + '</small></h2>' +
         (tk.length ? '<ul class="ds-tk">' + tk.map(function (x) {
@@ -493,7 +492,7 @@ function veHoSo() {
   $('#fHo').onsubmit = function (ev) {
     ev.preventDefault(); var f = ev.target, b = f.querySelector('button'); b.disabled = true;
     var ns = /^\d{4}-\d{2}-\d{2}$/.test(f.ngaySinh.value) ? f.ngaySinh.value : '';
-    KHACH.ghi({ten: f.ten.value.trim(), sdt: f.sdt.value.trim(), diaChi: f.diaChi.value.trim(), ngaySinh: ns, chucSn: f.chucSn.checked})
+    KHACH.ghi({ten: f.ten.value.trim(), sdt: f.sdt.value.trim(), diaChi: f.diaChi.value.trim(), ngaySinh: ns})
       .then(function () { baoTin('Đã lưu thông tin'); }).catch(function () { baoTin('Lưu không được, thử lại nhé'); })
       .then(function () { b.disabled = false; });
   };

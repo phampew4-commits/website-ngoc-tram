@@ -3,7 +3,7 @@
    - Gắn vào <form data-hop-mau> + khối kết quả <div data-hop-mau-kq>; CSS: css/hop-mau.css
    - Ngày sinh dương lịch → năm âm lịch (sinh trước mồng 1 Tết thì tính năm trước) → can chi → mệnh nạp âm → màu.
    - Mọi thứ tính ngay trên máy khách, không gửi đi đâu. Chỉ khi khách đã đăng nhập và tự bấm "Lưu ngày sinh"
-     mới ghi khach/{uid}.ngaySinh = "YYYY-MM-DD" (app dùng ô này để gửi thư chúc sinh nhật, trừ khi khách bỏ tích chucSn ở trang Tài khoản).
+     mới ghi khach/{uid}.ngaySinh = "YYYY-MM-DD" (app dùng ô này để gửi thư chúc sinh nhật, anh dặn 16/12: mặc định là gửi, không hỏi khách).
    - window.hopMau.tinh(ngay, thang, nam) trả {loi} hoặc {namAm, canChi, napAm, menh, truocTet, tet:[ngay,thang]}.
    ========================================================= */
 (function () {
@@ -88,7 +88,7 @@
     o.hidden = false;
     if (!K.user) { o.innerHTML = '<a href="tai-khoan.html">Đăng nhập</a> để lưu ngày sinh vào tài khoản của bạn.'; return; }
     if (K.ho && K.ho.ngaySinh === iso(hienTai)) { o.textContent = 'Ngày sinh này đã lưu trong tài khoản của bạn.'; return; }
-    o.innerHTML = '<button type="button" class="hm-luu-nut">Lưu ngày sinh vào tài khoản</button><small>Đến sinh nhật, Ngọc Trầm gửi lời chúc qua email. Không muốn nhận, bạn bỏ tích ở trang Tài khoản.</small>';
+    o.innerHTML = '<button type="button" class="hm-luu-nut">Lưu ngày sinh vào tài khoản</button><small>Đến sinh nhật, Ngọc Trầm gửi lời chúc qua email.</small>';
     o.firstChild.onclick = function () {
       var b = this; b.disabled = true;
       K.ghi({ngaySinh: iso(hienTai)}).then(function () { veLuu(); if (typeof baoTin === 'function') baoTin('Đã lưu ngày sinh'); })
