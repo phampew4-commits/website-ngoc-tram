@@ -911,20 +911,24 @@ if (TRANG === 've-ngoc-tram') (function () {
     sec.hidden = false; theoDoi(sec);
   })();
 
-  /* 14/12 Video thật: chỉ tải khi gần tới, chạy khi thẻ hiện ≥ 60%, ra khỏi màn thì dừng; link TikTok lấy từ cài đặt */
+  /* 17/12 mục video đổi sang ba video kênh TikTok (tệp gốc lưu trên web, dài 27–91 giây, có tiếng): không tự chạy nữa.
+     Khách bấm thì mới tải + phát, có thanh điều khiển của trình duyệt; phát video này thì dừng video kia; cuộn khuất thì dừng. Link kênh lấy từ cài đặt. */
   (function () {
     var tk = $('#vntVdTiktok'), L = CH.lienHe || {}; if (tk && L.tiktok) tk.href = L.tiktok;
-    var ds = $$('.vnt-vd-o'); if (!ds.length || IT || !('IntersectionObserver' in window)) return;
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (x) {
-        var o = x.target, vd = o.querySelector('video');
-        if (x.intersectionRatio >= .6) {
-          if (!vd.src) { vd.src = vd.dataset.src; vd.preload = 'auto'; }
-          var q = vd.play(); if (q && q.catch) q.catch(function () {}); o.classList.add('phat');   /* đừng dùng lớp 'chay': style.css có .chay (dải chữ chạy) đệm 90px + nền, làm ô video thụt xuống */
-        } else { vd.pause(); o.classList.remove('phat'); }
+    var ds = $$('.vnt-vd-o.vd-bam'); if (!ds.length) return;
+    var vds = ds.map(function (o) { return o.querySelector('video'); });
+    ds.forEach(function (o, i) {
+      var vd = vds[i], nut = o.querySelector('.vnt-vd-bam'); if (!vd || !nut) return;
+      nut.addEventListener('click', function () {
+        if (!vd.getAttribute('src')) { vd.src = vd.dataset.src; vd.preload = 'auto'; }
+        vd.controls = true; o.classList.add('da-mo');
+        var q = vd.play(); if (q && q.catch) q.catch(function () {});
       });
-    }, {threshold: [0, .6]});
-    ds.forEach(function (o) { io.observe(o); });
+      vd.addEventListener('play', function () { vds.forEach(function (x) { if (x && x !== vd && !x.paused) x.pause(); }); });
+    });
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.intersectionRatio < .2 && !x.target.paused) x.target.pause(); }); }, {threshold: [0, .2]});
+    vds.forEach(function (vd) { if (vd) io.observe(vd); });
   })();
 
   /* 14/12 mục "Ở cửa hàng": địa chỉ, giờ mở cửa, link chỉ đường lấy từ cài đặt (app › Quản trị web); video chỉ tải + chạy khi cuộn tới */
