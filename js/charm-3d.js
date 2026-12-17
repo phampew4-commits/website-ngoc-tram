@@ -4929,5 +4929,32 @@ window.taoCharm3D = function (THREE) {
   var BIEN = { '16291': [{ k: 'xanh', ten: 'Đá xanh lục' }, { k: 'hong', ten: 'Đá hồng' }], '24086': [{ k: 'thuong', ten: 'Chữ 上' }, { k: 'huu', ten: 'Chữ 有' }, { k: 'phat', ten: 'Chữ 发' }, { k: 'tien', ten: 'Chữ 钱' }], 'BS127': [{ k: 'haoyun', ten: 'Chữ 好运' }, { k: 'nuli', ten: 'Chữ 努力' }] };   /* charm có nhiều màu: khách chọn, o.mau = k (phần tử đầu là mặc định) */
   BIEN['26446'] = [{ k: 'hong', ten: 'Tour hồng' }, { k: 'xanh', ten: 'Tour xanh rêu' }, { k: 'vang', ten: 'Tour vàng chanh' }];   /* lô 28/11: mỗi chiếc 1 màu tour */
   BIEN['CT10BO2Q'] = [{ k: 'xanh', ten: 'Ngọc xanh táo' }, { k: 'vang', ten: 'Ngọc vàng' }, { k: 'tim', ten: 'Ngọc tím' }];   /* lô 12/12: hạt đậu đa bảo — mỗi chiếc 1 màu */
+  /* ---------- 17/12: mô hình dựng bằng Blender (tệp .glb trong mo-hinh/) thay cho bản dựng bằng mã ----------
+     Bản dựng bằng mã vẫn chạy trước để lấy đúng cỡ và làm đường lùi; nó được giấu đi, tệp .glb tải xong thì thế vào (đặt khít khung cũ: cùng chiều cao, cùng đỉnh khuyên).
+     Tải lỗi hoặc trình duyệt không nạp được bộ đọc .glb → hiện lại bản dựng bằng mã. Vật liệu lấy theo tên đặt trong Blender, dùng chất liệu sẵn có của trang cho đồng bộ ánh sáng. */
+  var GLB = { '26460': 'mo-hinh/26460.glb' }, glbKho = {}, glbNap = null, glbVl = null;
+  function glbTai(tep) {
+    if (!glbNap) glbNap = import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+    return glbKho[tep] || (glbKho[tep] = glbNap.then(function (M) { return new Promise(function (ok, loi) { new M.GLTFLoader().load(tep, function (k) { ok(k.scene); }, undefined, loi); }); }));
+  }
+  function glbChat(ten) {
+    if (!glbVl) glbVl = { 'vang': VM.satin, 'vang-bong': VL.vang, 'ngoc-trai': VL.trai, 'hat-do': daMau(0xb80c26, .3), 'da-hong': kcMau(0xd8206e),
+      'men-do': new THREE.MeshPhysicalMaterial({ color: 0xd40a24, roughness: .12, clearcoat: 1, transmission: .35, thickness: .6, emissive: 0x8a0010, emissiveIntensity: .35 }) };
+    return glbVl[ten];
+  }
+  Object.keys(GLB).forEach(function (ma) {
+    var cu = DS[ma]; if (!cu) return;
+    DS[ma] = function (o) {
+      var m = cu(o), g = m.g, hop = new THREE.Box3().setFromObject(g, true), goc = g.children.slice();
+      goc.forEach(function (c) { c.visible = false; });
+      glbTai(GLB[ma]).then(function (mau) {
+        var k = mau.clone(true), h2 = new THREE.Box3().setFromObject(k, true), ti = (hop.max.y - hop.min.y) / (h2.max.y - h2.min.y);
+        k.scale.setScalar(ti); k.position.y = hop.max.y - h2.max.y * ti;
+        k.traverse(function (x) { if (x.isMesh) x.material = glbChat(x.material.name) || x.material; x.userData.charm = g.userData.charm; });
+        goc.forEach(function (c) { g.remove(c); }); g.add(k); dispatchEvent(new Event('charm3d-moi'));
+      }).catch(function (er) { console.warn('glb', ma, er); goc.forEach(function (c) { c.visible = true; }); dispatchEvent(new Event('charm3d-moi')); });
+      return m;
+    };
+  });
   return { ds: DS, vl: VL, bien: BIEN, tao: function (ma, o) { o = o || {}; o.ma = ma; return DS[ma] ? chuan(DS[ma](o), o) : null; } };
 };

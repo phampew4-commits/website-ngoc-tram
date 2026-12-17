@@ -332,6 +332,7 @@
     }
 
     var V = window.V3D = { ve: ve, viTri: viTri, anh: anh, mini: datMini, bien: function (id) { return (X.bien || {})[id] || null; }, khi: {} };
+    addEventListener('charm3d-moi', function () { yen = 1; chay(); });   /* 17/12: mô hình .glb của charm vừa tải xong → vẽ lại */
     document.querySelector('.tk-san').classList.add('co-3d');
     dispatchEvent(new Event('vong3d'));
   }
