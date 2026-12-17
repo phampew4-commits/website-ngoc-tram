@@ -49,6 +49,7 @@
 </header>
 
 <main>
+<!-- 17/12 xếp lại thứ tự mục: Bộ sưu tập lên sau Cam kết, Khách nói gì lên trước lưới sản phẩm, Câu chuyện xuống sau TikTok -->
 <!-- ========== HERO ========== -->
 <section class="hero" id="dauTrang">
   <div class="chieu" id="chieu"></div>
@@ -87,6 +88,16 @@
     <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Giao toàn quốc</li>
   </ul>
 </div></div>
+
+<!-- ========== BỘ SƯU TẬP ========== -->
+<section class="bst" id="bo-suu-tap" data-bui>
+  <div class="khung giua">
+    <span class="nho" data-hien data-nd="bst.nho">Khám phá bộ sưu tập</span>
+    <ul class="ds-bst" id="dsBst"></ul>
+    <a class="nut" href="#san-pham" data-nd="bst.nut">Tất cả sản phẩm</a>
+  </div>
+</section>
+<div class="xem-chuot" id="xemChuot"></div>
 
 <!-- ========== NỔI BẬT ========== -->
 <section class="muc" id="noi-bat" data-bui>
@@ -147,41 +158,25 @@
 </section>
 
 <div class="xep"><!-- bộ sưu tập dính lại, câu chuyện trượt đè lên -->
-<!-- ========== BỘ SƯU TẬP ========== -->
-<section class="bst" id="bo-suu-tap" data-bui>
-  <div class="khung giua">
-    <span class="nho" data-hien data-nd="bst.nho">Khám phá bộ sưu tập</span>
-    <ul class="ds-bst" id="dsBst"></ul>
-    <a class="nut" href="#san-pham" data-nd="bst.nut">Tất cả sản phẩm</a>
-  </div>
-</section>
-<div class="xem-chuot" id="xemChuot"></div>
-
-<!-- ========== CÂU CHUYỆN ========== -->
-<section class="chuyen" id="cau-chuyen">
-  <div class="phong" id="phong" data-bui="toi">
-    <video class="phong-anh" muted loop playsinline preload="none" poster="img/cau-chuyen.jpg?v=2" data-src="video/nen-cau-chuyen.mp4" aria-hidden="true"></video>
-    <h2 class="tieu-de" data-nd="cc.tieu" data-nguon="Ngọc không mài giũa thì không thành đồ quý">
-      <span class="dong-chu"><span>Ngọc bất trác,</span></span>
-      <span class="dong-chu"><span><em>bất thành khí.</em></span></span>
-    </h2>
-  </div>
-  <div class="khung ke">
-    <div data-hien>
-      <h3 data-nd="cc.h3">Một cách làm, giữ suốt hơn mười năm</h3>
-      <p class="thuong" data-nd="cc.doan">Ngọc Trầm Store bắt đầu từ phỉ thuý và trầm hương. Đến hôm nay chúng tôi vẫn chọn tay từng viên ngọc, chụp ảnh thật và ghi giá rõ ràng cho từng món.</p>
+<!-- ========== CẢM NHẬN KHÁCH HÀNG ========== -->
+<section class="muc cam-nhan" id="cam-nhan" hidden>
+  <div class="khung">
+    <div class="cn-bo">
+      <div class="cn-trai">
+        <div class="cn-tieu" data-hien>
+          <h2 class="tieu-de" data-nd="cn.tieu"><span class="dong-chu"><span>Khách nói gì về Ngọc Trầm</span></span></h2>
+          <p data-nd="cn.moTa">Những lời nhắn khách gửi lại sau khi nhận món.</p>
+        </div>
+        <div class="cn-hinh" id="cnHinh"></div>
+      </div>
+      <div class="cn-phai" id="dsCamNhan"></div>
     </div>
-    <a class="tc-huy" id="tcHuy" href="ve-ngoc-tram.html" aria-label="Về Ngọc Trầm">
-      <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="tcVong" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs>
-        <circle class="tc-huy-vien" cx="60" cy="60" r="56"/><circle class="tc-huy-vien" cx="60" cy="60" r="33"/>
-        <text><textPath href="#tcVong" textLength="282" lengthAdjust="spacing">Ngọc Trầm · Phỉ thuý · Vàng 18K · </textPath></text></svg>
-      <img src="img/hoa.png" alt="">
-    </a>
-    <p class="chu-quet" id="chuQuet" data-nd="cc.quet">Không có hai viên ngọc giống nhau, nên mỗi món ở Ngọc Trầm chỉ có một: một mã, một bộ ảnh thật, một mức giá rõ ràng. Bạn biết chính xác thứ mình sẽ đeo trên tay.</p>
+    <div class="cn-moi" data-hien>
+      <b data-nd="cn.moi">Món nào cũng được quay video cho bạn xem trước khi gửi.</b>
+      <a class="nut sang" href="#san-pham" data-nd="cn.nut">Xem sản phẩm</a>
+    </div>
   </div>
 </section>
-
-</div>
 
 <!-- ========== CHỮ CHẠY ========== -->
 <div class="chay" id="chay">
@@ -229,25 +224,31 @@
   </div>
 </section>
 
-<!-- ========== CẢM NHẬN KHÁCH HÀNG ========== -->
-<section class="muc cam-nhan" id="cam-nhan" hidden>
-  <div class="khung">
-    <div class="cn-bo">
-      <div class="cn-trai">
-        <div class="cn-tieu" data-hien>
-          <h2 class="tieu-de" data-nd="cn.tieu"><span class="dong-chu"><span>Khách nói gì về Ngọc Trầm</span></span></h2>
-          <p data-nd="cn.moTa">Những lời nhắn khách gửi lại sau khi nhận món.</p>
-        </div>
-        <div class="cn-hinh" id="cnHinh"></div>
-      </div>
-      <div class="cn-phai" id="dsCamNhan"></div>
+<!-- ========== CÂU CHUYỆN ========== -->
+<section class="chuyen" id="cau-chuyen">
+  <div class="phong" id="phong" data-bui="toi">
+    <video class="phong-anh" muted loop playsinline preload="none" poster="img/cau-chuyen.jpg?v=2" data-src="video/nen-cau-chuyen.mp4" aria-hidden="true"></video>
+    <h2 class="tieu-de" data-nd="cc.tieu" data-nguon="Ngọc không mài giũa thì không thành đồ quý">
+      <span class="dong-chu"><span>Ngọc bất trác,</span></span>
+      <span class="dong-chu"><span><em>bất thành khí.</em></span></span>
+    </h2>
+  </div>
+  <div class="khung ke">
+    <div data-hien>
+      <h3 data-nd="cc.h3">Một cách làm, giữ suốt hơn mười năm</h3>
+      <p class="thuong" data-nd="cc.doan">Ngọc Trầm Store bắt đầu từ phỉ thuý và trầm hương. Đến hôm nay chúng tôi vẫn chọn tay từng viên ngọc, chụp ảnh thật và ghi giá rõ ràng cho từng món.</p>
     </div>
-    <div class="cn-moi" data-hien>
-      <b data-nd="cn.moi">Món nào cũng được quay video cho bạn xem trước khi gửi.</b>
-      <a class="nut sang" href="#san-pham" data-nd="cn.nut">Xem sản phẩm</a>
-    </div>
+    <a class="tc-huy" id="tcHuy" href="ve-ngoc-tram.html" aria-label="Về Ngọc Trầm">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="tcVong" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs>
+        <circle class="tc-huy-vien" cx="60" cy="60" r="56"/><circle class="tc-huy-vien" cx="60" cy="60" r="33"/>
+        <text><textPath href="#tcVong" textLength="282" lengthAdjust="spacing">Ngọc Trầm · Phỉ thuý · Vàng 18K · </textPath></text></svg>
+      <img src="img/hoa.png" alt="">
+    </a>
+    <p class="chu-quet" id="chuQuet" data-nd="cc.quet">Không có hai viên ngọc giống nhau, nên mỗi món ở Ngọc Trầm chỉ có một: một mã, một bộ ảnh thật, một mức giá rõ ràng. Bạn biết chính xác thứ mình sẽ đeo trên tay.</p>
   </div>
 </section>
+
+</div>
 
 <!-- ========== HỎI ĐÁP ========== -->
 <section class="muc hd" id="hoi-dap" style="padding-top:40px" data-bui>
