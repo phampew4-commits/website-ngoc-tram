@@ -911,8 +911,7 @@ if (TRANG === 've-ngoc-tram') (function () {
     sec.hidden = false; theoDoi(sec);
   })();
 
-  /* 17/12 mục video đổi sang ba video kênh TikTok (tệp gốc lưu trên web, dài 27–91 giây, có tiếng): không tự chạy nữa.
-     Khách bấm thì mới tải + phát, có thanh điều khiển của trình duyệt; phát video này thì dừng video kia; cuộn khuất thì dừng. Link kênh lấy từ cài đặt. */
+  /* 17/12 mục video đổi sang ba video kênh TikTok (tệp gốc lưu trên web, dài 27–91 giây, có tiếng). Link kênh lấy từ cài đặt. Cách phát: xem chú thích ở hàm cap bên dưới. */
   (function () {
     var tk = $('#vntVdTiktok'), L = CH.lienHe || {}; if (tk && L.tiktok) tk.href = L.tiktok;
     var ds = $$('.vnt-vd-o.vd-bam'); if (!ds.length) return;
@@ -921,13 +920,57 @@ if (TRANG === 've-ngoc-tram') (function () {
       var vd = vds[i], nut = o.querySelector('.vnt-vd-bam'); if (!vd || !nut) return;
       nut.addEventListener('click', function () {
         if (!vd.getAttribute('src')) { vd.src = vd.dataset.src; vd.preload = 'auto'; }
-        vd.controls = true; o.classList.add('da-mo');
+        if (tieng && tieng !== vd) tat(tieng);
+        tieng = vd; vd.muted = false; vd.loop = false; vd.controls = true; o.classList.add('da-mo');
+        vds.forEach(function (x) { if (x && x !== vd && !x.paused) x.pause(); });
         var q = vd.play(); if (q && q.catch) q.catch(function () {});
       });
-      vd.addEventListener('play', function () { vds.forEach(function (x) { if (x && x !== vd && !x.paused) x.pause(); }); });
+      vd.addEventListener('play', function () { o.classList.add('phat'); });
+      vd.addEventListener('pause', function () { o.classList.remove('phat'); });
     });
+    /* 17/12 anh bảo cho video tự phát: vào khung nhìn thì tự chạy, tắt tiếng (trình duyệt chỉ cho tự phát khi tắt tiếng), lặp lại.
+       Máy tính: cả ba cùng chạy; điện thoại: chỉ thẻ đang ở giữa slide. Bấm vào video = bật tiếng video đó + hiện thanh điều khiển, các video khác dừng.
+       Video có tiếng cuộn khuất thì dừng và quay về kiểu tự phát tắt tiếng. Người chọn giảm chuyển động (IT) thì không tự phát, bấm mới phát. */
+    var tieng = null, hep = window.matchMedia ? window.matchMedia('(max-width:900px)') : {matches: false};
+    function tat(vd) { vd.pause(); vd.muted = true; vd.loop = true; vd.controls = false; var o = vd.closest('.vnt-vd-o'); if (o) o.classList.remove('da-mo'); if (tieng === vd) tieng = null; }
+    function cap() {
+      if (tieng && !tieng._thay) tat(tieng);
+      vds.forEach(function (vd, i) {
+        if (!vd || vd === tieng) return;
+        var muon = !IT && !tieng && vd._thay && (!hep.matches || ds[i].classList.contains('giua') || !ds[i].parentNode.classList.contains('co-slide'));
+        if (muon) {
+          if (!vd.getAttribute('src')) { vd.src = vd.dataset.src; vd.preload = 'auto'; }
+          vd.muted = true; vd.loop = true;
+          if (vd.paused) { var q = vd.play(); if (q && q.catch) q.catch(function () {}); }
+        } else if (!vd.paused) vd.pause();
+      });
+    }
+    /* 17/12 điện thoại: lưới thành slide, hàng chấm bên dưới; thẻ nào gần giữa khung nhất thì là thẻ đang xem (CSS chỉ dùng ở ≤900px) */
+    (function () {
+      var luoi = $('.vnt-vd-luoi.bam'); if (!luoi || ds.length < 2) return;
+      var hang = document.createElement('div'); hang.className = 'vnt-vd-cham';
+      var cham = ds.map(function (o, i) {
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Tới video ' + (i + 1));
+        b.addEventListener('click', function () {
+          var dich = o.offsetLeft - luoi.offsetLeft - (luoi.clientWidth - o.offsetWidth) / 2;
+          if (luoi.scrollTo && !IT) luoi.scrollTo({left: dich, behavior: 'smooth'}); else luoi.scrollLeft = dich;
+        });
+        hang.appendChild(b); return b;
+      });
+      luoi.parentNode.insertBefore(hang, luoi.nextSibling); luoi.classList.add('co-slide');
+      var cho = 0;
+      function xet() {
+        cho = 0; var g = luoi.getBoundingClientRect(), tam = g.left + g.width / 2, gan = 0, kc = 1e9;
+        ds.forEach(function (o, i) { var r = o.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - tam); if (d < kc) { kc = d; gan = i; } });
+        ds.forEach(function (o, i) { o.classList.toggle('giua', i === gan); cham[i].classList.toggle('on', i === gan); });
+        if (tieng && hep.matches && !tieng.closest('.vnt-vd-o').classList.contains('giua')) tat(tieng);
+        cap();
+      }
+      luoi.addEventListener('scroll', function () { if (!cho) cho = requestAnimationFrame(xet); }, {passive: true});
+      window.addEventListener('resize', xet); xet();
+    })();
     if (!('IntersectionObserver' in window)) return;
-    var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.intersectionRatio < .2 && !x.target.paused) x.target.pause(); }); }, {threshold: [0, .2]});
+    var io = new IntersectionObserver(function (es) { es.forEach(function (x) { x.target._thay = x.intersectionRatio >= .4; }); cap(); }, {threshold: [0, .4]});
     vds.forEach(function (vd) { if (vd) io.observe(vd); });
   })();
 

@@ -849,3 +849,78 @@ function dungLap() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(vua);
   var hen; addEventListener('resize', function () { clearTimeout(hen); hen = setTimeout(vua, 120); });
 })();
+
+/* 17/12 mục TikTok trang chủ: 3 video mới nhất của kênh, đọc từ data/tiktok-moi.json (app trên máy Mac ghi, web tự đăng); tệp video nằm trên web.
+   Giống ba thẻ ở trang Câu chuyện: cuộn tới thì tự phát tắt tiếng, lặp lại (máy tính cả ba, điện thoại chỉ thẻ giữa slide);
+   bấm vào = bật tiếng + thanh điều khiển cho video đó, các video khác dừng; cuộn khuất thì dừng. Video mới nhất mang nhãn Mới. Không có dữ liệu thì mục vẫn ẩn. */
+(function () {
+  var muc = document.getElementById('tiktok'), luoi = document.getElementById('tcTtLuoi'); if (!muc || !luoi || !window.fetch) return;
+  var L = (window.CAU_HINH && window.CAU_HINH.lienHe) || {}, lk = document.getElementById('tcTtKenh'); if (lk && L.tiktok) lk.href = L.tiktok;
+  var MUI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var IT = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  fetch('data/tiktok-moi.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    var ds = ((d && d.video) || []).filter(function (v) { return /^\d{15,22}$/.test(v.id) && /^img\/tiktok\/moi\/\d+\.jpg$/.test(v.bia || '') && /^video\/tiktok\/\d+\.mp4$/.test(v.tep || ''); }).slice(0, 3);
+    if (!ds.length) return;
+    var kenh = /^[\w.\-]+$/.test(d.kenh || '') ? d.kenh : 'ngc.trm.store2025';
+    luoi.innerHTML = ds.map(function (v, i) {
+      var n = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.ngay || ''), ngay = n ? n[3] + '/' + n[2] + '/' + n[1] : '';
+      return '<article class="tc-tt-o"><div class="tc-tt-h">' + (i === 0 ? '<span class="tc-tt-moi">Mới</span>' : '') +
+        '<video muted loop playsinline preload="none" poster="' + v.bia + '" data-src="' + v.tep + '" aria-label="Video TikTok của Ngọc Trầm' + (ngay ? ' đăng ngày ' + ngay : '') + '"></video>' +
+        '<button type="button" class="tc-tt-bam" aria-label="Phát có tiếng video' + (ngay ? ' đăng ngày ' + ngay : '') + '"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg></span></button></div>' +
+        '<div class="tc-tt-duoi"><span>' + ngay + '</span><a href="https://www.tiktok.com/@' + kenh + '/video/' + v.id + '" target="_blank" rel="noopener">Xem trên TikTok' + MUI + '</a></div></article>';
+    }).join('');
+    muc.hidden = false;
+    var os = [].slice.call(luoi.querySelectorAll('.tc-tt-o')), vds = os.map(function (o) { return o.querySelector('video'); });
+    var tieng = null, hep = window.matchMedia ? window.matchMedia('(max-width:900px)') : {matches: false};
+    function tat(vd) { vd.pause(); vd.muted = true; vd.loop = true; vd.controls = false; vd.closest('.tc-tt-o').classList.remove('mo'); if (tieng === vd) tieng = null; }
+    function cap() {
+      if (tieng && !tieng._thay) tat(tieng);
+      vds.forEach(function (vd, i) {
+        if (vd === tieng) return;
+        var muon = !IT && !tieng && vd._thay && (!hep.matches || os[i].classList.contains('giua'));
+        if (muon) {
+          if (!vd.getAttribute('src')) { vd.src = vd.getAttribute('data-src'); vd.preload = 'auto'; }
+          vd.muted = true; vd.loop = true;
+          if (vd.paused) { var q = vd.play(); if (q && q.catch) q.catch(function () {}); }
+        } else if (!vd.paused) vd.pause();
+      });
+    }
+    os.forEach(function (o, i) {
+      var vd = vds[i];
+      o.querySelector('.tc-tt-bam').addEventListener('click', function () {
+        if (!vd.getAttribute('src')) { vd.src = vd.getAttribute('data-src'); vd.preload = 'auto'; }
+        if (tieng && tieng !== vd) tat(tieng);
+        tieng = vd; vd.muted = false; vd.loop = false; vd.controls = true; o.classList.add('mo');
+        vds.forEach(function (x) { if (x !== vd && !x.paused) x.pause(); });
+        var q = vd.play(); if (q && q.catch) q.catch(function () {});
+      });
+      vd.addEventListener('play', function () { o.classList.add('phat'); });
+      vd.addEventListener('pause', function () { o.classList.remove('phat'); });
+    });
+    /* slide điện thoại: thẻ gần giữa nhất là thẻ đang xem, hàng chấm bên dưới */
+    var hang = document.createElement('div'); hang.className = 'tc-tt-cham';
+    var cham = os.map(function (o, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Tới video ' + (i + 1));
+      b.addEventListener('click', function () {
+        var dich = o.offsetLeft - luoi.offsetLeft - (luoi.clientWidth - o.offsetWidth) / 2;
+        if (luoi.scrollTo && !IT) luoi.scrollTo({left: dich, behavior: 'smooth'}); else luoi.scrollLeft = dich;
+      });
+      hang.appendChild(b); return b;
+    });
+    luoi.parentNode.insertBefore(hang, luoi.nextSibling);
+    var cho = 0;
+    function xet() {
+      cho = 0; var g = luoi.getBoundingClientRect(), tam = g.left + g.width / 2, gan = 0, kc = 1e9;
+      os.forEach(function (o, i) { var r = o.getBoundingClientRect(), x = Math.abs(r.left + r.width / 2 - tam); if (x < kc) { kc = x; gan = i; } });
+      os.forEach(function (o, i) { o.classList.toggle('giua', i === gan); cham[i].classList.toggle('on', i === gan); });
+      if (tieng && hep.matches && !tieng.closest('.tc-tt-o').classList.contains('giua')) tat(tieng);
+      cap();
+    }
+    luoi.addEventListener('scroll', function () { if (!cho) cho = requestAnimationFrame(xet); }, {passive: true});
+    window.addEventListener('resize', xet); xet();
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (x) { x.target._thay = x.intersectionRatio >= .4; }); cap(); }, {threshold: [0, .4]});
+      vds.forEach(function (vd) { io.observe(vd); });
+    }
+  }).catch(function () {});
+})();

@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" href="data/san-pham.json?v=2f7fb988ce" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/thiet-ke.json?v=f2db16d205" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=6c867cafa8">
-<link rel="stylesheet" href="css/trang-chu-hu.css?v=7fa96ae1dc">
+<link rel="stylesheet" href="css/trang-chu-hu.css?v=613f95fba0">
 <link rel="stylesheet" href="css/bui-vang.css?v=5390291c95">
 </head>
 <body>
@@ -211,6 +211,22 @@
   </div>
 </section>
 
+<!-- ========== TIKTOK ========== -->
+<!-- 17/12 anh bảo thêm mục TikTok ở trang chủ, giữa Tất cả sản phẩm và Cảm nhận: 3 video MỚI NHẤT của kênh, giống ba thẻ ở trang Câu chuyện, có nhãn Mới, kênh có video mới thì ở đây hiện theo.
+     Danh sách ở data/tiktok-moi.json, do app trên máy Mac ghi (tiktok_moi.py, 15 phút hỏi TikTok một lần) rồi web tự đăng. Ảnh bìa: img/tiktok/moi/, tệp video: video/tiktok/.
+     Không dùng khung nhúng TikTok (điện thoại không phát được) nên luật bảo mật của trang giữ nguyên. Không có dữ liệu thì cả mục ẩn. Không đưa caption TikTok lên web. Thẻ dựng ở js/trang-chu.js. -->
+<section class="muc tc-tt" id="tiktok" hidden>
+  <div class="khung">
+    <div class="tc-tt-dau" data-hien>
+      <span class="nho">TikTok</span>
+      <h2 class="tieu-de"><span class="dong-chu"><span>Trên kênh TikTok của Ngọc Trầm</span></span></h2>
+      <p>Ba video mới nhất của kênh. Bấm vào video để bật tiếng.</p>
+      <a class="tc-tt-lk" id="tcTtKenh" href="https://www.tiktok.com/@ngc.trm.store2025" target="_blank" rel="noopener">Xem cả kênh TikTok<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="tc-tt-luoi" id="tcTtLuoi"></div>
+  </div>
+</section>
+
 <!-- ========== CẢM NHẬN KHÁCH HÀNG ========== -->
 <section class="muc cam-nhan" id="cam-nhan" hidden>
   <div class="khung">
@@ -284,7 +300,7 @@
 <script src="js/cau-hinh.js?v=c84a246d63"></script>
 <script src="js/chung.js?v=261e9cb12f"></script>
 <script src="js/khach.js?v=4b23764062"></script>
-<script src="js/trang-chu.js?v=fa515f2573"></script>
+<script src="js/trang-chu.js?v=804e2c0484"></script>
 <script src="js/tk-3d.js?v=f42438428d"></script>
 <script src="js/lucian-web.js?v=b9fabcdeeb"></script>
 <script src="js/bui-vang.js?v=3cfde211e4"></script>

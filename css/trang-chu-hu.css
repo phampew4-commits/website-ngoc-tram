@@ -145,3 +145,38 @@ html.tc-cho .hero .tieu-de .tc-tu{translate:0 140%!important}
   .tc-hop.tc-lan .tc-mat{transition:none}
   .tc-lap.tc-chay .tc-vach::after{animation:none}
 }
+
+/* 17/12 mục TikTok trang chủ: đầu mục bên trái giống các mục khác, bên dưới là khung hồ sơ của TikTok (tự hiện video mới nhất) */
+.tc-tt{padding-top:calc(40px*var(--z))}
+.tc-tt-dau{margin-bottom:calc(36px*var(--z))}
+.tc-tt-dau p{margin:calc(14px*var(--z)) 0 0;color:var(--mo);font-size:calc(15px*var(--z));line-height:1.6}
+.tc-tt-lk{display:inline-flex;align-items:center;gap:calc(8px*var(--z));margin-top:calc(16px*var(--z));color:var(--muc);font-size:calc(14px*var(--z));text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:1px;text-decoration-color:rgba(29,58,70,.35)}
+.tc-tt-lk svg{width:calc(16px*var(--z));height:calc(16px*var(--z));flex:none}
+/* ba thẻ video: máy tính 3 cột rộng hết khung; điện thoại là slide, thẻ giữa to rõ, hai bên ló ra, có hàng chấm */
+.tc-tt-luoi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(24px*var(--z))}
+.tc-tt-h{position:relative;aspect-ratio:9/16;border-radius:calc(14px*var(--z));overflow:hidden;background:var(--dem,#1d3a46);margin-bottom:calc(14px*var(--z))}
+.tc-tt-h video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tc-tt-moi{position:absolute;left:calc(12px*var(--z));top:calc(12px*var(--z));z-index:2;pointer-events:none;font-size:calc(10.5px*var(--z));line-height:1.45;letter-spacing:.2em;text-transform:uppercase;background:var(--vang);color:#fff;padding:calc(4px*var(--z)) calc(9px*var(--z) - .2em) calc(4px*var(--z)) calc(9px*var(--z));border-radius:calc(99px*var(--z))}
+.tc-tt-bam{position:absolute;inset:0;z-index:1;display:grid;place-items:center;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tc-tt-bam span{transition:opacity .4s,scale .4s var(--muot);display:grid;place-items:center;width:calc(56px*var(--z));height:calc(56px*var(--z));border-radius:50%;background:rgba(255,253,248,.92);color:var(--muc);transition:scale .4s var(--muot)}
+.tc-tt-bam svg{width:calc(22px*var(--z));height:calc(22px*var(--z));margin-left:calc(3px*var(--z))}
+@media (hover:hover){.tc-tt-bam:hover span{scale:1.08}}
+.tc-tt-o.phat .tc-tt-bam span{opacity:0;scale:.7}
+.tc-tt-bam::after{content:"Bấm để bật tiếng";position:absolute;left:calc(12px*var(--z));bottom:calc(12px*var(--z));padding:calc(6px*var(--z)) calc(12px*var(--z));border-radius:calc(99px*var(--z));background:rgba(20,32,38,.62);color:#fff;font-size:calc(12px*var(--z));line-height:1.2;opacity:0;transition:opacity .4s;pointer-events:none}
+.tc-tt-o.phat .tc-tt-bam::after{opacity:1}
+.tc-tt-o.mo .tc-tt-bam{display:none}
+.tc-tt-duoi{display:flex;align-items:center;justify-content:space-between;gap:calc(12px*var(--z));color:var(--mo);font-size:calc(13.5px*var(--z));font-variant-numeric:lining-nums}
+.tc-tt-duoi a{display:inline-flex;align-items:center;gap:calc(6px*var(--z));color:var(--muc);text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:1px;text-decoration-color:rgba(29,58,70,.35);white-space:nowrap}
+.tc-tt-duoi svg{width:calc(15px*var(--z));height:calc(15px*var(--z))}
+.tc-tt-cham{display:none}
+@media (max-width:900px){
+  .tc-tt-luoi{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:70vw;gap:calc(14px*var(--z));overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:calc(50% - 50vw);padding-inline:15vw}
+  .tc-tt-luoi::-webkit-scrollbar{display:none}
+  .tc-tt-o{scroll-snap-align:center;scroll-snap-stop:always;opacity:.5;scale:.94;transition:opacity .45s,scale .45s var(--muot)}
+  .tc-tt-o.giua{opacity:1;scale:1}
+  .tc-tt-cham{display:flex;justify-content:center;gap:calc(4px*var(--z));margin-top:calc(14px*var(--z))}
+  .tc-tt-cham button{display:grid;place-items:center;width:calc(32px*var(--z));height:calc(32px*var(--z));padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tc-tt-cham button::before{content:"";width:calc(7px*var(--z));height:calc(7px*var(--z));border-radius:calc(7px*var(--z));background:rgba(29,58,70,.22);transition:width .4s var(--muot),background .4s}
+  .tc-tt-cham button.on::before{width:calc(22px*var(--z));background:var(--vang)}
+}
+@media (prefers-reduced-motion:reduce){.tc-tt-o,.tc-tt-cham button::before,.tc-tt-bam span{transition:none}}

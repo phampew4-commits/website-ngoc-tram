@@ -1051,11 +1051,28 @@ canvas.ls2-bay{width:100%;height:100%;overflow:visible}
 
 /* 17/12 mục video = ba video kênh TikTok: khung dọc 9:16 đúng cỡ video (khỏi cắt chữ trong video), bấm mới phát.
    Nút phủ cả khung cho dễ bấm trên điện thoại; phát rồi thì nút biến mất, nhường thanh điều khiển của trình duyệt. */
-.vnt-vd-luoi.bam{max-width:calc(1080px*var(--z))}
+/* 17/12 anh bảo lưới phải rộng hết khung, không bó 1080px nữa */
 .vnt-vd-o.vd-bam .vnt-vd-h{aspect-ratio:9/16}
 .vnt-vd-bam{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .vnt-vd-bam:focus-visible{outline:2px solid var(--vang2);outline-offset:calc(-5px*var(--z));border-radius:calc(14px*var(--z))}
 .vnt-vd-o.da-mo .vnt-vd-bam{display:none}
 @media (hover:hover){.vnt-vd-bam:hover .vnt-vd-nut{scale:1.08}}
 .vnt-vd-dau .vnt-lk1{display:inline-flex;margin-top:calc(14px*var(--z))}
-@media (max-width:900px){.vnt-vd-luoi.bam{max-width:none;grid-auto-columns:68%}}
+/* 17/12 anh bảo điện thoại làm thành slide cho gọn: mỗi lần một video nằm giữa, hai bên ló ra một chút, video bên cạnh nhỏ + mờ hơn,
+   bên dưới có hàng chấm báo đang ở video nào (bấm chấm để nhảy tới). Chỉ đổi ở cỡ ≤900px. */
+.vnt-vd-cham{display:none}
+@media (max-width:900px){
+  .vnt-vd-luoi.bam{grid-auto-columns:70vw;gap:calc(14px*var(--z));padding-inline:15vw;scroll-padding-inline:0;overscroll-behavior-x:contain}
+  .vnt-vd-luoi.bam .vnt-vd-o{scroll-snap-align:center;scroll-snap-stop:always}
+  .vnt-vd-luoi.bam.co-slide .vnt-vd-o{opacity:.5;scale:.94;transition:opacity .45s,scale .45s var(--muot)}
+  .vnt-vd-luoi.bam.co-slide .vnt-vd-o.giua{opacity:1;scale:1}
+  .vnt-vd-cham{display:flex;justify-content:center;align-items:center;gap:calc(4px*var(--z));margin-top:calc(14px*var(--z))}
+  .vnt-vd-cham button{display:grid;place-items:center;width:calc(32px*var(--z));height:calc(32px*var(--z));padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .vnt-vd-cham button::before{content:"";width:calc(7px*var(--z));height:calc(7px*var(--z));border-radius:calc(7px*var(--z));background:rgba(29,58,70,.22);transition:width .4s var(--muot),background .4s}
+  .vnt-vd-cham button.on::before{width:calc(22px*var(--z));background:var(--vang)}
+}
+@media (prefers-reduced-motion:reduce){.vnt-vd-luoi.bam.co-slide .vnt-vd-o,.vnt-vd-cham button::before{transition:none}}
+
+/* 17/12 video TikTok tự phát tắt tiếng: đang chạy thì ẩn nút tam giác, hiện nhãn nhỏ báo bấm để bật tiếng */
+.vnt-vd-bam::after{content:"Bấm để bật tiếng";position:absolute;left:calc(12px*var(--z));bottom:calc(12px*var(--z));padding:calc(6px*var(--z)) calc(12px*var(--z));border-radius:calc(99px*var(--z));background:rgba(20,32,38,.62);color:#fff;font:400 calc(12px*var(--z))/1.2 var(--sans,inherit);letter-spacing:.02em;opacity:0;transition:opacity .4s;pointer-events:none}
+.vnt-vd-o.phat .vnt-vd-bam::after{opacity:1}
