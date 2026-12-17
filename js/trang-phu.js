@@ -693,7 +693,8 @@ if (TRANG === 've-ngoc-tram') (function () {
     var sec = $('#lich-su'); if (!sec || !sec.querySelector('.ls2-lop')) return;
     var ghim = sec.querySelector('.ls2-ghim'), lop = $$('#lich-su .ls2-lop'), logo = sec.querySelector('.ls2-logo'), mo = sec.querySelector('.ls2-mo'),
         cham = $$('#lich-su .ls2-moc i'), mocBox = sec.querySelector('.ls2-moc');
-    var U0 = 1.1, UM = 2.3, NHIP = .85, n = lop.length, tong = U0 + n * UM, L = 150, S = 100, cho = 0;
+    var GIU = .6;   /* 17/12: mỗi mốc giờ kể 2–3 câu nên giữ ảnh + chữ lâu hơn 0,6 nhịp cuộn cho kịp đọc (trước chữ rõ hẳn chỉ ~0,3 nhịp) */
+    var U0 = 1.1, UM = 2.3 + GIU, NHIP = .85, n = lop.length, tong = U0 + n * UM, L = 150, S = 100, cho = 0;
     var NEN = [[230, 228, 212], [239, 223, 197], [225, 228, 210], [240, 224, 214]];   // tùng ngả ngọc · cúc hổ phách · trúc xanh · mai hồng
     var ROI = {cx: 0};
     var SAO = .0343;                                                // bán kính trong của ngôi sao / cạnh logo (đo từ hoa-sao.svg)
@@ -702,10 +703,10 @@ if (TRANG === 've-ngoc-tram') (function () {
     function de(x) { return x * x * (3 - 2 * x); }
     function vao(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
     function phong(t) {                                             // mức phóng 0..1 của mốc theo t
-      if (t <= 0 || t >= 1.8) return 0;
+      if (t <= 0 || t >= 1.8 + GIU) return 0;
       if (t < .55) return t / .55;
-      if (t < 1.25) return 1;
-      return 1 - (t - 1.25) / .55;
+      if (t < 1.25 + GIU) return 1;
+      return 1 - (t - 1.25 - GIU) / .55;
     }
     function doLai() {
       L = Math.round(kep(Math.min(innerWidth, innerHeight) * .2, 96, 170));
@@ -736,8 +737,8 @@ if (TRANG === 've-ngoc-tram') (function () {
           ls = Math.pow(S, Math.pow(z, 1.35));                        // cấp số nhân → cảm giác lao đều vào / lùi đều ra
           lo = 1 - kep(Math.log(ls / 8) / Math.log(S / 8 * .7), 0, 1);
         }
-        if (t >= 1.8) {
-          var s = vao(kep((t - 1.8) / .5, 0, 1)), dir = k % 2 ? -1 : 1;
+        if (t >= 1.8 + GIU) {
+          var s = vao(kep((t - 1.8 - GIU) / .5, 0, 1)), dir = k % 2 ? -1 : 1;
           if (k < n - 1) {                                             // lướt qua cảnh sang mốc sau (cảnh trôi ngang), logo chỉ nghiêng nhẹ, không xoay vòng
             var q = Math.sin(s * Math.PI);
             lx = q * W * .05; ly = -q * H * .05; lr = q * 10; ls = 1 - .2 * q; cx = k + s;
@@ -763,8 +764,8 @@ if (TRANG === 've-ngoc-tram') (function () {
         o.classList.toggle('tran', m >= S * .999);
         if (z > 0 && m < S) o.style.setProperty('--m', (L * m).toFixed(1) + 'px');
         o.style.setProperty('--k', (1.3 - .3 * de(z)).toFixed(4));
-        o.style.setProperty('--c', (kep((ti - .55) / .25, 0, 1) * (1 - kep((ti - 1.1) / .2, 0, 1))).toFixed(3));
-        if (ti > .5 && ti < 1.3) dang = i;
+        o.style.setProperty('--c', (kep((ti - .55) / .25, 0, 1) * (1 - kep((ti - 1.1 - GIU) / .2, 0, 1))).toFixed(3));
+        if (ti > .5 && ti < 1.3 + GIU) dang = i;
       });
       mocBox.style.setProperty('--dm', dang >= 0 ? '1' : '0');
       cham.forEach(function (c, i) { c.classList.toggle('on', i === dang); });
@@ -807,7 +808,7 @@ if (TRANG === 've-ngoc-tram') (function () {
       }
       function hoaMai(t, dt, cx, o) {
         if (!HOA.length || Math.abs(cx - 3) > 1.05) { if (cx < 2.3) HOA.forEach(function (h) { h.b = 0; }); return; }
-        var muc = cx < 2.3 ? 0 : cx < 2.6 ? -1 : ROI.P !== undefined && ROI.P < U0 + 3 * UM + 1.25 ? Math.min(4, HOA.length) : HOA.length;   /* tới nơi nở 4 bông, lùi khỏi banner thì nở hết */
+        var muc = cx < 2.3 ? 0 : cx < 2.6 ? -1 : ROI.P !== undefined && ROI.P < U0 + 3 * UM + 1.25 + GIU ? Math.min(4, HOA.length) : HOA.length;   /* tới nơi nở 4 bông, lùi khỏi banner thì nở hết */
         if (t - tMo > 1) { tMo = t; maiMo = (+getComputedStyle(maiAnh).opacity || 1) * (+getComputedStyle(mai).opacity || 1); }
         var rong = mai.offsetWidth, nen = sec.style.getPropertyValue('--nen-ls') || '#f0e0d8', lw = Math.max(.75, rong * .0027);
         g.globalAlpha = maiMo;

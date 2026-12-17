@@ -671,12 +671,12 @@ section.vnt-ls2.chay{overflow:visible;padding:0}   /* bỏ đệm 90px của sec
 .ls2-lop.hien{visibility:visible}
 .ls2-lop.tran{-webkit-mask:none;mask:none}
 .ls2-lop img{width:100%;height:100%;object-fit:cover;display:block;scale:var(--k,1.25)}
-.ls2-lop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,28,34,.1) 40%,rgba(14,28,34,.78));opacity:var(--c,0)}
+.ls2-lop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,28,34,.1) 28%,rgba(14,28,34,.62) 62%,rgba(14,28,34,.86));opacity:var(--c,0)}   /* 17/12: chữ dài hơn nên lớp tối dâng cao hơn */
 .ls2-chu{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:0 max(calc(24px*var(--z)),calc((100vw - 1240px*var(--z)) / 2)) calc(84px*var(--z));color:#fff;opacity:var(--c,0);translate:0 calc((1 - var(--c,0)) * 30px)}
 .ls2-so{display:block;font:300 clamp(calc(56px*var(--z)),7vw,calc(110px*var(--z)))/1 var(--serif);color:transparent;-webkit-text-stroke:1px rgba(240,220,170,.8);margin-bottom:calc(14px*var(--z))}
 .ls2-nam{display:block;font-size:calc(12px*var(--z));letter-spacing:.26em;text-transform:uppercase;color:var(--vang2);margin-bottom:calc(10px*var(--z))}
 .ls2-chu h3{font:300 clamp(calc(28px*var(--z)),3.4vw,calc(52px*var(--z)))/1.12 var(--serif);color:#fff;margin:0 0 calc(12px*var(--z));max-width:18ch}
-.ls2-chu p{margin:0;max-width:calc(460px*var(--z));color:rgba(255,255,255,.82);line-height:1.7}
+.ls2-chu p{margin:0;max-width:calc(580px*var(--z));color:rgba(255,255,255,.9);line-height:1.7;text-wrap:pretty}   /* 17/12: mỗi mốc kể 2–3 câu cho liền mạch nên nới bề ngang, chữ sáng hơn */
 .ls2-logo{position:absolute;left:50%;top:50%;z-index:3;width:var(--Lz,150px);height:var(--Lz,150px);margin:calc(var(--Lz,150px) / -2) 0 0 calc(var(--Lz,150px) / -2);pointer-events:none;
   background:linear-gradient(140deg,#e6c98c 0%,#b8893f 38%,#8a5a26 70%,#5f3c17 100%);
   -webkit-mask:url(../img/hoa-vec.svg) center/contain no-repeat;mask:url(../img/hoa-vec.svg) center/contain no-repeat;
@@ -1000,3 +1000,14 @@ canvas.ls2-bay{width:100%;height:100%;overflow:visible}
 .vnt-dn-o h3{margin-bottom:calc(6px*var(--z))}
 .vnt-dn-o small{font-size:calc(14px*var(--z));margin-bottom:0}
 .vnt-dn-o small + p{margin-top:calc(12px*var(--z))}
+
+/* 17/12: đáy đầu trang tối tan dần sang nền của mục kế (trang Câu chuyện) — bên trang Cách chọn mục kế cũng tối nên tự liền, ở đây mục kế sáng nên cần dải chuyển.
+   Dải nằm trên ảnh, bụi vàng, chòm sao và chữ (z-index 2) để mọi thứ cùng tan; không chặn bấm vào hai đường dẫn.
+   Mục kế trùm lên 2px cuối của đầu trang: chiều cao tính theo svh ra số lẻ, mép cắt lẻ điểm ảnh để lộ một đường kẻ tối mảnh. */
+.dau-tan{--tan:calc(190px*var(--z));--tan-mau:var(--giay);padding-bottom:calc(80px*var(--z) + var(--tan)*.72);margin-bottom:-2px}
+.dau-tan:has(+ section[hidden]){--tan-mau:var(--giay2)}   /* chưa có Đội ngũ thì mục kế là thư nhà sáng lập, nền giấy đậm hơn */
+.dau-tan::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tan);z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--tan-mau) 4%,transparent) 14%,color-mix(in srgb,var(--tan-mau) 11%,transparent) 28%,color-mix(in srgb,var(--tan-mau) 24%,transparent) 42%,color-mix(in srgb,var(--tan-mau) 42%,transparent) 56%,color-mix(in srgb,var(--tan-mau) 63%,transparent) 70%,color-mix(in srgb,var(--tan-mau) 84%,transparent) 83%,color-mix(in srgb,var(--tan-mau) 96%,transparent) 92%,var(--tan-mau) 97%)}
+.dau-tan + section{position:relative;background-color:var(--giay)}
+.dau-tan + section[hidden] + section{position:relative}
+@media (max-width:640px){.dau-tan{--tan:calc(130px*var(--z));padding-bottom:calc(56px*var(--z) + var(--tan)*.72)}}
