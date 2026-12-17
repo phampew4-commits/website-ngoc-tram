@@ -983,6 +983,36 @@ if (TRANG === 've-ngoc-tram') (function () {
    Ô "Charm vàng" lấy nguyên câu lưu ý trong chính sách (chinhSach.luuY) nếu có. */
 if (TRANG === 'cach-chon') (function () {
   var v = ND.van || {};
+  /* 17/12 ĐẦU TRANG CÓ CHUYỂN ĐỘNG (anh: "đầu trang này không có hiệu ứng động gì hả em") — trước đó chỉ có chữ trượt lên lúc mở, ảnh trôi 18s rồi đứng.
+     · ảnh nền thở chậm liên tục (CSS) + bụi vàng trôi lên (js/bui-vang.js, data-bui="toi" trên <section>, kiểu anh đã chọn 28/11);
+     · cuộn, theo lucian #309: trong 420px đầu ảnh trôi chậm hơn trang (y × .35), cụm chữ hạ xuống (gốc 150px, ở đây chặn theo khoảng đệm dưới) và mờ dần (1 − p × 1.1);
+     · rê chuột, theo lucian #270: ảnh lệch ngược hướng con trỏ (−nx × 16 × z, −ny × 12 × z; z = 2 vì là lớp sâu nhất), về chỗ .5s cubic-bezier(.2,.8,.3,1).
+     Giảm chuyển động: bỏ hết. Ảnh dịch bằng 3 lớp lồng nhau để không giẫm transform: .vnt-anh (cuộn) > picture (chuột) > img (thở). */
+  (function () {
+    var dau = $('.cc-dau'); if (!dau || IT) return;
+    var nen = dau.querySelector('.vnt-anh'), lop = nen && nen.querySelector('picture'), chu = dau.querySelector('.khung'), raf = 0;
+    if (!nen || !lop || !chu) return;
+    var di = 80;   /* quãng chữ hạ xuống: mẫu gốc 150px, ở đây chặn bằng khoảng đệm dưới của đầu trang (80 / 56px) để chữ mờ hết trước khi chạm mép, không bị cắt ngang */
+    function doDi() { di = Math.min(150, parseFloat(getComputedStyle(dau).paddingBottom) || 80); }
+    doDi(); addEventListener('resize', function () { doDi(); if (!raf) raf = requestAnimationFrame(ve); });
+    function ve() {
+      raf = 0;
+      var y = Math.max(0, window.scrollY || 0); if (y > dau.offsetHeight + 200) return;
+      var p = Math.min(1, y / 420);
+      nen.style.transform = 'translate3d(0,' + (y * .35).toFixed(1) + 'px,0)';
+      chu.style.transform = 'translate3d(0,' + (p * di).toFixed(1) + 'px,0)';
+      chu.style.opacity = Math.max(0, 1 - p * 1.1).toFixed(2);
+    }
+    addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(ve); }, {passive: true});
+    ve();
+    if (!CHUOT) return;
+    function lech(nx, ny) { lop.style.transform = 'translate3d(' + (-nx * 32).toFixed(1) + 'px,' + (-ny * 24).toFixed(1) + 'px,0)'; }
+    dau.addEventListener('pointermove', function (ev) {
+      if (ev.pointerType && ev.pointerType !== 'mouse') return;
+      var r = dau.getBoundingClientRect(); lech((ev.clientX - r.left) / r.width - .5, (ev.clientY - r.top) / r.height - .5);
+    });
+    dau.addEventListener('pointerleave', function () { lech(0, 0); });
+  })();
   var luuY = ((CH.chinhSach || {}).luuY || [])[0];
   /* 16/12 NHẬT KÝ MỘT CHUYẾN NHẬP HÀNG — anh kể quy trình đi nhập hàng, chê bản thẻ chữ "toàn là text", rồi dặn:
      "chia sẻ như kể lại một hành trình, có ảnh video minh hoạ, tham khảo lucianlabs".

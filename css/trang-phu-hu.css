@@ -421,6 +421,14 @@ html.dau-an .doc-thanh{transform:none}
 /* 16/12 ảnh nền đầu trang anh gửi (ảnh ngang 3:2, người mẫu lệch trái): máy tính giữ mặt + chuỗi cổ + vòng tay trong khung; điện thoại dùng bản đã cắt dọc quanh người mẫu */
 .cc-dau .vnt-anh img{object-position:50% 18%;opacity:.6}
 @media (max-width:760px){.cc-dau .vnt-anh img{object-position:46% 30%}}
+/* 17/12 đầu trang có chuyển động: ảnh thở chậm liên tục (phóng 1.04 ↔ 1.16, 22s mỗi chiều) thay cho trôi một lượt rồi đứng;
+   .vnt-anh dịch theo cuộn, picture dịch theo chuột (rộng hơn khung 18 × 14px mỗi bên để lệch không hở mép), bụi vàng nằm trên lớp phủ tối, dưới chữ */
+.cc-dau .vnt-anh{will-change:transform}
+.cc-dau .vnt-anh picture{position:absolute;inset:-14px -18px;display:block;transition:transform .5s cubic-bezier(.2,.8,.3,1);will-change:transform}
+.cc-dau .vnt-anh img{animation:troi 22s ease-in-out infinite alternate both}
+.cc-dau > .tdb-bui{z-index:1}
+.cc-dau .khung{will-change:transform,opacity}
+@media (prefers-reduced-motion:reduce){.cc-dau .vnt-anh img{animation:none}.cc-dau .vnt-anh picture{transition:none}}
 .cc-anh{padding:calc(80px*var(--z)) 0 0}
 .cc-anh figure{margin:0;width:100%;border-radius:calc(18px*var(--z));overflow:hidden;aspect-ratio:21/9;background:var(--giay2)}
 .cc-anh img{width:100%;height:100%;object-fit:cover;object-position:50% 80%;display:block}
