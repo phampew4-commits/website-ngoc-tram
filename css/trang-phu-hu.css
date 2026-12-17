@@ -681,6 +681,7 @@ section.vnt-ls2.chay{overflow:visible;padding:0}   /* bỏ đệm 90px của sec
   background:linear-gradient(140deg,#e6c98c 0%,#b8893f 38%,#8a5a26 70%,#5f3c17 100%);
   -webkit-mask:url(../img/hoa-vec.svg) center/contain no-repeat;mask:url(../img/hoa-vec.svg) center/contain no-repeat;
   translate:var(--lx,0px) var(--ly,0px);rotate:var(--lr,0deg);opacity:var(--lo,1)}
+.ls2-ke{display:block;margin-top:calc(14px*var(--z));font-size:calc(11.5px*var(--z));letter-spacing:.2em;text-transform:uppercase;color:rgba(240,220,170,.78)}   /* 17/12: bốn mốc kể bằng ngôi "tôi" nên ghi rõ ai kể */
 .ls2-moc{position:absolute;left:50%;bottom:calc(30px*var(--z));z-index:2;display:flex;gap:calc(10px*var(--z));translate:-50% 0;opacity:var(--dm,0);transition:opacity .4s}
 .ls2-moc i{width:calc(7px*var(--z));height:calc(7px*var(--z));border-radius:50%;background:rgba(255,255,255,.4);transition:background .3s,scale .3s}
 .ls2-moc i.on{background:var(--vang2);scale:1.4}
