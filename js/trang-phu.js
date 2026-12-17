@@ -983,36 +983,7 @@ if (TRANG === 've-ngoc-tram') (function () {
    Ô "Charm vàng" lấy nguyên câu lưu ý trong chính sách (chinhSach.luuY) nếu có. */
 if (TRANG === 'cach-chon') (function () {
   var v = ND.van || {};
-  /* 17/12 ĐẦU TRANG CÓ CHUYỂN ĐỘNG (anh: "đầu trang này không có hiệu ứng động gì hả em") — trước đó chỉ có chữ trượt lên lúc mở, ảnh trôi 18s rồi đứng.
-     · ảnh nền thở chậm liên tục (CSS) + bụi vàng trôi lên (js/bui-vang.js, data-bui="toi" trên <section>, kiểu anh đã chọn 28/11);
-     · cuộn, theo lucian #309: trong 420px đầu ảnh trôi chậm hơn trang (y × .35), cụm chữ hạ xuống (gốc 150px, ở đây chặn theo khoảng đệm dưới) và mờ dần (1 − p × 1.1);
-     · rê chuột, theo lucian #270: ảnh lệch ngược hướng con trỏ (−nx × 16 × z, −ny × 12 × z; z = 2 vì là lớp sâu nhất), về chỗ .5s cubic-bezier(.2,.8,.3,1).
-     Giảm chuyển động: bỏ hết. Ảnh dịch bằng 3 lớp lồng nhau để không giẫm transform: .vnt-anh (cuộn) > picture (chuột) > img (thở). */
-  (function () {
-    var dau = $('.cc-dau'); if (!dau || IT) return;
-    var nen = dau.querySelector('.vnt-anh'), lop = nen && nen.querySelector('picture'), chu = dau.querySelector('.khung'), raf = 0;
-    if (!nen || !lop || !chu) return;
-    var di = 80;   /* quãng chữ hạ xuống: mẫu gốc 150px, ở đây chặn bằng khoảng đệm dưới của đầu trang (80 / 56px) để chữ mờ hết trước khi chạm mép, không bị cắt ngang */
-    function doDi() { di = Math.min(150, parseFloat(getComputedStyle(dau).paddingBottom) || 80); }
-    doDi(); addEventListener('resize', function () { doDi(); if (!raf) raf = requestAnimationFrame(ve); });
-    function ve() {
-      raf = 0;
-      var y = Math.max(0, window.scrollY || 0); if (y > dau.offsetHeight + 200) return;
-      var p = Math.min(1, y / 420);
-      nen.style.transform = 'translate3d(0,' + (y * .35).toFixed(1) + 'px,0)';
-      chu.style.transform = 'translate3d(0,' + (p * di).toFixed(1) + 'px,0)';
-      chu.style.opacity = Math.max(0, 1 - p * 1.1).toFixed(2);
-    }
-    addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(ve); }, {passive: true});
-    ve();
-    if (!CHUOT) return;
-    function lech(nx, ny) { lop.style.transform = 'translate3d(' + (-nx * 32).toFixed(1) + 'px,' + (-ny * 24).toFixed(1) + 'px,0)'; }
-    dau.addEventListener('pointermove', function (ev) {
-      if (ev.pointerType && ev.pointerType !== 'mouse') return;
-      var r = dau.getBoundingClientRect(); lech((ev.clientX - r.left) / r.width - .5, (ev.clientY - r.top) / r.height - .5);
-    });
-    dau.addEventListener('pointerleave', function () { lech(0, 0); });
-  })();
+  dauDong($('.cc-dau')); chomSao($('.cc-dau'));   /* 17/12: chuyển động đầu trang + chòm sao, dùng chung với trang Câu chuyện (hai hàm ở cuối tệp) */
   var luuY = ((CH.chinhSach || {}).luuY || [])[0];
   /* 16/12 NHẬT KÝ MỘT CHUYẾN NHẬP HÀNG — anh kể quy trình đi nhập hàng, chê bản thẻ chữ "toàn là text", rồi dặn:
      "chia sẻ như kể lại một hành trình, có ảnh video minh hoạ, tham khảo lucianlabs".
@@ -1604,78 +1575,7 @@ if (TRANG === 'cam-nang') (function () {
 
 /* ---------- VỀ NGỌC TRẦM ---------- */
 if (TRANG === 've-ngoc-tram') (function () {
-  /* #341 chòm sao ở phần đầu trang tối: chấm vàng nhỏ trôi chậm, gần nhau thì nối nét mảnh; rê chuột thì con trỏ thành một điểm nối.
-     Canvas dừng hẳn khi đầu trang ra khỏi màn hình hoặc tab ẩn; điện thoại ít chấm hơn; giảm chuyển động: vẽ một khung đứng yên. */
-  (function () {
-    var dau = $('.vnt-dau'); if (!dau || dau.classList.contains('sang') || !window.HTMLCanvasElement) return;   /* 14/12: đầu trang sáng (chia đôi) thì không vẽ sao */
-    var cv = document.createElement('canvas'); cv.className = 'vnt-sao'; cv.setAttribute('aria-hidden', 'true');
-    dau.insertBefore(cv, dau.querySelector('.khung'));
-    var g = cv.getContext('2d'); if (!g) return;
-    var DT = matchMedia('(max-width: 760px)').matches, W = 0, H = 0, pts = [], chuot = null, thay = true, raf = 0, last = 0;
-    function moi() {
-      var a = Math.random() * Math.PI * 2, v = 5 + Math.random() * 9;
-      return {x: Math.random() * W, y: Math.random() * H, vx: Math.cos(a) * v, vy: Math.sin(a) * v, v: v, r: .6 + Math.random() * 1.2};
-    }
-    function doLai() {
-      W = dau.clientWidth; H = dau.clientHeight; if (!W || !H) return;
-      var dpr = Math.min(DT ? 1.5 : 2, devicePixelRatio || 1);
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(kep(W * H / (DT ? 15000 : 15500), DT ? 18 : 36, DT ? 34 : 84));
-      pts.forEach(function (p) { p.x = Math.min(p.x, W); p.y = Math.min(p.y, H); });
-      while (pts.length < n) pts.push(moi()); pts.length = n;
-      if (IT || !raf) ve(0);
-    }
-    function ve(dt) {
-      var z = soZ(), D = 118 * z, M = 170 * z, i, j, p, q, dx, dy, d;
-      g.clearRect(0, 0, W, H);
-      for (i = 0; i < pts.length; i++) {
-        p = pts[i];
-        if (chuot) {   // chấm gần con trỏ bị hút nhẹ về phía nó
-          dx = chuot.x - p.x; dy = chuot.y - p.y; d = Math.sqrt(dx * dx + dy * dy);
-          if (d < M && d > 1) { p.vx += dx / d * 16 * dt; p.vy += dy / d * 16 * dt; }
-        }
-        var tc = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-        if (tc > p.v * 2.2) { p.vx *= p.v * 2.2 / tc; p.vy *= p.v * 2.2 / tc; }
-        else if (tc > p.v) { p.vx *= 1 - .6 * dt; p.vy *= 1 - .6 * dt; }
-        p.x += p.vx * dt; p.y += p.vy * dt;
-        if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
-        if (p.y < -10) p.y = H + 10; else if (p.y > H + 10) p.y = -10;
-      }
-      g.lineWidth = .7;
-      for (i = 0; i < pts.length; i++) for (j = i + 1; j < pts.length; j++) {
-        p = pts[i]; q = pts[j]; dx = p.x - q.x; dy = p.y - q.y;
-        if (Math.abs(dx) > D || Math.abs(dy) > D) continue;
-        d = Math.sqrt(dx * dx + dy * dy); if (d > D) continue;
-        g.strokeStyle = 'rgba(209,173,102,' + ((1 - d / D) * .42).toFixed(3) + ')';
-        g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke();
-      }
-      if (chuot) {
-        g.lineWidth = .9;
-        for (i = 0; i < pts.length; i++) {
-          p = pts[i]; dx = p.x - chuot.x; dy = p.y - chuot.y; d = Math.sqrt(dx * dx + dy * dy); if (d > M) continue;
-          g.strokeStyle = 'rgba(232,206,150,' + ((1 - d / M) * .6).toFixed(3) + ')';
-          g.beginPath(); g.moveTo(chuot.x, chuot.y); g.lineTo(p.x, p.y); g.stroke();
-        }
-      }
-      g.fillStyle = 'rgba(236,214,164,.85)';
-      for (i = 0; i < pts.length; i++) { p = pts[i]; g.beginPath(); g.arc(p.x, p.y, p.r * z, 0, 6.2832); g.fill(); }
-    }
-    function khung(now) {
-      raf = 0; if (!thay || document.hidden) return;
-      var dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now;
-      ve(dt); raf = requestAnimationFrame(khung);
-    }
-    function chay() { if (IT || raf || !thay || document.hidden) return; last = performance.now(); raf = requestAnimationFrame(khung); }
-    doLai(); addEventListener('resize', doLai);
-    if (IT) return;
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { thay = es[0].isIntersecting; if (thay) chay(); }).observe(dau);
-    document.addEventListener('visibilitychange', chay);
-    if (CHUOT) {
-      dau.addEventListener('pointermove', function (ev) { var r = dau.getBoundingClientRect(); chuot = {x: ev.clientX - r.left, y: ev.clientY - r.top}; });
-      dau.addEventListener('pointerleave', function () { chuot = null; });
-    }
-    chay();
-  })();
+  dauDong($('.vnt-dau:not(.sang)')); chomSao($('.vnt-dau'));   /* 17/12: hai hàm dùng chung với trang Cách chọn, ở cuối tệp */
 
   taiDuLieu.then(function () {
     var con = conHang(''), v = ND.van || {};
@@ -1961,3 +1861,109 @@ if (TRANG === '404') (function () {
 
 /* tiêu đề đầu các trang phụ hiện ngay khi mở */
 requestAnimationFrame(function () { setTimeout(function () { $$('.tp-dau .tieu-de,.tp-dau [data-hien]').forEach(function (x) { x.classList.add('hien'); }); }, 120); });
+
+/* ---------- ĐẦU TRANG TỐI CÓ ẢNH (Cách chọn + Câu chuyện): hai hàm dùng chung — 17/12 anh muốn hai trang có cùng bộ hiệu ứng ----------
+   (anh: trang Câu chuyện "cho nó mờ mờ giống bên kia", trang Cách chọn "cho nó hiệu ứng sao chiêm tinh như bên này") */
+  /* 17/12 ĐẦU TRANG CÓ CHUYỂN ĐỘNG — gắn lớp dau-dong + data-bui="toi" trên <section> (anh: "đầu trang này không có hiệu ứng động gì hả em") — trước đó chỉ có chữ trượt lên lúc mở, ảnh trôi 18s rồi đứng.
+     · ảnh nền thở chậm liên tục (CSS) + bụi vàng trôi lên (js/bui-vang.js, data-bui="toi" trên <section>, kiểu anh đã chọn 28/11);
+     · cuộn, theo lucian #309: trong 420px đầu ảnh trôi chậm hơn trang (y × .35), cụm chữ hạ xuống (gốc 150px, ở đây chặn theo khoảng đệm dưới) và mờ dần (1 − p × 1.1);
+     · rê chuột, theo lucian #270: ảnh lệch ngược hướng con trỏ (−nx × 16 × z, −ny × 12 × z; z = 2 vì là lớp sâu nhất), về chỗ .5s cubic-bezier(.2,.8,.3,1).
+     Giảm chuyển động: bỏ hết. Ảnh dịch bằng 3 lớp lồng nhau để không giẫm transform: .vnt-anh (cuộn) > picture (chuột) > img (thở). */
+function dauDong(dau) {
+    if (!dau || IT) return;
+    var nen = dau.querySelector('.vnt-anh'), lop = nen && nen.querySelector('picture'), chu = dau.querySelector('.khung'), raf = 0;
+    if (!nen || !lop || !chu) return;
+    var di = 80;   /* quãng chữ hạ xuống: mẫu gốc 150px, ở đây chặn bằng khoảng đệm dưới của đầu trang (80 / 56px) để chữ mờ hết trước khi chạm mép, không bị cắt ngang */
+    function doDi() { di = Math.min(150, parseFloat(getComputedStyle(dau).paddingBottom) || 80); }
+    doDi(); addEventListener('resize', function () { doDi(); if (!raf) raf = requestAnimationFrame(ve); });
+    function ve() {
+      raf = 0;
+      var y = Math.max(0, window.scrollY || 0); if (y > dau.offsetHeight + 200) return;
+      var p = Math.min(1, y / 420);
+      nen.style.transform = 'translate3d(0,' + (y * .35).toFixed(1) + 'px,0)';
+      chu.style.transform = 'translate3d(0,' + (p * di).toFixed(1) + 'px,0)';
+      chu.style.opacity = Math.max(0, 1 - p * 1.1).toFixed(2);
+    }
+    addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(ve); }, {passive: true});
+    ve();
+    if (!CHUOT) return;
+    function lech(nx, ny) { lop.style.transform = 'translate3d(' + (-nx * 32).toFixed(1) + 'px,' + (-ny * 24).toFixed(1) + 'px,0)'; }
+    dau.addEventListener('pointermove', function (ev) {
+      if (ev.pointerType && ev.pointerType !== 'mouse') return;
+      var r = dau.getBoundingClientRect(); lech((ev.clientX - r.left) / r.width - .5, (ev.clientY - r.top) / r.height - .5);
+    });
+    dau.addEventListener('pointerleave', function () { lech(0, 0); });
+}
+
+  /* #341 chòm sao ở phần đầu trang tối: chấm vàng nhỏ trôi chậm, gần nhau thì nối nét mảnh; rê chuột thì con trỏ thành một điểm nối.
+     Canvas dừng hẳn khi đầu trang ra khỏi màn hình hoặc tab ẩn; điện thoại ít chấm hơn; giảm chuyển động: vẽ một khung đứng yên. */
+function chomSao(dau) {
+    if (!dau || dau.classList.contains('sang') || !window.HTMLCanvasElement) return;   /* 14/12: đầu trang sáng (chia đôi) thì không vẽ sao */
+    var cv = document.createElement('canvas'); cv.className = 'vnt-sao'; cv.setAttribute('aria-hidden', 'true');
+    dau.insertBefore(cv, dau.querySelector('.khung'));
+    var g = cv.getContext('2d'); if (!g) return;
+    var DT = matchMedia('(max-width: 760px)').matches, W = 0, H = 0, pts = [], chuot = null, thay = true, raf = 0, last = 0;
+    function moi() {
+      var a = Math.random() * Math.PI * 2, v = 5 + Math.random() * 9;
+      return {x: Math.random() * W, y: Math.random() * H, vx: Math.cos(a) * v, vy: Math.sin(a) * v, v: v, r: .6 + Math.random() * 1.2};
+    }
+    function doLai() {
+      W = dau.clientWidth; H = dau.clientHeight; if (!W || !H) return;
+      var dpr = Math.min(DT ? 1.5 : 2, devicePixelRatio || 1);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(kep(W * H / (DT ? 15000 : 15500), DT ? 18 : 36, DT ? 34 : 84));
+      pts.forEach(function (p) { p.x = Math.min(p.x, W); p.y = Math.min(p.y, H); });
+      while (pts.length < n) pts.push(moi()); pts.length = n;
+      if (IT || !raf) ve(0);
+    }
+    function ve(dt) {
+      var z = soZ(), D = 118 * z, M = 170 * z, i, j, p, q, dx, dy, d;
+      g.clearRect(0, 0, W, H);
+      for (i = 0; i < pts.length; i++) {
+        p = pts[i];
+        if (chuot) {   // chấm gần con trỏ bị hút nhẹ về phía nó
+          dx = chuot.x - p.x; dy = chuot.y - p.y; d = Math.sqrt(dx * dx + dy * dy);
+          if (d < M && d > 1) { p.vx += dx / d * 16 * dt; p.vy += dy / d * 16 * dt; }
+        }
+        var tc = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+        if (tc > p.v * 2.2) { p.vx *= p.v * 2.2 / tc; p.vy *= p.v * 2.2 / tc; }
+        else if (tc > p.v) { p.vx *= 1 - .6 * dt; p.vy *= 1 - .6 * dt; }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+        if (p.y < -10) p.y = H + 10; else if (p.y > H + 10) p.y = -10;
+      }
+      g.lineWidth = .7;
+      for (i = 0; i < pts.length; i++) for (j = i + 1; j < pts.length; j++) {
+        p = pts[i]; q = pts[j]; dx = p.x - q.x; dy = p.y - q.y;
+        if (Math.abs(dx) > D || Math.abs(dy) > D) continue;
+        d = Math.sqrt(dx * dx + dy * dy); if (d > D) continue;
+        g.strokeStyle = 'rgba(209,173,102,' + ((1 - d / D) * .42).toFixed(3) + ')';
+        g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke();
+      }
+      if (chuot) {
+        g.lineWidth = .9;
+        for (i = 0; i < pts.length; i++) {
+          p = pts[i]; dx = p.x - chuot.x; dy = p.y - chuot.y; d = Math.sqrt(dx * dx + dy * dy); if (d > M) continue;
+          g.strokeStyle = 'rgba(232,206,150,' + ((1 - d / M) * .6).toFixed(3) + ')';
+          g.beginPath(); g.moveTo(chuot.x, chuot.y); g.lineTo(p.x, p.y); g.stroke();
+        }
+      }
+      g.fillStyle = 'rgba(236,214,164,.85)';
+      for (i = 0; i < pts.length; i++) { p = pts[i]; g.beginPath(); g.arc(p.x, p.y, p.r * z, 0, 6.2832); g.fill(); }
+    }
+    function khung(now) {
+      raf = 0; if (!thay || document.hidden) return;
+      var dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now;
+      ve(dt); raf = requestAnimationFrame(khung);
+    }
+    function chay() { if (IT || raf || !thay || document.hidden) return; last = performance.now(); raf = requestAnimationFrame(khung); }
+    doLai(); addEventListener('resize', doLai);
+    if (IT) return;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { thay = es[0].isIntersecting; if (thay) chay(); }).observe(dau);
+    document.addEventListener('visibilitychange', chay);
+    if (CHUOT) {
+      dau.addEventListener('pointermove', function (ev) { var r = dau.getBoundingClientRect(); chuot = {x: ev.clientX - r.left, y: ev.clientY - r.top}; });
+      dau.addEventListener('pointerleave', function () { chuot = null; });
+    }
+    chay();
+}
