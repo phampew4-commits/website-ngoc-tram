@@ -1344,15 +1344,12 @@ if (TRANG === 'cach-chon') (function () {
         return '<span class="cc-ch-o' + (k === map[0] ? ' on' : '') + '"' + (k === map[0] ? '' : ' aria-hidden="true"') + '>' + s + '</span>';
       }).join('') + '</' + the + '>';
     }
-    /* 16/12 dòng "Ảnh thật": 4 ảnh nhỏ của chính món đang xem (2 × 2) bên trái, bấm ảnh nào thì ảnh đó hiện to ở ô bên phải (anh: "hiện 4 ảnh nhỏ demo,
-       bấm vào ảnh nào thì ảnh đó hiện ra phía bên phải"). Ảnh to chỉ tải khi tới lượt món đó / khi bấm; đổi món thì cả bộ ảnh đổi theo như các ô chữ. */
+    /* 16/12 dòng "Ảnh thật" (lần 2, anh sửa lại ý): không còn dòng chữ phụ; các ảnh nhỏ của chính món đang xem nằm ngay dưới,
+       bấm ảnh nào thì ảnh đó hiện lên ẢNH LỚN của món (không phải ô xem riêng bên cạnh). data-to = ảnh cỡ lớn, chỉ tải khi bấm. */
     function boAnh(x, dau) {
-      var a = x.anh.slice(0, 4);
-      return '<span class="cc-tv-nho">' + a.map(function (id, k) {
-          return '<button type="button" class="cc-tv-nut"' + (k ? '' : ' aria-current="true"') + ' aria-label="Xem ảnh ' + (k + 1) + ' của ' + e(x.ten) + '"><img ' + (dau ? 'loading="lazy" src' : 'data-src') + '="' + anh(id, 160) + '" alt="" decoding="async" referrerpolicy="no-referrer" draggable="false"></button>';
-        }).join('') + '</span><span class="cc-tv-to">' + a.map(function (id, k) {
-          return '<img ' + (dau && !k ? 'loading="lazy" src' : 'data-src') + '="' + anh(id, 500) + '" alt="' + (k ? '' : e(x.ten)) + '"' + (k ? '' : ' class="on"') + ' decoding="async" referrerpolicy="no-referrer" draggable="false">';
-        }).join('') + '</span>';
+      return x.anh.slice(0, 10).map(function (id, k) {
+        return '<button type="button" class="cc-tv-nut"' + (k ? '' : ' aria-current="true"') + ' data-to="' + anh(id, 900) + '" aria-label="Xem ảnh ' + (k + 1) + ' của ' + e(x.ten) + '"><img ' + (dau ? 'loading="lazy" src' : 'data-src') + '="' + anh(id, 160) + '" alt="" decoding="async" referrerpolicy="no-referrer" draggable="false"></button>';
+      }).join('');
     }
     var VONG = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="tr" cx="20" cy="20" r="18.5"/><circle class="pr" cx="20" cy="20" r="18.5" pathLength="100"/></svg>';
     hop.innerHTML = '<div class="cc-mon-trai" data-hien><div class="cc-mon-khung">' + chon.map(function (c, i) {
@@ -1366,19 +1363,32 @@ if (TRANG === 'cach-chon') (function () {
       '<ol class="cc-mon-ds">' + dong[0].map(function (d, i) {
         function cot(j, thoat) { return dong.map(function (r) { return thoat ? e(r[i][j]) : r[i][j]; }); }
         return '<li data-hien style="--i:' + (i % 3) + ';--j:' + i + '"><span class="so">' + ('0' + (i + 1)).slice(-2) + '</span><div>' +
-          taoChong('small', '', cot(0, 1)) + taoChong('b', ' cc-lan', cot(1, 1)) + taoChong('p', '', cot(2)) +
+          taoChong('small', '', cot(0, 1)) + taoChong('b', ' cc-lan', cot(1, 1)) + (i === 1 ? '' : taoChong('p', '', cot(2))) +
           (i === 1 ? taoChong('span', ' cc-tv', chon.map(function (c, k) { return boAnh(c[0], !k); })) : '') + '</div></li>';
       }).join('') + '</ol></div>';
     theoDoi(hop);
     function taiTv(i) {
       var o = hop.querySelectorAll('.cc-tv > .cc-ch-o')[i]; if (!o) return;
-      [].forEach.call(o.querySelectorAll('.cc-tv-nho img[data-src], .cc-tv-to img.on[data-src]'), function (im) { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+      [].forEach.call(o.querySelectorAll('.cc-tv-nut img[data-src]'), function (im) { im.src = im.dataset.src; im.removeAttribute('data-src'); });
     }
     hop.addEventListener('click', function (ev) {
       var b = ev.target.closest && ev.target.closest('.cc-tv-nut'); if (!b) return;
-      var o = b.closest('.cc-ch-o'), nho = [].slice.call(o.querySelectorAll('.cc-tv-nut')), to = [].slice.call(o.querySelectorAll('.cc-tv-to img')), k = nho.indexOf(b);
-      nho.forEach(function (t, j) { if (j === k) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
-      to.forEach(function (t, j) { if (j === k && t.dataset.src) { t.src = t.dataset.src; t.removeAttribute('data-src'); } t.classList.toggle('on', j === k); });
+      var a = hop.querySelector('.cc-mon-anh.on'); if (!a) return;
+      [].forEach.call(b.parentNode.querySelectorAll('.cc-tv-nut'), function (t) { if (t === b) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+      var lop = document.createElement('img'), lan = a._lan = (a._lan || 0) + 1;
+      lop.className = 'cc-mon-lop'; lop.alt = ''; lop.decoding = 'async'; lop.referrerPolicy = 'no-referrer'; lop.draggable = false;
+      lop.onload = function () {
+        if (a._lan !== lan) return;   /* bấm nhanh nhiều ảnh: chỉ ảnh bấm sau cùng được hiện */
+        var cu = [].slice.call(a.querySelectorAll('.cc-mon-lop'));
+        a.insertBefore(lop, a.querySelector('.cc-mon-ten')); lop.getBoundingClientRect(); lop.classList.add('on');
+        setTimeout(function () { cu.forEach(function (c) { if (c.parentNode) c.parentNode.removeChild(c); }); }, 500);
+      };
+      lop.src = b.dataset.to;
+      /* điện thoại: ảnh lớn nằm phía trên, có thể đã trôi khỏi màn hình → kéo trang lên vừa đủ để thấy ảnh lớn, nhưng không đẩy ảnh nhỏ vừa bấm ra khỏi màn hình */
+      var kh = hop.querySelector('.cc-mon-khung').getBoundingClientRect(), dau = document.getElementById('dau'), tren = 8;
+      if (dau && /fixed|sticky/.test(getComputedStyle(dau).position)) tren += Math.min(110, Math.max(0, dau.getBoundingClientRect().bottom));   /* #dau có thể cao hơn thanh nhìn thấy (chứa cả bảng menu) nên chặn ở 110px */
+      var d = Math.min(tren - kh.top, innerHeight - 12 - b.getBoundingClientRect().bottom);
+      if (d > 4) scrollBy({top: -d, behavior: IT ? 'auto' : 'smooth'});
     });
     if (n < 2) return;
     function tim(s) { return [].slice.call(hop.querySelectorAll(s)); }   /* $$ của web chỉ tìm cả trang, không nhận gốc */
