@@ -234,7 +234,9 @@
       "cc.dn3anh": "img/doi-ngu/tuan-dang.jpg",
       "cc.dn1anh": "img/doi-ngu/luu-tri-cuong.jpg",
       "cc.dn2anh": "img/doi-ngu/dang-huyen-trang.jpg",
-      "cc.dn4anh": "img/doi-ngu/thu-trang.jpg"
+      "cc.dn4anh": "img/doi-ngu/thu-trang.jpg",
+      "quy.kieu": "anh",
+      "quy.anhs": "img/quy/canh-1.jpg,img/quy/canh-2.jpg,img/quy/canh-3.jpg,img/quy/canh-4.jpg"
     },
     "camKet": [
       "Ngọc tự nhiên",

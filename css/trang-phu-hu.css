@@ -1076,3 +1076,24 @@ canvas.ls2-bay{width:100%;height:100%;overflow:visible}
 /* 17/12 video TikTok tự phát tắt tiếng: đang chạy thì ẩn nút tam giác, hiện nhãn nhỏ báo bấm để bật tiếng */
 .vnt-vd-bam::after{content:"Bấm để bật tiếng";position:absolute;left:calc(12px*var(--z));bottom:calc(12px*var(--z));padding:calc(6px*var(--z)) calc(12px*var(--z));border-radius:calc(99px*var(--z));background:rgba(20,32,38,.62);color:#fff;font:400 calc(12px*var(--z))/1.2 var(--sans,inherit);letter-spacing:.02em;opacity:0;transition:opacity .4s;pointer-events:none}
 .vnt-vd-o.phat .vnt-vd-bam::after{opacity:1}
+
+/* 17/12 Điều Ngọc Trầm giữ: mỗi điều một hình thật (ảnh / clip / thẻ thông tin) đặt trên số và tên; có hình thì bỏ đường kẻ trên */
+.vnt-giu .vnt-ck-o.co-hinh,.vnt-giu .vnt-ck.bento .vnt-ck-o.co-hinh{border-top:0;padding-top:0;overflow:visible}
+.ck-hinh{position:relative;aspect-ratio:4/5;border-radius:calc(14px*var(--z));overflow:hidden;background:var(--giay2);margin-bottom:calc(18px*var(--z))}
+.ck-hinh img,.ck-hinh video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:scale 1.2s var(--muot)}
+@media (hover:hover){.vnt-ck-o.co-hinh:hover .ck-hinh img,.vnt-ck-o.co-hinh:hover .ck-hinh video{scale:1.04}}
+.vnt-giu .vnt-ck-o.co-hinh p{margin:calc(8px*var(--z)) 0 0;color:var(--mo);font-size:calc(14px*var(--z));line-height:1.6}
+.ck-the{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:calc(22px*var(--z)) calc(20px*var(--z));background:#fffdf8;border:1px solid var(--vien);border-radius:inherit}
+.vnt-giu .ck-the small{font-size:calc(11px*var(--z));letter-spacing:.2em;text-transform:uppercase;color:var(--vang-chu);font-variant-numeric:lining-nums}
+.ck-the strong{display:block;margin:calc(8px*var(--z)) 0 calc(14px*var(--z));font:400 calc(17px*var(--z))/1.35 var(--serif);color:var(--muc)}
+.ck-the dl{margin:0}
+.ck-the dl div{display:flex;justify-content:space-between;gap:calc(12px*var(--z));padding:calc(9px*var(--z)) 0;border-top:1px solid var(--vien);font-size:calc(12.5px*var(--z));line-height:1.4}
+.ck-the dt{color:var(--mo);flex:none}
+.ck-the dd{margin:0;color:var(--muc);text-align:right;font-variant-numeric:lining-nums}
+@media (max-width:1000px){.vnt-giu .vnt-ck,.vnt-giu .vnt-ck.bento{gap:calc(28px*var(--z)) calc(16px*var(--z))}
+  .ck-the{padding:calc(14px*var(--z)) calc(12px*var(--z))}.ck-the strong{font-size:calc(14px*var(--z));margin-bottom:calc(8px*var(--z))}.ck-the dl div{flex-direction:column;gap:calc(1px*var(--z));padding:calc(6px*var(--z)) 0;font-size:calc(11.5px*var(--z))}.ck-the dd{text-align:left}}
+@media (prefers-reduced-motion:reduce){.ck-hinh img,.ck-hinh video{transition:none}}
+.vnt-giu .vnt-ck.bento .vnt-ck-o.co-hinh b{margin-top:0}
+.vnt-giu .vnt-ck-o.co-hinh{justify-content:flex-start}
+@media (max-width:1000px){.ck-the strong{display:none}.vnt-giu .ck-the small{margin-bottom:calc(8px*var(--z))}.ck-the{justify-content:flex-start}}
+@media (max-width:1000px){.ck-the dl div:last-child{display:none}}

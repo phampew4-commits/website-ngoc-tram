@@ -508,6 +508,45 @@ $('#bang').addEventListener('scroll', function () {
 (function () {
   var ten = String((ND.van || {})['quy.video'] || '').replace(/[^\w.\/-]/g, '').replace(/\.\.+/g, '.').replace(/^\/+/, '');
   var o = $('#quyVideo'); if (!o) return;
+  /* 17/12 anh muốn ô bên trái là ẢNH thay cho video: quy.kieu = 'anh' → hiện ảnh đầu của món gắn (quy.ma, hoặc mã trong tên video), khung theo đúng khổ ảnh, nhãn món giữ nguyên.
+     Bỏ quy.kieu (hoặc đặt 'video') là quay về video như cũ. */
+  /* 17/12 anh gửi 4 ảnh cửa hàng: quy.anhs = danh sách ảnh (img/quy/….jpg, cách nhau dấu phẩy) → ô bên trái lần lượt hiện từng ảnh, mỗi ảnh 4 giây, mờ dần sang ảnh kế.
+     Ảnh là cảnh cửa hàng chứ không phải một món nên không gắn nhãn mã / giá. Khuất màn hình thì ngừng chuyển. */
+  var dsA = String((ND.van || {})['quy.anhs'] || '').split(',').map(function (s) { return s.trim(); }).filter(function (s) { return /^img\/quy\/[\w-]+\.jpg$/.test(s); });
+  if (dsA.length) {
+    o.hidden = false; o.classList.add('la-anh', 'nhieu-anh');
+    o.innerHTML = dsA.map(function (s, i) { return '<img src="' + s + '" alt="' + (i ? '' : 'Ngọc Trầm Store') + '"' + (i ? ' loading="lazy"' : '') + ' decoding="async"' + (i ? '' : ' class="on"') + '>'; }).join('');
+    var ims = $$('#quyVideo img'), dang = 0, thay = false, henA;
+    ims.forEach(function (im) { im.addEventListener('error', function () { im.remove(); ims = $$('#quyVideo img'); if (!ims.length) { o.remove(); $('#quyLuoi').classList.add('khong-video'); } }); });
+    function ke() {
+      if (ims.length < 2) return;
+      var sau = (dang + 1) % ims.length, im = ims[sau];
+      if (!im.complete || !im.naturalWidth) return;   /* ảnh kế chưa tải xong thì chờ lượt sau, không chuyển sang khung trống */
+      ims[dang].classList.remove('on'); im.classList.add('on'); dang = sau;
+    }
+    new IntersectionObserver(function (es) {
+      thay = es[0].isIntersecting; clearInterval(henA);
+      if (thay) { ims.forEach(function (im) { im.loading = 'eager'; }); henA = setInterval(ke, 4000); }
+    }, {threshold: .25}).observe(o);
+    return;
+  }
+  if (String((ND.van || {})['quy.kieu'] || '') === 'anh') {
+    var maA = String((ND.van || {})['quy.ma'] || ((/^sp\/(.+)\.mp4$/.exec(ten) || [])[1]) || '').trim();
+    if (!maA) { o.remove(); $('#quyLuoi').classList.add('khong-video'); return; }
+    taiDuLieu.then(function () {
+      var x = ds.filter(function (y) { return String(y.ma) === maA || String(khoa(y)) === maA; })[0];
+      if (!x || !(x.anh || []).length) { o.remove(); $('#quyLuoi').classList.add('khong-video'); return; }
+      o.hidden = false; o.classList.add('la-anh');
+      o.innerHTML = '<img src="' + anh(x.anh[0], 1000) + '" alt="' + e(x.ten) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
+        '<a class="quy-mon" href="' + linkSp(x) + '"><small>Mã ' + e(x.ma) + ' · ' + LOAI[x.loai].ngan + '</small><b>' + e(x.ten.replace(/ mix charm.*/i, '')) + '</b>' +
+        '<span>' + gia(x.gia) + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>';
+      var im = o.querySelector('img');
+      function kho() { if (im.naturalWidth) { o.style.aspectRatio = im.naturalWidth + ' / ' + im.naturalHeight; o.classList.toggle('vuong-k', im.naturalWidth / im.naturalHeight > .7); } }
+      if (im.complete) kho(); else im.addEventListener('load', kho);
+      im.addEventListener('error', function () { o.remove(); $('#quyLuoi').classList.add('khong-video'); });
+    });
+    return;
+  }
   if (!ten) { o.remove(); $('#quyLuoi').classList.add('khong-video'); return; }
   var bia = 'video/' + ten.replace(/\.\w+$/, '') + '.jpg';
   o.hidden = false;

@@ -180,3 +180,15 @@ html.tc-cho .hero .tieu-de .tc-tu{translate:0 140%!important}
   .tc-tt-cham button.on::before{width:calc(22px*var(--z));background:var(--vang)}
 }
 @media (prefers-reduced-motion:reduce){.tc-tt-o,.tc-tt-cham button::before,.tc-tt-bam span{transition:none}}
+
+/* 17/12 ô bên trái mục "Cách Ngọc Trầm chọn từng món" là ảnh món (quy.kieu = 'anh'): khổ 3:4 trước khi ảnh tải xong, ảnh phủ kín khung */
+.quy-video.la-anh{aspect-ratio:3/4}
+.quy-video.la-anh img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* 17/12 ô ảnh tự chuyển (quy.anhs): khung 2:3, các ảnh chồng lên nhau, ảnh đang xem rõ dần + lùi nhẹ; không có nhãn món nên bỏ lớp tối phía dưới */
+.quy-video.nhieu-anh{aspect-ratio:2/3;max-width:calc(440px*var(--z))}
+.quy-video.nhieu-anh img{position:absolute;inset:0;opacity:0;scale:1.06;transition:opacity 1.4s var(--muot),scale 5.5s linear}
+.quy-video.nhieu-anh img.on{opacity:1;scale:1}
+.quy-video.nhieu-anh::after{display:none}
+@media (max-width:860px){.quy-video.nhieu-anh{max-width:calc(320px*var(--z))}}
+@media (prefers-reduced-motion:reduce){.quy-video.nhieu-anh img{scale:1;transition:opacity .01s}}

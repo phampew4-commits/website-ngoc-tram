@@ -576,14 +576,41 @@ if (TRANG === 've-ngoc-tram') (function () {
     [/giao|ship|gửi/i, '<path class="ve" pathLength="1" d="M14 92C40 92 34 52 60 54S88 44 92 34"/><path d="M92 34s-9-8-9-15a9 9 0 0 1 18 0c0 7-9 15-9 15z"/><circle cx="92" cy="19" r="3"/><g class="loe"><circle cx="14" cy="92" r="6" fill="#d1ad66" stroke="none"/></g>'],
     [/./, '<path class="ve" pathLength="1" d="M55 20l8 27 27 8-27 8-8 27-8-27-27-8 27-8z"/><g class="loe"><circle cx="55" cy="55" r="12" fill="#d1ad66" opacity=".35" stroke="none"/></g>']
   ];
+  /* 17/12 hình thật cho từng điều, khớp theo chữ của điều đó (đổi chữ trong cài đặt mà không khớp thì thẻ quay về biểu tượng nét vẽ):
+     - Ngọc tự nhiên: ảnh giấy kiểm định cầm trên tay (Drive: Giấy kiểm định/18-05-2026 (3))
+     - Ảnh thật, video thật: clip quay món 03674 đang có sẵn trên web
+     - Tư vấn: ảnh nhân viên ở quầy, quay từ sau lưng, không thấy mặt ai (Drive: Cửa hàng/11-05-2026 - Nhân viên trong cửa hàng)
+     - Thông tin rõ ràng: thẻ chữ chép đúng thông tin đang hiện ở trang món 03674 */
+  var HINH_GIU = [
+    [/ngọc tự nhiên/i, '<img src="img/giu/giay-kiem-dinh.jpg" alt="Giấy kiểm định ngọc phỉ thuý tự nhiên cầm trên tay" loading="lazy" decoding="async">'],
+    [/ảnh thật|video thật/i, '<video muted loop playsinline preload="none" poster="video/sp/03674.jpg" data-src="video/sp/03674.mp4" aria-label="Video quay một chuỗi phỉ thuý đeo trên tay"></video>'],
+    [/tư vấn/i, '<img src="img/giu/quay-hang.jpg" alt="Nhân viên Ngọc Trầm ở quầy hàng" loading="lazy" decoding="async">'],
+    [/thông tin/i, '<div class="ck-the" aria-label="Ví dụ thông tin một món trên web"><small>Mã 03674</small><strong>Chuỗi phỉ thuý dáng bánh xe mix charm vàng</strong>' +
+      '<dl><div><dt>Dòng sản phẩm</dt><dd>Chuỗi mix charm</dd></div><div><dt>Chất ngọc</dt><dd>Phỉ thuý</dd></div><div><dt>Charm vàng</dt><dd>14K – 18K</dd></div><div><dt>Đi kèm</dt><dd>5 chi tiết, ghi rõ từng món</dd></div></dl></div>']
+  ];
   var ck = $('#vntCk');
   /* 14/12: 6 điều anh chốt cho trang này (cc.g1…g6 trong cài đặt); không dùng camKet vì camKet còn cho dải cam kết trang chủ, tối đa 4 */
   var GIU = [1, 2, 3, 4, 5, 6].map(function (i) { return String(v['cc.g' + i] || '').trim(); }).filter(Boolean);
   if (!GIU.length) GIU = ['Ngọc tự nhiên', 'Ảnh thật, video thật', 'Tư vấn nhiệt tình', 'Thông tin rõ ràng'];   /* 17/12 gọn còn bốn điều, chữ anh chốt: ảnh thật + video thật gộp một, bỏ 'Chất lượng ảnh' */
   ck.innerHTML = GIU.map(function (c, i) {
     var canh = CANH.filter(function (x) { return x[0].test(c); })[0][1];
-    return '<div class="vnt-ck-o" data-hien style="--i:' + i + '"><svg class="ck-canh" viewBox="0 0 110 110" aria-hidden="true" focusable="false">' + canh + '</svg><span>' + ('0' + (i + 1)).slice(-2) + '</span><b>' + e(c) + '</b></div>';
+    /* 17/12 anh chê bốn dòng chữ đơn giản quá → mỗi điều có một hình thật làm chứng (HINH_GIU bên dưới), hình thay cho biểu tượng nét vẽ.
+       Câu mô tả dưới tên (cc.g1mt…g4mt) là lời của anh: có thì hiện, chưa có thì không hiện gì. */
+    var hinh = HINH_GIU.filter(function (x) { return x[0].test(c); })[0], mt = String(v['cc.g' + (i + 1) + 'mt'] || '').trim();
+    return '<div class="vnt-ck-o' + (hinh ? ' co-hinh' : '') + '" data-hien style="--i:' + i + '">' +
+      (hinh ? '<div class="ck-hinh">' + hinh[1] + '</div>' : '<svg class="ck-canh" viewBox="0 0 110 110" aria-hidden="true" focusable="false">' + canh + '</svg>') +
+      '<span>' + ('0' + (i + 1)).slice(-2) + '</span><b>' + e(c) + '</b>' + (mt ? '<p>' + e(mt) + '</p>' : '') + '</div>';
   }).join('');
+  /* video trong thẻ (clip món hàng, ~1 MB, không tiếng): vào khung nhìn mới tải + chạy, khuất thì dừng */
+  (function () {
+    var vds = $$('#vntCk .ck-hinh video'); if (!vds.length || IT || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (x) {
+      var vd = x.target;
+      if (x.intersectionRatio >= .4) { if (!vd.getAttribute('src')) vd.src = vd.dataset.src; var q = vd.play(); if (q && q.catch) q.catch(function () {}); }
+      else if (!vd.paused) vd.pause();
+    }); }, {threshold: [0, .4]});
+    vds.forEach(function (vd) { io.observe(vd); });
+  })();
   if (GIU.length >= 4) ck.classList.add('bento');
   if (GIU.length === 4) ck.classList.add('ck4');   /* bốn điều: xếp một hàng bốn cột trên máy tính, khỏi lẻ một ô */
   var oCk = $$('#vntCk .vnt-ck-o');
