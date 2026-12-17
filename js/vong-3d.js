@@ -9,9 +9,10 @@
    ========================================================= */
 (function () {
   var san = document.querySelector('.san-trong');
-  if (!san || !window.taoCharm3D) return;
-  try { var thu = document.createElement('canvas'); if (!(thu.getContext('webgl2') || thu.getContext('webgl'))) return; } catch (er) { return; }
-  import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').then(dung).catch(function (er) { console.warn('vong-3d', er); });
+  function loi() { dispatchEvent(new Event('vong3d-loi')); }   /* 17/12: báo thiet-ke.js thôi chờ, hiện vòng 2D ngay */
+  if (!san || !window.taoCharm3D) { loi(); return; }
+  try { var thu = document.createElement('canvas'); if (!(thu.getContext('webgl2') || thu.getContext('webgl'))) { loi(); return; } } catch (er) { loi(); return; }
+  import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').then(function (T) { try { dung(T); } catch (er) { console.warn('vong-3d', er); loi(); } }).catch(function (er) { console.warn('vong-3d', er); loi(); });
 
   function dung(THREE) {
     var X = window.taoCharm3D(THREE), PI = Math.PI, V3 = THREE.Vector3;

@@ -1039,9 +1039,9 @@ html.khoa-cuon{overflow:hidden}
 .bong-charm .mau-charm{flex-wrap:wrap}
 .bong-charm .mau-charm button{flex:1 1 auto;padding:calc(6px*var(--z)) calc(8px*var(--z))}
 .bong-charm .mau-charm button.on{background:var(--vang2);border-color:var(--vang2);color:var(--dem)}
-.tk-san.co-3d .nhan-giua{justify-content:flex-start;padding:7% 18% 0}
-.tk-san.co-3d .nhan-giua b{display:none}
-.tk-san.co-3d .nhan-giua span{font-size:clamp(calc(16px*var(--z)),1.7vw,calc(20px*var(--z)));margin-top:calc(6px*var(--z))}
+.tk-san:is(.co-3d,.cho-3d) .nhan-giua{justify-content:flex-start;padding:7% 18% 0}
+.tk-san:is(.co-3d,.cho-3d) .nhan-giua b{display:none}
+.tk-san:is(.co-3d,.cho-3d) .nhan-giua span{font-size:clamp(calc(16px*var(--z)),1.7vw,calc(20px*var(--z)));margin-top:calc(6px*var(--z))}
 
 /* =========================================================
    TRANG CHI TIẾT · phần mở rộng (giới thiệu, xem kĩ, cách chọn, hỏi đáp, vừa xem, xem ảnh toàn màn hình)
@@ -2682,3 +2682,11 @@ html{scrollbar-gutter:stable}
 #tkMauKq.doi{animation:hm-len .7s var(--muot)}
 @media (max-width:560px){.tk-mau .nut{width:100%}}
 @media (prefers-reduced-motion:reduce){#tkMauKq.doi{animation:none}}
+
+/* 17/12 chờ vòng 3D (lớp cho-3d, thiet-ke.js): giấu vòng 2D, hiện một vòng sáng thở nhẹ ở giữa; 3D xong thì khung vẽ rõ dần thay vì bật phắt */
+.tk-san.cho-3d:not(.co-3d) #vong{visibility:hidden}
+.tk-san.cho-3d:not(.co-3d) .san-trong::after{content:"";position:absolute;inset:27%;border-radius:50%;border:calc(14px*var(--z)) solid rgba(127,170,165,.16);animation:cho-3d 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes cho-3d{50%{opacity:.35;scale:.96}}
+.vong-3d{animation:hien-3d .7s var(--muot) both}
+@keyframes hien-3d{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.tk-san.cho-3d:not(.co-3d) .san-trong::after{animation:none}.vong-3d{animation:none}}

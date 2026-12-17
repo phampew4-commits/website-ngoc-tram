@@ -11,6 +11,17 @@ var dangChon = null, vongDang = 0, cheDo = 'sua';   // dangChon = charm đang ch
 var nhomLoc = 'tat', tuCharm = '', xepC = 're', soCharmHien = 0, MOI = 24, TOI_DA = +((CH.thietKe || {}).toiDaCharm) || 12;
 var CX = 200, CY = 200, R = 150, VONG_GIA = +((CH.thietKe || {}).vongGia) || 3;   // giá dây trong app là giá dây quấn 3 vòng
 
+/* 17/12 anh thấy mở trang hiện vòng 2D rồi "giật" sang 3D: bản 2D là đường lùi cho máy không chạy được 3D, nhưng nó hiện trước trong lúc three.js còn tải.
+   Máy có WebGL → giấu vòng 2D, hiện khung chờ (lớp cho-3d) tới khi 3D sẵn sàng (vong-3d.js thêm co-3d). 3D báo lỗi hoặc quá 8 giây chưa xong → bỏ chờ, hiện 2D. */
+(function () {
+  var san = $('.tk-san'); if (!san) return;
+  try { var c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) return; } catch (er) { return; }
+  san.classList.add('cho-3d');
+  function boCho() { san.classList.remove('cho-3d'); }
+  var hen = setTimeout(function () { if (!window.V3D) boCho(); }, 8000);
+  addEventListener('vong3d', function () { clearTimeout(hen); setTimeout(boCho, 700); });
+  addEventListener('vong3d-loi', function () { clearTimeout(hen); boCho(); });
+})();
 taiJson('data/thiet-ke.json').then(function (d) {
   TK = d; docLai(); dungDay(); dungVong(); dungChip(); hienCharm(true); ve(true);
 });
