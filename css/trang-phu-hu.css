@@ -1028,3 +1028,23 @@ canvas.ls2-bay{width:100%;height:100%;overflow:visible}
 @media (min-width:901px){.la-doi.la-chay .vnt-la{transition:opacity .4s}.la-doi.la-chay .vnt-la:not(.on){opacity:.45}}
 @media (max-width:900px){.la-doi .vnt-thu-anh{display:none}.la-doi .vnt-la-anh{display:block}.la-doi .vnt-la + .vnt-la{margin-top:calc(44px*var(--z))}}
 @media (prefers-reduced-motion:reduce){.la-doi .vta-h img,.la-doi .vta-h img.len,.la-doi.la-chay .vnt-la{transition:none}}
+
+/* 17/12 xếp lại mục trang Câu chuyện: Lịch sử đứng ngay sau đầu trang, sau nó là lời nhắn nhà sáng lập (nền giấy đậm).
+   Đầu trang tan vào màu cảnh đầu của Lịch sử (NEN[0] trong trang-phu.js = rgb(230,228,212)); cuối Lịch sử ngả sang --giay2 thay vì --the. */
+.dau-tan:has(+ .vnt-ls2){--tan-mau:#e6e4d4}
+.dau-tan + .vnt-ls2{background:color-mix(in srgb,var(--nen-ls,#e6e4d4),var(--giay2) calc(var(--het,0) * 100%))}
+/* Điều Ngọc Trầm giữ còn bốn điều: một hàng bốn cột trên máy tính; dưới là câu dẫn + nút sang trang Cách chọn */
+@media (min-width:1001px){.vnt-giu .vnt-ck.ck4,.vnt-giu .vnt-ck.bento.ck4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vnt-giu-dan{display:flex;align-items:center;justify-content:space-between;gap:calc(20px*var(--z)) calc(40px*var(--z));margin-top:calc(56px*var(--z));padding-top:calc(30px*var(--z));border-top:1px solid var(--vien)}
+.vnt-giu-dan p{margin:0;max-width:calc(560px*var(--z));color:var(--mo);text-wrap:pretty}
+.vnt-giu-dan .nut{flex:none}
+.vnt-giu-dan .nut svg{width:calc(14px*var(--z));height:calc(14px*var(--z))}
+@media (max-width:700px){.vnt-giu-dan{flex-direction:column;align-items:flex-start;margin-top:calc(44px*var(--z))}}
+
+/* 17/12 ô lá thư anh Cường là video xưởng trầm (dọc 9:16): nằm trong cùng khung với ảnh, trượt đổi y như ảnh; điện thoại khung cao 4:5 cho khỏi cắt mất nhiều */
+.vnt-thu-anh video{width:100%;height:100%;object-fit:cover;display:block;background:var(--giay)}
+.la-doi .vta-h video{position:absolute;inset:0;transform:translateY(100%);transition:transform .55s cubic-bezier(.3,.9,.3,1)}
+.la-doi .vta-h video.on{transform:none}
+.la-doi .vta-h video.len{transform:translateY(-30%);opacity:.4;transition:transform .55s cubic-bezier(.3,.9,.3,1),opacity .55s}
+.vnt-la-anh video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:calc(18px*var(--z));background:var(--giay)}
+@media (prefers-reduced-motion:reduce){.la-doi .vta-h video,.la-doi .vta-h video.len{transition:none}}

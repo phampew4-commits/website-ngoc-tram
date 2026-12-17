@@ -579,12 +579,13 @@ if (TRANG === 've-ngoc-tram') (function () {
   var ck = $('#vntCk');
   /* 14/12: 6 điều anh chốt cho trang này (cc.g1…g6 trong cài đặt); không dùng camKet vì camKet còn cho dải cam kết trang chủ, tối đa 4 */
   var GIU = [1, 2, 3, 4, 5, 6].map(function (i) { return String(v['cc.g' + i] || '').trim(); }).filter(Boolean);
-  if (!GIU.length) GIU = ['Ngọc tự nhiên', 'Ảnh thật', 'Video thật', 'Chất lượng ảnh', 'Nhiệt tình trong tư vấn', 'Thông tin rõ ràng'];
+  if (!GIU.length) GIU = ['Ngọc tự nhiên', 'Ảnh thật, video thật', 'Tư vấn nhiệt tình', 'Thông tin rõ ràng'];   /* 17/12 gọn còn bốn điều, chữ anh chốt: ảnh thật + video thật gộp một, bỏ 'Chất lượng ảnh' */
   ck.innerHTML = GIU.map(function (c, i) {
     var canh = CANH.filter(function (x) { return x[0].test(c); })[0][1];
     return '<div class="vnt-ck-o" data-hien style="--i:' + i + '"><svg class="ck-canh" viewBox="0 0 110 110" aria-hidden="true" focusable="false">' + canh + '</svg><span>' + ('0' + (i + 1)).slice(-2) + '</span><b>' + e(c) + '</b></div>';
   }).join('');
   if (GIU.length >= 4) ck.classList.add('bento');
+  if (GIU.length === 4) ck.classList.add('ck4');   /* bốn điều: xếp một hàng bốn cột trên máy tính, khỏi lẻ một ô */
   var oCk = $$('#vntCk .vnt-ck-o');
   function choiCanh(o) { if (IT) return; o.classList.remove('chay'); void o.offsetWidth; o.classList.add('chay'); clearTimeout(o._h); o._h = setTimeout(function () { o.classList.remove('chay'); }, 2300); }
   khiThay(oCk, function (o) { setTimeout(function () { choiCanh(o); }, 500 + (+o.style.getPropertyValue('--i') || 0) * 180); }, .6);
@@ -1579,9 +1580,22 @@ if (TRANG === 've-ngoc-tram') (function () {
   dauDong($('.vnt-dau:not(.sang)')); chomSao($('.vnt-dau'));
   /* 17/12: ảnh bên trái mục Chia sẻ của nhà sáng lập đổi theo lá thư đang đọc — cách làm của lucian #377: lá thư có tâm gần giữa màn hình nhất là lá đang đọc.
      Chỉ chạy khi lưới có .la-doi (đủ ảnh từng người); điện thoại mỗi thư có ảnh riêng nên không cần. */
+  /* 17/12 ô lá thư anh Cường là video xưởng trầm: chỉ tải khi cuộn tới, chạy khi đang hiện, khuất (hoặc đã đổi sang ảnh chị Trang) thì dừng.
+     Hai thẻ video (máy tính + điện thoại) nhưng thẻ đang ẩn không bao giờ lọt vào màn nên không tải. */
+  var vdLa = (function () {
+    var ds = $$('.vnt-thu video[data-src]'); if (!ds.length || IT || !('IntersectionObserver' in window)) return null;
+    function cap(vd) {
+      var chay = vd._thay && (!vd.closest('.vta-h') || vd.classList.contains('on'));
+      if (chay) { if (!vd.getAttribute('src')) { vd.src = vd.dataset.src; vd.preload = 'auto'; } vd.muted = true; if (vd.paused) { var q = vd.play(); if (q && q.catch) q.catch(function () {}); } }
+      else if (!vd.paused) vd.pause();
+    }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (x) { x.target._thay = x.intersectionRatio >= .3; cap(x.target); }); }, {threshold: [0, .3]});
+    ds.forEach(function (vd) { io.observe(vd); });
+    return function () { ds.forEach(cap); };
+  })() || function () {};
   (function () {
     var luoi = $('.vnt-thu-luoi.la-doi'); if (!luoi) return;
-    var anh = $$('.vnt-thu-anh .vta-h img'), chu = $$('.vnt-thu-anh figcaption span'), la = $$('.vnt-thu-o .vnt-la');
+    var anh = $$('.vnt-thu-anh .vta-h > img, .vnt-thu-anh .vta-h > video'), chu = $$('.vnt-thu-anh figcaption span'), la = $$('.vnt-thu-o .vnt-la');
     if (anh.length < 2 || la.length < 2) return;
     var dang = -1, cho = 0;
     function hien(i) {
@@ -1589,6 +1603,7 @@ if (TRANG === 've-ngoc-tram') (function () {
       anh.forEach(function (a, k) { a.classList.toggle('on', k === i); a.classList.toggle('len', k < i); });
       chu.forEach(function (c, k) { c.classList.toggle('on', k === i); });
       la.forEach(function (l, k) { l.classList.toggle('on', k === i); });
+      vdLa();
     }
     function do_() {
       cho = 0;

@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" href="data/san-pham.json?v=2f7fb988ce" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=6c867cafa8">
-<link rel="stylesheet" href="css/trang-phu-hu.css?v=8cdada9e79">
+<link rel="stylesheet" href="css/trang-phu-hu.css?v=696db8747b">
 <link rel="stylesheet" href="css/phu-dong.css?v=f8ea3e10dc">
 <link rel="stylesheet" href="css/bui-vang.css?v=5390291c95">
 </head>
@@ -41,20 +41,32 @@
   <p class="vnt-dau-dan" data-hien>Phỉ thuý, trầm hương và charm vàng, chọn tay từng món tại cửa hàng ở Kinh Bắc, Bắc Ninh.</p>
   <div class="vnt-lk" data-hien><a href="cua-hang.html">Xem sản phẩm<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="#lich-su">Lịch sử Ngọc Trầm</a></div>
 </div></section>
-<!-- 14/12 Đội ngũ (như "Our own little squad" của Cozyleigh): dựng từ cài đặt cc.dn1ten / cc.dn1vai / cc.dn1gt / cc.dn1anh … (tối đa 6 người).
-     Chưa có ai thì cả mục ẩn — không để chữ tạm trên web. -->
-<section class="tp-phan vnt-dn" id="doi-ngu" hidden><div class="khung">
-  <div class="vnt-dn-dau" data-hien><span class="nho">Đội ngũ</span><h2 data-nd="cc.dnTieu">Những người làm nên Ngọc Trầm</h2><p data-nd="cc.dnGt" hidden></p></div>
-  <div class="vnt-dn-luoi" id="vntDn"></div>
+<!-- 17/12 anh duyệt xếp lại mục theo mạch đọc: Lịch sử → Lời nhắn nhà sáng lập → Đội ngũ → Điều Ngọc Trầm giữ (kèm nút sang Cách chọn) → Video làm việc → Ở cửa hàng → Vài món → Chọn một món.
+     Trước đó Đội ngũ đứng ngay sau đầu trang, khách chưa biết chuyện đã gặp tên người. Đầu trang giờ tan vào màu cảnh đầu của Lịch sử (css .dau-tan:has(+ .vnt-ls2)). -->
+<!-- 14/12 Lịch sử: ảnh mỗi mốc đang tạm dùng ảnh cửa hàng anh gửi — tìm được ảnh xưa thì thay src ở đây.
+     17/12 bốn mốc kể liền mạch qua lời chị Trang, ngôi "tôi" (anh chê bản cũ cụt, mốc nọ không dính mốc kia; anh cho biết hai người là vợ chồng, cùng mở cửa hàng năm 2013): 01 xưởng nhang trầm của Ba chồng, 02 quầy ngọc của Mẹ chồng, 03 hai vợ chồng mở cửa hàng 2013 + ở lại với nghề, 04 hôm nay -->
+<section class="vnt-ls2" id="lich-su" aria-label="Lịch sử Ngọc Trầm"><div class="ls2-ghim">
+  <div class="ls2-canh" aria-hidden="true"><div class="ls2-c c0" style="--i:0"><span class="c-cay c-tung"><img class="c-anh" src="img/canh/tung.webp" alt="" decoding="async"></span></div><div class="ls2-c c1" style="--i:1"><span class="c-cay c-cuc"><img class="c-anh" src="img/canh/cuc.webp" alt="" decoding="async"></span></div><div class="ls2-c c2" style="--i:2"><span class="c-cay c-truc"><img class="c-anh" src="img/canh/truc.webp" alt="" decoding="async"></span></div><div class="ls2-c c3" style="--i:3"><span class="c-cay c-mai"><img class="c-anh" src="img/canh/mai.webp" alt="" decoding="async"><i class="c-moc" data-r="5.5" style="left:17%;top:52.5%"></i><i class="c-moc" data-r="5.5" style="left:43.5%;top:21%"></i><i class="c-moc" data-r="4.5" style="left:45%;top:49%"></i><i class="c-moc" data-r="5.5" style="left:59.5%;top:37%"></i><i class="c-moc" data-r="5" style="left:69.5%;top:44.5%"></i><i class="c-moc" data-r="5" style="left:30.5%;top:71%"></i><i class="c-moc" data-r="5.5" style="left:65.5%;top:65.5%"></i><i class="c-moc" data-r="5.5" style="left:73%;top:78.5%"></i><i class="c-moc" data-r="4.5" style="left:7%;top:20%"></i></span></div></div>
+  <canvas class="ls2-roi" aria-hidden="true"></canvas><canvas class="ls2-bay" aria-hidden="true"></canvas>
+  <div class="ls2-mo">
+    <p class="ls2-tren"><span>Trầm hơn ba mươi năm,</span> <em>ngọc hơn mười năm.</em></p>
+    <p class="ls2-duoi"><span>Từ xưởng nhang, quầy vòng</span> <em>tới hôm nay.</em></p>
+  </div>
+    <figure class="ls2-lop" style="--i:0"><img src="img/cua-hang/tram-can-800.jpg" srcset="img/cua-hang/tram-can-800.jpg 800w, img/cua-hang/tram-can-1600.jpg 1600w" sizes="100vw" alt="" loading="lazy" fetchpriority="low" decoding="async" style="object-position:50% 45%"><figcaption class="ls2-chu"><span class="ls2-so" aria-hidden="true">01</span><span class="ls2-nam" data-nd="cc.m1t">Hơn 30 năm trước</span><h3 data-nd="cc.m1h">Xưởng nhang trầm của gia đình</h3><p data-nd="cc.m1n">Hơn 30 năm trước, Ba chồng tôi mua những máy làm nhang tiên tiến nhất ở Đài Loan đưa về Việt Nam và mở xưởng nhang trầm hương. Chồng tôi, anh Cường, lớn lên bên xưởng, sau này nối nghiệp gia đình và phát triển sản xuất tại thành phố Bắc Ninh.</p><span class="ls2-ke">Lời kể của chị Đặng Huyền Trang</span></figcaption></figure>
+    <figure class="ls2-lop" style="--i:1"><img src="img/cua-hang/quay-ngoc-ngang-800.jpg" srcset="img/cua-hang/quay-ngoc-ngang-800.jpg 800w, img/cua-hang/quay-ngoc-ngang-1600.jpg 1290w" sizes="100vw" alt="" loading="lazy" fetchpriority="low" decoding="async" style="object-position:58% 50%"><figcaption class="ls2-chu"><span class="ls2-so" aria-hidden="true">02</span><span class="ls2-nam" data-nd="cc.m2t">Từ thuở nhỏ của anh</span><h3 data-nd="cc.m2h">Quầy ngọc của Mẹ chồng tôi</h3><p data-nd="cc.m2n">Mẹ chồng tôi ngày xưa bán trang sức ngọc phỉ thuý ở khu chợ Hoà Bình, Quận 5. Anh Cường kể, từ lúc còn rất nhỏ anh đã được tiếp xúc với các loại ngọc và phụ Mẹ đeo vòng cho khách. Cái duyên của anh với ngọc phỉ thuý có từ những ngày ấy.</p><span class="ls2-ke">Lời kể của chị Đặng Huyền Trang</span></figcaption></figure>
+    <figure class="ls2-lop" style="--i:2"><img src="img/cua-hang/ao-hong-800.jpg" srcset="img/cua-hang/ao-hong-800.jpg 800w, img/cua-hang/ao-hong-1600.jpg 1290w" sizes="100vw" alt="" loading="lazy" fetchpriority="low" decoding="async" style="object-position:50% 30%"><figcaption class="ls2-chu"><span class="ls2-so" aria-hidden="true">03</span><span class="ls2-nam" data-nd="cc.m3t">2013</span><h3 data-nd="cc.m3h">Vợ chồng tôi mở cửa hàng</h3><p data-nd="cc.m3n">Năm 2013, tôi và anh Cường cùng nhau mở cửa hàng. Khi ấy tôi còn là sinh viên, cửa hàng mới chỉ là một quầy vòng đá nhỏ. Vốn ít, từng viên đá, từng đơn hàng đầu tiên đều được chắt chiu qua nhiều tháng ngày. Có lúc thị trường chững lại, nhiều nơi bán vòng chuyển sang nghề khác, vợ chồng tôi vẫn chọn ở lại và giữ nghề.</p><span class="ls2-ke">Lời kể của chị Đặng Huyền Trang</span></figcaption></figure>
+    <figure class="ls2-lop" style="--i:3"><img src="img/cua-hang/tram-khoi-800.jpg" srcset="img/cua-hang/tram-khoi-800.jpg 800w, img/cua-hang/tram-khoi-1600.jpg 1600w" sizes="100vw" alt="" loading="lazy" fetchpriority="low" decoding="async" style="object-position:50% 40%"><figcaption class="ls2-chu"><span class="ls2-so" aria-hidden="true">04</span><span class="ls2-nam" data-nd="cc.m4t">Hôm nay</span><h3 data-nd="cc.m4h">Ngọc và trầm, chung một cửa hàng</h3><p data-nd="cc.m4n">Hôm nay Ngọc Trầm có cả hai: trầm hương từ xưởng nhà làm, ngọc phỉ thuý và charm vàng chọn tay từng món. Từ quầy vòng mộc mạc năm ấy, vợ chồng tôi bán sỉ và lẻ cho khách khắp cả nước.</p><span class="ls2-ke">Lời kể của chị Đặng Huyền Trang</span></figcaption></figure>
+  <i class="ls2-logo" aria-hidden="true"></i>
+  <div class="ls2-moc" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </div></section>
-<!-- 17/12: ảnh bên trái đổi theo lá thư đang đọc (lớp la-doi). Ảnh 1 là ảnh thật anh Cường, ảnh 2 là ảnh thật chị Trang (anh gửi 17/12) —
+<!-- 17/12: ảnh bên trái đổi theo lá thư đang đọc (lớp la-doi). Ô 1 (lá thư anh Cường): 17/12 anh bảo bỏ ảnh anh Cường, thay bằng video xưởng trầm đã cắt 15 giây đầu (video/xuong-tram.mp4, gốc: Downloads/qc trầm/30-04-2026 - Xưởng gia công máy móc (1).MP4). Ảnh 2 là ảnh thật chị Trang —
      có ảnh anh Cường / chị Trang thì thay src ở 4 chỗ: 2 ảnh trong .vta-h + 2 ảnh .vnt-la-anh (bản điện thoại), rồi mới ghi tên vào chú thích. -->
 <section class="tp-phan vnt-thu"><div class="khung vnt-thu-luoi la-doi">
-  <figure class="vnt-thu-anh" data-hien><span class="vta-h"><img class="on" src="img/doi-ngu/luu-tri-cuong.jpg" srcset="img/doi-ngu/luu-tri-cuong.jpg 800w, img/doi-ngu/luu-tri-cuong-1400.jpg 1400w" sizes="(max-width:900px) 92vw, 42vw" alt="Anh Lưu Trí Cường" loading="lazy" decoding="async"><img src="img/doi-ngu/dang-huyen-trang-800.jpg" srcset="img/doi-ngu/dang-huyen-trang-800.jpg 800w, img/doi-ngu/dang-huyen-trang-1400.jpg 1400w" sizes="42vw" alt="Chị Đặng Huyền Trang" loading="lazy" decoding="async"></span><figcaption><span class="on">Anh Lưu Trí Cường</span><span>Chị Đặng Huyền Trang</span></figcaption></figure>
+  <figure class="vnt-thu-anh" data-hien><span class="vta-h"><video class="on" muted loop playsinline preload="none" poster="img/cua-hang/xuong-tram.jpg" data-src="video/xuong-tram.mp4" aria-label="Trong xưởng trầm"></video><img src="img/doi-ngu/dang-huyen-trang-800.jpg" srcset="img/doi-ngu/dang-huyen-trang-800.jpg 800w, img/doi-ngu/dang-huyen-trang-1400.jpg 1400w" sizes="42vw" alt="Chị Đặng Huyền Trang" loading="lazy" decoding="async"></span><figcaption><span class="on">Trong xưởng trầm</span><span>Chị Đặng Huyền Trang</span></figcaption></figure>
   <div class="vnt-thu-o">
     <span class="nho" data-hien>Chia sẻ của nhà sáng lập</span>
     <article class="vnt-la" data-hien>
-      <figure class="vnt-la-anh"><img src="img/doi-ngu/luu-tri-cuong.jpg" alt="Anh Lưu Trí Cường" loading="lazy" decoding="async" style="object-position:50% 12%"></figure>
+      <figure class="vnt-la-anh"><video muted loop playsinline preload="none" poster="img/cua-hang/xuong-tram.jpg" data-src="video/xuong-tram.mp4" aria-label="Trong xưởng trầm"></video></figure>
       <h2 data-nd="cc.ch">Trầm nhà làm, ngọc chọn tận tay</h2>
       <p data-nd="cc.c1">Trầm ở Ngọc Trầm là trầm từ chính xưởng của gia đình tôi làm ra. Tôi biết từng mẻ được làm thế nào, nên tôi đứng tên cho từng nén nhang, từng nụ trầm gửi tới bạn.</p>
       <p data-nd="cc.c2">Ngọc thì chúng tôi chọn tận tay ở những sạp hàng đã làm ăn với nhau nhiều năm. Hàng Myanmar còn được đem kiểm định trước khi chốt, kể cả khi người bán đã có giấy sẵn.</p>
@@ -72,39 +84,17 @@
     </article>
   </div>
 </div></section>
-<!-- 14/12 Lịch sử: ảnh mỗi mốc đang tạm dùng ảnh cửa hàng anh gửi — tìm được ảnh xưa thì thay src ở đây.
-     17/12 bốn mốc kể liền mạch qua lời chị Trang, ngôi "tôi" (anh chê bản cũ cụt, mốc nọ không dính mốc kia; anh cho biết hai người là vợ chồng, cùng mở cửa hàng năm 2013): 01 xưởng nhang trầm của Ba chồng, 02 quầy ngọc của Mẹ chồng, 03 hai vợ chồng mở cửa hàng 2013 + ở lại với nghề, 04 hôm nay -->
-<section class="vnt-ls2" id="lich-su" aria-label="Lịch sử Ngọc Trầm"><div class="ls2-ghim">
-  <div class="ls2-canh" aria-hidden="true"><div class="ls2-c c0" style="--i:0"><span class="c-cay c-tung"><img class="c-anh" src="img/canh/tung.webp" alt="" decoding="async"></span></div><div class="ls2-c c1" style="--i:1"><span class="c-cay c-cuc"><img class="c-anh" src="img/canh/cuc.webp" alt="" decoding="async"></span></div><div class="ls2-c c2" style="--i:2"><span class="c-cay c-truc"><img class="c-anh" src="img/canh/truc.webp" alt="" decoding="async"></span></div><div class="ls2-c c3" style="--i:3"><span class="c-cay c-mai"><img class="c-anh" src="img/canh/mai.webp" alt="" decoding="async"><i class="c-moc" data-r="5.5" style="left:17%;top:52.5%"></i><i class="c-moc" data-r="5.5" style="left:43.5%;top:21%"></i><i class="c-moc" data-r="4.5" style="left:45%;top:49%"></i><i class="c-moc" data-r="5.5" style="left:59.5%;top:37%"></i><i class="c-moc" data-r="5" style="left:69.5%;top:44.5%"></i><i class="c-moc" data-r="5" style="left:30.5%;top:71%"></i><i class="c-moc" data-r="5.5" style="left:65.5%;top:65.5%"></i><i class="c-moc" data-r="5.5" style="left:73%;top:78.5%"></i><i class="c-moc" data-r="4.5" style="left:7%;top:20%"></i></span></div></div>
-  <canvas class="ls2-roi" aria-hidden="true"></canvas><canvas class="ls2-bay" aria-hidden="true"></canvas>
-  <div class="ls2-mo">
-    <p class="ls2-tren"><span>Trầm hơn ba mươi năm,</span> <em>ngọc hơn mười năm.</em></p>
-    <p class="ls2-duoi"><span>Từ xưởng nhang, quầy vòng</span> <em>tới hôm nay.</em></p>
-  </div>
-    <figure class="ls2-lop" style="--i:0"><img src="img/cua-hang/tram-can-800.jpg" srcset="img/cua-hang/tram-can-800.jpg 800w, img/cua-hang/tram-can-1600.jpg 1600w" sizes="100vw" alt="" loading="lazy" fetchpriority="low" decoding="async" style="object-position:50% 45%"><figcaption class="ls2-chu"><span class="ls2-so" aria-hidden="true">01</span><span class="ls2-nam" data-nd="cc.m1t">Hơn 30 năm trước</span><h3 data-nd="cc.m1h">Xưởng nhang trầm của gia đình</h3><p data-nd="cc.m1n">Hơn 30 năm trước, Ba chồng tôi mua những máy làm nhang tiên tiến nhất ở Đài Loan đưa về Việt Nam và mở xưởng nhang trầm hương. Chồng tôi, anh Cường, lớn lên bên xưởng, sau này nối nghiệp gia đình và phát triển sản xuất tại thành phố Bắc Ninh.</p><span class="ls2-ke">Lời kể của chị Đặng Huyền Trang</span></figcaption></figure>
-    <figure class="ls2-lop" style="--i:1"><img src="img/cua-hang/quay-ngoc-ngang-800.jpg" srcset="img/cua-hang/quay-ngoc-ngang-800.jpg 800w, img/cua-hang/quay-ngoc-ngang-1600.jpg 1290w" sizes="100vw" alt="" loading="lazy" fetchpriority="low" decoding="async" style="object-position:58% 50%"><figcaption class="ls2-chu"><span class="ls2-so" aria-hidden="true">02</span><span class="ls2-nam" data-nd="cc.m2t">Từ thuở nhỏ của anh</span><h3 data-nd="cc.m2h">Quầy ngọc của Mẹ chồng tôi</h3><p data-nd="cc.m2n">Mẹ chồng tôi ngày xưa bán trang sức ngọc phỉ thuý ở khu chợ Hoà Bình, Quận 5. Anh Cường kể, từ lúc còn rất nhỏ anh đã được tiếp xúc với các loại ngọc và phụ Mẹ đeo vòng cho khách. Cái duyên của anh với ngọc phỉ thuý có từ những ngày ấy.</p><span class="ls2-ke">Lời kể của chị Đặng Huyền Trang</span></figcaption></figure>
-    <figure class="ls2-lop" style="--i:2"><img src="img/cua-hang/ao-hong-800.jpg" srcset="img/cua-hang/ao-hong-800.jpg 800w, img/cua-hang/ao-hong-1600.jpg 1290w" sizes="100vw" alt="" loading="lazy" fetchpriority="low" decoding="async" style="object-position:50% 30%"><figcaption class="ls2-chu"><span class="ls2-so" aria-hidden="true">03</span><span class="ls2-nam" data-nd="cc.m3t">2013</span><h3 data-nd="cc.m3h">Vợ chồng tôi mở cửa hàng</h3><p data-nd="cc.m3n">Năm 2013, tôi và anh Cường cùng nhau mở cửa hàng. Khi ấy tôi còn là sinh viên, cửa hàng mới chỉ là một quầy vòng đá nhỏ. Vốn ít, từng viên đá, từng đơn hàng đầu tiên đều được chắt chiu qua nhiều tháng ngày. Có lúc thị trường chững lại, nhiều nơi bán vòng chuyển sang nghề khác, vợ chồng tôi vẫn chọn ở lại và giữ nghề.</p><span class="ls2-ke">Lời kể của chị Đặng Huyền Trang</span></figcaption></figure>
-    <figure class="ls2-lop" style="--i:3"><img src="img/cua-hang/tram-khoi-800.jpg" srcset="img/cua-hang/tram-khoi-800.jpg 800w, img/cua-hang/tram-khoi-1600.jpg 1600w" sizes="100vw" alt="" loading="lazy" fetchpriority="low" decoding="async" style="object-position:50% 40%"><figcaption class="ls2-chu"><span class="ls2-so" aria-hidden="true">04</span><span class="ls2-nam" data-nd="cc.m4t">Hôm nay</span><h3 data-nd="cc.m4h">Ngọc và trầm, chung một cửa hàng</h3><p data-nd="cc.m4n">Hôm nay Ngọc Trầm có cả hai: trầm hương từ xưởng nhà làm, ngọc phỉ thuý và charm vàng chọn tay từng món. Từ quầy vòng mộc mạc năm ấy, vợ chồng tôi bán sỉ và lẻ cho khách khắp cả nước.</p><span class="ls2-ke">Lời kể của chị Đặng Huyền Trang</span></figcaption></figure>
-  <i class="ls2-logo" aria-hidden="true"></i>
-  <div class="ls2-moc" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-</div></section>
-<section class="tp-phan vnt-ch" id="o-cua-hang"><div class="khung vnt-ch-luoi2">
-  <figure class="vnt-ch-vd" data-hien><video muted loop playsinline preload="none" poster="img/cua-hang/tram-khoi-800.jpg" aria-hidden="true"><source src="img/cua-hang/tram-khoi.mp4" type="video/mp4"></video></figure>
-  <div class="vnt-ch-dau" data-hien>
-    <span class="nho">Ở cửa hàng</span>
-    <h2>Ghé xem ngọc, <em>ngửi trầm tận nơi</em></h2>
-    <p id="vntChDc">Ngọc, trầm và charm vàng bày ngay tại cửa hàng, bạn ghé xem tận tay trước khi chọn.</p>
-    <div class="vnt-lk"><a id="vntChBanDo" href="lien-he.html" target="_blank" rel="noopener">Chỉ đường<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="lien-he.html">Liên hệ &amp; giờ mở cửa</a></div>
-  </div>
-</div></section>
-<section class="vnt-dai" id="vntDai" hidden aria-label="Vài món đang có tại cửa hàng"><div class="vd-ghim">
-  <div class="khung vd-dau"><div><span class="nho">Đang có ở cửa hàng</span><h2>Vài món chọn sẵn cho bạn</h2></div></div>
-  <div class="vd-ray"><div class="vd-dai" id="vntDaiDs"></div></div>
-  <div class="khung vd-tien"><i aria-hidden="true"><i id="vntDaiP"></i></i><a href="cua-hang.html">Xem tất cả món</a></div>
+<!-- 14/12 Đội ngũ (như "Our own little squad" của Cozyleigh): dựng từ cài đặt cc.dn1ten / cc.dn1vai / cc.dn1gt / cc.dn1anh … (tối đa 6 người).
+     Chưa có ai thì cả mục ẩn — không để chữ tạm trên web. -->
+<section class="tp-phan vnt-dn" id="doi-ngu" hidden><div class="khung">
+  <div class="vnt-dn-dau" data-hien><span class="nho">Đội ngũ</span><h2 data-nd="cc.dnTieu">Những người làm nên Ngọc Trầm</h2><p data-nd="cc.dnGt" hidden></p></div>
+  <div class="vnt-dn-luoi" id="vntDn"></div>
 </div></section>
 <section class="tp-phan vnt-giu"><div class="khung">
   <h2>Điều Ngọc Trầm giữ</h2>
   <div class="vnt-ck" id="vntCk"></div>
+  <!-- 17/12: khâu chọn hàng đã kể đủ ở trang Cách chọn từng món nên ở đây chỉ dẫn sang, không kể lại -->
+  <div class="vnt-giu-dan" data-hien><p data-nd="cc.gdan">Mỗi món đi qua những khâu nào trước khi lên ảnh? Ngọc Trầm kể lại một chuyến nhập hàng, từ sạp hàng tới lúc chụp từng món.</p><a class="nut" href="cach-chon.html">Cách chọn từng món<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 </div></section>
 <section class="tp-phan vnt-vd"><div class="khung">
   <div class="vnt-vd-dau" data-hien><span class="nho">Video thật</span><h2>Xem Ngọc Trầm làm việc</h2><p>Từ xưởng làm trầm tới từng món ngọc trên tay.</p></div>
@@ -126,12 +116,26 @@
     </article>
   </div>
 </div></section>
+<section class="tp-phan vnt-ch" id="o-cua-hang"><div class="khung vnt-ch-luoi2">
+  <figure class="vnt-ch-vd" data-hien><video muted loop playsinline preload="none" poster="img/cua-hang/tram-khoi-800.jpg" aria-hidden="true"><source src="img/cua-hang/tram-khoi.mp4" type="video/mp4"></video></figure>
+  <div class="vnt-ch-dau" data-hien>
+    <span class="nho">Ở cửa hàng</span>
+    <h2>Ghé xem ngọc, <em>ngửi trầm tận nơi</em></h2>
+    <p id="vntChDc">Ngọc, trầm và charm vàng bày ngay tại cửa hàng, bạn ghé xem tận tay trước khi chọn.</p>
+    <div class="vnt-lk"><a id="vntChBanDo" href="lien-he.html" target="_blank" rel="noopener">Chỉ đường<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="lien-he.html">Liên hệ &amp; giờ mở cửa</a></div>
+  </div>
+</div></section>
+<section class="vnt-dai" id="vntDai" hidden aria-label="Vài món đang có tại cửa hàng"><div class="vd-ghim">
+  <div class="khung vd-dau"><div><span class="nho">Đang có ở cửa hàng</span><h2>Vài món chọn sẵn cho bạn</h2></div></div>
+  <div class="vd-ray"><div class="vd-dai" id="vntDaiDs"></div></div>
+  <div class="khung vd-tien"><i aria-hidden="true"><i id="vntDaiP"></i></i><a href="cua-hang.html">Xem tất cả món</a></div>
+</div></section>
 <section class="vnt-bd"><div class="khung vnt-bd-luoi">
   <div class="vnt-bd-chu" data-hien>
     <span class="nho">Bắt đầu từ đâu</span>
     <h2>Chọn một món hợp tay</h2>
     <p>Mỗi món đang có đều có mã riêng và ảnh chụp thật. Chưa chắc cỡ tay hay kiểu chuỗi, bạn cứ nhắn Ngọc Trầm.</p>
-    <div class="vnt-bd-nut"><a class="nut dac" href="cua-hang.html">Xem sản phẩm<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="vnt-lk1" href="cach-chon.html">Cách chọn từng món</a></div>
+    <div class="vnt-bd-nut"><a class="nut dac" href="cua-hang.html">Xem sản phẩm<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
   <a class="vnt-bd-anh" id="vntBdAnh" href="cua-hang.html" tabindex="-1" aria-hidden="true" data-hien></a>
 </div></section>
@@ -156,10 +160,10 @@
 </footer>
 <div class="thong-bao" id="thongBao"></div>
 
-<script src="js/cau-hinh.js?v=7d1063a050"></script>
+<script src="js/cau-hinh.js?v=c84a246d63"></script>
 <script src="js/chung.js?v=261e9cb12f"></script>
 <script src="js/khach.js?v=4b23764062"></script>
-<script src="js/trang-phu.js?v=3a5a49d019"></script>
+<script src="js/trang-phu.js?v=8b10421d97"></script>
 <script src="js/phu-dong.js?v=97963c2012"></script>
 <script src="js/bui-vang.js?v=3cfde211e4"></script>
 </body>
