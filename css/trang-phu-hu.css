@@ -1012,3 +1012,19 @@ canvas.ls2-bay{width:100%;height:100%;overflow:visible}
 .dau-tan + section{position:relative;background-color:var(--giay)}
 .dau-tan + section[hidden] + section{position:relative}
 @media (max-width:640px){.dau-tan{--tan:calc(130px*var(--z));padding-bottom:calc(56px*var(--z) + var(--tan)*.72)}}
+
+/* 17/12: mục Chia sẻ của nhà sáng lập — ảnh bên trái đổi theo lá thư đang đọc (lucian #377 sticky-phone-screens: ảnh mới trượt từ dưới lên .55s,
+   ảnh cũ lùi lên 30% và mờ còn .4, lá thư chưa đọc tới thì dịu đi). Chỉ chạy khi lưới có lớp .la-doi (đã có đủ ảnh từng người).
+   Điện thoại: không ghim, mỗi lá thư có ảnh riêng ngay phía trên (.vnt-la-anh), ảnh lớn dùng chung thì ẩn. */
+.vnt-la-anh{display:none;margin:0 0 calc(22px*var(--z))}
+.vnt-la-anh img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 24%;border-radius:calc(18px*var(--z));background:var(--giay)}
+.vnt-la-anh figcaption{margin-top:calc(10px*var(--z));font-size:calc(13px*var(--z));color:var(--mo)}
+.la-doi .vta-h{position:relative}
+.la-doi .vta-h img{position:absolute;inset:0;transform:translateY(100%);transition:transform .55s cubic-bezier(.3,.9,.3,1)}
+.la-doi .vta-h img.on{transform:none}
+.la-doi .vta-h img.len{transform:translateY(-30%);opacity:.4;transition:transform .55s cubic-bezier(.3,.9,.3,1),opacity .55s}
+.la-doi .vnt-thu-anh figcaption span{display:none}
+.la-doi .vnt-thu-anh figcaption span.on{display:inline}
+@media (min-width:901px){.la-doi.la-chay .vnt-la{transition:opacity .4s}.la-doi.la-chay .vnt-la:not(.on){opacity:.45}}
+@media (max-width:900px){.la-doi .vnt-thu-anh{display:none}.la-doi .vnt-la-anh{display:block}.la-doi .vnt-la + .vnt-la{margin-top:calc(44px*var(--z))}}
+@media (prefers-reduced-motion:reduce){.la-doi .vta-h img,.la-doi .vta-h img.len,.la-doi.la-chay .vnt-la{transition:none}}

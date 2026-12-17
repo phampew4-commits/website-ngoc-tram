@@ -1576,7 +1576,31 @@ if (TRANG === 'cam-nang') (function () {
 
 /* ---------- VỀ NGỌC TRẦM ---------- */
 if (TRANG === 've-ngoc-tram') (function () {
-  dauDong($('.vnt-dau:not(.sang)')); chomSao($('.vnt-dau'));   /* 17/12: hai hàm dùng chung với trang Cách chọn, ở cuối tệp */
+  dauDong($('.vnt-dau:not(.sang)')); chomSao($('.vnt-dau'));
+  /* 17/12: ảnh bên trái mục Chia sẻ của nhà sáng lập đổi theo lá thư đang đọc — cách làm của lucian #377: lá thư có tâm gần giữa màn hình nhất là lá đang đọc.
+     Chỉ chạy khi lưới có .la-doi (đủ ảnh từng người); điện thoại mỗi thư có ảnh riêng nên không cần. */
+  (function () {
+    var luoi = $('.vnt-thu-luoi.la-doi'); if (!luoi) return;
+    var anh = $$('.vnt-thu-anh .vta-h img'), chu = $$('.vnt-thu-anh figcaption span'), la = $$('.vnt-thu-o .vnt-la');
+    if (anh.length < 2 || la.length < 2) return;
+    var dang = -1, cho = 0;
+    function hien(i) {
+      if (i === dang) return; dang = i;
+      anh.forEach(function (a, k) { a.classList.toggle('on', k === i); a.classList.toggle('len', k < i); });
+      chu.forEach(function (c, k) { c.classList.toggle('on', k === i); });
+      la.forEach(function (l, k) { l.classList.toggle('on', k === i); });
+    }
+    function do_() {
+      cho = 0;
+      var giua = innerHeight / 2, hop = 0, xa = 1e9;
+      la.forEach(function (l, k) { var r = l.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - giua); if (d < xa) { xa = d; hop = k; } });
+      hien(hop);
+    }
+    luoi.classList.add('la-chay');   /* không dùng tên .chay: lớp ấy của dải chữ chạy có overflow:hidden, làm ảnh hết ghim */
+    addEventListener('scroll', function () { if (!cho) cho = requestAnimationFrame(do_); }, {passive: true});
+    addEventListener('resize', do_);
+    do_();
+  })();   /* 17/12: hai hàm dùng chung với trang Cách chọn, ở cuối tệp */
 
   taiDuLieu.then(function () {
     var con = conHang(''), v = ND.van || {};
