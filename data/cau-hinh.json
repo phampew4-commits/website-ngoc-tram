@@ -151,12 +151,12 @@
       "noiBat.tieu": "Món nổi bật tuần này",
       "noiBat.nut": "Xem tất cả",
       "quy.tieu": "Cách Ngọc Trầm\nchọn từng món",
-      "quy.b1t": "Chọn ngọc",
-      "quy.b1n": "Từng viên phỉ thuý, ngọc bích được xem dưới ánh sáng tự nhiên (màu, độ trong, vân ngọc) trước khi vào kho.",
-      "quy.b2t": "Phối charm vàng",
-      "quy.b2n": "Chuỗi được phối với charm vàng 14K – 18K theo tông ngọc, để mỗi bộ là một thiết kế không lặp lại.",
-      "quy.b3t": "Đóng hộp & gửi đi",
-      "quy.b3n": "Mỗi món được kiểm tra lần cuối, gửi video cho bạn xem trước, rồi đóng hộp cẩn thận và giao tận nơi.",
+      "quy.b1t": "Chọn tận nơi",
+      "quy.b1n": "Ngọc Trầm sang Myanmar và Trung Quốc chọn từng món. Mỗi sản phẩm đều đầy đủ chứng thư.",
+      "quy.b2t": "Chế tác vàng tại xưởng",
+      "quy.b2n": "Phôi ngọc được gửi tới xưởng vàng, chốt bản vẽ xong mới gia công.",
+      "quy.b3t": "Chụp đúng món",
+      "quy.b3n": "Hàng về được kiểm kĩ, nhập mã và chụp từng chiếc. Món tới tay bạn là chính món trong ảnh.",
       "tk.nho": "Mới · Xưởng phối chuỗi",
       "tk.tieu": "Tự tay thiết kế\nchuỗi của riêng bạn",
       "tk.moTa": "",
@@ -235,8 +235,7 @@
       "cc.dn1anh": "img/doi-ngu/luu-tri-cuong.jpg",
       "cc.dn2anh": "img/doi-ngu/dang-huyen-trang.jpg",
       "cc.dn4anh": "img/doi-ngu/thu-trang.jpg",
-      "quy.kieu": "anh",
-      "quy.anhs": "img/quy/canh-1.jpg,img/quy/canh-2.jpg,img/quy/canh-3.jpg,img/quy/canh-4.jpg"
+      "quy.ngau": "1"
     },
     "camKet": [
       "Ngọc tự nhiên",

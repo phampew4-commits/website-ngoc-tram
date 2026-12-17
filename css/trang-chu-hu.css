@@ -192,3 +192,6 @@ html.tc-cho .hero .tieu-de .tc-tu{translate:0 140%!important}
 .quy-video.nhieu-anh::after{display:none}
 @media (max-width:860px){.quy-video.nhieu-anh{max-width:calc(320px*var(--z))}}
 @media (prefers-reduced-motion:reduce){.quy-video.nhieu-anh img{scale:1;transition:opacity .01s}}
+
+/* 17/12 nút sang trang Cách chọn từng món, dưới ba bước */
+.quy-xem{display:flex;justify-content:center;margin-top:calc(56px*var(--z))}

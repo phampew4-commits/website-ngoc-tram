@@ -505,8 +505,8 @@ $('#bang').addEventListener('scroll', function () {
 
 /* ---------- video mục "Cách Ngọc Trầm chọn từng món" (chọn trong app › Nội dung trang) ----------
    Tự chạy lặp, không tiếng (autoplay để chắc chắn chạy); cuộn ra khỏi màn hình thì tạm dừng cho nhẹ máy. */
-(function () {
-  var ten = String((ND.van || {})['quy.video'] || '').replace(/[^\w.\/-]/g, '').replace(/\.\.+/g, '.').replace(/^\/+/, '');
+function dungQuy(ten, maChon) {
+  ten = String(ten || '').replace(/[^\w.\/-]/g, '').replace(/\.\.+/g, '.').replace(/^\/+/, '');
   var o = $('#quyVideo'); if (!o) return;
   /* 17/12 anh muốn ô bên trái là ẢNH thay cho video: quy.kieu = 'anh' → hiện ảnh đầu của món gắn (quy.ma, hoặc mã trong tên video), khung theo đúng khổ ảnh, nhãn món giữ nguyên.
      Bỏ quy.kieu (hoặc đặt 'video') là quay về video như cũ. */
@@ -559,7 +559,7 @@ $('#bang').addEventListener('scroll', function () {
   if (maV) dsVideo.then(function (dsv) { (dsv || []).forEach(function (k) { if (k && String(k.ma) === maV) datKhuon(k.w, k.h); }); });
   v.addEventListener('loadedmetadata', function () { datKhuon(v.videoWidth, v.videoHeight); });
   /* món gắn với video: admin chọn (quy.ma) > mã lấy từ tên video sản phẩm sp/<mã>.mp4 */
-  var maMon = String((ND.van || {})['quy.ma'] || ((/^sp\/(.+)\.mp4$/.exec(ten) || [])[1]) || '').trim();
+  var maMon = String(maChon || ((/^sp\/(.+)\.mp4$/.exec(ten) || [])[1]) || '').trim();
   if (maMon) taiDuLieu.then(function () {
     var x = ds.filter(function (y) { return String(y.ma) === maMon || String(khoa(y)) === maMon; })[0]; if (!x) return;
     var a = document.createElement('a');
@@ -575,6 +575,20 @@ $('#bang').addEventListener('scroll', function () {
       else v.pause();
     });
   }, {threshold: .01, rootMargin: '300px 0px'}).observe(o);   /* 13/12: bắt đầu tải trước khi cuộn tới ~300px */
+}
+/* 17/12 anh chốt giữ video, mỗi lần mở trang hiện một video khác: quy.ngau = '1' → bốc ngẫu nhiên trong các video DỌC của món còn hàng
+   (video vuông không lấy, khung 9:16 mới đẹp); nhãn mã / giá đi theo đúng món của video đó. Không bốc được thì dùng video đã chọn trong app. */
+(function () {
+  var v0 = (ND.van || {})['quy.video'], m0 = (ND.van || {})['quy.ma'];
+  if (String((ND.van || {})['quy.ngau'] || '') !== '1') { dungQuy(v0, m0); return; }
+  Promise.all([dsVideo, taiDuLieu]).then(function (r) {
+    var ung = (r[0] || []).filter(function (k) {
+      return k && k.h / k.w > 1.5 && ds.some(function (y) { return (String(y.ma) === String(k.ma) || String(khoa(y)) === String(k.ma)) && (!y.tt || y.tt === 'Còn hàng'); });
+    });
+    if (!ung.length) { dungQuy(v0, m0); return; }
+    var c = ung[Math.floor(Math.random() * ung.length)];
+    dungQuy('sp/' + c.ma + '.mp4', String(c.ma));
+  }, function () { dungQuy(v0, m0); });
 })();
 
 /* =====================================================================
