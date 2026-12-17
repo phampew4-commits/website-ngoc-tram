@@ -45,7 +45,7 @@ function loiVn(err) {
 }
 
 if (!KHACH.bat) {
-  o.innerHTML = '<div class="tk-hop giua"><span class="nho">Tài khoản</span><h1>Sắp ra mắt</h1><p class="dan">Tính năng tài khoản khách đang được chuẩn bị. Bạn vẫn có thể hỏi mua và gửi thiết kế qua Zalo như thường.</p>' +
+  o.innerHTML = '<div class="tk-hop giua"><span class="nho">Tài khoản</span><h1>Sắp ra mắt</h1><p class="dan">Tính năng tài khoản khách đang được chuẩn bị. Bạn vẫn có thể hỏi mua qua Zalo như thường.</p>' +
     '<a class="nut dac" href="index.html">Về trang chủ</a></div>';
 } else {
   o.innerHTML = '<div class="tk-hop giua"><p class="dan">Đang tải…</p></div>';

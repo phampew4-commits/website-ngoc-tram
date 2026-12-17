@@ -257,7 +257,7 @@ function dungMenu() {
     '</div>' +
     '<div class="mega-chan"><div class="mega-chan-trong">' +
       '<a href="thiet-ke.html"><b>Mở xưởng phối chuỗi →</b></a><a href="chon-size.html">Hướng dẫn đo cỡ tay</a><a href="cua-hang.html?loai=charm">Tất cả charm vàng</a><a href="cua-hang.html?loai=chuoi">Chuỗi mix charm có sẵn</a>' +
-      '<span class="ghi">Gửi thiết kế, cửa hàng báo giá rồi làm thật.</span>' +
+      '<span class="ghi">Ghép thử dây và charm, xem giá ước tính.</span>' +
     '</div></div></div>';
 
   var megaHt = '<div class="mega" id="megaHt">' +
