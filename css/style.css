@@ -2690,3 +2690,10 @@ html{scrollbar-gutter:stable}
 .vong-3d{animation:hien-3d .7s var(--muot) both}
 @keyframes hien-3d{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.tk-san.cho-3d:not(.co-3d) .san-trong::after{animation:none}.vong-3d{animation:none}}
+
+/* 17/12 nút "Sắp ra mắt" ở trang Tự thiết kế (thay các nút gửi khi trang chưa mở cho khách): viền đứt, chữ nhạt, không bấm được */
+.nut.sap-ra{justify-content:center;white-space:nowrap;gap:calc(9px*var(--z));background:transparent;border:1px dashed rgba(168,130,58,.55);color:var(--vang-chu);cursor:default;pointer-events:none;-webkit-user-select:none;user-select:none}
+.nut.sap-ra i{width:calc(6px*var(--z));height:calc(6px*var(--z));border-radius:50%;background:currentColor;animation:sap-ra 1.8s ease-in-out infinite}
+@keyframes sap-ra{50%{opacity:.25}}
+.hang-mua.mot{grid-template-columns:1fr}
+@media (prefers-reduced-motion:reduce){.nut.sap-ra i{animation:none}}

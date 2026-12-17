@@ -460,6 +460,8 @@ function tinNhan() {
     '• Tổng ước tính: ' + uoc(tong()) + ' (nhờ shop báo giá chính xác)\n' +
     'Xem thiết kế: ' + location.href;
 }
+/* 17/12 anh dặn: trang chưa đưa vào hoạt động → các nút gửi thiết kế hiện "Sắp ra mắt", không bấm được. Khi mở cho khách thì đổi SAP_RA_MAT thành false. */
+var SAP_RA_MAT = true, NUT_SAP = '<span class="nut sap-ra" aria-disabled="true"><i></i>Sắp ra mắt</span>';
 function tomTat() {
   var n = tongHat();
   if (!chon.day) { $('#tomTat').innerHTML = ''; $('#thanhTk').classList.remove('hien'); return; }
@@ -469,10 +471,11 @@ function tomTat() {
     '<div class="tong-tt"><span>Tổng ước tính</span><b>' + uoc(tong()) + '</b></div>' +
     '<p class="ghi-tt">Tổng chỉ là giá xấp xỉ để bạn tham khảo. Giá chính xác cửa hàng sẽ báo lại sau khi xem thiết kế, kiểm tra hàng còn và tiền công xâu.</p>' +
     '<p class="ghi-tt luu-y">' + e(CHINH_SACH.luuY[0]) + '</p>' +
+    (SAP_RA_MAT ? '<div class="hang-mua mot">' + NUT_SAP + '</div>' :
     '<div class="hang-mua"><a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" data-gui>Gửi thiết kế qua Zalo</a>' +
-    '<a class="nut" href="' + linkFb() + '" target="_blank" data-gui>Gửi qua Messenger</a></div>' +
+    '<a class="nut" href="' + linkFb() + '" target="_blank" data-gui>Gửi qua Messenger</a></div>') +
     (KHACH.bat ? '<button class="nut nut-luu-tk" id="luuTk">♡ Lưu vào tài khoản</button>' : '');
-  $('#thanhTk').innerHTML = '<div><small>Tổng ước tính · ' + chon.gan.length + ' charm</small><b>' + uoc(tong()) + '</b></div><a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" data-gui>Gửi qua Zalo</a>';
+  $('#thanhTk').innerHTML = '<div><small>Tổng ước tính · ' + chon.gan.length + ' charm</small><b>' + uoc(tong()) + '</b></div>' + (SAP_RA_MAT ? NUT_SAP : '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" data-gui>Gửi qua Zalo</a>');
   $('#thanhTk').classList.add('hien');
   $('#demCharm').textContent = chon.gan.length + ' / ' + TOI_DA + ' charm';
 }
