@@ -174,7 +174,7 @@
       "sp.moTa": "",
       "hd.nho": "Cần biết",
       "hd.tieu": "Hỏi & đáp",
-      "hd.moTa": "Mọi điều về đặt hàng, giao hàng và chăm sóc ngọc. Chưa thấy câu bạn cần? Nhắn cho chúng tôi.",
+      "hd.moTa": "Đặt hàng, giao hàng, đổi trả, bảo hành và giữ ngọc. Chưa thấy câu bạn cần? Nhắn cho chúng tôi.",
       "lh.nho": "Liên hệ",
       "lh.tieu": "Cần tư vấn?\n*Nhắn cho Ngọc Trầm.*",
       "lh.moTa": "Gửi mã sản phẩm hoặc ảnh mẫu bạn thích, cửa hàng sẽ tìm và phối giúp bạn.",
@@ -255,15 +255,31 @@
     "hoiDap": [
       {
         "hoi": "Đặt mua thế nào?",
-        "dap": "Bấm “Hỏi mua qua Zalo” ở món bạn thích. Câu hỏi kèm mã sản phẩm đã được chép sẵn, bạn chỉ cần dán vào tin nhắn. Cửa hàng xác nhận còn hàng, gửi thêm video và báo phí giao."
+        "dap": "Thêm món vào giỏ rồi đặt ngay trên web, trả tiền khi nhận hàng (COD) hoặc chuyển khoản. Muốn hỏi thêm trước khi chốt, bấm “Hỏi mua qua Zalo” ở món bạn thích, mã sản phẩm đã được chép sẵn."
+      },
+      {
+        "hoi": "Ngọc có giấy kiểm định không?",
+        "dap": "Có. Mỗi sản phẩm đều đầy đủ chứng thư."
       },
       {
         "hoi": "Ảnh trên web có phải ảnh thật?",
         "dap": "Có. Mỗi món được chụp riêng và gắn đúng mã. Màu ngọc có thể chênh nhẹ theo màn hình, nên bạn cứ xin thêm video trước khi chốt."
       },
       {
+        "hoi": "Chọn size tay thế nào?",
+        "dap": "Trang Chọn size (mục Hỗ trợ trên menu) có cách đo cổ tay và bảng size vòng, nhẫn. Chưa chắc thì nhắn cửa hàng số đo, nhân viên tư vấn size vừa tay cho bạn."
+      },
+      {
         "hoi": "Tôi có thể tự phối chuỗi với charm khác không?",
-        "dap": "Được. Bạn chọn chuỗi và các charm trong mục Charm, gửi mã cho cửa hàng để phối và báo giá trọn bộ."
+        "dap": "Được. Vào trang Tự thiết kế, chọn dây ngọc rồi kéo charm vào đúng chỗ bạn muốn, xong bấm “Gửi thiết kế qua Zalo” để cửa hàng báo giá trọn bộ."
+      },
+      {
+        "hoi": "Giữ ngọc thế nào cho đẹp?",
+        "dap": "Đeo thường xuyên, tháo ra khi tắm hay dùng hoá chất, cất riêng từng món. Cách giữ ngọc và trầm đầy đủ có trong trang Cẩm nang ngọc."
+      },
+      {
+        "hoi": "Cửa hàng ở đâu, mấy giờ mở cửa?",
+        "dap": "{diaChi}. Mở cửa {gio}."
       }
     ],
     "camNhan": [

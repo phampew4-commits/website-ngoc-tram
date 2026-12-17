@@ -586,10 +586,46 @@ function dungQuy(ten, maChon) {
       return k && k.h / k.w > 1.5 && ds.some(function (y) { return (String(y.ma) === String(k.ma) || String(khoa(y)) === String(k.ma)) && (!y.tt || y.tt === 'Còn hàng'); });
     });
     if (!ung.length) { dungQuy(v0, m0); return; }
-    var c = ung[Math.floor(Math.random() * ung.length)];
-    dungQuy('sp/' + c.ma + '.mp4', String(c.ma));
+    for (var i = ung.length - 1; i > 0; i--) { var r2 = Math.floor(Math.random() * (i + 1)), t = ung[i]; ung[i] = ung[r2]; ung[r2] = t; }
+    if (GIAM || ung.length < 2) { dungQuy('sp/' + ung[0].ma + '.mp4', String(ung[0].ma)); return; }
+    xoayQuy(ung);
   }, function () { dungQuy(v0, m0); });
 })();
+/* 17/12 anh muốn ô này tự đổi món: hết một video (5–8 giây) thì mờ sang video món kế (thứ tự đã xáo), nhãn mã / tên / giá đổi theo.
+   Hai lớp video chồng nhau: lớp đang chiếu + lớp tải sẵn món kế; món kế chưa tải kịp thì chiếu lại món đang có, không để khung trống.
+   Ô khuất màn hình thì dừng hẳn, không tải thêm. */
+function xoayQuy(ung) {
+  var o = $('#quyVideo'); if (!o) return;
+  function mon(ma) { return ds.filter(function (y) { return String(y.ma) === String(ma) || String(khoa(y)) === String(ma); })[0]; }
+  o.hidden = false; o.classList.add('xoay');
+  o.innerHTML = '<video muted playsinline preload="none" aria-label="Video sản phẩm Ngọc Trầm"></video><video muted playsinline preload="none" aria-hidden="true"></video><a class="quy-mon"></a>';
+  var L = [].slice.call(o.querySelectorAll('video')), nhan = o.querySelector('.quy-mon'), dang = 0, so = 0, thay = false, sanSang = false;
+  function nap(vd, k) { vd.poster = 'video/sp/' + k.ma + '.jpg'; vd.src = 'video/sp/' + k.ma + '.mp4'; vd.dataset.ma = k.ma; sanSang = false; vd.preload = 'auto'; vd.load(); }
+  function ghiNhan(ma) {
+    var x = mon(ma); if (!x) { nhan.hidden = true; return; }
+    nhan.hidden = false; nhan.href = linkSp(x);
+    nhan.innerHTML = '<small>Mã ' + e(x.ma) + ' · ' + LOAI[x.loai].ngan + '</small><b>' + e(x.ten.replace(/ mix charm.*/i, '')) + '</b>' +
+      '<span>' + gia(x.gia) + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+    nhan.classList.remove('moi-vao'); void nhan.offsetWidth; nhan.classList.add('moi-vao');
+  }
+  function chay(vd) { var q = vd.play(); if (q && q.catch) q.catch(function () {}); }
+  L.forEach(function (vd, i) {
+    vd.addEventListener('canplaythrough', function () { if (i !== dang) sanSang = true; });
+    vd.addEventListener('playing', function () { if (i === dang) { var ke = L[1 - dang]; if (ke.dataset.ma !== ung[(so + 1) % ung.length].ma) nap(ke, ung[(so + 1) % ung.length]); } });
+    vd.addEventListener('ended', function () {
+      if (i !== dang) return;
+      if (!sanSang || !thay) { vd.currentTime = 0; if (thay) chay(vd); return; }   /* món kế chưa tải xong: chiếu lại món này một lượt */
+      var ke = L[1 - dang]; ke.currentTime = 0; chay(ke);
+      ke.classList.add('on'); vd.classList.remove('on'); ke.removeAttribute('aria-hidden'); vd.setAttribute('aria-hidden', 'true');
+      dang = 1 - dang; so = (so + 1) % ung.length; ghiNhan(ung[so].ma);
+    });
+  });
+  nap(L[0], ung[0]); L[0].classList.add('on'); ghiNhan(ung[0].ma);
+  new IntersectionObserver(function (es) {
+    thay = es[0].isIntersecting;
+    if (thay) chay(L[dang]); else L.forEach(function (vd) { vd.pause(); });
+  }, {threshold: .01, rootMargin: '300px 0px'}).observe(o);
+}
 
 /* =====================================================================
    HIỆU ỨNG TRANG CHỦ — ý từ thư viện lucianlabs, viết lại theo kiểu giấy · mực · vàng (CSS: css/trang-chu-hu.css)

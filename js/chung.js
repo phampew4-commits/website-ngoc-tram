@@ -77,7 +77,9 @@ if ((ND.camKet || []).length) $$('.cam-ket ul').forEach(function (ul) {
 (function () {
   var o = $('#hdChung'); if (!o) return;
   o.outerHTML = (ND.hoiDap || []).filter(function (x) { return x.hoi; }).map(function (x, i) {
-    return '<details' + (i ? '' : ' open') + '><summary>' + e(x.hoi) + '</summary><div class="tl"><div><p>' + e(x.dap).replace(/\n/g, '<br>') + '</p></div></div></details>';
+    /* 17/12: câu trả lời được ghi {diaChi} {gio} {sdt} → lấy đúng từ Liên hệ trong app, đổi địa chỉ / giờ mở cửa thì hỏi đáp tự theo */
+    var dap = String(x.dap || '').replace(/\{(diaChi|gio|sdt)\}/g, function (m, k) { return LIEN_HE[k] || ''; });
+    return '<details' + (i ? '' : ' open') + '><summary>' + e(x.hoi) + '</summary><div class="tl"><div><p>' + e(dap).replace(/\n/g, '<br>') + '</p></div></div></details>';
   }).join('');
 })();
 (function () {   // dải thông báo trên cùng (đóng thì ẩn tới khi đổi nội dung)
