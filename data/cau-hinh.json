@@ -152,7 +152,7 @@
       "noiBat.nut": "Xem tất cả",
       "quy.tieu": "Cách Ngọc Trầm\nchọn từng món",
       "quy.b1t": "Chọn tận nơi",
-      "quy.b1n": "Ngọc Trầm sang Myanmar và Trung Quốc chọn từng món. Mỗi sản phẩm đều đầy đủ chứng thư.",
+      "quy.b1n": "Ngọc Trầm sang Myanmar và Trung Quốc chọn từng món.",
       "quy.b2t": "Chế tác vàng tại xưởng",
       "quy.b2n": "Phôi ngọc được gửi tới xưởng vàng, chốt bản vẽ xong mới gia công.",
       "quy.b3t": "Chụp đúng món",
@@ -259,7 +259,7 @@
       },
       {
         "hoi": "Ngọc có giấy kiểm định không?",
-        "dap": "Có. Mỗi sản phẩm đều đầy đủ chứng thư."
+        "dap": "Các món giá tầm trung tới cao cấp có sẵn giấy kiểm định. Hàng về số lượng lớn thì Ngọc Trầm không kiểm định từng món, vì số lượng quá nhiều. Muốn biết món nào có giấy, bạn nhắn cửa hàng kèm mã sản phẩm."
       },
       {
         "hoi": "Ảnh trên web có phải ảnh thật?",
