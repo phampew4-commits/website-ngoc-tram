@@ -161,6 +161,10 @@
       /* đeo thử: cổ tay vừa lòng vòng lớn nhất, các vòng xếp cạnh nhau, vòng 1 sát bàn tay */
       var BKmax = 0; dsVong.forEach(function (v) { BKmax = Math.max(BKmax, BKm[v.k]); });
       var bT = (BKmax - rH) * .8, aT = (BKmax - rH) * .94, buoc = 2 * rH * 1.06, xw = 0;
+      if (t.tay) {   /* 21/12: cổ tay dựng đúng số cm khách chọn (mặt cắt bầu dục, chu vi ≈ cỡ tay), vòng rộng hơn thì rủ xuống như đeo thật */
+        var rT = t.tay / (2 * PI), tran = Math.max(.05, BKmax - rH);
+        aT = Math.min(rT * 1.12, tran * .99); bT = Math.min(rT * .86, tran * .99);
+      }
       if (t.cheDo === 'deo') dungTay(bT, aT, xw);
       gocJ = {};
       dsVong.forEach(function (v) {

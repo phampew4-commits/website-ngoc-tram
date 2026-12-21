@@ -27,12 +27,15 @@ taiJson('data/thiet-ke.json').then(function (d) {
 });
 
 /* ---------- tính toán ---------- */
-function soHat() {           // hạt MỖI vòng: chu vi = cỡ tay + 1,5 cm độ rộng; mỗi hạt = cỡ hạt (ly ≈ mm)
-  var co = chon.day ? chon.day.co : 6;
-  return Math.max(16, Math.round((chon.tay + 1.5) * 10 / co));
+function soHat() {           // hạt MỖI vòng (ly ≈ mm)
+  /* 21/12 anh muốn size tay + size hạt thực tế: dây đo theo tâm hạt = cỡ tay + độ rộng tăng theo cỡ hạt (0,2 cm + 0,2 cm mỗi ly),
+     khớp bảng xâu chuỗi thường dùng — tay 15 cm: hạt 6 ly ≈ 27 hạt, 8 ly ≈ 21, 10 ly ≈ 17, 12 ly ≈ 15, 16 ly ≈ 12.
+     Trước đây cộng cố định 1,5 cm và ép tối thiểu 16 hạt → hạt to (14–16 ly) thành vòng rộng ~25 cm, không đeo được. */
+  var co = chon.day ? chon.day.co : 8, dai = chon.tay + .2 + .2 * co;   // cm (co tính bằng ly)
+  return Math.max(8, Math.round(dai * 10 / co));
 }
 function tongHat() { return soHat() * chon.vong; }
-function giaDay(d, v) { d = d || chon.day; return !d ? 0 : d.gia1 ? d.gia1 * (v || chon.vong) : Math.round(d.gia * (v || chon.vong) / VONG_GIA / 1000) * 1000; }   // dây trơn: giá 1 vòng × số vòng
+function giaDay(d, v) { d = d || chon.day; return !d ? 0 : d.gia1 ? Math.round(d.gia1 * (v || chon.vong) / 1000) * 1000 : Math.round(d.gia * (v || chon.vong) / VONG_GIA / 1000) * 1000; }   // dây trơn: giá 1 vòng × số vòng
 function tong() { return giaDay() + chon.gan.reduce(function (s, g) { return s + g.c.gia; }, 0); }
 function uoc(n) { var lh = chon.gan.some(function (g) { return !g.c.gia; }); return (n ? '≈ ' + gia(Math.round(n / 10000) * 10000) : '') + (lh ? (n ? ' + ' : '') + 'charm liên hệ giá' : ''); }   // TỔNG ước tính; charm chưa có giá lẻ → "liên hệ", không bao giờ dùng giá sỉ
 function cuaVong(k) { return chon.gan.filter(function (g) { return g.k === k; }); }
@@ -159,7 +162,7 @@ function ve(lanDau) {
 }
 /* vòng 3D (vong-3d.js): thiet-ke.js giữ dữ liệu, V3D chỉ vẽ theo trạng thái */
 function ve3d() {
-  V3D.ve({cheDo: cheDo, vongDang: vongDang, L: chon.vong, n: soHat(), co: chon.day ? chon.day.co : 8,
+  V3D.ve({cheDo: cheDo, vongDang: vongDang, L: chon.vong, n: soHat(), co: chon.day ? chon.day.co : 8, tay: chon.tay,
           mau: chon.day ? chon.day.mau : ['#e4dfd0', '#a49f8c'], gan: chon.gan, chon: cheDo === 'sua' ? dangChon : null});
   chon.gan.forEach(function (g) { g.moi = false; });
   nhanGiua();
@@ -444,8 +447,56 @@ $('.cong-cu').addEventListener('click', function (ev) {
   if (lam === 'deu' && m) { ds.forEach(function (g, i) { g.j = Math.round(n / 2 + i * n / m) % n; }); dangChon = null; ve(); }
   if (lam === 'gom' && m) { ds.forEach(function (g) { g.j = -1; }); ds.forEach(function (g) { g.j = viTriTrong(vongDang); }); dangChon = null; ve(); }
   if (lam === 'xoa') { chon.gan = chon.gan.filter(function (g) { return chon.vong > 1 && g.k !== vongDang; }); dangChon = null; danhDauDa(); ve(); }
+  if (lam === 'mix') tuMix(b);
   if (lam === 'link') { if (navigator.clipboard) navigator.clipboard.writeText(location.href).catch(function () {}); baoTin('Đã chép link thiết kế — gửi cho bạn bè xem nhé'); }
 });
+
+/* 21/12 anh: nút "Tự mix" — ngẫu nhiên nhưng theo kiểu chuỗi cửa hàng hay mix. TK.mix = các khuôn học từ chuỗi mix thật (xuat_du_lieu.py):
+   mỗi khuôn là danh sách vai trò [vai, nhóm]: chinh = charm treo làm điểm nhấn (giữ đúng nhóm: hồ lô, hoa, hồ điệp…), xuyen = charm xỏ xuyên / lu,
+   chan = bi chặn đi theo cặp. Bố cục như chuỗi thật: điểm nhấn ở giữa phía trước, các charm khác xen cách 1 hạt hai bên,
+   bi chặn ôm sát hai đầu cụm charm, cùng một kiểu bi cho mỗi cặp. Bấm nữa là ra một cách mix khác; chưa chọn dây thì bốc ngẫu nhiên một dây. */
+var mixCu = -1;
+function tuMix(nut) {
+  var KH = TK.mix || [], C = TK.charm || [];
+  if (!KH.length || !C.length) { baoTin('Chưa có mẫu mix, bạn gắn charm thủ công nhé'); return; }
+  if (!chon.day && TK.day.length) { chon.day = TK.day[Math.floor(Math.random() * TK.day.length)]; dungDay(); dungVong(); }
+  if (!chon.day) return;
+  if (cheDo === 'deo') cheDo = 'sua';
+  function bat(ds) { return ds.length ? ds[Math.floor(Math.random() * ds.length)] : null; }
+  var laChan = function (c) {   /* bi / chặn ghi cỡ to hơn hạt dây quá 1 ly (vd bi 10 ly trên dây 6 ly) thì không dùng làm chặn */
+    var m = /(\d+(?:[.,]\d+)?)\s*(ly|li|mm)\b/i.exec(c.ten);
+    return /chặn|\bbi\b/i.test(c.ten) && c.xo !== 'treo' && (!m || parseFloat(m[1].replace(',', '.')) <= chon.day.co + 1);
+  };
+  var CHAN = C.filter(laChan), TREO = C.filter(function (c) { return c.xo === 'treo'; }), XUYEN = C.filter(function (c) { return c.xo !== 'treo' && !laChan(c); });
+  var k, i = 0;
+  do { k = Math.floor(Math.random() * KH.length); } while (k === mixCu && KH.length > 1 && ++i < 5);
+  mixCu = k;
+  var n = soHat(), toiDa = Math.min(TOI_DA, n - 2), giua = [], chan = 0, dung = {};
+  KH[k].forEach(function (x) {
+    if (x[0] === 'chan') { chan++; return; }
+    var nguon = x[0] === 'xuyen' ? XUYEN : TREO, cung = nguon.filter(function (c) { return c.nhom === x[1] && !dung[c.id]; });
+    var c = bat(x[1] && x[1] !== 'Khác' && cung.length ? cung : nguon.filter(function (c) { return !dung[c.id]; })) || bat(nguon);
+    if (c) { dung[c.id] = 1; giua.push({c: c, chinh: x[0] === 'chinh'}); }
+  });
+  if (!giua.length) { var c0 = bat(TREO); if (c0) giua.push({c: c0, chinh: true}); }
+  giua.sort(function (a, b) { return (b.chinh ? 1 : 0) - (a.chinh ? 1 : 0); });   // điểm nhấn đứng giữa
+  chan = Math.min(chan - chan % 2, 4);
+  while (giua.length + chan > toiDa) { if (chan >= 2) chan -= 2; else giua.pop(); }
+  var j0 = Math.round(n / 2), dsJ = [], vk = vongDang;
+  giua.forEach(function (g, t) { dsJ.push(t === 0 ? 0 : (t % 2 ? -1 : 1) * Math.ceil(t / 2) * 2); });
+  var trai = Math.min.apply(null, dsJ), phai = Math.max.apply(null, dsJ);
+  var gan = giua.map(function (g, t) { return {c: g.c, k: vk, j: (j0 + dsJ[t] + n * 4) % n, moi: true}; });
+  var bi = null;
+  for (var p = 1; p <= chan / 2; p++) {
+    if (p === 1 || Math.random() < .5) bi = bat(CHAN) || bi;
+    if (!bi) break;
+    gan.push({c: bi, k: vk, j: (j0 + trai - p + n * 4) % n, moi: true}, {c: bi, k: vk, j: (j0 + phai + p + n * 4) % n, moi: true});
+  }
+  chon.gan = chon.gan.filter(function (g) { return g.k !== vk; }).concat(gan);
+  chuanHoa(); dangChon = null; danhDauDa(); ve(true);
+  if (nut) { nut.classList.remove('vua'); void nut.offsetWidth; nut.classList.add('vua'); }
+  baoTin('Đã mix ' + gan.length + ' charm theo kiểu chuỗi của Ngọc Trầm, bấm lần nữa để đổi kiểu khác');
+}
 
 /* ---------- tóm tắt + gửi ---------- */
 function tenMau(g) { var bt = window.V3D && V3D.bien ? V3D.bien(g.c.id) : null, m = bt && bt.filter(function (x) { return x.k === g.mau; })[0]; return m ? m.ten : g.mau; }

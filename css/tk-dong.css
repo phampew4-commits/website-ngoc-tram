@@ -78,3 +78,10 @@
 .the-charm.da .dau-cong{animation:tkd-bat .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes tkd-bat{0%{scale:.6}60%{scale:1.18}100%{scale:1}}
 @media (prefers-reduced-motion:reduce){.tkd-truot{transition:none}.tkd-vong button.on svg,.the-charm.da .dau-cong{animation:none}}
+
+/* 21/12 nút Tự mix: nổi hơn các nút công cụ khác, xoay biểu tượng mỗi lần bấm */
+.cong-cu .nut-mix{background:var(--muc);border-color:var(--muc);color:#fff}
+.cong-cu .nut-mix.vua svg{animation:mix-xoay .6s cubic-bezier(.34,1.45,.64,1)}
+@keyframes mix-xoay{from{rotate:0deg}to{rotate:180deg}}
+@media (prefers-reduced-motion:reduce){.cong-cu .nut-mix.vua svg{animation:none}}
+@media (hover:hover){.cong-cu .nut-mix:hover{filter:brightness(1.12)}}
