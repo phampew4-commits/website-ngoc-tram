@@ -383,15 +383,19 @@
 
   var cho = 0, kep = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
   var em = function (x) { return x * x * (3 - 2 * x); };
+  /* 21/12 (anh báo trang lag): trước đây --lech ghi lên cả <section> mỗi khung hình → trình duyệt tính lại kiểu cho toàn bộ phần tử trong mục
+     chỉ để dịch 2 dòng chữ. Nay ghi thẳng vào đúng các phần tử dùng nó (số lớn + nhãn nhỏ), làm tròn 0,004 để bớt lần ghi. */
+  var dongLech = trong(document, '.th-dong').map(function (s) { return {s: s, els: trong(s, '.th-so-lon,.th-gt-chu .nho'), v: null}; });
   function khung() {
     cho = 0;
     var vh = innerHeight, ghi = [];
     /* đọc */
     var ra = Math.min(1, scrollY / vh);
-    var lechs = trong(document, '.th-dong').map(function (s) {
-      var r = s.getBoundingClientRect();
+    var lechs = dongLech.map(function (o) {
+      if (!o.els.length) return null;
+      var r = o.s.getBoundingClientRect();
       if (r.bottom < -300 || r.top > vh + 300) return null;
-      return Math.max(-1.2, Math.min(1.2, (r.top + Math.min(r.height, vh) / 2 - vh / 2) / vh));
+      return Math.round(Math.max(-1.2, Math.min(1.2, (r.top + Math.min(r.height, vh) / 2 - vh / 2) / vh)) * 250) / 250;
     });
     var pBq = 0;
     if (bq) { var b = bq.getBoundingClientRect(); pBq = kep((vh * .92 - b.top) / (vh * .4)); }
@@ -414,8 +418,8 @@
       lui = kep(1 - (r2.top - dinh) / Math.max(1, h1));
     }
     /* ghi */
-    if (hero) hero.style.setProperty('--ra', ra.toFixed(3));
-    trong(document, '.th-dong').forEach(function (s, i) { if (lechs[i] !== null) s.style.setProperty('--lech', lechs[i].toFixed(3)); });
+    if (hero && ra !== khung._ra) { khung._ra = ra; hero.style.setProperty('--ra', ra.toFixed(3)); }
+    dongLech.forEach(function (o, i) { var v = lechs[i]; if (v === null || v === o.v) return; o.v = v; for (var k = 0; k < o.els.length; k++) o.els[k].style.setProperty('--lech', v); });
     if (tus.length) {
       var N = tus.length;
       tus.forEach(function (t, i) {

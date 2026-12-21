@@ -22,12 +22,16 @@
 
   /* chỉ tải three khi khung đầu tiên sắp cuộn tới */
   var daTai = false;
-  var ioTai = new IntersectionObserver(function (es) {
-    if (daTai || !es.some(function (e) { return e.isIntersecting; })) return;
+  function taiThree() {
+    if (daTai) return;
     daTai = true; ioTai.disconnect();
     import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').then(batDau).catch(function (er) { console.warn('tram-3d: không tải được three', er); });
-  }, { rootMargin: CHUP ? '100000px 0px' : '60% 0px' });
+  }
+  var ioTai = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) taiThree(); }, { rootMargin: CHUP ? '100000px 0px' : '60% 0px' });
   DS.forEach(function (o) { ioTai.observe(o.fig); });
+  /* 21/12: tải three sớm lúc máy rảnh sau khi trang mở xong (không chờ cuộn tới), để kịp dựng sẵn mô hình trước khi khách cuộn xuống */
+  function taiSom() { setTimeout(function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(taiThree, { timeout: 3000 }); }, 1200); }
+  if (document.readyState === 'complete') taiSom(); else addEventListener('load', taiSom);
 
   function batDau(THREE) {
     var PI = Math.PI, V3 = THREE.Vector3;
@@ -628,6 +632,19 @@
       else if (dang && dang.thay) danhThuc(false);
     }, { threshold: [0, .1, .25, .4, .55, .7, .85, 1] });
     DS.forEach(function (o) { io.observe(o.fig); });
+    /* 21/12 (anh báo trang lag): trước đây cuộn tới dòng nào mới dựng mô hình dòng đó → khựng 50–250ms ngay lúc đang cuộn.
+       Nay dựng sẵn từng mô hình + biên dịch sẵn vật liệu trong lúc máy rảnh và trang đang đứng yên (đang cuộn / đang kéo xoay thì chờ). */
+    var cuonLuc = 0, choAm = DS.slice();
+    addEventListener('scroll', function () { cuonLuc = performance.now(); }, { passive: true });
+    function henAm(ms) { if (choAm.length) setTimeout(function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(amTiep, { timeout: 1500 }); }, ms); }
+    function amTiep() {
+      if (!choAm.length) return;
+      if (document.hidden || keo || performance.now() - cuonLuc < 300) { henAm(500); return; }
+      var o = choAm.shift();
+      if (!CANH[o.id]) { try { var c = layCanh(o); if (!c.asp) vuaKhung(c, .8); R.compile(c.scene, c.cam); } catch (er) { console.warn('tram-3d: dựng sẵn lỗi', o.id, er); } }
+      henAm(200);
+    }
+    henAm(500);
     document.addEventListener('visibilitychange', function () { hienTab = !document.hidden; if (hienTab) danhThuc(true); });
 
     /* ---------- kéo ngang để xoay (chuột: kéo ngay; cảm ứng: chỉ khi kéo ngang, kéo dọc để trang cuộn) ---------- */

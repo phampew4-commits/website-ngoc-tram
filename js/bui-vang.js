@@ -13,9 +13,16 @@
     if (!s || s.querySelector(':scope > .tdb-bui')) return;
     var TOI = !!(tuy && tuy.toi);
     var cv = document.createElement('canvas'), ctx = cv.getContext && cv.getContext('2d'); if (!ctx) return;
-    cv.className = 'tdb-bui'; cv.setAttribute('aria-hidden', 'true');
-    s.classList.add('tdb-co'); s.insertBefore(cv, s.firstChild);
-    var W = 0, H = 0, hs = [], t = 0, thay = false, chay = false, truoc = 0, mx = -1e4, my = -1e4, hen = 0;
+    /* 21/12 anh báo trang Trầm hương lag: canvas trước phủ cả phần (có phần cao hơn 2 màn → 5–11 triệu điểm ảnh vẽ lại 30 lần/giây).
+       Nay canvas chỉ cao bằng màn hình, dính (sticky) theo màn; hạt vẫn nằm theo toạ độ của phần, vẽ lệch đi đúng khoảng đã cuộn.
+       Tổ tiên có overflow cuộn/ẩn thì sticky không dính theo màn → giữ canvas phủ cả phần nhưng hạ độ nét. */
+    var hop = document.createElement('div');
+    hop.className = 'tdb-bui'; hop.setAttribute('aria-hidden', 'true'); hop.appendChild(cv);
+    s.classList.add('tdb-co'); s.insertBefore(hop, s.firstChild);
+    var DINH = true;
+    for (var to = s; to && to !== document.body && to !== document.documentElement; to = to.parentElement) { var kieu = getComputedStyle(to); if (/auto|scroll|hidden|overlay/.test(kieu.overflowX + ' ' + kieu.overflowY)) { DINH = false; break; } }
+    if (!DINH) hop.classList.add('day');
+    var W = 0, H = 0, Hc = 0, lech = 0, cuonLuc = 0, hs = [], t = 0, thay = false, chay = false, truoc = 0, mx = -1e4, my = -1e4, hen = 0;
     function R() { return Math.random(); }
     function moi(h, dau) {
       var sau = R() < .14;   // lớp sau: đốm mờ to
@@ -25,14 +32,18 @@
     }
     function co() {
       var r = s.getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); if (!W || !H) return;
-      var dpr = Math.min(1.5, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      Hc = cv.clientHeight || H;
+      var dpr = Math.min(1.5, devicePixelRatio || 1, Math.max(DINH ? 1 : .6, Math.sqrt(3e6 / (W * Hc))));   /* không quá ~3 triệu điểm ảnh mỗi canvas */
+      cv.width = Math.round(W * dpr); cv.height = Math.round(Hc * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       var n = Math.round(Math.min(80, Math.max(18, W * H / (W < 760 ? 16000 : 14000))));
       hs = []; for (var i = 0; i < n; i++) hs.push(moi({}, true));
     }
     function ve() {
-      ctx.clearRect(0, 0, W, H);
+      lech = DINH ? Math.max(0, Math.min(H - Hc, -s.getBoundingClientRect().top)) : 0;
+      ctx.clearRect(0, 0, W, Hc);
       for (var i = 0; i < hs.length; i++) {
-        var h = hs[i], x = h.x + Math.sin(t * .5 * h.w + h.p) * 8 + h.dx, y = h.y + h.dy;
+        var h = hs[i], x = h.x + Math.sin(t * .5 * h.w + h.p) * 8 + h.dx, y = h.y + h.dy - lech;
+        if (y < -24 || y > Hc + 24) continue;
         var nh = .5 + .5 * Math.sin(t * 1.6 * h.w + h.p * 3);   // lấp lánh
         if (h.sau) {
           var g = ctx.createRadialGradient(x, y, 0, x, y, h.r);
@@ -50,7 +61,7 @@
     }
     function lap(now) {
       if (!thay || document.hidden) { chay = false; return; }
-      if (now - truoc < 31) { requestAnimationFrame(lap); return; }
+      if (now - truoc < 31 && now - cuonLuc > 160) { requestAnimationFrame(lap); return; }   /* đang cuộn: vẽ mọi khung để hạt bám theo trang, không giật */
       var dt = Math.min(.06, (now - (truoc || now)) / 1000 || .033); truoc = now; t += dt;
       for (var i = 0; i < hs.length; i++) {
         var h = hs[i]; h.y -= h.v * dt;
@@ -67,8 +78,9 @@
     if ('ResizeObserver' in window) new ResizeObserver(function () { clearTimeout(hen); hen = setTimeout(function () { co(); ve(); }, 180); }).observe(s);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { thay = es[0].isIntersecting; batLai(); }).observe(s);
     document.addEventListener('visibilitychange', batLai);
+    if (DINH) { var choVe = 0; addEventListener('scroll', function () { cuonLuc = performance.now(); if (GIAM && thay && !choVe) choVe = requestAnimationFrame(function () { choVe = 0; ve(); }); }, {passive: true}); }
     if (CHUOT && !GIAM) {
-      s.addEventListener('mousemove', function (ev) { var r = cv.getBoundingClientRect(); mx = ev.clientX - r.left; my = ev.clientY - r.top; });
+      s.addEventListener('mousemove', function (ev) { var r = s.getBoundingClientRect(); mx = ev.clientX - r.left; my = ev.clientY - r.top; });
       s.addEventListener('mouseleave', function () { mx = my = -1e4; });
     }
   }
