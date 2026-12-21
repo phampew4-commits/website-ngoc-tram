@@ -30,7 +30,7 @@
   var ioTai = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) taiThree(); }, { rootMargin: CHUP ? '100000px 0px' : '60% 0px' });
   DS.forEach(function (o) { ioTai.observe(o.fig); });
   /* 21/12: tải three sớm lúc máy rảnh sau khi trang mở xong (không chờ cuộn tới), để kịp dựng sẵn mô hình trước khi khách cuộn xuống */
-  function taiSom() { setTimeout(function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(taiThree, { timeout: 3000 }); }, 1200); }
+  function taiSom() { setTimeout(function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(taiThree, { timeout: 2000 }); }, 100); }   /* sớm ngay sau khi trang nạp xong: việc khởi tạo (~70ms) rơi vào lúc trang còn đang hiện dần, không chen vào lúc hình đầu trang đã chạy */
   if (document.readyState === 'complete') taiSom(); else addEventListener('load', taiSom);
 
   function batDau(THREE) {
@@ -613,6 +613,7 @@
       if (dang === o) return;
       if (dang) deLaiAnh(dang);
       dang = o; W = H = 0;
+      if (typeof amSan === 'function') amSan(DS[DS.indexOf(o) + 1], 700);
       if (raf) { cancelAnimationFrame(raf); raf = 0; } chay = false;
       cv.classList.toggle('hien', !!lanDau[o.id]);
       cv.setAttribute('aria-label', TEN[o.id] + ' (mô hình 3D, kéo ngang để xoay)');
@@ -634,17 +635,24 @@
     DS.forEach(function (o) { io.observe(o.fig); });
     /* 21/12 (anh báo trang lag): trước đây cuộn tới dòng nào mới dựng mô hình dòng đó → khựng 50–250ms ngay lúc đang cuộn.
        Nay dựng sẵn từng mô hình + biên dịch sẵn vật liệu trong lúc máy rảnh và trang đang đứng yên (đang cuộn / đang kéo xoay thì chờ). */
-    var cuonLuc = 0, choAm = DS.slice();
+    /* 21/12 lần 2 (anh: mục đầu trang giật lúc mới mở): dựng sẵn cả 6 mô hình liền nhau làm hình nét đầu trang khựng.
+       Nay chỉ dựng sẵn MỘT dòng kế tiếp: lúc mở trang là dòng đầu (chờ 3 giây cho đầu trang hiện xong), tới dòng nào thì dựng sẵn dòng sau nó.
+       Dựng và biên dịch vật liệu tách thành 2 việc riêng để mỗi lần chiếm máy ngắn hơn. */
+    var cuonLuc = 0, choAm = [], dangAm = false;
     addEventListener('scroll', function () { cuonLuc = performance.now(); }, { passive: true });
-    function henAm(ms) { if (choAm.length) setTimeout(function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(amTiep, { timeout: 1500 }); }, ms); }
+    function ranhGoi(f, ms) { setTimeout(function () { (window.requestIdleCallback || function (g) { setTimeout(g, 1); })(f, { timeout: 2000 }); }, ms); }
     function amTiep() {
-      if (!choAm.length) return;
-      if (document.hidden || keo || performance.now() - cuonLuc < 300) { henAm(500); return; }
-      var o = choAm.shift();
-      if (!CANH[o.id]) { try { var c = layCanh(o); if (!c.asp) vuaKhung(c, .8); R.compile(c.scene, c.cam); } catch (er) { console.warn('tram-3d: dựng sẵn lỗi', o.id, er); } }
-      henAm(200);
+      if (!choAm.length) { dangAm = false; return; }
+      if (document.hidden || keo || performance.now() - cuonLuc < 300) { ranhGoi(amTiep, 500); return; }
+      var v = choAm.shift();
+      try {
+        if (v.buoc === 0) { if (!CANH[v.o.id]) { var c = layCanh(v.o); if (!c.asp) vuaKhung(c, .8); choAm.unshift({ o: v.o, buoc: 1 }); } }
+        else if (CANH[v.o.id] && !lanDau[v.o.id]) R.compile(CANH[v.o.id].scene, CANH[v.o.id].cam);
+      } catch (er) { console.warn('tram-3d: dựng sẵn lỗi', v.o.id, er); }
+      ranhGoi(amTiep, 300);
     }
-    henAm(500);
+    function amSan(o, ms) { if (!o || CANH[o.id]) return; choAm.push({ o: o, buoc: 0 }); if (!dangAm) { dangAm = true; ranhGoi(amTiep, ms); } }
+    amSan(DS[0], 3000);
     document.addEventListener('visibilitychange', function () { hienTab = !document.hidden; if (hienTab) danhThuc(true); });
 
     /* ---------- kéo ngang để xoay (chuột: kéo ngay; cảm ứng: chỉ khi kéo ngang, kéo dọc để trang cuộn) ---------- */

@@ -163,8 +163,9 @@
     var phien = ++phienMau, i = 0, m = -1e9;
     (function lay() {
       if (phien !== phienMau) return;
-      for (var het = performance.now() + 6; i <= N && performance.now() < het; i++) { var p = net.getPointAtLength(L * i / N); m = Math.max(m, p.y); ys.push(m); pts.push(p); }
-      if (i <= N) setTimeout(lay, 0); else if (!raf) raf = requestAnimationFrame(ve);
+      for (var het = performance.now() + 4; i <= N && performance.now() < het; i++) { var p = net.getPointAtLength(L * i / N); m = Math.max(m, p.y); ys.push(m); pts.push(p); }
+      if (i <= N) { if (document.hidden) setTimeout(lay, 30); else requestAnimationFrame(lay); }   /* 21/12: mỗi khung hình làm 4ms rồi nhường (trước setTimeout 0 nối nhau, chiếm liền ~100ms lúc mở trang) */
+      else if (!raf) raf = requestAnimationFrame(ve);
     })();
     /* 14/12: đo vị trí theo khung HTML chứa hình (offsetTop, bỏ qua transform) — trước đo lúc chữ tiêu đề còn trượt xuống / hàng thẻ còn nghiêng nên vị trí lệch, nét gạch dưới tiêu đề vẽ muộn */
     ves = trong(document, '[data-ve]').map(function (el) {
@@ -513,6 +514,9 @@
       ctx.clearRect(0, 0, W, H);
       var D = W < 760 ? 100 : 145, D2 = D * D, i, j, p, q;
       ctx.lineWidth = .85;
+      /* 21/12: gom đường nối theo 8 mức đậm nhạt, mỗi mức vẽ một lần (trước mỗi đường một lần stroke → cả nghìn lệnh vẽ mỗi khung, thỉnh thoảng khựng ~90ms) */
+      var NB = 8, bk = ve.bk || (ve.bk = [[], [], [], [], [], [], [], []]);
+      for (i = 0; i < NB; i++) bk[i].length = 0;
       for (i = 0; i < ds.length; i++) {
         p = ds[i];
         for (j = i + 1; j < ds.length; j++) {
@@ -520,9 +524,13 @@
           var d2 = dx * dx + dy * dy; if (d2 > D2) continue;
           var a = (1 - Math.sqrt(d2) / D) * .55 * Math.min(mo(p.x, p.y), mo(q.x, q.y));
           if (a < .015) continue;
-          ctx.strokeStyle = 'rgba(214,190,140,' + a.toFixed(3) + ')';
-          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+          bk[Math.min(NB - 1, Math.floor(a / .55 * NB))].push(p.x, p.y, q.x, q.y);
         }
+      }
+      for (i = 0; i < NB; i++) {
+        var o = bk[i]; if (!o.length) continue;
+        ctx.strokeStyle = 'rgba(214,190,140,' + ((i + .5) / NB * .55).toFixed(3) + ')';
+        ctx.beginPath(); for (j = 0; j < o.length; j += 4) { ctx.moveTo(o[j], o[j + 1]); ctx.lineTo(o[j + 2], o[j + 3]); } ctx.stroke();
       }
       if (chuot && cr > .02) {   // nối sáng vàng vào con trỏ
         ctx.lineWidth = .9;
@@ -542,8 +550,7 @@
     }
     function lap(now) {
       if (!thay || document.hidden) { chay = false; return; }
-      nhip++;
-      if (nhip & 1) { var dt = Math.min(.06, (now - (truoc || now)) / 1000 || .033); truoc = now; buoc(dt); }
+      if (!truoc || now - truoc >= 30) { var dt = Math.min(.06, (now - (truoc || now)) / 1000 || .033); truoc = now; buoc(dt); }   /* ~30 khung/giây theo đồng hồ (trước: cách một khung, màn 120Hz thành 60 lần/giây) */
       requestAnimationFrame(lap);
     }
     function batLai() { if (GIAM || chay || !thay || document.hidden || !W) return; chay = true; truoc = 0; requestAnimationFrame(lap); }

@@ -441,18 +441,49 @@
     p.remove(); return ra;
   }
   /* 13/12: lấy mẫu từng hình khi sắp cần (trước tính cả 7 hình lúc mở trang → điện thoại đứng ~0,4 giây) */
+  function motNet(h, n) {
+    if (n < SO_K) return {p: mau(h.k[n]), loai: 'k', o: 1};
+    var t = h.than[n - SO_K];
+    if (t) return {p: mau(t[0]), loai: t[1], o: 1};
+    var o = []; for (var m = 0; m < M; m++) o.push([h.lua[0], h.lua[1]]); return {p: o, loai: '', o: 0};   // nét thừa: thu về một điểm, tắt
+  }
   function chuanBi(h) {
     if (h.slot) return;
     var sl = [];
-    for (var i = 0; i < SO_K; i++) sl.push({p: mau(h.k[i]), loai: 'k', o: 1});
-    for (var j = 0; j < SO_THAN; j++) {
-      var t = h.than[j];
-      if (t) sl.push({p: mau(t[0]), loai: t[1], o: 1});
-      else { var o = []; for (var m = 0; m < M; m++) o.push([h.lua[0], h.lua[1]]); sl.push({p: o, loai: '', o: 0}); }   // nét thừa: thu về một điểm, tắt
-    }
+    for (var i = 0; i < SO_K + SO_THAN; i++) sl.push(motNet(h, i));
     h.slot = sl;
   }
-  try { chuanBi(HINH[0]); chuanBi(HINH[1 % HINH.length]); } catch (er) { tam.remove(); return; }
+  /* 21/12 (anh: mục đầu trang giật lúc mới mở): lấy mẫu một hình mất ~70ms một mạch → hình đang chuyển động khựng mỗi lần chuẩn bị hình kế.
+     Nay làm dần: mỗi khung hình tối đa 3ms, xong mới gán h.slot (đổi hình mà chưa xong thì chuanBi làm nốt một mạch như cũ). */
+  function chuanBiDan(h) {
+    if (h.slot || h.dangCB) return;
+    h.dangCB = 1;
+    var sl = [], n = 0, dd = null;   /* dd: nét đang lấy mẫu dở {p, L, ra, tx, j, loai} — một nét dài (hình người ngồi của trầm thiền) riêng nó đã ~80ms nên phải chia theo từng điểm */
+    (function buoc() {
+      if (h.slot) { h.dangCB = 0; if (dd) dd.p.remove(); return; }
+      try {
+        var het = performance.now() + 3;
+        while (n < SO_K + SO_THAN) {
+          if (!dd) {
+            var ng = n < SO_K ? h.k[n] : (h.than[n - SO_K] || [null])[0];
+            if (!ng || Array.isArray(ng)) { sl.push(motNet(h, n)); n++; }
+            else {
+              var pe = document.createElementNS(NS, 'path'); pe.setAttribute('d', typeof ng === 'string' ? ng : ng.d); tam.appendChild(pe);
+              dd = {p: pe, L: pe.getTotalLength(), ra: [], tx: ng.tx, j: 0, loai: n < SO_K ? 'k' : h.than[n - SO_K][1]};
+            }
+          } else {
+            var pt = dd.p.getPointAtLength(dd.L * dd.j / (M - 1)); dd.ra.push(dd.tx ? dd.tx(pt) : [pt.x, pt.y]); dd.j++;
+            if (dd.j >= M) { dd.p.remove(); sl.push({p: dd.ra, loai: dd.loai, o: 1}); dd = null; n++; }
+          }
+          if (performance.now() >= het) break;
+        }
+      } catch (er) { h.dangCB = 0; return; }
+      if (n < SO_K + SO_THAN) { if (document.hidden) setTimeout(buoc, 30); else requestAnimationFrame(buoc); }
+      else { h.slot = sl; h.dangCB = 0; }
+    })();
+  }
+  try { chuanBi(HINH[0]); } catch (er) { tam.remove(); return; }
+  setTimeout(function () { chuanBiDan(HINH[1 % HINH.length]); }, 700);
   var ranh = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
 
   var MAU = {'': [233, 227, 214], tre: [209, 173, 102], k: [226, 206, 166]}, DAY = {'': .9, tre: 1.3, k: .7};
@@ -494,7 +525,7 @@
     var q = 0;
     if (pha === 'giu') { if (now - bd > GIU) { if (!HINH[toi].slot) chuanBi(HINH[toi]); pha = 'doi'; bd = now; } }
     else { q = Math.min(1, (now - bd) / DOI); if (q > .5 && ten.dataset.i !== String(toi)) { ten.dataset.i = toi; ten.classList.remove('moi'); void ten.offsetWidth; ten.classList.add('moi'); datTen(HINH[toi]); }
-      if (q >= 1) { dang = toi; toi = (toi + 1) % HINH.length; pha = 'giu'; bd = now; q = 0; var hk = HINH[toi]; if (!hk.slot) ranh(function () { try { chuanBi(hk); } catch (er) {} }); } }
+      if (q >= 1) { dang = toi; toi = (toi + 1) % HINH.length; pha = 'giu'; bd = now; q = 0; var hk = HINH[toi]; chuanBiDan(hk); } }
     ve(q); requestAnimationFrame(lap);
   }
   function batLai() { if (GIAM || chay || !thay || document.hidden) return; chay = true; truoc = 0; bd = 0; requestAnimationFrame(lap); }
