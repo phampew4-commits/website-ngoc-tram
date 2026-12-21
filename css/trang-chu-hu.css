@@ -203,3 +203,17 @@ html.tc-cho .hero .tieu-de .tc-tu{translate:0 140%!important}
 .quy-video.xoay .quy-mon.moi-vao{animation:quy-nhan .8s var(--muot) both}
 @keyframes quy-nhan{from{opacity:0;translate:0 calc(10px*var(--z))}to{opacity:1;translate:none}}
 @media (prefers-reduced-motion:reduce){.quy-video.xoay video{transition:none}.quy-video.xoay .quy-mon.moi-vao{animation:none}}
+
+/* 21/12 anh báo: ở cửa sổ rộng mà thấp, mục TikTok / Cách chọn từng món / Món nổi bật cao hơn màn hình → co theo chiều cao màn (chỉ máy tính) */
+@media (min-width:861px){
+  .muc{padding-block:min(calc(120px*var(--z)),11svh)}
+  .tc-tt.muc{padding-top:min(calc(40px*var(--z)),4svh)}
+  .tc-tt{--tt-cao:max(calc(100svh - 362px*var(--z)),calc(320px*var(--z)))}
+  .tc-tt{--tt-rong:calc(var(--tt-cao)*27/16 + 48px*var(--z))}
+  .tc-tt-luoi{max-width:var(--tt-rong);margin-inline:auto}   /* 3 video 9:16 cao vừa màn */
+  .tc-tt-dau{margin-left:max(0px,calc((100% - var(--tt-rong))/2))}   /* tiêu đề thẳng mép trái với video, không bóp ngang để khỏi xuống dòng */
+  .quy-video{max-width:min(calc(400px*var(--z)),calc((100svh - 80px*var(--z) - 60px)*9/16))}
+  .quy-video.vuong-k{max-width:min(calc(500px*var(--z)),calc(100svh - 80px*var(--z) - 60px))}
+  .quy .buoc{gap:min(calc(70px*var(--z)),4.5svh)}
+  .quy .buoc svg{height:min(calc(130px*var(--z)),10svh);width:auto;aspect-ratio:150/130}
+}
