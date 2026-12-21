@@ -1114,7 +1114,7 @@ if (TRANG === 'cach-chon') (function () {
     {noi: 'Myanmar', t: 'Chọn bằng mắt trước', n: ['Món nào cũng được chọn lọc bằng mắt thường trước: màu, độ trong, vân ngọc.', 'Nhà mình chỉ lấy hàng từ trung phẩm trở lên. Ngọc rẻ bất thường trên mạng dễ là ảnh một kiểu, hàng tới tay một kiểu.'],
       vd: ['chon-bang-mat', 'Soi một viên đá thô ở sạp']},
     {noi: 'Myanmar', t: 'Có giấy sẵn, vẫn đem đi kiểm định', n: ['Món nào định lấy, mình đem đi kiểm định rồi mới chốt, kể cả khi thương nhân đã có giấy sẵn.', 'Nhập hàng nhiều năm, Ngọc Trầm đã có quá nhiều bài học về hàng giả.'],
-      vd: ['kiem-dinh', 'Giấy kiểm định đi theo từng món'], anh: ['anh-tui-giay', 'Mỗi món một tờ giấy']},
+      vd: ['kiem-dinh', 'Đem từng món đi kiểm định trước khi chốt'], anh: ['anh-tui-giay', 'Giấy kiểm định trả về sau khi soi']},
     {noi: 'Trung Quốc', t: 'Xưởng ngọc và những sạp quen', n: ['Ở Trung Quốc, Ngọc Trầm có xưởng gia công ngọc, nên phôi mua ở đây thường được chế tác ngay.', 'Mình còn tới các chợ ngọc lớn, lấy hàng ở những sạp uy tín của người thân: giá tốt, chất lượng bảo đảm thì mới lấy. Bạn hàng làm ăn với nhau lâu năm nên mình rất tin.'],
       /* 16/12 anh thêm thư mục video "nhặt hàng tháng 11": lấy đoạn soi đèn (chỉ thấy tay) và đoạn chồng vòng trên phong bì */
       vd: [['xuong-ngoc', 'Xưởng gia công ngọc'], ['nhat-soi-den', 'Soi đèn từng chiếc vòng trước khi nhặt'], ['nhat-lo-vong', 'Một lô vòng ở sạp quen']]},
