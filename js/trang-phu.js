@@ -776,7 +776,7 @@ if (TRANG === 've-ngoc-tram') (function () {
       L = Math.round(kep(Math.min(innerWidth, innerHeight) * .2, 96, 170));
       S = Math.hypot(innerWidth, innerHeight) / 2 / (SAO * L) * 1.06;   // phóng tới mức ngôi sao phủ kín màn
       ghim.style.setProperty('--L', L + 'px');
-      sec.style.height = Math.round(innerHeight * (1 + tong * NHIP)) + 'px';
+      sec.style.height = Math.round(innerHeight * (1 + (tong - .5) * NHIP)) + 'px';   /* 21/12 anh duyệt: thả ghim lúc logo bắt đầu bay xuống (0,5 nhịp cuối), phần sau lên ngay, hết khoảng trơn ~1 màn */
       ve();
     }
     function ve() {
