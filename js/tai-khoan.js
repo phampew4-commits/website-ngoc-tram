@@ -150,6 +150,14 @@ function veDangNhap(che) {
   $('#fTk').onsubmit = function (ev) {
     ev.preventDefault(); loi('');
     var f = ev.target, b = f.querySelector('button'), email = f.email.value.trim();
+    /* 21/12 (lucian #434 field-states): ô trống / sai dạng thì báo ngay tại ô, không quay vòng chờ máy chủ */
+    var oSai = !/^\S+@\S+\.\S+$/.test(email) ? f.email : (!qm && f.mk && f.mk.value.length < 6 ? f.mk : null);
+    if (oSai) {
+      loi(oSai === f.email ? 'Bạn nhập email đúng dạng nhé (ví dụ ten@gmail.com).' : 'Mật khẩu cần ít nhất 6 ký tự.'); rung();
+      oSai.classList.add('sai'); oSai.focus({preventScroll: true});
+      oSai.addEventListener('input', function () { oSai.classList.remove('sai'); }, {once: true});
+      return;
+    }
     b.disabled = true; b.classList.add('dang'); b.setAttribute('aria-label', 'Đang xử lý');   // nút co thành vòng xoay
     var xong = function () { b.disabled = false; b.classList.remove('dang'); b.removeAttribute('aria-label'); };
     var sai = function (er) { xong(); loi(loiVn(er)); rung(); };
@@ -503,7 +511,10 @@ function veHoSo() {
   veMauHop(h.ngaySinh, true);
   lichNgaySinh($('#nsHop'), veMauHop);
   $('#fHo').onsubmit = function (ev) {
-    ev.preventDefault(); var f = ev.target, b = f.querySelector('button'); b.disabled = true;
+    ev.preventDefault(); var f = ev.target, b = f.querySelector('button');
+    var sd = f.sdt.value.trim();   /* 21/12: kiểm số điện thoại như trang giỏ (≥ 9 chữ số) */
+    if (sd && sd.replace(/\D/g, '').length < 9) { baoTin('Số điện thoại chưa đúng, bạn xem lại nhé'); f.sdt.classList.add('sai'); f.sdt.focus(); f.sdt.addEventListener('input', function () { f.sdt.classList.remove('sai'); }, {once: true}); return; }
+    b.disabled = true;
     var ns = /^\d{4}-\d{2}-\d{2}$/.test(f.ngaySinh.value) ? f.ngaySinh.value : '';
     KHACH.ghi({ten: f.ten.value.trim(), sdt: f.sdt.value.trim(), diaChi: f.diaChi.value.trim(), ngaySinh: ns})
       .then(function () { baoTin('Đã lưu thông tin'); }).catch(function () { baoTin('Lưu không được, thử lại nhé'); })

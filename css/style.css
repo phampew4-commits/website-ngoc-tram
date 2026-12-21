@@ -1714,8 +1714,20 @@ body.khoa-cuon{overflow:hidden}
 .o-loc{display:flex;align-items:center;gap:calc(11px*var(--z));width:100%;padding:calc(7px*var(--z)) 0;font-size:clamp(calc(13.625px*var(--z)),calc(13.333px*var(--z)) + 0.081vw,calc(14.5px*var(--z)));color:var(--chu);text-align:left;transition:color .3s}
 .o-loc:hover{color:var(--muc)}
 .o-loc .hop{flex:none;width:calc(16px*var(--z));height:calc(16px*var(--z));border:1px solid rgba(29,58,70,.35);border-radius:calc(4px*var(--z));position:relative;transition:background .25s,border-color .25s}
-.o-loc.on .hop{background:var(--muc);border-color:var(--muc)}
-.o-loc.on .hop::after{content:"";position:absolute;left:calc(5px*var(--z));top:2px;width:calc(4px*var(--z));height:calc(8px*var(--z));border:solid #fff;border-width:0 1.5px 1.5px 0;rotate:45deg}
+/* 21/12 lucian #014 checkbox-ink: nền ô nở (.45s lò xo), nét tích tự vẽ (.35s trễ .12s) — chỉ ô vừa tích (.vua); dòng 0 món mờ khoá (.rong) */
+.o-loc .hop{overflow:hidden}
+.o-loc .hop::before{content:"";position:absolute;inset:-1px;border-radius:inherit;background:var(--muc);transform:scale(0)}
+.o-loc .hop svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;stroke-dashoffset:18}
+.o-loc.on .hop{border-color:var(--muc)}
+.o-loc.on .hop::before{transform:none}
+.o-loc.on .hop svg{stroke-dashoffset:0}
+.o-loc.vua .hop::before{animation:loc-no .45s cubic-bezier(.34,1.45,.64,1)}
+.o-loc.vua .hop svg{animation:loc-tich .35s cubic-bezier(.2,.8,.2,1) .12s backwards}
+@keyframes loc-no{from{transform:scale(0)}}
+@keyframes loc-tich{from{stroke-dashoffset:18}}
+.o-loc.rong{opacity:.35;cursor:default}
+.o-loc.rong:hover{color:var(--chu)}
+@media (prefers-reduced-motion:reduce){.o-loc.vua .hop::before,.o-loc.vua .hop svg{animation:none}}
 .o-loc i{margin-left:auto;font-style:normal;font-size:calc(12px*var(--z));color:var(--mo);font-variant-numeric:lining-nums}
 .ch-trong{margin:0;color:var(--mo);font-size:clamp(calc(12.5px*var(--z)),calc(12.333px*var(--z)) + 0.046vw,calc(13px*var(--z)))}
 .ch-qc{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px calc(10px*var(--z));padding:calc(16px*var(--z)) calc(18px*var(--z));margin-bottom:calc(10px*var(--z));border-radius:calc(12px*var(--z));background:var(--the);border:1px solid var(--vien);transition:border-color .3s,translate .4s var(--muot)}
@@ -2697,3 +2709,26 @@ html{scrollbar-gutter:stable}
 @keyframes sap-ra{50%{opacity:.25}}
 .hang-mua.mot{grid-template-columns:1fr}
 @media (prefers-reduced-motion:reduce){.nut.sap-ra i{animation:none}}
+
+/* 21/12 soát điện thoại: bỏ ô loé xanh/xám mặc định khi chạm (lệch tông web); nút menu ☰ và nút tròn đầu trang chỉ 30–32px → vùng chạm nới ra ~44px;
+   nút lún nhẹ khi chạm, nhả ra nảy về (lò xo lucian --ux-spring) — chỉ máy cảm ứng */
+html{-webkit-tap-highlight-color:transparent}
+@media (max-width:900px){
+  .nut-dau::before,.mo-menu::before{content:"";position:absolute;inset:calc(-7px*var(--z));border-radius:50%}
+}
+@media (hover:none) and (prefers-reduced-motion:no-preference){
+  .nut{transition:background .35s,color .35s,border-color .35s,scale .45s cubic-bezier(.34,1.45,.64,1)}
+  .nut-dau{transition:opacity var(--tg-nut),background var(--tg-nut),color var(--tg-nut),scale .45s cubic-bezier(.34,1.45,.64,1)}
+  .nut:active,.nut-dau:active{scale:.96;transition-duration:.08s}
+}
+
+/* 21/12 ngăn giỏ theo lucian #240 cart-drawer: bỏ món → trượt phải + mờ (.3s) rồi khép chiều cao (.4s cubic-bezier(.3,.8,.3,1) trễ .15s);
+   món vừa thêm ửng vàng đồng nhạt rồi tan (1,2s) — JS ở veNgan / [data-bo-ngan] trong chung.js */
+.ngan-mon.dang-bo{overflow:hidden;pointer-events:none;max-height:var(--cao);
+  animation:bo-mon-truot .3s cubic-bezier(.5,0,.75,0) forwards,bo-mon-khep .4s cubic-bezier(.3,.8,.3,1) .15s forwards}
+@keyframes bo-mon-truot{to{opacity:0;translate:calc(40px*var(--z)) 0}}
+@keyframes bo-mon-khep{to{max-height:0;padding-block:0;border-bottom-width:0}}
+.ngan-mon.vua-them{position:relative}   /* lớp phủ riêng để không đè hiệu ứng dòng hiện so le lúc ngăn mở (.ngan-gio.vao) */
+.ngan-mon.vua-them::after{content:"";position:absolute;inset:0 calc(-8px*var(--z));border-radius:calc(6px*var(--z));background:rgba(209,173,102,.16);opacity:0;pointer-events:none;animation:mon-vua-them 1.4s ease .45s}
+@keyframes mon-vua-them{20%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ngan-mon.dang-bo,.ngan-mon.vua-them::after{animation:none}}

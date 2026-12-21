@@ -230,3 +230,6 @@ html.chup .td-so-nhan{opacity:1!important;translate:none!important}
 /* thẻ trầm: ảnh + tên bấm được → chi tiết */
 .th-sp .th-sp-anh,.th-sp .th-sp-ten{cursor:pointer}
 @media (hover:hover){.th-sp .th-sp-ten:hover{color:var(--vang)}}
+
+/* 21/12: slide sản phẩm ngang — hàng đã hiện thì thẻ trượt vào sau hiện sẵn (thẻ nằm ngoài khung .tdc-ray không bao giờ giao màn hình nên trước vào trống rồi mới mờ dần + trồi lên) */
+.tdc-ke:has(> .th-sp.hien) > .th-sp[data-hien]{opacity:1;translate:none}

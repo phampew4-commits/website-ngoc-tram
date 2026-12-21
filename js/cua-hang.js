@@ -133,15 +133,18 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
     });
     return r;
   }
+  var vuaTich = null;   /* ô lọc vừa tích (k|v) → chỉ ô đó chạy hiệu ứng nở */
   function veLoc() {
     var tat = conTrenWeb();
     $$('.ch-o').forEach(function (o) {
       var k = o.dataset.nhom;
       o.innerHTML = NHOM[k].ds().map(function (m) {
         var n = tat.filter(function (x) { return qua(x, k) && NHOM[k].khop(x, m.v); }).length, on = chon[k].indexOf(m.v) >= 0;
-        if (!n && !on) return '';
-        return '<button type="button" class="o-loc' + (on ? ' on' : '') + '" data-k="' + k + '" data-v="' + e(m.v) + '" aria-pressed="' + on + '">' +
-          '<span class="hop"></span>' + e(m.ten) + '<i>' + n + '</i></button>';
+        /* 21/12: dòng 0 món giữ lại (mờ, khoá) thay vì xoá → danh sách không giật lên dưới ngón tay khi tích; ô vừa tích nở + tự vẽ dấu (lucian #014) */
+        var rong = !n && !on;
+        return '<button type="button" class="o-loc' + (on ? ' on' : '') + (rong ? ' rong' : '') + (on && vuaTich === k + '|' + m.v ? ' vua' : '') +
+          '" data-k="' + k + '" data-v="' + e(m.v) + '" aria-pressed="' + on + '"' + (rong ? ' disabled' : '') + '>' +
+          '<span class="hop"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.4"/></svg></span>' + e(m.ten) + '<i>' + n + '</i></button>';
       }).join('') || '<p class="ch-trong">Không có lựa chọn</p>';
     });
     var so = Object.keys(chon).reduce(function (s, k) { return s + chon[k].length; }, 0) + (khoang ? 1 : 0);
@@ -271,7 +274,7 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
       var mt = String(x.mo_ta || '').replace(/\s+/g, ' ').trim(); if (mt.length > 150) mt = mt.slice(0, 147).replace(/\s\S*$/, '') + '…';
       var nh = nhanSp(x), ln = LOAI[x.loai] || {ten: '', ngan: ''};   // "Chuỗi mix charm · 18K" — không lặp tên loại
       nh = nh.indexOf(ln.ngan) === 0 ? ln.ten + nh.slice(ln.ngan.length) : ln.ten + ' · ' + nh;
-      c.insertAdjacentHTML('beforeend', '<div class="ch-mt"><span>' + e(nh) + '</span><p>' + (mt ? e(mt) : 'Mỗi món chỉ có một — ảnh chụp chính món này.') + '</p></div>');
+      c.insertAdjacentHTML('beforeend', '<div class="ch-mt"><span>' + e(nh) + '</span><p>' + (mt ? e(mt) : 'Ảnh chụp chính món này.') + '</p></div>');
     });
   }
 
@@ -327,7 +330,8 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
       var a = chon[b.dataset.k], i = a.indexOf(b.dataset.v);
       if (i >= 0) a.splice(i, 1); else a.push(b.dataset.v);
       if (b.dataset.k === 'gia') khoang = null;
-      doi(); return;
+      vuaTich = i < 0 ? b.dataset.k + '|' + b.dataset.v : null;
+      doi(); vuaTich = null; return;
     }
     var n = ev.target.closest('.ch-noi-o');
     if (n) {

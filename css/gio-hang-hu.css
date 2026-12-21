@@ -171,3 +171,6 @@
   .gh-ve-vong{fill:rgba(168,130,58,.08)}
   .dang .gh-xoay{animation:ghXoay 1.6s linear infinite}
 }
+
+/* 21/12: ô nhập sai (email / mật khẩu / số điện thoại) viền đỏ tới khi gõ lại */
+.tk-hop input.sai,#fHo input.sai{border-color:var(--do)!important;box-shadow:0 0 0 3px rgba(178,58,58,.12)}
