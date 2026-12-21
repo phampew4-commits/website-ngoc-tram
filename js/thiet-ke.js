@@ -364,15 +364,52 @@ $('#soVong').addEventListener('click', function (ev) {
 });
 
 /* ---------- bước 01: dây nền ---------- */
+var locDay = {loai: 'tat', co: 'tat'};
+function loaiDay(d) {   /* xếp dây vào nhóm theo tên */
+  var t = boDau(d.ten);
+  if (/hoa dien/.test(t)) return 'Ngọc Hoà Điền';
+  if (/hoa bay/.test(t)) return 'Phỉ thuý hoa bay';
+  if (/lam/.test(t)) return 'Phỉ thuý lam';
+  if (/xanh/.test(t)) return 'Phỉ thuý xanh';
+  if (/mat trang/.test(t)) return 'Đá mặt trăng';
+  if (/thach anh/.test(t)) return 'Thạch anh';
+  if (/phi thu/.test(t)) return 'Phỉ thuý';
+  return 'Loại khác';
+}
+function coChu(c) { return String(c).replace('.', ',') + ' ly'; }
+function dungLocDay() {
+  var dem = {}, demCo = {};
+  TK.day.forEach(function (d) { var l = loaiDay(d); dem[l] = (dem[l] || 0) + 1; });
+  TK.day.forEach(function (d) { if (locDay.loai === 'tat' || loaiDay(d) === locDay.loai) demCo[d.co] = (demCo[d.co] || 0) + 1; });
+  if (locDay.co !== 'tat' && !demCo[locDay.co]) locDay.co = 'tat';
+  var ds = Object.keys(dem).sort(function (a, b) { return a === 'Loại khác' ? 1 : b === 'Loại khác' ? -1 : dem[b] - dem[a]; });
+  var dsCo = Object.keys(demCo).sort(function (a, b) { return a - b; });
+  $('#locLoai').innerHTML = (ds.length > 1 ? '<button data-l="tat"' + (locDay.loai === 'tat' ? ' class="on"' : '') + '>Tất cả<span>' + TK.day.length + '</span></button>' +
+    ds.map(function (l) { return '<button data-l="' + e(l) + '"' + (locDay.loai === l ? ' class="on"' : '') + '>' + e(l) + '<span>' + dem[l] + '</span></button>'; }).join('') : '');
+  $('#locCo').innerHTML = dsCo.length > 1 ? '<span class="nhan-loc">Cỡ hạt</span><button data-c="tat"' + (locDay.co === 'tat' ? ' class="on"' : '') + '>Mọi cỡ</button>' +
+    dsCo.map(function (c) { return '<button data-c="' + c + '"' + (String(locDay.co) === c ? ' class="on"' : '') + '>' + coChu(c) + '</button>'; }).join('') : '';
+}
 function dungDay() {
-  $('#dsDay').innerHTML = TK.day.map(function (d, i) {
+  dungLocDay();
+  var ds = TK.day.map(function (d, i) { return [d, i]; }).filter(function (x) {
+    var d = x[0];
+    return (locDay.loai === 'tat' || loaiDay(d) === locDay.loai) && (locDay.co === 'tat' || String(d.co) === String(locDay.co));
+  });
+  $('#dsDay').innerHTML = ds.map(function (x) {
+    var d = x[0], i = x[1];
     return '<button class="the-day' + (chon.day === d ? ' on' : '') + '" data-i="' + i + '">' +
       '<span class="mau-hat" style="background:radial-gradient(circle at 35% 30%,#fff 0,' + d.mau[0] + ' 22%,' + d.mau[1] + ' 85%)"></span>' +
-      '<span class="tt-day"><b>' + e(d.ten) + '</b><small>#' + e(d.ma) + ' · hạt ' + String(d.co).replace('.', ',') + ' ly</small></span>' +
+      '<span class="tt-day"><b>' + e(d.ten) + '</b><small>#' + e(d.ma) + ' · hạt ' + coChu(d.co) + '</small></span>' +
       '<span class="gia-day">' + gia(giaDay(d)) + '<small>' + chon.vong + ' vòng</small></span>' +
       (d.anh ? '<span class="xem-day">' + hinh(d.anh, d.ten, 300) + '</span>' : '') + '</button>';
   }).join('');
 }
+$('#locDay').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.l) { locDay.loai = b.dataset.l; locDay.co = 'tat'; }
+  else if (b.dataset.c) locDay.co = b.dataset.c;
+  dungDay();
+});
 $('#dsDay').addEventListener('click', function (ev) {
   var b = ev.target.closest('.the-day'); if (!b) return;
   chon.day = TK.day[+b.dataset.i]; dungDay(); dungVong(); ve(true);

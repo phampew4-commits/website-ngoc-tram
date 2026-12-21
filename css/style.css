@@ -584,6 +584,11 @@ section[id]{scroll-margin-top:calc(68px*var(--z))}
 .so-buoc{font:300 clamp(calc(25.25px*var(--z)),calc(23.667px*var(--z)) + 0.44vw,calc(30px*var(--z)))/1 var(--serif);color:transparent;-webkit-text-stroke:1px var(--vang)}
 .buoc-tk h2,.tom-tat h2{font-size:clamp(calc(22.25px*var(--z)),calc(21px*var(--z)) + 0.347vw,calc(26px*var(--z)));color:var(--muc)}
 .buoc-tk .gt{margin-left:auto;font:400 clamp(calc(16.25px*var(--z)),calc(15.667px*var(--z)) + 0.162vw,calc(18px*var(--z))) var(--serif);color:var(--vang-chu)}
+.loc-day{display:grid;gap:calc(10px*var(--z));margin-bottom:calc(14px*var(--z))}
+.loc-day .chip-nhom:empty{display:none}
+.chip-co{align-items:center}
+.chip-co button{padding:calc(5px*var(--z)) calc(11px*var(--z))}
+.nhan-loc{font-size:calc(12px*var(--z));color:var(--mo);margin-right:calc(4px*var(--z))}
 .ds-day{display:grid;gap:calc(8px*var(--z));max-height:calc(420px*var(--z));overflow:auto;padding-right:calc(4px*var(--z));scrollbar-width:thin}
 .the-day{display:grid;grid-template-columns:calc(38px*var(--z)) 1fr auto;gap:calc(14px*var(--z));align-items:center;text-align:left;padding:calc(12px*var(--z)) calc(14px*var(--z));border:1px solid var(--vien);border-radius:calc(6px*var(--z));background:var(--the);
   position:relative;transition:border-color .25s,box-shadow .25s}
