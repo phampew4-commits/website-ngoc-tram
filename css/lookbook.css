@@ -1,12 +1,13 @@
 /* LOOKBOOK "Soi thật gần" — 23/12/2026, mẫu 5 trên Figma. JS: js/lookbook.js */
-/* chiều cao chung của lookbook và mục Tự thiết kế ngay dưới (23/12 anh chê cao): đổi một chỗ là hai mục cùng đổi */
-:root{--cao-doi:clamp(580px,82svh,calc(740px*var(--z)))}
+/* chiều cao chung của lookbook và mục Tự thiết kế ngay dưới: 23/12 anh muốn cao TRỌN MÀN HÌNH, đừng hạ xuống.
+   78vw chỉ để máy tính bảng dựng đứng không kéo ảnh dài ngoằng làm điểm soi rơi ra ngoài. */
+:root{--cao-doi:max(580px,min(100svh,78vw))}
 .lb{--lb-doc:0;position:relative;display:grid;grid-template-columns:39fr 61fr;background:var(--dem);color:#fff;overflow:hidden;height:var(--cao-doi)}
 .lb[hidden]{display:none}
-.lb-chu{display:flex;flex-direction:column;align-items:flex-start;padding:min(calc(56px*var(--z)),6svh) calc(28px*var(--z)) min(calc(48px*var(--z)),5svh) max(calc(24px*var(--z)),calc((100vw - 1192px*var(--z))/2));min-width:0}
+.lb-chu{display:flex;flex-direction:column;align-items:flex-start;padding:min(calc(88px*var(--z)),8svh) calc(28px*var(--z)) min(calc(72px*var(--z)),6.4svh) max(calc(24px*var(--z)),calc((100vw - 1192px*var(--z))/2));min-width:0}
 .lb .tieu-de{color:#fff;font-size:clamp(calc(36px*var(--z)),calc(20px*var(--z)) + 2.4vw,calc(56px*var(--z)))}
 .lb-mota{margin:calc(18px*var(--z)) 0 0;max-width:calc(360px*var(--z));font-size:calc(16px*var(--z));line-height:1.6;color:rgba(255,255,255,.76)}
-.lb-ds{list-style:none;margin:min(calc(32px*var(--z)),3.4svh) 0 0;padding:0;display:grid;gap:min(calc(16px*var(--z)),1.6svh);align-content:start;--nho:min(calc(58px*var(--z)),6.6svh);min-height:calc(4*var(--nho) + 3*min(16px*var(--z),1.6svh))}
+.lb-ds{list-style:none;margin:min(calc(48px*var(--z)),4.6svh) 0 0;padding:0;display:grid;gap:var(--cach);align-content:start;--nho:min(calc(84px*var(--z)),7.8svh);--cach:clamp(8px,calc(6svh - 28px),calc(34px*var(--z)));min-height:calc(4*var(--nho) + 3*var(--cach))}
 .lb-ds button{display:flex;align-items:center;gap:calc(20px*var(--z));text-align:left;color:#fff}
 .lb-ds img{flex:none;width:var(--nho);height:var(--nho);border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px transparent;transition:box-shadow .45s var(--muot),scale .6s var(--muot)}
 .lb-ds span{display:grid;gap:calc(3px*var(--z))}
@@ -74,13 +75,19 @@
 @media (min-width:901px){
   #tuThietKe{min-height:var(--cao-doi);padding-block:calc(40px*var(--z));display:grid;align-items:center}
   #tuThietKe>.khung{width:100%}
-  #tuThietKe .tieu-de{font-size:clamp(calc(32px*var(--z)),calc(12px*var(--z)) + 2.4vw,calc(48px*var(--z)))}
+  #tuThietKe .tieu-de{font-size:clamp(calc(32px*var(--z)),calc(12px*var(--z)) + 2.6vw,calc(54px*var(--z)))}
   #tuThietKe .dong-chu{white-space:nowrap}
-  #tuThietKe .tk-buoc{margin-bottom:calc(28px*var(--z))}
-  #tuThietKe .tk-buoc button{padding-block:calc(13px*var(--z))}
-  #tuThietKe .tk-vong3d{max-width:min(calc(640px*var(--z)),calc(var(--cao-doi) - 80px*var(--z)))}
+  #tuThietKe .tk-buoc{max-width:calc(520px*var(--z));margin-block:min(calc(36px*var(--z)),4svh)}
+  #tuThietKe .tk-buoc button{padding-block:min(calc(26px*var(--z)),2svh)}
+  #tuThietKe .tk-buoc strong{font-size:min(calc(23px*var(--z)),2.6svh)}
+  #tuThietKe .tk-buoc small{font-size:clamp(13px,1.7svh,calc(15px*var(--z)))}
+  #tuThietKe .tk-3d{inset:-9%;width:118%;height:118%}
+  #tuThietKe .tk-vong3d{max-width:min(calc(700px*var(--z)),calc(var(--cao-doi) - 80px*var(--z)))}
 }
 @media (max-width:900px){
+  #lookbook,#tuThietKe{min-height:100svh}
+  #tuThietKe{display:grid;align-content:center}
+  #tuThietKe>.khung{width:100%}
   #tuThietKe{padding-block:calc(48px*var(--z)) calc(36px*var(--z))}
   #tuThietKe .khung{gap:16px}
   #tuThietKe .tk-buoc{margin-bottom:24px}
