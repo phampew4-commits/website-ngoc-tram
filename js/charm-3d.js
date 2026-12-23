@@ -4935,24 +4935,27 @@ window.taoCharm3D = function (THREE) {
   var GLB = {}, glbKho = {}, glbNap = null, glbVl = null, glbNgoc = {};
   ('26460 ' +
    '26471 26473 24114 24043 23956 24039 23921 24074 26494 23943 23999 23958 24106 23972 26498 23936 ' +   /* lô 1 (23/12): con vật, tượng, hoa */
-   '12782 25783 26254 25768 25784 25786 25787 25814 23968 23957 24134 23979 23966 24037 24014 23831 24209 24211 24213 21611 26418 26491 26478 26495 26469 26493 24149 26447 26446 26452'   /* lô 2: hồ lô */
+   '12782 25783 26254 25768 25784 25786 25787 25814 23968 23957 24134 23979 23966 24037 24014 23831 24209 24211 24213 21611 26418 26491 26478 26495 26469 26493 24149 26447 26446 26452 ' +   /* lô 2: hồ lô */
+   '26267 25811 23786 23788 23780 16407 24011 24008 23983 23987 24013 23992 23935 23939 23796 24190 23962 23779 23851 24051 24083 24064 24156 23867 26463 26480 23989 26481 25785 CT10BO2Q'   /* lô 3: hoa, hạt đậu */
   ).split(' ').forEach(function (m) { GLB[m] = 'mo-hinh/' + m + '.glb'; });
   function glbTai(tep) {
     if (!glbNap) glbNap = import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
     return glbKho[tep] || (glbKho[tep] = glbNap.then(function (M) { return new Promise(function (ok, loi) { new M.GLTFLoader().load(tep, function (k) { ok(k.scene); }, undefined, loi); }); }));
   }
-  var glbDoi = { '26446': { hong: 'e98ca0', xanh: '56751f', vang: 'c9c24a' } };   /* đá đổi theo màu khách chọn (vật liệu có đuôi -doi) */
+  var glbDoi = { '26446': { hong: 'e98ca0', xanh: '56751f', vang: 'c9c24a' }, 'CT10BO2Q': { xanh: '3fcf6c', vang: 'e3cf7c', tim: 'c9bdee' } };   /* đá đổi theo màu khách chọn (vật liệu có đuôi -doi) */
   function glbChat(ten, ma, chon) {
     var n = /^(ngoc|bang|tour)-([0-9a-f]{6})(-doi)?/.exec(ten);   /* ngọc đặc · ngọc băng · đá màu trong, mã màu nằm trong tên */
     if (n) { var hx = (n[3] && (glbDoi[ma] || {})[chon]) || n[2], kh = n[1] + hx, c = parseInt(hx, 16); glbNgoc[kh] = glbNgoc[kh] || (n[1] === 'ngoc' ? da(c, null, .12, .4) : n[1] === 'bang' ? daTrong(c, null, .1, .28, .4) : daTrong(c, null, .12, .4, .4)); return glbNgoc[kh]; }
-    if (!glbVl) glbVl = { 'vang': VM.satin, 'vang-bong': VL.vang, 'ngoc-trai': VL.trai, 'hat-do': daMau(0xb80c26, .3), 'da-hong': kcMau(0xd8206e), 'kim-cuong': kcMau(0xffffff), 'den': new THREE.MeshPhysicalMaterial({ color: 0x0b0d10, roughness: .12, clearcoat: 1 }),
+    if (!glbVl) glbVl = { 'vang': VM.satin, 'vang-bong': VL.vang, 'bac': VL.bac, 'bac-bong': VL.bac, 'ngoc-trai': VL.trai, 'hat-do': daMau(0xb80c26, .3), 'da-hong': kcMau(0xd8206e), 'kim-cuong': kcMau(0xffffff), 'den': new THREE.MeshPhysicalMaterial({ color: 0x0b0d10, roughness: .12, clearcoat: 1 }),
       'xa-cu': new THREE.MeshPhysicalMaterial({ color: 0xf6f1ec, roughness: .2, clearcoat: 1, clearcoatRoughness: .06, iridescence: .5, iridescenceIOR: 1.5 }), 'men-mau': new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: .16, clearcoat: 1, clearcoatRoughness: .05 }),
       'men-do': new THREE.MeshPhysicalMaterial({ color: 0xd40a24, roughness: .12, clearcoat: 1, transmission: .35, thickness: .6, emissive: 0x8a0010, emissiveIntensity: .35 }) };
+    if (ten === 'vang-toi' && !glbVl[ten]) { glbVl[ten] = VM.satin.clone(); glbVl[ten].color.multiplyScalar(.34); }   /* nền chữ chìm, cho chữ nổi lên */
     return glbVl[ten];
   }
+  var DSg = Object.assign({}, DS);   /* danh sách đưa ra ngoài; DS giữ nguyên bản dựng bằng mã vì nhiều charm gọi lại charm khác (24190 → 23788), không thì hai mô hình chồng nhau */
   Object.keys(GLB).forEach(function (ma) {
     var cu = DS[ma]; if (!cu) return;
-    DS[ma] = function (o) {
+    DSg[ma] = function (o) {
       var m = cu(o), g = m.g, hop = new THREE.Box3().setFromObject(g, true), goc = g.children.slice();
       goc.forEach(function (c) { c.visible = false; });
       glbTai(GLB[ma]).then(function (mau) {
@@ -4965,5 +4968,5 @@ window.taoCharm3D = function (THREE) {
       return m;
     };
   });
-  return { ds: DS, vl: VL, bien: BIEN, tao: function (ma, o) { o = o || {}; o.ma = ma; return DS[ma] ? chuan(DS[ma](o), o) : null; } };
+  return { ds: DSg, vl: VL, bien: BIEN, tao: function (ma, o) { o = o || {}; o.ma = ma; return DSg[ma] ? chuan(DSg[ma](o), o) : null; } };
 };
