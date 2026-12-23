@@ -101,8 +101,8 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
 
   /* khung chờ trong lúc tải dữ liệu */
   if (!ds.length) {
-    luoi.innerHTML = theXuong(6);
-    $('#chDm').innerHTML = Array(6).join('<span class="dm-o ch-xuong-dm" aria-hidden="true"><span class="h"></span><b></b><small></small></span>') + '<span class="dm-o ch-xuong-dm" aria-hidden="true"><span class="h"></span><b></b><small></small></span>';
+    if (!luoi.firstElementChild) luoi.innerHTML = theXuong(6);
+    if (!$('#chDm').firstElementChild) $('#chDm').innerHTML = Array(6).join('<span class="dm-o ch-xuong-dm" aria-hidden="true"><span class="h"></span><b></b><small></small></span>') + '<span class="dm-o ch-xuong-dm" aria-hidden="true"><span class="h"></span><b></b><small></small></span>';
   }
 
   function ghiDiaChi() {
@@ -176,7 +176,7 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
     var anhCua = function (l) {
       var r = tat.filter(function (x) { return (!l ? x.loai !== 'charm' : x.loai === l) && x.anh && x.anh[0]; })
         .sort(function (a, b) { return ngaySo(b.ngay) - ngaySo(a.ngay); })[0];
-      return r ? hinh(r.anh[0], '', 300) : '';
+      return r ? hinh(r.anh[0], '', 200) : '';   /* ô tròn 64–84px */
     };
     var o = [{l: '', ten: 'Tất cả', n: tat.length}].concat(THU_TU.filter(function (l) { return dem[l]; }).map(function (l) {
       return {l: l, ten: LOAI[l].ten, n: dem[l]};
@@ -253,7 +253,16 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
       $('#chThem').hidden = true; veTien(0, 0); return;
     }
     var moi = r.slice(hienCh, hienCh + MOI); hienCh += moi.length;
-    l.insertAdjacentHTML('beforeend', moi.map(the).join('')); themMoTa(l); theoDoi(l); choAnh(l);
+    l.insertAdjacentHTML('beforeend', moi.map(the).join(''));
+    if (lai) [].slice.call(l.querySelectorAll('.sp .h > img:not(.sau)'), 0, CO_RE ? 6 : 4).forEach(function (im) { im.fetchPriority = 'high'; im.loading = 'eager'; });   /* hàng đầu tải trước */
+    if (lai && !l._uuTien) {   /* lần đầu mở trang: các hàng dưới đợi hàng đầu tải xong (hoặc khách cuộn, hoặc quá 4 giây) */
+      l._uuTien = 1; l.classList.add('uu-tien');
+      var thoi = function () { l.classList.remove('uu-tien'); removeEventListener('scroll', thoi); };
+      var dau = [].slice.call(l.querySelectorAll('.sp .h > img:not(.sau)'), 0, 4), con = dau.length;
+      dau.forEach(function (im) { var x = function () { if (--con <= 0) thoi(); }; if (im.complete && im.naturalWidth) x(); else { im.addEventListener('load', x, {once: true}); im.addEventListener('error', x, {once: true}); } });
+      addEventListener('scroll', thoi, {passive: true, once: true}); setTimeout(thoi, 4000);
+    }
+    themMoTa(l); theoDoi(l); choAnh(l);
     $('#chThem').hidden = hienCh >= r.length;
     $('#chThem').innerHTML = 'Xem thêm · <b class="ch-so-n">' + (r.length - hienCh) + '</b> món';
     veTien(hienCh, r.length);
@@ -529,6 +538,7 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
     function ve() {
       if (!ds.length) return;
       if (!goc) {
+        var cho = $('.ch-goi-cho'); if (cho) cho.remove();
         dungMuc(); if (muc.length < 2) return;
         $('.ch-thanh').insertAdjacentHTML('beforeend', '<div class="ch-goi" id="chGoi"><span class="nhan">Tìm nhanh</span><span class="cuon" aria-live="off"></span>' +
           '<button type="button" class="mo" aria-expanded="false" aria-label="Xem tất cả gợi ý"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></button>' +

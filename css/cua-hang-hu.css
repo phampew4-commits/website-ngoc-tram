@@ -27,7 +27,11 @@
 .ch-xuong .x1{width:82%;margin:calc(16px*var(--z)) 0 calc(10px*var(--z))}
 .ch-xuong .x2{width:38%;height:calc(16px*var(--z))}
 .ch-xuong-dm{animation:none;pointer-events:none}
-.ch-xuong-dm b{display:block;width:70%;height:calc(11px*var(--z));border-radius:calc(4px*var(--z));margin-top:calc(2px*var(--z))}
+.ch-xuong-dm b,.ch-xuong-dm small{color:transparent!important;user-select:none}
+.ch-xuong-dm b{border-radius:calc(4px*var(--z))}
+.ch-goi-cho{visibility:hidden}
+.ch-luoi.uu-tien .sp:nth-child(n+7) .h>img{display:none}
+.ch-cuon:has(.ch-o:empty)>*{visibility:hidden}   /* bộ lọc chưa có số liệu: chưa hiện, khỏi thấy các nhóm xô nhau */
 .ch-xuong-qt{display:block;pointer-events:none}
 .ch-xuong-qt::after{display:none}
 /* ảnh thẻ: chờ tải thì ánh lướt, tải xong từ mờ sang nét */

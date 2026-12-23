@@ -283,7 +283,7 @@ function dungMenu() {
   var megaVe = '<div class="mega" id="megaVe">' +
     '<div class="mega-trong ve">' +
       '<div class="mega-cot"><h3>Về chúng tôi</h3><ul class="mega-ds mega-dong">' +
-        lk([['Câu chuyện Ngọc Trầm', 've-ngoc-tram.html', 0, 'ic/cau-chuyen'], ['Cách chọn từng món', 'cach-chon.html', 0, 'ic/chon-mon'], ['Cảm nhận khách hàng', v + '#cam-nhan', 0, 'ic/cam-nhan'], ['Liên hệ & cửa hàng', 'lien-he.html', 0, 'ic/lien-he']]) + '</ul></div>' +
+        lk([['Câu chuyện Ngọc Trầm', 've-ngoc-tram.html', 0, 'ic/cau-chuyen'], ['Cách chọn từng món', 'cach-chon.html', 0, 'ic/chon-mon']].concat((ND.camNhan || []).length ? [['Cảm nhận khách hàng', v + '#cam-nhan', 0, 'ic/cam-nhan']] : [], [['Liên hệ & cửa hàng', 'lien-he.html', 0, 'ic/lien-he']])) + '</ul></div>' +
       '<div class="mega-cot"><h3>Theo dõi</h3><ul class="mega-ds mega-dong">' +
         lk([['Facebook', (LIEN_HE.fanpage[0] || {}).link, 1, 'ic/facebook'], ['Instagram', LIEN_HE.instagram, 1, 'ic/instagram'], ['TikTok', LIEN_HE.tiktok, 1, 'ic/tiktok']].filter(function (x) { return x[1]; })) + '</ul></div>' +
       '<a class="mega-the" id="megaTheVe" href="ve-ngoc-tram.html"><span class="h"><img src="img/cua-hang/quay-ngoc-doc-800.jpg" alt="" loading="lazy" decoding="async" style="object-position:50% 22%"></span>' +
@@ -373,6 +373,13 @@ function dungMenu() {
   }).catch(function () {});
 }
 
+/* 23/12: ảnh trong menu đang đóng không giành mạng với ảnh món — chạm vào thanh đầu trang, hoặc trang tải xong một lúc, mới tải */
+(function () {
+  var mo = function () { document.documentElement.classList.add('anh-menu'); };
+  var d = $('#dau'); if (d) ['pointerover', 'pointerdown', 'touchstart', 'focusin'].forEach(function (s) { d.addEventListener(s, mo, {once: true, passive: true}); });
+  var sau = function () { setTimeout(mo, 6000); };
+  if (document.readyState === 'complete') sau(); else addEventListener('load', sau);
+})();
 var megaMo = null, megaHen, megaDoi;
 var daNapTk = false;
 function napMegaTk() {   // 12/12: hạt màu của từng dây (thiet-ke.json) + 5 charm vàng mới nhất
@@ -1258,7 +1265,7 @@ function the(x, i) {
   return '<div class="sp" data-hien style="--i:' + (i % 4) + '" data-k="' + k + '"><div class="h">' +
     (x.tt && x.tt !== 'Còn hàng' ? '<span class="nhan">' + e(nhanSp(x)) + '</span><span class="tt">' + e(x.tt) + '</span>'
       : laMoi(x) ? '<span class="nhan-o"><span class="nhan">' + e(nhanSp(x)) + '</span><span class="moi">Mới</span></span>' : '<span class="nhan">' + e(nhanSp(x)) + '</span>') +
-    hinh(x.anh[0], x.ten, 700) + (x.anh[1] && CO_RE ? hinh(x.anh[1], x.ten, 700, ' class="sau"') : '') +   /* 13/12: ảnh thứ 2 chỉ hiện khi rê chuột → máy cảm ứng không tải (bớt nửa số ảnh lưới) */
+    hinh(x.anh[0], x.ten, CO_RE ? 700 : 500) + (x.anh[1] && CO_RE ? hinh(x.anh[1], x.ten, 700, ' class="sau"') : '') +   /* 13/12: ảnh thứ 2 chỉ hiện khi rê chuột → máy cảm ứng không tải (bớt nửa số ảnh lưới) */
     '<div class="viec">' +
       (ban || !x.gia ? '' : '<button class="tron" data-gio="' + k + '" aria-label="Thêm vào giỏ">' + IC_GIO + '</button>') +
       '<button class="tron" data-yt="' + e(x.ma) + '" aria-label="Lưu vào yêu thích">' + IC_TIM + '</button>' +
