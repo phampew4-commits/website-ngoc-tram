@@ -343,17 +343,6 @@ function khiCuon() {
     var tl = Math.min(1, Math.max(0, (vh * .85 - rq.top) / (rq.height + vh * .35))), sp = q.children, n = Math.round(tl * sp.length);
     for (var i = 0; i < sp.length; i++) sp[i].classList.toggle('sang', i < n);
   }
-  /* #247 video "Cách Ngọc Trầm chọn từng món" nở rộng hai bên khi cuộn tới */
-  var qv = $('#quyVideo');
-  if (qv && !qv.hidden) {
-    var rv = qv.getBoundingClientRect();
-    if (rv.bottom > 0 && rv.top < vh) {
-      var pv = Math.min(1, Math.max(0, (vh - rv.top) / (vh * .8))), ev2 = 1 - Math.pow(1 - pv, 3);
-      qv.classList.toggle('tc-no', ev2 < 1);
-      qv.style.clipPath = ev2 < 1 ? 'inset(0 ' + ((1 - ev2) * 12).toFixed(2) + '% round calc(' + (22 + (1 - ev2) * 60).toFixed(1) + 'px*var(--z)))' : '';
-      qv.style.scale = ev2 < 1 ? (.9 + ev2 * .1).toFixed(4) : '';
-    }
-  }
 }
 addEventListener('scroll', function () { if (!cho) { cho = true; requestAnimationFrame(khiCuon); } }, {passive: true});
 addEventListener('resize', khiCuon);
@@ -619,130 +608,6 @@ $('#bang').addEventListener('scroll', function () {
   });
 })();
 
-/* ---------- video mục "Cách Ngọc Trầm chọn từng món" (chọn trong app › Nội dung trang) ----------
-   Tự chạy lặp, không tiếng (autoplay để chắc chắn chạy); cuộn ra khỏi màn hình thì tạm dừng cho nhẹ máy. */
-function dungQuy(ten, maChon) {
-  ten = String(ten || '').replace(/[^\w.\/-]/g, '').replace(/\.\.+/g, '.').replace(/^\/+/, '');
-  var o = $('#quyVideo'); if (!o) return;
-  /* 17/12 anh muốn ô bên trái là ẢNH thay cho video: quy.kieu = 'anh' → hiện ảnh đầu của món gắn (quy.ma, hoặc mã trong tên video), khung theo đúng khổ ảnh, nhãn món giữ nguyên.
-     Bỏ quy.kieu (hoặc đặt 'video') là quay về video như cũ. */
-  /* 17/12 anh gửi 4 ảnh cửa hàng: quy.anhs = danh sách ảnh (img/quy/….jpg, cách nhau dấu phẩy) → ô bên trái lần lượt hiện từng ảnh, mỗi ảnh 4 giây, mờ dần sang ảnh kế.
-     Ảnh là cảnh cửa hàng chứ không phải một món nên không gắn nhãn mã / giá. Khuất màn hình thì ngừng chuyển. */
-  var dsA = String((ND.van || {})['quy.anhs'] || '').split(',').map(function (s) { return s.trim(); }).filter(function (s) { return /^img\/quy\/[\w-]+\.jpg$/.test(s); });
-  if (dsA.length) {
-    o.hidden = false; o.classList.add('la-anh', 'nhieu-anh');
-    o.innerHTML = dsA.map(function (s, i) { return '<img src="' + s + '" alt="' + (i ? '' : 'Ngọc Trầm Store') + '"' + (i ? ' loading="lazy"' : '') + ' decoding="async"' + (i ? '' : ' class="on"') + '>'; }).join('');
-    var ims = $$('#quyVideo img'), dang = 0, thay = false, henA;
-    ims.forEach(function (im) { im.addEventListener('error', function () { im.remove(); ims = $$('#quyVideo img'); if (!ims.length) { o.remove(); $('#quyLuoi').classList.add('khong-video'); } }); });
-    function ke() {
-      if (ims.length < 2) return;
-      var sau = (dang + 1) % ims.length, im = ims[sau];
-      if (!im.complete || !im.naturalWidth) return;   /* ảnh kế chưa tải xong thì chờ lượt sau, không chuyển sang khung trống */
-      ims[dang].classList.remove('on'); im.classList.add('on'); dang = sau;
-    }
-    new IntersectionObserver(function (es) {
-      thay = es[0].isIntersecting; clearInterval(henA);
-      if (thay) { ims.forEach(function (im) { im.loading = 'eager'; }); henA = setInterval(ke, 4000); }
-    }, {threshold: .25}).observe(o);
-    return;
-  }
-  if (String((ND.van || {})['quy.kieu'] || '') === 'anh') {
-    var maA = String((ND.van || {})['quy.ma'] || ((/^sp\/(.+)\.mp4$/.exec(ten) || [])[1]) || '').trim();
-    if (!maA) { o.remove(); $('#quyLuoi').classList.add('khong-video'); return; }
-    taiDuLieu.then(function () {
-      var x = ds.filter(function (y) { return String(y.ma) === maA || String(khoa(y)) === maA; })[0];
-      if (!x || !(x.anh || []).length) { o.remove(); $('#quyLuoi').classList.add('khong-video'); return; }
-      o.hidden = false; o.classList.add('la-anh');
-      o.innerHTML = '<img src="' + anh(x.anh[0], 1000) + '" alt="' + e(x.ten) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
-        '<a class="quy-mon" href="' + linkSp(x) + '"><small>Mã ' + e(x.ma) + ' · ' + LOAI[x.loai].ngan + '</small><b>' + e(x.ten.replace(/ mix charm.*/i, '')) + '</b>' +
-        '<span>' + gia(x.gia) + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>';
-      var im = o.querySelector('img');
-      function kho() { if (im.naturalWidth) { o.style.aspectRatio = im.naturalWidth + ' / ' + im.naturalHeight; o.classList.toggle('vuong-k', im.naturalWidth / im.naturalHeight > .7); } }
-      if (im.complete) kho(); else im.addEventListener('load', kho);
-      im.addEventListener('error', function () { o.remove(); $('#quyLuoi').classList.add('khong-video'); });
-    });
-    return;
-  }
-  if (!ten) { o.remove(); $('#quyLuoi').classList.add('khong-video'); return; }
-  var bia = 'video/' + ten.replace(/\.\w+$/, '') + '.jpg';
-  o.hidden = false;
-  o.innerHTML = '<video muted loop playsinline preload="none" poster="' + bia + '" aria-label="Video cửa hàng Ngọc Trầm">' +
-    '<source src="video/' + ten + '" type="video/mp4"></video>';
-  var v = o.querySelector('video');
-  /* khung theo đúng khổ video: video vuông mà nhét vào khung dọc 9:16 thì bị cắt dải giữa rồi phóng gần gấp đôi → mềm */
-  function datKhuon(w, h) { if (w && h) { o.style.aspectRatio = w + ' / ' + h; o.classList.toggle('vuong-k', w / h > .7); } }
-  var maV = (/^sp\/(.+)\.mp4$/.exec(ten) || [])[1];
-  if (maV) dsVideo.then(function (dsv) { (dsv || []).forEach(function (k) { if (k && String(k.ma) === maV) datKhuon(k.w, k.h); }); });
-  v.addEventListener('loadedmetadata', function () { datKhuon(v.videoWidth, v.videoHeight); });
-  /* món gắn với video: admin chọn (quy.ma) > mã lấy từ tên video sản phẩm sp/<mã>.mp4 */
-  var maMon = String(maChon || ((/^sp\/(.+)\.mp4$/.exec(ten) || [])[1]) || '').trim();
-  if (maMon) taiDuLieu.then(function () {
-    var x = ds.filter(function (y) { return String(y.ma) === maMon || String(khoa(y)) === maMon; })[0]; if (!x) return;
-    var a = document.createElement('a');
-    a.className = 'quy-mon'; a.href = linkSp(x);
-    a.innerHTML = '<small>Mã ' + e(x.ma) + ' · ' + LOAI[x.loai].ngan + '</small><b>' + e(x.ten.replace(/ mix charm.*/i, '')) + '</b>' +
-      '<span>' + gia(x.gia) + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
-    o.appendChild(a);
-  });
-  if (GIAM) { v.removeAttribute('loop'); v.controls = true; return; }   // giảm chuyển động: khách tự bấm xem
-  new IntersectionObserver(function (es) {
-    es.forEach(function (x) {
-      if (x.isIntersecting) { v.preload = 'auto'; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-      else v.pause();
-    });
-  }, {threshold: .01, rootMargin: '300px 0px'}).observe(o);   /* 13/12: bắt đầu tải trước khi cuộn tới ~300px */
-}
-/* 17/12 anh chốt giữ video, mỗi lần mở trang hiện một video khác: quy.ngau = '1' → bốc ngẫu nhiên trong các video DỌC của món còn hàng
-   (video vuông không lấy, khung 9:16 mới đẹp); nhãn mã / giá đi theo đúng món của video đó. Không bốc được thì dùng video đã chọn trong app. */
-(function () {
-  var v0 = (ND.van || {})['quy.video'], m0 = (ND.van || {})['quy.ma'];
-  if (String((ND.van || {})['quy.ngau'] || '') !== '1') { dungQuy(v0, m0); return; }
-  Promise.all([dsVideo, taiDuLieu]).then(function (r) {
-    var ung = (r[0] || []).filter(function (k) {
-      return k && k.h / k.w > 1.5 && ds.some(function (y) { return (String(y.ma) === String(k.ma) || String(khoa(y)) === String(k.ma)) && (!y.tt || y.tt === 'Còn hàng'); });
-    });
-    if (!ung.length) { dungQuy(v0, m0); return; }
-    for (var i = ung.length - 1; i > 0; i--) { var r2 = Math.floor(Math.random() * (i + 1)), t = ung[i]; ung[i] = ung[r2]; ung[r2] = t; }
-    if (GIAM || ung.length < 2) { dungQuy('sp/' + ung[0].ma + '.mp4', String(ung[0].ma)); return; }
-    xoayQuy(ung);
-  }, function () { dungQuy(v0, m0); });
-})();
-/* 17/12 anh muốn ô này tự đổi món: hết một video (5–8 giây) thì mờ sang video món kế (thứ tự đã xáo), nhãn mã / tên / giá đổi theo.
-   Hai lớp video chồng nhau: lớp đang chiếu + lớp tải sẵn món kế; món kế chưa tải kịp thì chiếu lại món đang có, không để khung trống.
-   Ô khuất màn hình thì dừng hẳn, không tải thêm. */
-function xoayQuy(ung) {
-  var o = $('#quyVideo'); if (!o) return;
-  function mon(ma) { return ds.filter(function (y) { return String(y.ma) === String(ma) || String(khoa(y)) === String(ma); })[0]; }
-  o.hidden = false; o.classList.add('xoay');
-  o.innerHTML = '<video muted playsinline preload="none" aria-label="Video sản phẩm Ngọc Trầm"></video><video muted playsinline preload="none" aria-hidden="true"></video><a class="quy-mon"></a>';
-  var L = [].slice.call(o.querySelectorAll('video')), nhan = o.querySelector('.quy-mon'), dang = 0, so = 0, thay = false, sanSang = false;
-  function nap(vd, k) { vd.poster = 'video/sp/' + k.ma + '.jpg'; vd.src = 'video/sp/' + k.ma + '.mp4'; vd.dataset.ma = k.ma; sanSang = false; vd.preload = 'auto'; vd.load(); }
-  function ghiNhan(ma) {
-    var x = mon(ma); if (!x) { nhan.hidden = true; return; }
-    nhan.hidden = false; nhan.href = linkSp(x);
-    nhan.innerHTML = '<small>Mã ' + e(x.ma) + ' · ' + LOAI[x.loai].ngan + '</small><b>' + e(x.ten.replace(/ mix charm.*/i, '')) + '</b>' +
-      '<span>' + gia(x.gia) + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
-    nhan.classList.remove('moi-vao'); void nhan.offsetWidth; nhan.classList.add('moi-vao');
-  }
-  function chay(vd) { var q = vd.play(); if (q && q.catch) q.catch(function () {}); }
-  L.forEach(function (vd, i) {
-    vd.addEventListener('canplaythrough', function () { if (i !== dang) sanSang = true; });
-    vd.addEventListener('playing', function () { if (i === dang) { var ke = L[1 - dang]; if (ke.dataset.ma !== ung[(so + 1) % ung.length].ma) nap(ke, ung[(so + 1) % ung.length]); } });
-    vd.addEventListener('ended', function () {
-      if (i !== dang) return;
-      if (!sanSang || !thay) { vd.currentTime = 0; if (thay) chay(vd); return; }   /* món kế chưa tải xong: chiếu lại món này một lượt */
-      var ke = L[1 - dang]; ke.currentTime = 0; chay(ke);
-      ke.classList.add('on'); vd.classList.remove('on'); ke.removeAttribute('aria-hidden'); vd.setAttribute('aria-hidden', 'true');
-      dang = 1 - dang; so = (so + 1) % ung.length; ghiNhan(ung[so].ma);
-    });
-  });
-  nap(L[0], ung[0]); L[0].classList.add('on'); ghiNhan(ung[0].ma);
-  new IntersectionObserver(function (es) {
-    thay = es[0].isIntersecting;
-    if (thay) chay(L[dang]); else L.forEach(function (vd) { vd.pause(); });
-  }, {threshold: .01, rootMargin: '300px 0px'}).observe(o);
-}
-
 /* =====================================================================
    HIỆU ỨNG TRANG CHỦ — ý từ thư viện lucianlabs, viết lại theo kiểu giấy · mực · vàng (CSS: css/trang-chu-hu.css)
    ===================================================================== */
@@ -818,18 +683,7 @@ var CO_CHUOT = matchMedia('(hover:hover) and (pointer:fine)').matches;
 (function () {
   if (GIAM || !window.IntersectionObserver) return;
   var io2 = new IntersectionObserver(function (es) { es.forEach(function (x) { x.target.classList.toggle('tc-thay', x.isIntersecting); }); });
-  $$('.hero .tieu-de, .quy h2, .moi-tk h2, .chuyen .phong h2').forEach(function (h) { io2.observe(h); });
-})();
-
-/* ---------- #252 nhãn thông báo ở đầu trang: miễn ship (ngưỡng thật NGUONG_SHIP trong chung.js), có vệt sáng lướt ---------- */
-(function nhanTin() {
-  var a = $('#tcTin'); if (!a || typeof NGUONG_SHIP === 'undefined' || !NGUONG_SHIP) return;
-  a.innerHTML = '<span class="tc-tin-cham"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg></span>' +
-    '<span>Miễn ship đơn từ <b>' + gia(NGUONG_SHIP) + '</b></span>' +
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  a.setAttribute('aria-label', 'Miễn ship đơn từ ' + gia(NGUONG_SHIP) + ' — xem chính sách giao hàng');
-  a.hidden = false;
-  a.addEventListener('click', function () { var d = document.getElementById('hd-giao'); if (d) d.open = true; });   // cuộn tới do chung.js lo
+  $$('.hero .tieu-de, .moi-tk h2, .chuyen .phong h2').forEach(function (h) { io2.observe(h); });
 })();
 
 /* ---------- #348 huy hiệu chữ chạy vòng tròn — rê chuột quay nhanh, rời ra chậm dần theo quán tính ---------- */

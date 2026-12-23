@@ -18,7 +18,8 @@
 <link rel="preload" href="data/san-pham.json?v=d139b53c9d" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/thiet-ke.json?v=fcc106692c" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <script>/* 23/12: danh sách video đầu trang tải ngay từ đầu, không đợi js */window.dsVideoSom = fetch('video/sp/ds.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });</script>
 <link rel="stylesheet" href="css/style.css?v=4993680761">
-<link rel="stylesheet" href="css/trang-chu-hu.css?v=790fb7292a">
+<link rel="stylesheet" href="css/trang-chu-hu.css?v=c59ecce12d">
+<link rel="stylesheet" href="css/lookbook.css?v=9360f2539e">
 <link rel="stylesheet" href="css/bui-vang.css?v=c7b816501b">
 </head>
 <body>
@@ -55,7 +56,6 @@
 <!-- 23/12 anh chọn kiểu A trên Figma "Một món, một màn": nền giấy, một ảnh lớn + hai ảnh nối sau (CSS: css/trang-chu-hu.css, JS: dungHeroVoi trong js/trang-chu.js) -->
 <section class="hero" id="dauTrang">
   <div class="noi">
-    <a class="tc-tin" id="tcTin" href="#hd-giao" data-hien hidden></a>
     <span class="nho" data-hien data-nd="hero.nho" hidden></span>
     <h1 class="tieu-de" data-nd="hero.tieu">
       <span class="dong-chu"><span>Sắc ngọc, ánh vàng</span></span>
@@ -106,32 +106,26 @@
   </div>
 </section>
 
-<!-- ========== QUY TRÌNH ========== -->
-<section class="muc quy" id="quyTrinh" data-bui="toi">
-  <div class="khung">
-    <h2 class="tieu-de" data-nd="quy.tieu">
-      <span class="dong-chu"><span>Cách Ngọc Trầm</span></span>
-      <span class="dong-chu"><span>chọn từng món</span></span>
-    </h2>
-    <div class="quy-luoi" id="quyLuoi">
-    <div class="quy-video" id="quyVideo" data-hien hidden></div>
-    <div class="buoc">
-      <article data-hien>
-        <svg viewBox="0 0 150 130"><circle pathLength="1" cx="40" cy="40" r="14"/><circle pathLength="1" cx="70" cy="34" r="14"/><circle pathLength="1" cx="100" cy="40" r="14"/><circle pathLength="1" cx="118" cy="66" r="14"/><circle pathLength="1" cx="28" cy="68" r="14"/><path pathLength="1" d="M64 74c0 0 0 14 11 24c11-10 11-24 11-24c-6-5-16-5-22 0z"/><path pathLength="1" d="M75 60v14"/></svg>
-        <div><h3 data-nd="quy.b1t">Chọn tận nơi</h3><p data-nd="quy.b1n">Ngọc Trầm sang Myanmar và Trung Quốc chọn từng món.</p></div>
-      </article>
-      <article data-hien>
-        <svg viewBox="0 0 150 130"><path pathLength="1" d="M20 30c30 50 80 50 110 0"/><circle pathLength="1" cx="45" cy="58" r="7"/><circle pathLength="1" cx="75" cy="66" r="7"/><circle pathLength="1" cx="105" cy="58" r="7"/><path pathLength="1" d="M75 73v10"/><path pathLength="1" d="M66 92a9 9 0 1018 0c0-8-9-9-9-9s-9 1-9 9z"/><path pathLength="1" d="M75 101v8"/></svg>
-        <div><h3 data-nd="quy.b2t">Chế tác vàng tại xưởng</h3><p data-nd="quy.b2n">Phôi ngọc được gửi tới xưởng vàng, chốt bản vẽ xong mới gia công.</p></div>
-      </article>
-      <article data-hien>
-        <svg viewBox="0 0 150 130"><rect pathLength="1" x="30" y="50" width="90" height="60" rx="3"/><path pathLength="1" d="M24 50h102v-14H24z"/><path pathLength="1" d="M75 36v74"/><path pathLength="1" d="M75 36c-14-22-34-10-22 0M75 36c14-22 34-10 22 0"/></svg>
-        <div><h3 data-nd="quy.b3t">Chụp đúng món</h3><p data-nd="quy.b3n">Hàng về được kiểm kĩ, nhập mã và chụp từng chiếc. Món tới tay bạn là chính món trong ảnh.</p></div>
-      </article>
+<!-- ========== LOOKBOOK "Soi thật gần" (23/12, thay mục Cách Ngọc Trầm chọn từng món; chuyện chọn hàng vẫn ở cach-chon.html) — js/lookbook.js ========== -->
+<section class="lb" id="lookbook" aria-label="Lookbook chuỗi ngọc" hidden>
+  <div class="lb-chu">
+    <h2 class="tieu-de" data-nd="lb.tieu"><span class="dong-chu"><span>Soi thật gần</span></span></h2>
+    <p class="lb-mota" data-hien data-nd="lb.moTa">Chạm vào từng điểm trên chuỗi để xem hạt ngọc và charm ở cỡ lớn.</p>
+    <div class="lb-ten" aria-live="polite"></div>
+    <ul class="lb-ds"></ul>
+    <div class="lb-mon"></div>
+    <a class="nut lb-xem" href="cua-hang.html">Xem chuỗi này<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+  <div class="lb-anh">
+    <div class="lb-khung"></div>
+    <svg class="lb-net" aria-hidden="true"><line/></svg>
+    <div class="lb-noi"></div>
+    <div class="lb-kinh"></div>
+    <div class="lb-doi">
+      <button type="button" class="lb-lui" aria-label="Chuỗi trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <span class="lb-dem"></span>
+      <button type="button" class="lb-toi" aria-label="Chuỗi kế"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
-    </div>
-    <!-- 17/12 lối sang trang kể cả chuyến nhập hàng; trước đó mục này không dẫn đi đâu -->
-    <div class="quy-xem" data-hien><a class="nut sang" href="cach-chon.html">Xem cả hành trình<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
 </section>
 
@@ -299,7 +293,8 @@
 <script src="js/cau-hinh.js?v=7527fca0af"></script>
 <script src="js/chung.js?v=9a5815bc23"></script>
 <script src="js/khach.js?v=4b23764062"></script>
-<script src="js/trang-chu.js?v=230fe1baf7"></script>
+<script src="js/trang-chu.js?v=2d345281dd"></script>
+<script src="js/lookbook.js?v=9585e8700e"></script>
 <script src="js/tk-3d.js?v=f42438428d"></script>
 <script src="js/lucian-web.js?v=b9fabcdeeb"></script>
 <script src="js/bui-vang.js?v=6b413d0a79"></script>
