@@ -4932,15 +4932,19 @@ window.taoCharm3D = function (THREE) {
   /* ---------- 17/12: mô hình dựng bằng Blender (tệp .glb trong mo-hinh/) thay cho bản dựng bằng mã ----------
      Bản dựng bằng mã vẫn chạy trước để lấy đúng cỡ và làm đường lùi; nó được giấu đi, tệp .glb tải xong thì thế vào (đặt khít khung cũ: cùng chiều cao, cùng đỉnh khuyên).
      Tải lỗi hoặc trình duyệt không nạp được bộ đọc .glb → hiện lại bản dựng bằng mã. Vật liệu lấy theo tên đặt trong Blender, dùng chất liệu sẵn có của trang cho đồng bộ ánh sáng. */
-  var GLB = {}, glbKho = {}, glbNap = null, glbVl = null;
+  var GLB = {}, glbKho = {}, glbNap = null, glbVl = null, glbNgoc = {};
   ('26460 ' +
-   '26471 26473 24114 24043 23956 24039 23921 24074 26494 23943 23999 23958 24106 23972 26498 23936'   /* lô 1 (23/12): con vật, tượng, hoa */
+   '26471 26473 24114 24043 23956 24039 23921 24074 26494 23943 23999 23958 24106 23972 26498 23936 ' +   /* lô 1 (23/12): con vật, tượng, hoa */
+   '12782 25783 26254 25768 25784 25786 25787 25814 23968 23957 24134 23979 23966 24037 24014 23831 24209 24211 24213 21611 26418 26491 26478 26495 26469 26493 24149 26447 26446 26452'   /* lô 2: hồ lô */
   ).split(' ').forEach(function (m) { GLB[m] = 'mo-hinh/' + m + '.glb'; });
   function glbTai(tep) {
     if (!glbNap) glbNap = import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
     return glbKho[tep] || (glbKho[tep] = glbNap.then(function (M) { return new Promise(function (ok, loi) { new M.GLTFLoader().load(tep, function (k) { ok(k.scene); }, undefined, loi); }); }));
   }
-  function glbChat(ten) {
+  var glbDoi = { '26446': { hong: 'e98ca0', xanh: '56751f', vang: 'c9c24a' } };   /* đá đổi theo màu khách chọn (vật liệu có đuôi -doi) */
+  function glbChat(ten, ma, chon) {
+    var n = /^(ngoc|bang|tour)-([0-9a-f]{6})(-doi)?/.exec(ten);   /* ngọc đặc · ngọc băng · đá màu trong, mã màu nằm trong tên */
+    if (n) { var hx = (n[3] && (glbDoi[ma] || {})[chon]) || n[2], kh = n[1] + hx, c = parseInt(hx, 16); glbNgoc[kh] = glbNgoc[kh] || (n[1] === 'ngoc' ? da(c, null, .12, .4) : n[1] === 'bang' ? daTrong(c, null, .1, .28, .4) : daTrong(c, null, .12, .4, .4)); return glbNgoc[kh]; }
     if (!glbVl) glbVl = { 'vang': VM.satin, 'vang-bong': VL.vang, 'ngoc-trai': VL.trai, 'hat-do': daMau(0xb80c26, .3), 'da-hong': kcMau(0xd8206e), 'kim-cuong': kcMau(0xffffff), 'den': new THREE.MeshPhysicalMaterial({ color: 0x0b0d10, roughness: .12, clearcoat: 1 }),
       'xa-cu': new THREE.MeshPhysicalMaterial({ color: 0xf6f1ec, roughness: .2, clearcoat: 1, clearcoatRoughness: .06, iridescence: .5, iridescenceIOR: 1.5 }), 'men-mau': new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: .16, clearcoat: 1, clearcoatRoughness: .05 }),
       'men-do': new THREE.MeshPhysicalMaterial({ color: 0xd40a24, roughness: .12, clearcoat: 1, transmission: .35, thickness: .6, emissive: 0x8a0010, emissiveIntensity: .35 }) };
@@ -4955,7 +4959,7 @@ window.taoCharm3D = function (THREE) {
         var k = mau.clone(true), h2 = new THREE.Box3().setFromObject(k, true), treo = m.xo === 'treo',
           ti = treo ? (hop.max.y - hop.min.y) / (h2.max.y - h2.min.y) : (hop.max.x - hop.min.x) / (h2.max.x - h2.min.x);
         k.scale.setScalar(ti); if (treo) k.position.y = hop.max.y - h2.max.y * ti;   /* charm xuyên: gốc toạ độ = trục lỗ, khít bề dài theo dây */
-        k.traverse(function (x) { if (x.isMesh) x.material = glbChat(x.material.name) || x.material; x.userData.charm = g.userData.charm; });
+        k.traverse(function (x) { if (x.isMesh) x.material = glbChat(x.material.name, ma, o && o.mau) || x.material; x.userData.charm = g.userData.charm; });
         goc.forEach(function (c) { g.remove(c); }); g.add(k); dispatchEvent(new Event('charm3d-moi'));
       }).catch(function (er) { console.warn('glb', ma, er); goc.forEach(function (c) { c.visible = true; }); dispatchEvent(new Event('charm3d-moi')); });
       return m;
