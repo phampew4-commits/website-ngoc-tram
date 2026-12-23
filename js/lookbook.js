@@ -209,5 +209,7 @@
       vao.observe(hopAnh);
     }, {rootMargin: '900px 0px'});
     gan.observe(muc);
+    /* điện thoại: kính lúp trôi tới góc dưới thì nút lên đầu trang lánh đi, kính qua khỏi thì nút hiện lại */
+    new IntersectionObserver(function (es) { document.documentElement.classList.toggle('lb-ne-nut', es[es.length - 1].isIntersecting); }, {rootMargin: '-80% 0px 0px 0px'}).observe(kinh);
   });
 })();

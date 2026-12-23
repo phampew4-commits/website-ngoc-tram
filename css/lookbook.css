@@ -83,4 +83,5 @@
   #tuThietKe .tk-buoc{margin-bottom:24px}
   #tuThietKe .tk-buoc button{padding-block:12px}
   #tuThietKe .nut{margin-bottom:0}
+  .lb-ne-nut .len-dau{opacity:0;visibility:hidden;translate:0 12px;pointer-events:none}
 }
