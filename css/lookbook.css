@@ -67,6 +67,9 @@
   .lb-doi{right:auto;left:16px;bottom:16px}
 }
 @media (prefers-reduced-motion:reduce){.lb-cham i::after{animation:none!important;display:none}}
+/* nút nền kem, cùng kiểu với nút "Xem chuỗi này" */
+#tuThietKe .nut{background:var(--giay);border-color:var(--giay);color:var(--muc);text-transform:none;letter-spacing:0;font-size:calc(15px*var(--z))}
+@media (hover:hover){#tuThietKe .nut:hover{background:#fff}}
 /* mục Tự thiết kế: cao bằng lookbook, tiêu đề gọn hai dòng */
 @media (min-width:901px){
   #tuThietKe{min-height:var(--cao-doi);padding-block:calc(40px*var(--z));display:grid;align-items:center}
@@ -82,6 +85,6 @@
   #tuThietKe .khung{gap:16px}
   #tuThietKe .tk-buoc{margin-bottom:24px}
   #tuThietKe .tk-buoc button{padding-block:12px}
-  #tuThietKe .nut{margin-bottom:0}
+  #tuThietKe .nut{margin-bottom:0;width:100%;justify-content:center}
   .lb-ne-nut .len-dau{opacity:0;visibility:hidden;translate:0 12px;pointer-events:none}
 }
