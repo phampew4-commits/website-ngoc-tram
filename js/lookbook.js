@@ -3,6 +3,7 @@
    Mỗi chuỗi: một ảnh đeo tay + các điểm soi; chạm điểm nào thì kính lúp mở ra ảnh chụp cận thật của đúng chi tiết đó.
    · Tên, giá, còn hàng lấy từ kho lúc mở trang: món bán rồi tự ẩn; charm không còn trong thành phần thì bỏ điểm đó.
    · Thêm chuỗi: cắt ảnh vuông vào img/lookbook/ (<mã>-1600, <mã>-800, <mã>-<điểm>, <mã>-<điểm>-nho, đuôi .webp) rồi thêm một dòng dưới đây.
+     Ảnh cận <mã>-<điểm> cắt sát cho món chiếm khoảng 3/4 vòng kính, không thì kính lúp nhìn chẳng lớn hơn ảnh chính.
      x, y = vị trí điểm trên ảnh vuông (0…1); kinh = chỗ đặt kính lúp trên máy tính, chọn vùng trống để không che ngọc.
    ===================================================================== */
 (function lookbook() {
@@ -32,7 +33,8 @@
       {k: 'banhxe', x: .555, y: .443, ten: 'Bánh xe hoa văn', phu: 'Vàng 18K', tp: 'Charm xuyên bánh xe hoa văn vàng 18K'},
       {k: 'hat', x: .637, y: .548, ten: 'Hạt thạch anh tóc vàng', phu: '5,5 ly'}]}
   ];
-  var G = 'img/lookbook/', MUOT = 'cubic-bezier(.16,1,.3,1)', DAY = 'cubic-bezier(.65,0,.35,1)';
+  var G = 'img/lookbook/', BAN = '?v=2',   /* cắt lại ảnh cận thì tăng số này để máy khách lấy ảnh mới */
+       MUOT = 'cubic-bezier(.16,1,.3,1)', DAY = 'cubic-bezier(.65,0,.35,1)';
   var hopAnh = $('.lb-anh', muc), khung = $('.lb-khung', muc), noiCham = $('.lb-noi', muc), kinh = $('.lb-kinh', muc), net = $('.lb-net line', muc),
       dsO = $('.lb-ds', muc), ten = $('.lb-ten', muc), mon = $('.lb-mon', muc), nut = $('.lb-xem', muc), dem = $('.lb-dem', muc);
   var L = [], i = 0, j = 0, luot = 0, mo = false;
@@ -71,7 +73,7 @@
   /* ---------- kính lúp ---------- */
   function tuDiem() { var p = px(L[i].diem[j]), t = tamKinh(); return 'translate(' + (p.x - t.x) + 'px,' + (p.y - t.y) + 'px) scale(.1)'; }
   function napKinh() {
-    var d = L[i].diem[j], im = new Image(); im.alt = d.ten + ', ảnh chụp cận'; im.decoding = 'async'; im.src = G + L[i].ma + '-' + d.k + '.webp';
+    var d = L[i].diem[j], im = new Image(); im.alt = d.ten + ', ảnh chụp cận'; im.decoding = 'async'; im.src = G + L[i].ma + '-' + d.k + '.webp' + BAN;
     return (im.decode ? im.decode() : Promise.resolve()).then(function () { return im; }, function () { return im; });
   }
   function moKinh() {
@@ -111,7 +113,7 @@
   function veChu(dong) {
     var k = L[i], x = k.x;
     dsO.innerHTML = k.diem.map(function (d) {
-      return '<li><button type="button"><img src="' + G + k.ma + '-' + d.k + '-nho.webp" alt="" width="72" height="72" decoding="async"><span><b>' + e(d.ten) + '</b><small>' + e(d.phu) + '</small></span></button></li>';
+      return '<li><button type="button"><img src="' + G + k.ma + '-' + d.k + '-nho.webp' + BAN + '" alt="" width="72" height="72" decoding="async"><span><b>' + e(d.ten) + '</b><small>' + e(d.phu) + '</small></span></button></li>';
     }).join('');
     noiCham.innerHTML = k.diem.map(function (d) { return '<button type="button" class="lb-cham" aria-label="Soi gần: ' + e(d.ten) + '"><i></i></button>'; }).join('');
     mon.innerHTML = '<b>' + e(x.ten.replace(/ mix charm.*/i, '')) + '</b><span>' + gia(x.gia) + '</span>';
