@@ -30,7 +30,7 @@
 .lb-mo .lb-net{opacity:1}
 .lb-net line{stroke:#fff;stroke-width:1.5}
 .lb-noi{position:absolute;inset:0;pointer-events:none;transition:opacity .5s}
-.lb-cham{position:absolute;translate:-50% -50%;width:48px;height:48px;display:grid;place-items:center;pointer-events:auto}
+.lb-cham{position:absolute;translate:-50% -50%;width:48px;height:48px;display:grid;place-items:center;pointer-events:auto;touch-action:pan-y}
 .lb-cham i{width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(255,255,255,.18);box-shadow:0 0 0 1px rgba(20,38,46,.3);transition:width .5s var(--muot),height .5s var(--muot),background .4s}
 .lb-cham.on i{width:48px;height:48px;background:transparent}
 .lb-cham:not(.on) i::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;border:1.5px solid #fff;animation:lb-nhip 2.6s ease-out infinite}

@@ -18,8 +18,8 @@
 <link rel="preload" href="data/san-pham.json?v=d139b53c9d" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/thiet-ke.json?v=fcc106692c" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <script>/* 23/12: danh sách video đầu trang tải ngay từ đầu, không đợi js */window.dsVideoSom = fetch('video/sp/ds.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });</script>
 <link rel="stylesheet" href="css/style.css?v=4993680761">
-<link rel="stylesheet" href="css/trang-chu-hu.css?v=c59ecce12d">
-<link rel="stylesheet" href="css/lookbook.css?v=9360f2539e">
+<link rel="stylesheet" href="css/trang-chu-hu.css?v=9f20849461">
+<link rel="stylesheet" href="css/lookbook.css?v=6eb6035a6a">
 <link rel="stylesheet" href="css/bui-vang.css?v=c7b816501b">
 </head>
 <body>
@@ -57,6 +57,16 @@
 <section class="hero" id="dauTrang">
   <div class="noi">
     <span class="nho" data-hien data-nd="hero.nho" hidden></span>
+    <!-- 23/12: chọn loại → tiêu đề, dòng phụ, nút và bộ ảnh đổi theo (HERO_LOAI trong js/trang-chu.js) -->
+    <div class="hl" id="heroLoai" role="group" aria-label="Chọn loại trang sức" data-hien>
+      <button type="button" data-l="chuoi" class="on" aria-pressed="true">Chuỗi</button>
+      <button type="button" data-l="charm" aria-pressed="false">Charm</button>
+      <button type="button" data-l="nhan" aria-pressed="false">Nhẫn</button>
+      <button type="button" data-l="khuyen" aria-pressed="false">Khuyên<span> tai</span></button>
+      <button type="button" data-l="lac" aria-pressed="false">Lắc<span> tay</span></button>
+      <button type="button" data-l="matday" aria-pressed="false">Mặt dây</button>
+      <i class="hl-vach" aria-hidden="true"></i>
+    </div>
     <h1 class="tieu-de" data-nd="hero.tieu">
       <span class="dong-chu"><span>Sắc ngọc, ánh vàng</span></span>
       <span class="dong-chu"><span><em>trên cổ tay bạn</em></span></span>
@@ -293,8 +303,8 @@
 <script src="js/cau-hinh.js?v=7527fca0af"></script>
 <script src="js/chung.js?v=9a5815bc23"></script>
 <script src="js/khach.js?v=4b23764062"></script>
-<script src="js/trang-chu.js?v=2d345281dd"></script>
-<script src="js/lookbook.js?v=9585e8700e"></script>
+<script src="js/trang-chu.js?v=369c3d662e"></script>
+<script src="js/lookbook.js?v=0f263152d4"></script>
 <script src="js/tk-3d.js?v=f42438428d"></script>
 <script src="js/lucian-web.js?v=b9fabcdeeb"></script>
 <script src="js/bui-vang.js?v=6b413d0a79"></script>

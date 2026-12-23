@@ -161,8 +161,8 @@
   $('.lb-lui', muc).addEventListener('click', function () { sang(-1); });
   $('.lb-toi', muc).addEventListener('click', function () { sang(1); });
   var g = null;
-  khung.addEventListener('pointerdown', function (ev) { if (ev.button || L.length < 2) return; g = {x: ev.clientX, y: ev.clientY, dx: 0, id: ev.pointerId, keo: false}; });
-  khung.addEventListener('pointermove', function (ev) {
+  hopAnh.addEventListener('pointerdown', function (ev) { if (ev.button || L.length < 2 || ev.target.closest('.lb-doi')) return; g = {x: ev.clientX, y: ev.clientY, dx: 0, id: ev.pointerId, keo: false}; });
+  hopAnh.addEventListener('pointermove', function (ev) {
     if (!g || ev.pointerId !== g.id) return;
     g.dx = ev.clientX - g.x;
     if (!g.keo && Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(ev.clientY - g.y)) { g.keo = true; try { khung.setPointerCapture(g.id); } catch (er) {} }
@@ -175,7 +175,7 @@
     if (ev.type === 'pointerup' && Math.abs(h.dx) > 46) sang(h.dx < 0 ? 1 : -1);
     else { chay(im, [{transform: im.style.transform}, {transform: 'none'}], 600); im.style.transform = ''; }
   }
-  khung.addEventListener('pointerup', tha); khung.addEventListener('pointercancel', tha);
+  hopAnh.addEventListener('pointerup', tha); hopAnh.addEventListener('pointercancel', tha);
 
   /* ---------- dựng: chỉ lấy chuỗi còn hàng và charm còn đúng trong thành phần ---------- */
   taiDuLieu.then(function () {
