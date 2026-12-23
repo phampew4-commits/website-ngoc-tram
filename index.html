@@ -11,13 +11,14 @@
 <meta property="og:title" content="Ngọc Trầm Store">
 <meta property="og:description" content="Phỉ thuý & trang sức vàng: mỗi món một mã, ảnh thật, giá rõ ràng.">
 <meta property="og:image" content="https://ngoctramjewelry.com/img/logo.png">
-<meta name="theme-color" content="#14262e">
+<meta name="theme-color" content="#f4eee3">
 <link rel="icon" href="img/hoa.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" href="data/san-pham.json?v=d139b53c9d" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/thiet-ke.json?v=fcc106692c" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=40865c84c7">
-<link rel="stylesheet" href="css/trang-chu-hu.css?v=4f9ccca9e8">
+<script>/* 23/12: danh sách video đầu trang tải ngay từ đầu, không đợi js */window.dsVideoSom = fetch('video/sp/ds.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });</script>
+<link rel="stylesheet" href="css/style.css?v=4993680761">
+<link rel="stylesheet" href="css/trang-chu-hu.css?v=790fb7292a">
 <link rel="stylesheet" href="css/bui-vang.css?v=c7b816501b">
 </head>
 <body>
@@ -51,9 +52,8 @@
 <main>
 <!-- 17/12 xếp lại thứ tự mục: Bộ sưu tập lên sau Cam kết, Khách nói gì lên trước lưới sản phẩm, Câu chuyện xuống sau TikTok -->
 <!-- ========== HERO ========== -->
+<!-- 23/12 anh chọn kiểu A trên Figma "Một món, một màn": nền giấy, một ảnh lớn + hai ảnh nối sau (CSS: css/trang-chu-hu.css, JS: dungHeroVoi trong js/trang-chu.js) -->
 <section class="hero" id="dauTrang">
-  <div class="chieu" id="chieu"></div>
-  <div class="tc-hao" id="tcHao" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="noi">
     <a class="tc-tin" id="tcTin" href="#hd-giao" data-hien hidden></a>
     <span class="nho" data-hien data-nd="hero.nho" hidden></span>
@@ -62,15 +62,11 @@
       <span class="dong-chu"><span><em>trên cổ tay bạn</em></span></span>
     </h1>
     <p data-hien data-nd="hero.moTa">Phỉ thuý tự nhiên phối charm vàng, ảnh thật từng món.</p>
-    <a class="nut sang" href="#san-pham" data-hien data-nd="hero.nut">Xem sản phẩm</a>
+    <a class="nut dac" href="#san-pham" data-hien data-nd="hero.nut">Xem sản phẩm</a>
   </div>
+  <div class="chieu" id="chieu"></div>
+  <div class="ha-nhan" id="haNhan"></div>
   <div class="tien-trinh" id="tienTrinh"></div>
-  <a class="vong" href="#noi-bat" aria-label="Cuộn xuống">
-    <svg viewBox="0 0 100 100"><defs><path id="duongTron" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>
-      <text><textPath href="#duongTron" textLength="238" lengthAdjust="spacing">Cuộn để khám phá · Cuộn để khám phá ·</textPath></text></svg>
-    <span class="mui"></span>
-  </a>
-  <a class="tem-hero" id="temHero" href="#"></a>
 </section>
 
 <!-- ========== CAM KẾT ========== -->
@@ -301,9 +297,9 @@
 <div class="thong-bao" id="thongBao"></div>
 
 <script src="js/cau-hinh.js?v=7527fca0af"></script>
-<script src="js/chung.js?v=96711e2df9"></script>
+<script src="js/chung.js?v=9a5815bc23"></script>
 <script src="js/khach.js?v=4b23764062"></script>
-<script src="js/trang-chu.js?v=078a840efd"></script>
+<script src="js/trang-chu.js?v=230fe1baf7"></script>
 <script src="js/tk-3d.js?v=f42438428d"></script>
 <script src="js/lucian-web.js?v=b9fabcdeeb"></script>
 <script src="js/bui-vang.js?v=6b413d0a79"></script>

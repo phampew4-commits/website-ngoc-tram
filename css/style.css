@@ -113,66 +113,12 @@ html.da-nap body::before,html.da-nap body::after{animation:none;opacity:0;visibi
 /* =========================================================
    HERO — trình chiếu toàn màn hình
    ========================================================= */
-.hero{position:relative;height:100svh;min-height:calc(560px*var(--z));background:var(--dem);color:#fff;overflow:hidden;isolation:isolate}
-.hero .chieu{position:absolute;inset:0;z-index:-2}
-.hero .chieu figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.6s ease}
-.hero .chieu figure.on{opacity:1}
-.hero .chieu img{width:100%;height:100%;object-fit:cover}
-.hero .chieu figure.on img{animation:troi 9s linear both}
-.hero .chieu video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-/* ---- đầu trang dạng ô: máy tính 3 ô mỗi slide (mỗi ô gần đúng khổ 9:16 của video dọc → nét), điện thoại 1 ô ---- */
-.hero .o-hero{position:absolute;top:0;bottom:0;left:0;width:100%;overflow:hidden;background:#0e1c22;opacity:0;transition:opacity 1.2s ease}
-.hero .o-hero.on{opacity:1}
-.hero .o-hero video,.hero .o-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero .o-hero.on img{animation:troi 9s linear both}
-@media (min-aspect-ratio:1/1){
-  .hero .o-hero{width:calc(100% / 3);box-shadow:inset 1px 0 0 rgba(255,255,255,.07)}
-}
-.hero.co-o .vong{display:none}
-.nhan-o{position:absolute;left:0;right:0;bottom:calc(70px*var(--z));z-index:1;display:grid;grid-template-columns:repeat(3,1fr);pointer-events:none}
-@media (max-aspect-ratio:1/1){.nhan-o{grid-template-columns:1fr;bottom:calc(62px*var(--z))}}
+/* 23/12: đầu trang chủ kiểu A nằm ở css/trang-chu-hu.css */
 @keyframes nhan-vao{from{opacity:0;translate:0 calc(14px*var(--z))}to{opacity:1;translate:0 0}}
-.o-nhan{pointer-events:auto;justify-self:start;display:grid;gap:calc(5px*var(--z));padding:0 calc(32px*var(--z));color:#fff;max-width:100%;animation:nhan-vao .8s var(--muot) both}
-.o-nhan small{font-size:calc(11.5px*var(--z));letter-spacing:.24em;text-transform:uppercase;color:var(--vang2)}
-.o-nhan b{font:300 clamp(calc(18px*var(--z)),1.55vw,calc(24px*var(--z)))/1.25 var(--serif);text-shadow:0 2px calc(14px*var(--z)) rgba(0,0,0,.35)}
-.o-nhan span{display:inline-flex;align-items:center;gap:calc(8px*var(--z));font-size:clamp(calc(12.5px*var(--z)),calc(12.333px*var(--z)) + 0.046vw,calc(13px*var(--z)));opacity:.88;font-variant-numeric:lining-nums}
-.o-nhan svg{width:calc(14px*var(--z));height:calc(14px*var(--z));transition:translate .35s var(--muot)}
-.o-nhan:hover svg{translate:calc(4px*var(--z)) 0}
-@media (max-width:620px){.o-nhan{padding:0 calc(20px*var(--z))}}
-@media (prefers-reduced-motion:reduce){.o-nhan{animation:none}}
-
 @keyframes troi{from{transform:scale(1.04)}to{transform:scale(1.16) translate3d(-1.5%,-1%,0)}}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;
-  background:radial-gradient(ellipse at 50% 45%,rgba(14,28,34,.35),rgba(14,28,34,.78) 75%),linear-gradient(180deg,rgba(14,28,34,.5),transparent 30%,transparent 60%,rgba(14,28,34,.7))}
-.hero .noi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 calc(24px*var(--z))}
-.hero .nho{color:var(--vang2);margin-bottom:calc(22px*var(--z))}
-.hero h1{font-size:clamp(calc(40px*var(--z)),min(7.2vw,9svh),calc(104px*var(--z)));line-height:1.04}   /* 12/12: màn rộng mà thấp (trình duyệt có thanh dấu trang) thì chữ theo cả chiều cao, nút không đè tên món */
-.hero h1 em{color:#f3e6c9}
-.hero p{max-width:calc(440px*var(--z));margin:calc(26px*var(--z)) auto calc(34px*var(--z));font-size:clamp(calc(14px*var(--z)),calc(13.667px*var(--z)) + 0.093vw,calc(15px*var(--z)));opacity:.82}
-.tien-trinh{position:absolute;left:calc(32px*var(--z));bottom:calc(34px*var(--z));display:flex;gap:calc(16px*var(--z));align-items:center;font-size:calc(12px*var(--z));letter-spacing:.18em}
-.tien-trinh button{display:flex;align-items:center;gap:calc(10px*var(--z));opacity:.5;transition:opacity .3s}
-.tien-trinh button.on{opacity:1}
-.tien-trinh i{display:block;width:0;height:1px;background:rgba(255,255,255,.35);position:relative;overflow:hidden;transition:width .6s var(--muot)}
-.tien-trinh button.on i{width:calc(64px*var(--z))}
-.tien-trinh i::after{content:"";position:absolute;inset:0;background:#fff;scale:0 1;transform-origin:left}
-.tien-trinh button.on i::after{animation:chay var(--tg,6s) linear forwards}
 @keyframes chay{to{scale:1}}
-.vong{position:absolute;left:50%;bottom:calc(26px*var(--z));translate:-50% 0;width:calc(104px*var(--z));height:calc(104px*var(--z))}
-.vong svg{width:100%;height:100%;animation:quay 22s linear infinite}
 @keyframes quay{to{rotate:360deg}}
-.vong text{font:500 calc(8.4px*var(--z)) var(--sans);letter-spacing:.2em;fill:#fff;text-transform:uppercase}   /* textLength giãn chữ vừa khít đúng 1 vòng (chu vi 2π·38 ≈ 238) */
-.vong .mui{position:absolute;inset:0;margin:auto;width:1px;height:calc(30px*var(--z));overflow:hidden}
-.vong .mui::before{content:"";position:absolute;inset:0;background:#fff;animation:roi 2s var(--muot) infinite}
 @keyframes roi{0%{translate:0 -100%}100%{translate:0 200%}}
-.tem-hero{position:absolute;right:calc(32px*var(--z));bottom:calc(30px*var(--z));text-align:right;font-size:clamp(calc(11.75px*var(--z)),calc(11.667px*var(--z)) + 0.023vw,calc(12px*var(--z)));max-width:calc(260px*var(--z));opacity:.9;transition:opacity .5s}
-.tem-hero small{display:block;letter-spacing:.2em;text-transform:uppercase;font-size:calc(11.5px*var(--z));opacity:.65}
-.tem-hero b{display:block;font:500 clamp(calc(17px*var(--z)),calc(16.333px*var(--z)) + 0.185vw,calc(19px*var(--z)))/1.2 var(--serif);margin:calc(3px*var(--z)) 0}
-.tem-hero:hover b{text-decoration:underline;text-underline-offset:calc(4px*var(--z))}
-@media (max-width:760px){
-  .tien-trinh{left:calc(18px*var(--z));bottom:calc(22px*var(--z))}.tien-trinh button.on i{width:calc(34px*var(--z))}
-  .tem-hero{display:none}
-  .vong{left:auto;right:calc(14px*var(--z));translate:none;width:calc(86px*var(--z));height:calc(86px*var(--z));bottom:calc(12px*var(--z))}
-}
 
 /* =========================================================
    DẢI CAM KẾT — chạy ngang
@@ -893,16 +839,6 @@ details.dang-dong > summary::after{rotate:90deg!important}
 .xem-truoc .dang-sua{outline:calc(3px*var(--z)) dashed var(--vang2);outline-offset:calc(-6px*var(--z))}
 .xem-truoc [data-hien],.xem-truoc .dong-chu>span{opacity:1!important;translate:none!important}
 
-/* nhãn món ở đầu trang: chữ cũ trượt lên, chữ mới trồi lên từng dòng khi đổi ảnh */
-.tem-hero .d{display:block;overflow:hidden;padding-bottom:.08em}
-.tem-hero .d>span{display:inline-block}
-.tem-hero.vao .d>span{animation:temVao 1s cubic-bezier(.16,1,.3,1) both}
-.tem-hero.vao small .d>span{animation-delay:.05s}
-.tem-hero.vao b .d>span{animation-delay:.16s}
-.tem-hero.vao>.d>span{animation-delay:.28s}
-.tem-hero.roi .d>span{animation:temRa .45s cubic-bezier(.7,0,.84,0) both}
-@keyframes temVao{from{translate:0 105%;opacity:0}to{translate:0 0;opacity:1}}
-@keyframes temRa{to{translate:0 -105%;opacity:0}}
 
 /* tự thiết kế: một charm gắn được nhiều lần — số lượng + nút gỡ bớt */
 .the-charm .h{position:relative}
@@ -2536,12 +2472,6 @@ img.mo-dan.nap{animation:ro-net .75s var(--muot)}
 /* 12/12: trang tài khoản / giỏ ngắn thì vẫn cao đủ một màn — phần "Nhắn cho Ngọc Trầm" bắt đầu dưới mép màn hình, cuộn tới mới hiện */
 .trang-tk,.trang-gio{min-height:calc(100svh - 68px*var(--z))}
 
-/* 12/12 hero: căn giữa chữ trong khoảng trống giữa đầu trang và hàng tên món — màn nào (cao/thấp, rộng/hẹp) nút cũng không đè tên món */
-.hero.co-o .noi{padding:calc(76px*var(--z)) calc(24px*var(--z)) calc(196px*var(--z))}
-@media (max-aspect-ratio:1/1){.hero.co-o .noi{padding-bottom:calc(178px*var(--z))}}
-@media (max-height:820px){.hero .nho{margin-bottom:calc(14px*var(--z))}.hero p{margin:calc(16px*var(--z)) auto calc(22px*var(--z))}}
-@media (min-aspect-ratio:1/1) and (max-height:700px){.hero p{display:none}.hero .noi>.nut{margin-top:calc(22px*var(--z))}}
-@media (max-height:620px){.hero .tc-tin{display:none}}
 
 /* 12/12 · rà responsive: màn 901–1279 (iPad ngang, laptop nhỏ) menu không xuống dòng — thu khoảng cách, ẩn chữ logo ở màn hẹp */
 .menu-nut{white-space:nowrap}
@@ -2596,7 +2526,6 @@ html{scrollbar-gutter:stable}
 
 /* 13/12: dòng chữ để trống sẵn (hero.nho, hero.moTa) chỉ hiện khi anh điền trong app */
 [data-nd][hidden]{display:none!important}
-.hero p[hidden]+.nut{margin-top:calc(34px*var(--z))}
 .hero p{text-wrap:balance}   /* 13/12: dòng phụ chia đều hai dòng, không rơi một chữ lẻ */
 .hero h1 .dong-chu>span{white-space:nowrap}   /* 13/12: mỗi dòng tiêu đề giữ nguyên một dòng (anh chê ngắt dòng lạ) */
 /* 13/12 (anh): mục "Cách Ngọc Trầm chọn từng món" bỏ số 01/02/03, hình vẽ nằm trên, chữ canh giữa */
