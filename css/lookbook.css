@@ -1,10 +1,12 @@
 /* LOOKBOOK "Soi thật gần" — 23/12/2026, mẫu 5 trên Figma. JS: js/lookbook.js */
-.lb{--lb-doc:0;position:relative;display:grid;grid-template-columns:39fr 61fr;background:var(--dem);color:#fff;overflow:hidden;height:clamp(640px,100svh,calc(860px*var(--z)))}
+/* chiều cao chung của lookbook và mục Tự thiết kế ngay dưới (23/12 anh chê cao): đổi một chỗ là hai mục cùng đổi */
+:root{--cao-doi:clamp(580px,82svh,calc(740px*var(--z)))}
+.lb{--lb-doc:0;position:relative;display:grid;grid-template-columns:39fr 61fr;background:var(--dem);color:#fff;overflow:hidden;height:var(--cao-doi)}
 .lb[hidden]{display:none}
-.lb-chu{display:flex;flex-direction:column;align-items:flex-start;padding:min(calc(80px*var(--z)),8svh) calc(28px*var(--z)) min(calc(64px*var(--z)),6svh) max(calc(24px*var(--z)),calc((100vw - 1192px*var(--z))/2));min-width:0}
+.lb-chu{display:flex;flex-direction:column;align-items:flex-start;padding:min(calc(56px*var(--z)),6svh) calc(28px*var(--z)) min(calc(48px*var(--z)),5svh) max(calc(24px*var(--z)),calc((100vw - 1192px*var(--z))/2));min-width:0}
 .lb .tieu-de{color:#fff;font-size:clamp(calc(36px*var(--z)),calc(20px*var(--z)) + 2.4vw,calc(56px*var(--z)))}
 .lb-mota{margin:calc(18px*var(--z)) 0 0;max-width:calc(360px*var(--z));font-size:calc(16px*var(--z));line-height:1.6;color:rgba(255,255,255,.76)}
-.lb-ds{list-style:none;margin:min(calc(44px*var(--z)),4.6svh) 0 0;padding:0;display:grid;gap:min(calc(20px*var(--z)),1.9svh);align-content:start;--nho:min(calc(68px*var(--z)),7.8svh);min-height:calc(4*var(--nho) + 3*min(20px*var(--z),1.9svh))}
+.lb-ds{list-style:none;margin:min(calc(32px*var(--z)),3.4svh) 0 0;padding:0;display:grid;gap:min(calc(16px*var(--z)),1.6svh);align-content:start;--nho:min(calc(58px*var(--z)),6.6svh);min-height:calc(4*var(--nho) + 3*min(16px*var(--z),1.6svh))}
 .lb-ds button{display:flex;align-items:center;gap:calc(20px*var(--z));text-align:left;color:#fff}
 .lb-ds img{flex:none;width:var(--nho);height:var(--nho);border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px transparent;transition:box-shadow .45s var(--muot),scale .6s var(--muot)}
 .lb-ds span{display:grid;gap:calc(3px*var(--z))}
@@ -35,7 +37,7 @@
 .lb-cham.on i{width:48px;height:48px;background:transparent}
 .lb-cham:not(.on) i::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;border:1.5px solid #fff;animation:lb-nhip 2.6s ease-out infinite}
 @keyframes lb-nhip{0%{transform:scale(1);opacity:.8}70%,100%{transform:scale(1.9);opacity:0}}
-.lb-kinh{position:absolute;translate:-50% -50%;width:min(calc(320px*var(--z)),36%);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 calc(5px*var(--z)) #fff,0 calc(18px*var(--z)) calc(44px*var(--z)) rgba(8,18,22,.42);background:#1b3038;visibility:hidden;pointer-events:none;z-index:2}
+.lb-kinh{position:absolute;translate:-50% -50%;width:min(calc(320px*var(--z)),36%,calc(var(--cao-doi)*.44));aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 calc(5px*var(--z)) #fff,0 calc(18px*var(--z)) calc(44px*var(--z)) rgba(8,18,22,.42);background:#1b3038;visibility:hidden;pointer-events:none;z-index:2}
 .lb-kinh.mo{visibility:visible}
 .lb-kinh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lb-doi{position:absolute;right:calc(24px*var(--z) + 72px);bottom:calc(24px*var(--z));z-index:3;display:flex;align-items:center;border-radius:99px;background:rgba(20,38,46,.78);transition:opacity .5s}
@@ -47,7 +49,7 @@
 .lb-mot .lb-doi{display:none}
 .lb button:focus-visible,.lb a:focus-visible{outline:2px solid var(--vang2);outline-offset:3px;border-radius:99px}
 @media (max-width:900px){
-  .lb{--lb-doc:1;display:block;height:auto;padding:calc(64px*var(--z)) 0 calc(56px*var(--z))}
+  .lb{--lb-doc:1;display:block;height:auto;padding:calc(48px*var(--z)) 0 calc(44px*var(--z))}
   .lb-chu{display:contents}
   .lb .tieu-de,.lb-mota,.lb-ten,.lb-ds,.lb-mon{margin-inline:20px}
   .lb-mota{margin-top:12px;max-width:none}
@@ -65,3 +67,20 @@
   .lb-doi{right:auto;left:16px;bottom:16px}
 }
 @media (prefers-reduced-motion:reduce){.lb-cham i::after{animation:none!important;display:none}}
+/* mục Tự thiết kế: cao bằng lookbook, tiêu đề gọn hai dòng */
+@media (min-width:901px){
+  #tuThietKe{min-height:var(--cao-doi);padding-block:calc(40px*var(--z));display:grid;align-items:center}
+  #tuThietKe>.khung{width:100%}
+  #tuThietKe .tieu-de{font-size:clamp(calc(32px*var(--z)),calc(12px*var(--z)) + 2.4vw,calc(48px*var(--z)))}
+  #tuThietKe .dong-chu{white-space:nowrap}
+  #tuThietKe .tk-buoc{margin-bottom:calc(28px*var(--z))}
+  #tuThietKe .tk-buoc button{padding-block:calc(13px*var(--z))}
+  #tuThietKe .tk-vong3d{max-width:min(calc(640px*var(--z)),calc(var(--cao-doi) - 80px*var(--z)))}
+}
+@media (max-width:900px){
+  #tuThietKe{padding-block:calc(48px*var(--z)) calc(36px*var(--z))}
+  #tuThietKe .khung{gap:16px}
+  #tuThietKe .tk-buoc{margin-bottom:24px}
+  #tuThietKe .tk-buoc button{padding-block:12px}
+  #tuThietKe .nut{margin-bottom:0}
+}

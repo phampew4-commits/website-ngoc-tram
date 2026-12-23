@@ -53,7 +53,7 @@
   function tamKinh() {
     var w = khung.clientWidth, h = khung.clientHeight, r = kinh.offsetWidth / 2;
     if (getComputedStyle(muc).getPropertyValue('--lb-doc').trim() === '1') return {x: w - r - 20, y: h + r * .22 - r * .25, r: r};
-    return {x: L[i].kinh[0] * w, y: L[i].kinh[1] * h, r: r};
+    return {x: L[i].kinh[0] * w, y: Math.max(r + 18, Math.min(h - r - 18, L[i].kinh[1] * h)), r: r};
   }
   function dat() {
     if (!L.length) return;
