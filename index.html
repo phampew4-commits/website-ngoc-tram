@@ -15,11 +15,12 @@
 <link rel="icon" href="img/hoa.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" href="data/san-pham.json?v=748888741f" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/thiet-ke.json?v=786be2a653" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+<link rel="preload" href="data/san-pham.json?v=6d6339d441" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/thiet-ke.json?v=786be2a653" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <script>/* 23/12: danh sách video đầu trang tải ngay từ đầu, không đợi js */window.dsVideoSom = fetch('video/sp/ds.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });</script>
 <link rel="stylesheet" href="css/style.css?v=08795364bc">
 <link rel="stylesheet" href="css/trang-chu-hu.css?v=9f20849461">
 <link rel="stylesheet" href="css/lookbook.css?v=1692708253">
+<link rel="stylesheet" href="css/charm-tan.css?v=08aeb2e3ae">
 <link rel="stylesheet" href="css/vong-ban.css?v=5d38f54284">
 <link rel="stylesheet" href="css/cau-chuyen.css?v=0d20288144">
 <link rel="stylesheet" href="css/bo-suu-tap.css?v=337d24a479">
@@ -130,6 +131,14 @@
   </div>
 </section>
 
+<!-- ========== VÒNG BẢN (24/12, anh chọn kiểu A trên Figma: danh sách tên, cuộn tới chiếc nào mở thông tin chiếc đó) — js/vong-ban.js ========== -->
+<section class="vb" id="vong-ban" data-khop="ghim">
+  <div class="vb-ghim">
+    <div class="vb-chu"><h2>Vòng bản</h2><ul class="vb-ds"></ul></div>
+    <div class="vb-hinh" aria-hidden="true"><div class="vb-anh"></div><div class="vb-tay"></div></div>
+  </div>
+</section>
+
 <!-- ========== NHẪN "Chiếc nhẫn cho tay bạn" (24/12, anh duyệt trên Figma: ảnh cận tràn nền đen, nhiều chiếc, không hàng chọn) — js/nhan.js ========== -->
 <section class="nh" id="nhan" aria-label="Nhẫn ngọc" hidden>
   <div class="nh-anh" aria-hidden="true"></div>
@@ -147,11 +156,26 @@
   </div>
 </section>
 
-<!-- ========== VÒNG BẢN (24/12, anh chọn kiểu A trên Figma: danh sách tên, cuộn tới chiếc nào mở thông tin chiếc đó) — js/vong-ban.js ========== -->
-<section class="vb" id="vong-ban" data-khop="ghim">
-  <div class="vb-ghim">
-    <div class="vb-chu"><h2>Vòng bản</h2><ul class="vb-ds"></ul></div>
-    <div class="vb-hinh" aria-hidden="true"><div class="vb-anh"></div><div class="vb-tay"></div></div>
+<!-- ========== CÂU CHUYỆN ========== -->
+<!-- 24/12 anh duyệt bản đứng yên (thiet-ke-trang-chu/ban-3/4-cau-chuyen.jpg): ảnh quầy ngọc bên trái, chữ + ba ảnh nhỏ bên phải, không video, không chữ sáng dần. Kiểu dáng: css/cau-chuyen.css -->
+<section class="ccm" id="cau-chuyen">
+  <div class="ccm-anh"><img src="img/cua-hang/quay-ngoc-doc-800.jpg" srcset="img/cua-hang/quay-ngoc-doc-800.jpg 800w, img/cua-hang/quay-ngoc-doc-1600.jpg 1290w" sizes="(max-width:900px) 100vw, 46vw" width="1290" height="1935" alt="Quầy vòng ngọc ở cửa hàng Ngọc Trầm" loading="lazy" decoding="async"></div>
+  <div class="ccm-chu">
+    <h2 class="tieu-de" data-nd="cc.tieu" data-nguon="Ngọc không mài giũa thì không thành đồ quý">
+      <span class="dong-chu"><span>Ngọc bất trác,</span></span>
+      <span class="dong-chu"><span><em>bất thành khí.</em></span></span>
+    </h2>
+    <p data-nd="cc.tcDoan" data-hien>Ngọc Trầm Store bắt đầu từ phỉ thuý và trầm hương. Đến hôm nay chúng tôi vẫn chọn tay từng viên ngọc, chụp ảnh thật và ghi giá rõ ràng cho từng món.</p>
+    <div class="ccm-ba" data-hien><figure><span><img src="img/cach-chon/chon-bang-mat.jpg" alt="" width="720" height="1280" loading="lazy" decoding="async"></span><figcaption>Chọn đá</figcaption></figure><figure><span><img src="img/cach-chon/nhat-soi-den.jpg" alt="" width="720" height="1280" loading="lazy" decoding="async"></span><figcaption>Soi đèn</figcaption></figure><figure><span><img src="img/cach-chon/charm-len-vang.jpg" alt="" width="720" height="720" loading="lazy" decoding="async"></span><figcaption>Lên vàng</figcaption></figure></div>
+    <a class="nut dac" href="ve-ngoc-tram.html">Câu chuyện Ngọc Trầm</a>
+  </div>
+</section>
+
+<!-- ========== CHARM (24/12, anh duyệt kiểu B: từng chiếc nổi lên từ nền tối, cuộn một cú một chiếc) — js/charm-tan.js ========== -->
+<section class="chm" id="charm" data-khop="ghim" aria-label="Charm vàng" hidden>
+  <div class="chm-ghim">
+    <div class="chm-san" aria-hidden="true"></div>
+    <div class="chm-chu"><h2>Charm</h2><div class="chm-mon"></div><a class="nut chm-xem" href="cua-hang.html?loai=charm">Xem chiếc này</a></div>
   </div>
 </section>
 
@@ -239,25 +263,10 @@
   </div>
 </section>
 
-<!-- ========== CÂU CHUYỆN ========== -->
-<!-- 24/12 anh duyệt bản đứng yên (thiet-ke-trang-chu/ban-3/4-cau-chuyen.jpg): ảnh quầy ngọc bên trái, chữ + ba ảnh nhỏ bên phải, không video, không chữ sáng dần. Kiểu dáng: css/cau-chuyen.css -->
-<section class="ccm" id="cau-chuyen">
-  <div class="ccm-anh"><img src="img/cua-hang/quay-ngoc-doc-800.jpg" srcset="img/cua-hang/quay-ngoc-doc-800.jpg 800w, img/cua-hang/quay-ngoc-doc-1600.jpg 1290w" sizes="(max-width:900px) 100vw, 46vw" width="1290" height="1935" alt="Quầy vòng ngọc ở cửa hàng Ngọc Trầm" loading="lazy" decoding="async"></div>
-  <div class="ccm-chu">
-    <h2 class="tieu-de" data-nd="cc.tieu" data-nguon="Ngọc không mài giũa thì không thành đồ quý">
-      <span class="dong-chu"><span>Ngọc bất trác,</span></span>
-      <span class="dong-chu"><span><em>bất thành khí.</em></span></span>
-    </h2>
-    <p data-nd="cc.tcDoan" data-hien>Ngọc Trầm Store bắt đầu từ phỉ thuý và trầm hương. Đến hôm nay chúng tôi vẫn chọn tay từng viên ngọc, chụp ảnh thật và ghi giá rõ ràng cho từng món.</p>
-    <div class="ccm-ba" data-hien><figure><span><img src="img/cach-chon/chon-bang-mat.jpg" alt="" width="720" height="1280" loading="lazy" decoding="async"></span><figcaption>Chọn đá</figcaption></figure><figure><span><img src="img/cach-chon/nhat-soi-den.jpg" alt="" width="720" height="1280" loading="lazy" decoding="async"></span><figcaption>Soi đèn</figcaption></figure><figure><span><img src="img/cach-chon/charm-len-vang.jpg" alt="" width="720" height="720" loading="lazy" decoding="async"></span><figcaption>Lên vàng</figcaption></figure></div>
-    <a class="nut dac" href="ve-ngoc-tram.html">Câu chuyện Ngọc Trầm</a>
-  </div>
-</section>
-
 </div>
 
 <!-- ========== HỎI ĐÁP ========== -->
-<section class="muc hd" id="hoi-dap" data-bui>   <!-- 17/12 bỏ padding-top 40px: giờ nằm sau Câu chuyện nền tối, cần khoảng thở như các mục khác -->
+<section class="muc hd" id="hoi-dap" data-bui>   
   <div class="khung">
     <div class="trai">
       <h2 class="tieu-de" data-nd="hd.tieu"><span class="dong-chu"><span>Hỏi &amp; đáp</span></span></h2>
@@ -312,6 +321,7 @@
 <script src="js/trang-chu.js?v=76bc2791aa"></script>
 <script src="js/lookbook.js?v=25fbaec865"></script>
 <script src="js/nhan.js?v=0a9a31c95b"></script>
+<script src="js/charm-tan.js?v=75eda666e9"></script>
 <script src="js/vong-ban.js?v=8d92267996"></script>
 <script src="js/cuon-khop.js?v=dda3ff01dd"></script>
 <script src="js/tk-3d.js?v=f42438428d"></script>
