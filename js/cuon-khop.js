@@ -6,6 +6,7 @@
    ===================================================================== */
 (function cuonKhop() {
   var DAI = 720, GAN = .6, KE = 1.15;   /* thời gian trượt; khoảng bắt (số lần chiều cao màn hình) khi đang cuộn, và khi đang đứng khớp khung */
+  var NHIP = 650, gLuc = -1e4, gDon = 0, gBuoc = 0;   /* nhịp đổi dòng trong mục giữ lại (ms) */
   var chot = -1e4, ghim = [];   /* mục giữ lại khi cuộn (data-khop="ghim"): [đầu, cuối]; bên trong cuộn tự do, chỉ khớp ở hai đầu */
   var moc = [], dang = false, xong = -1e4, dinh = 0, cuoi = 0, lucCuoi = 0, don = 0, nghe = false, raf = 0, cham = false, troi = 0;
   function cao() { return innerHeight; }
@@ -18,6 +19,11 @@
     canh();
   }
   function trongGhim(huong) { var y = scrollY; return ghim.some(function (g) { return huong > 0 ? y >= g[0] - 3 && y < g[1] - 3 : huong < 0 ? y > g[0] + 3 && y <= g[1] + 3 : y > g[0] + 3 && y < g[1] - 3; }); }
+  function oDay(y) { return ghim.filter(function (o) { return y >= o[0] - 3 && y <= o[1] + 3; })[0]; }
+  function nac(huong) {   // chỗ của dòng kế trong mục giữ lại; dòng cuối nằm đúng cuối mục: cú sau là sang mục khác, không có cú nào "vuốt mà không đổi gì"
+    var y = scrollY, g = oDay(y), b = (g[1] - g[0]) / Math.max(1, g[2] - 1);
+    return Math.max(g[0], Math.min(g[1], Math.round(g[0] + b * (Math.round((y - g[0]) / b) + huong))));
+  }
   function quaGhim() { var y = scrollY, h = cao(); return ghim.some(function (g) { return y >= g[1] - 3 && y < g[1] + h; }); }   // vừa hết phần giữ lại: một cú là sang mục sau
   function ke(huong) {   // mốc gần nhất theo hướng đang cuộn
     var y = scrollY, r = null;
@@ -47,15 +53,18 @@
     var moi = (cach > 160 && !(nay - xong < 700 && lon < dinh * .5)) || (lon > cuoi * 1.6 + 12 && lon > dinh * .5);   // cú vuốt mới, không phải đà còn lại của cú trước
     clearTimeout(hen); hen = setTimeout(function () { chinh(.05); }, 220);   /* lệch vài chục px thì về lại khung */
     dinh = moi ? lon : Math.max(dinh, lon); cuoi = lon; lucCuoi = nay;
-    if (dang || nay - chot < 600) { ev.preventDefault(); if (!dang) xong = nay; return; }   /* vừa tới đầu / cuối mục giữ lại: đứng lại một nhịp */
+    if (dang || nay - chot < NHIP) { ev.preventDefault(); if (!dang) xong = nay; return; }   /* vừa tới đầu / cuối mục giữ lại: đứng lại một nhịp */
     if (moi) xong = -1e4;
     /* đà còn lại của cú vuốt bàn di (nhỏ dần) thì nuốt hết; bánh xe chuột (đều nhau) chỉ nuốt một nhịp ngắn */
     if (!moi && nay - xong < (lon < dinh * .85 ? 1600 : 420)) { ev.preventDefault(); return; }
     if (trongKhungCuon(ev.target, dy)) return;
-    if (trongGhim(dy)) {   /* trong mục giữ lại: một nấc bánh xe = đúng một dòng; vuốt bàn di thì hãm lại để không vèo hết; tới dòng cuối (hay đầu) là dừng, cú sau mới sang mục khác */
+    if (trongGhim(dy)) {   /* trong mục giữ lại (24/12 anh dặn lướt chậm lại): một cú vuốt / một nấc bánh xe = đúng một dòng, mỗi dòng đứng ít nhất NHIP; đà bàn di nhỏ dần thì bỏ, còn kéo đều tay thì đi tiếp */
       ev.preventDefault(); troi = 0;
-      var y = scrollY, g = ghim.filter(function (o) { return y >= o[0] - 3 && y <= o[1] + 3; })[0], b = (g[1] - g[0]) / g[2];
-      var d = cach > 160 && lon >= 80 ? (dy > 0 ? b : -b) : Math.max(-60, Math.min(60, dy)) * .32, m = Math.max(g[0], Math.min(g[1], y + d)); if (g[1] - m < 5) m = g[1]; else if (m - g[0] < 5) m = d < 0 ? g[0] : m;
+      if (moi || dy * gDon < 0) { gDon = 0; gBuoc = 0; }
+      gDon += dy;
+      if (nay - gLuc < NHIP || (gBuoc ? lon < dinh * .6 || Math.abs(gDon) < 140 : Math.abs(gDon) < 12)) return;
+      var y = scrollY, m = nac(dy > 0 ? 1 : -1), g = oDay(y);
+      gLuc = nay; gDon = 0; gBuoc++;
       scrollTo({top: m, behavior: 'instant'}); if (m === g[0] || m === g[1]) { xong = chot = nay; dinh = Math.max(dinh, lon * 1.2); } return;
     }
     var h = cao(), dung = khop() || (dy > 0 && quaGhim()), t = ke(dy > 0 ? 1 : -1);
@@ -76,6 +85,19 @@
     if (can === nghe) return; nghe = can;
     if (can) addEventListener('wheel', lan, {passive: false}); else removeEventListener('wheel', lan, {passive: false});
   }
+
+  /* điện thoại, trong mục giữ lại: một cú vuốt = một dòng (kéo mãi không thả thì mỗi NHIP thêm một dòng); ở dòng đầu / cuối thì trang cuộn như thường */
+  [].forEach.call(document.querySelectorAll('[data-khop="ghim"]'), function (s) {
+    var y0 = 0, x0 = 0, giu = 0, so = 0;   /* giu: 0 chưa rõ · 1 mình giữ · 2 để trình duyệt cuộn */
+    s.addEventListener('touchstart', function (ev) { var t = ev.touches[0]; y0 = t.clientY; x0 = t.clientX; giu = ev.touches.length > 1 || GIAM ? 2 : 0; so = 0; }, {passive: true});
+    s.addEventListener('touchmove', function (ev) {
+      if (giu === 2) return; var t = ev.touches[0], d = y0 - t.clientY;
+      if (!giu) { if (!d && t.clientX === x0) return; if (Math.abs(t.clientX - x0) > Math.abs(d) || !ev.cancelable || !trongGhim(d)) { giu = 2; return; } giu = 1; }
+      if (ev.cancelable) ev.preventDefault();
+      var nay = ev.timeStamp; if (Math.abs(d) < (so ? 110 : 22) || (so && nay - gLuc < NHIP) || !trongGhim(d)) return;
+      gLuc = nay; so++; y0 = t.clientY; scrollTo({top: nac(d > 0 ? 1 : -1), behavior: 'instant'});
+    }, {passive: false});
+  });
 
   /* điện thoại: thả tay, trang trôi hết đà mà còn lệch ít thì chỉnh vào khung */
   var hen = 0, tay = false;

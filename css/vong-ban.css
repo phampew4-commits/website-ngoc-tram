@@ -1,0 +1,50 @@
+/* MỤC VÒNG BẢN trang chủ — 24/12 anh chọn kiểu A: danh sách mở từng dòng theo cuộn. JS: js/vong-ban.js */
+.vb{--buoc:160px;--dong:min(calc(50px*var(--z)),5.7svh);--ten:min(calc(76px*var(--z)),8.8svh);--em:cubic-bezier(.16,1,.3,1);position:relative;z-index:2;height:calc(100svh + var(--n,7)*var(--buoc));background:var(--giay);color:var(--muc)}
+.vb-ghim{position:sticky;top:0;height:100svh;min-height:520px;display:grid;grid-template-columns:45% 1fr;grid-template-rows:100%;overflow:hidden}
+.vb-chu{display:flex;flex-direction:column;justify-content:center;padding:0 clamp(32px,4.45vw,calc(88px*var(--z)));min-width:0;contain:layout}
+.vb h2{margin:0 0 min(calc(20px*var(--z)),2.4svh);font:italic 400 calc(26px*var(--z))/1.3 var(--serif);color:#9a7430}
+.vb-ds{list-style:none;margin:0;padding:0}
+.vb-ds li{border-top:1px solid rgba(29,58,70,.16)}
+.vb-dong{position:relative;display:block;width:100%;height:var(--dong);padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;transition:height .7s var(--em)}
+/* tên luôn dựng ở cỡ lớn rồi thu nhỏ bằng scale: mở ra nét và không giật chữ */
+.vb-dong b{position:absolute;left:0;top:50%;font:400 min(calc(58px*var(--z)),6.9svh)/1.2 var(--serif);white-space:nowrap;transform-origin:0 50%;transform:translateY(-50%) scale(.46);opacity:.6;transition:transform .7s var(--em),opacity .4s}
+.vb-dong span{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:calc(14.5px*var(--z));opacity:.62;transition:opacity .3s}
+@media (hover:hover){li:not(.on)>.vb-dong:hover b,li:not(.on)>.vb-dong:hover span{opacity:1}}
+.vb-ds li.on .vb-dong{height:var(--ten);cursor:default}
+.vb-ds li.on .vb-dong b{transform:translateY(-46%) scale(1);opacity:1}
+.vb-ds li.on .vb-dong span{opacity:0}
+.vb-mo{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .7s var(--em),opacity .25s,visibility 0s .7s}
+.vb-mo>div{overflow:hidden;min-height:0}
+.vb-ds li.on .vb-mo{grid-template-rows:1fr;visibility:visible;opacity:1;transition:grid-template-rows .7s var(--em),opacity .5s .16s,visibility 0s}
+.vb dl{display:flex;gap:calc(44px*var(--z));margin:min(6px,1svh) 0 0}
+.vb dl div{margin:0}
+.vb dt{font-size:calc(14px*var(--z));color:#48606a}
+.vb dd{margin:2px 0 0;font:400 calc(28px*var(--z))/1.25 var(--serif);white-space:nowrap}
+.vb small{font-size:.6em;opacity:.8}
+.vb-gia{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:min(calc(16px*var(--z)),1.9svh) 0 min(calc(26px*var(--z)),3svh)}
+.vb-gia p{margin:0;font-size:calc(21px*var(--z));color:#8a6420}
+.vb .nut{text-transform:none;letter-spacing:0;font-size:calc(15px*var(--z));min-height:46px;white-space:nowrap}
+.vb-hinh{position:relative;overflow:hidden;min-height:0;background:#1a2320}
+.vb-anh{position:absolute;inset:0;isolation:isolate}
+.vb-anh img,.vb-tay img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vb-tay{position:absolute;right:calc(28px*var(--z));bottom:calc(28px*var(--z));width:min(calc(210px*var(--z)),25svh);aspect-ratio:210/264;border-radius:10px;overflow:hidden;isolation:isolate;box-shadow:0 0 0 4px var(--giay);background:var(--giay);transition:opacity .3s}
+.vb-tay.trong{opacity:0}
+.vb :focus-visible{outline:2px solid #9a7430;outline-offset:3px}
+html.vb-ne .len-dau{opacity:0;visibility:hidden;translate:0 12px;pointer-events:none}
+@media (max-width:900px){
+  .vb{--buoc:260px;--dong:min(42px,5.2svh);--ten:min(50px,7.2svh)}
+  .vb-ghim{grid-template-columns:1fr;grid-template-rows:33svh 1fr;min-height:0}
+  .vb-hinh{order:-1}
+  .vb-anh img{object-position:50% 58%}
+  .vb-tay{width:min(84px,13svh);right:14px;bottom:14px;box-shadow:0 0 0 3px var(--giay)}
+  .vb-chu{padding:0 20px;justify-content:flex-start;padding-top:min(16px,2svh)}
+  .vb h2{margin-bottom:min(8px,1svh);font-size:20px}
+  .vb-dong b{font-size:min(33px,5svh);transform:translateY(-50%) scale(.58)}
+  .vb-dong span{font-size:13.5px}
+  .vb dl{gap:28px;margin-top:0}
+  .vb dt{font-size:13px}.vb dd{font-size:20px}
+  .vb-gia{padding:min(10px,1.2svh) 0 min(14px,1.8svh)}
+  .vb-gia p{font-size:18px}
+  .vb .nut{font-size:14.5px;min-height:44px;padding:0 20px}
+}
+@media (prefers-reduced-motion:reduce){.vb{height:auto}.vb *{transition:none!important}}
