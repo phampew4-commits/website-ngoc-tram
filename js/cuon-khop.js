@@ -1,0 +1,86 @@
+/* =====================================================================
+   CUỘN KHỚP KHUNG (trang chủ) — 24/12 anh dặn: kéo chuột tới mục nào cao trọn màn hình thì dừng đúng khung mục đó, không trượt lố sang mục khác.
+   · Tự đo: mục cao xấp xỉ màn hình (97–104%) mới khớp; mục dài hay ngắn hơn vẫn cuộn tự do.
+   · Không dùng scroll-snap của CSS: đã thử, lăn nhẹ một nấc chuột là bị kéo về chỗ cũ, không ra khỏi mục được.
+   · Chuột / bàn di: sắp chạm tới mép mục thì trang tự trượt nốt vào khung. Điện thoại: thả tay gần khung thì chỉnh nhẹ cho khớp.
+   ===================================================================== */
+(function cuonKhop() {
+  var DAI = 720, GAN = .6, KE = 1.15;   /* thời gian trượt; khoảng bắt (số lần chiều cao màn hình) khi đang cuộn, và khi đang đứng khớp khung */
+  var moc = [], dang = false, xong = -1e4, dinh = 0, cuoi = 0, lucCuoi = 0, don = 0, nghe = false, raf = 0, cham = false, troi = 0;
+  function cao() { return innerHeight; }
+  function do_() {
+    var h = document.documentElement.clientHeight || cao();
+    moc = [].filter.call(document.querySelectorAll('main section'), function (s) { var c = s.offsetHeight / h; return c >= .97 && c <= 1.04; })
+      .map(function (s) { return Math.round(s.getBoundingClientRect().top + scrollY); });
+    canh();
+  }
+  function ke(huong) {   // mốc gần nhất theo hướng đang cuộn
+    var y = scrollY, r = null;
+    moc.forEach(function (t) { if (huong > 0 ? t > y + 3 : t < y - 3) { if (r === null || Math.abs(t - y) < Math.abs(r - y)) r = t; } });
+    return r;
+  }
+  function khop() { return moc.some(function (t) { return Math.abs(t - scrollY) <= 3; }); }
+  function truot(den, dai) {
+    cancelAnimationFrame(raf);
+    if (GIAM) { scrollTo({top: den, behavior: 'instant'}); dang = false; return; }
+    var tu = scrollY, t0 = 0; dang = true;
+    raf = requestAnimationFrame(function b(t) {
+      t0 = t0 || t; var p = Math.min(1, (t - t0) / dai), k = 1 - Math.pow(1 - p, 4);   // vào nhanh, đáp êm
+      scrollTo({top: tu + (den - tu) * k, behavior: 'instant'});
+      if (p < 1) raf = requestAnimationFrame(b); else { dang = false; xong = performance.now(); }
+    });
+  }
+  function trongKhungCuon(el, dy) {   // đang rê trên bảng có thanh cuộn riêng thì để yên
+    for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(el).overflowY) && (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0)) return true;
+    }
+    return /hidden|clip/.test(getComputedStyle(document.body).overflowY);
+  }
+  function lan(ev) {
+    if (ev.ctrlKey || ev.defaultPrevented || Math.abs(ev.deltaX) > Math.abs(ev.deltaY) || !ev.deltaY) return;
+    var nay = ev.timeStamp, dy = ev.deltaY * (ev.deltaMode === 1 ? 32 : ev.deltaMode === 2 ? cao() : 1), lon = Math.abs(dy), cach = nay - lucCuoi;
+    var moi = (cach > 160 && !(nay - xong < 700 && lon < dinh * .5)) || (lon > cuoi * 1.6 + 12 && lon > dinh * .5);   // cú vuốt mới, không phải đà còn lại của cú trước
+    clearTimeout(hen); hen = setTimeout(function () { chinh(.05); }, 220);   /* lệch vài chục px thì về lại khung */
+    dinh = moi ? lon : Math.max(dinh, lon); cuoi = lon; lucCuoi = nay;
+    if (dang) { ev.preventDefault(); return; }
+    if (moi) xong = -1e4;
+    /* đà còn lại của cú vuốt bàn di (nhỏ dần) thì nuốt hết; bánh xe chuột (đều nhau) chỉ nuốt một nhịp ngắn */
+    if (!moi && nay - xong < (lon < dinh * .85 ? 1600 : 420)) { ev.preventDefault(); return; }
+    if (trongKhungCuon(ev.target, dy)) return;
+    var h = cao(), dung = khop(), t = ke(dy > 0 ? 1 : -1);
+    if (t === null) return;
+    var xa = Math.abs(t - scrollY);
+    /* trình duyệt trượt êm nên scrollY trễ hơn cú lăn: cộng phần đang trôi dở, không thì vọt qua mục trước khi kịp bắt */
+    troi = cach < 200 ? troi * .72 + lon : lon;
+    if (xa > h * (dung ? KE : GAN) + troi) return;
+    troi = 0;
+    ev.preventDefault();
+    if (cach > 260) don = 0;
+    don += dy;
+    if (Math.abs(don) < 12) return;   // chạm khẽ bàn di thì chưa tính
+    don = 0; truot(t, Math.min(DAI + 160, DAI * (.55 + .5 * xa / h)));
+  }
+  function canh() {   // chỉ chặn lăn chuột khi ở gần mục trọn màn; chỗ khác trình duyệt tự cuộn, không thêm việc
+    var y = scrollY, h = cao(), can = moc.some(function (t) { return Math.abs(t - y) < h * 1.5; });
+    if (can === nghe) return; nghe = can;
+    if (can) addEventListener('wheel', lan, {passive: false}); else removeEventListener('wheel', lan, {passive: false});
+  }
+
+  /* điện thoại: thả tay, trang trôi hết đà mà còn lệch ít thì chỉnh vào khung */
+  var hen = 0, tay = false;
+  function chinh(gan) {
+    if (tay || dang || trongKhungCuon(null, 1)) return; cham = false;
+    var y = scrollY, h = cao(), t = null;
+    moc.forEach(function (m) { if (t === null || Math.abs(m - y) < Math.abs(t - y)) t = m; });
+    if (t !== null && Math.abs(t - y) > 2 && Math.abs(t - y) < h * (gan || .2)) truot(t, 420);
+  }
+  addEventListener('touchstart', function () { tay = true; cham = true; if (dang) { cancelAnimationFrame(raf); dang = false; } }, {passive: true});
+  function nhac() { tay = false; clearTimeout(hen); hen = setTimeout(function () { chinh(.2); }, 160); }
+  addEventListener('touchend', nhac, {passive: true}); addEventListener('touchcancel', nhac, {passive: true});
+  addEventListener('scroll', function () { canh(); if (cham && !dang) { clearTimeout(hen); hen = setTimeout(function () { chinh(.2); }, 160); } }, {passive: true});
+  addEventListener('keydown', function () { if (dang) { cancelAnimationFrame(raf); dang = false; } });
+
+  var doHen = 0; function doLai() { clearTimeout(doHen); doHen = setTimeout(do_, 120); }
+  if (window.ResizeObserver) new ResizeObserver(doLai).observe(document.querySelector('main') || document.body);
+  addEventListener('resize', doLai); addEventListener('load', doLai); do_();
+})();
