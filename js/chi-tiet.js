@@ -33,7 +33,52 @@ else Promise.all([taiDuLieu, CHE_SI ? SI.san() : null]).then(function (r) {
 function giaSiCua(x) { return SI.du && SI.du.g[khoa(x)] || 0; }
 function linkCt(k) { return CHE_SI ? SI.ct(k) : linkSp({ma: k}); }
 
+/* 24/12: trang ngọc mở ra full màn; món trầm đốt, trang không tìm thấy vẫn giữ bố cục cũ (ảnh trái, chữ phải trên nền giấy) */
+function boMan() {
+  var t = $('#trangSp'), d = $('#spDuoi'); if (!t.classList.contains('sp-man')) return;
+  t.classList.remove('sp-man'); d.classList.remove('sp-duoi'); d.appendChild($('#spChinh')); $('#spCt').remove(); t.insertBefore(d, t.firstChild);
+  if (typeof capNhatDau === 'function') capNhatDau();
+}
+/* tên món → hai dòng lớn; cỡ hạt, ni, vàng, bạc đưa xuống dòng thông tin (tên đầy đủ vẫn ghi ở bảng thông tin) */
+function tachTen(x) {
+  var t = x.ten.replace(/\s*\(×\d+\)\s*$/, '').replace(/ovoan/gi, 'ovan').replace(/\s*,?\s*kích thước.*$/i, '')
+    .replace(/\s*(?:bọc |bạc )?(?:vàng |v)?\d\dk(?:\d+f\d*)?(?=\s|$)/gi, '').replace(/\s*(?:bạc\s*)?925(?=\s|$)/gi, '')
+    .replace(/\s+\d+(?:[.,]\d+)?(?:\s*[-–×x]\s*\d+(?:[.,]\d+)?)*\s*(?:ly|mm)?(?=\s|$|Q\d)/gi, function (m) { return /[.,×x–-]|ly|mm/.test(m) ? '' : m; })
+    .replace(/\s+,?\d*[.,]\d+(?=\s|$)/g, '').replace(/\s+(?:cỡ|size)\s*$/i, '').replace(/\s+/g, ' ').trim();
+  if (x.loai === 'vong') t = t.replace(/^khối/i, 'Vòng khối');
+  if (t.length < 4) t = x.ten;
+  var dau = /^(vòng khối|vòng chuỗi|charm rơi|charm xuyên|charm|mặt dây chuyền|mặt dây|dây chuyền|dây truyền|khuyên tai|khuyên rơi|lắc tay|chuỗi|nhẫn|mặt|chặn|vòng)\s+/i.exec(t), a, b;
+  var da = /\s(phỉ thuý|lam|ngọc|hoà điền|băng|thạch anh|tour|trầm hương|hoa bay|lục đế|bích|tóc|mã não|hổ phách|đá)(?=\s|,|$)/i.exec(t.slice(dau ? dau[0].length - 1 : 1));
+  if (da) { var k = (dau ? dau[0].length - 1 : 1) + da.index; a = t.slice(0, k); b = t.slice(k).trim(); if (a.length > 22) a = b = ''; }
+  if (!a && dau) { a = dau[1]; b = t.slice(dau[0].length); }
+  if (!a) { var w = t.split(' '), n = Math.max(1, Math.ceil(w.length / 2)); a = w.slice(0, n).join(' '); b = w.slice(n).join(' '); }
+  return [a, b].map(function (s) { return s.replace(/^,\s*|,\s*$/g, ''); });
+}
+function dongTt(x) {
+  var m = x.moTaWeb || '', r = [], t = x.ten + ' ' + (x.mo_ta || ''), k;
+  if (k = /Ni [\d,.]+ mm, bản [\d,.]+ mm, dày [\d,.]+ mm/.exec(m)) r.push(k[0]);
+  else if (k = /Kích thước [\d,.× -]+ ly/.exec(m)) r.push(k[0]);
+  else if (k = /hạt ([\d,.–-]+) ly/.exec(m)) r.push('Hạt ' + k[1] + ' ly');
+  else if ((k = /(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?) ly/.exec(x.ten))) r.push('Cỡ ' + k[1].replace(/\./g, ',') + ' ly');
+  if ((k = /vàng (\d\dK(?: – \d\dK)*)/i.exec(m) || /v(?:àng )?(\d\dk)/i.exec(t))) r.push((r.length ? 'v' : 'V') + 'àng ' + k[1].toUpperCase());
+  else if (/bạc|925/i.test(t)) r.push((r.length ? 'b' : 'B') + 'ạc 925');
+  var c = r.length ? r.join(', ') + '. ' : '';
+  if (/một khối ngọc liền/.test(m)) c += 'Làm từ một khối ngọc liền.';
+  else if (x.loai === 'nhan') c += /vàng/i.test(c) ? 'Mẫu nhẫn vàng hơi rộng, bạn ghi cỡ tay khi đặt để được tư vấn.' : 'Nhắn cửa hàng để hỏi ni nhẫn trước khi chốt.';
+  else if (x.loai === 'charm') c += 'Gắn được vào chuỗi, vòng, lắc.';
+  else if (x.loai === 'matday') c += 'Giá chưa kèm dây chuyền.';
+  else if (x.ct && x.ct.length) c += 'Đi kèm ' + x.ct.length + ' chi tiết.';
+  return c + (x.toiDa > 1 ? '' : x.loai === 'nhan' ? '' : ' Mỗi món chỉ có một.');
+}
+/* màu nền theo màu món: [mép trái sau ảnh, mép phải] */
+function mauNen(x) {
+  var t = (x.ten.toLowerCase()).replace(/vàng \d\dk/g, '').replace(/mix .*/, '');
+  return /trầm/.test(t) ? '#4a3520' : /hồng|đào/.test(t) ? '#5c3540' : /đỏ|mã não|san hô|cam/.test(t) ? '#5e2f24' : /tím|lan/.test(t) ? '#443a58' : /tóc|hổ phách|sáp|mắt hổ|citrine/.test(t) ? '#55401c'
+    : /đen/.test(t) ? '#2c3a3c' : /lam|hoà điền|băng|aqua|thiên/.test(t) ? '#1e5055' : /trắng|tuyết/.test(t) ? '#46584f' : x.loai === 'vong' ? '#4a5f49' : x.loai === 'chuoi' || x.loai === 'tron' ? '#1f4f46' : '#134231';
+}
+
 function khongThay() {
+  boMan();
   moManNoi();
   document.title = 'Không tìm thấy sản phẩm · Ngọc Trầm Store';
   $('#spChinh').innerHTML = '<div class="khong-thay"><span class="nho">Mã ' + e(maSp || '—') + '</span><h1>Không tìm thấy <em>sản phẩm này</em></h1>' +
@@ -72,6 +117,10 @@ function dungTrang(x) {
   if (!$('#duong b')) $('#duong').insertAdjacentHTML('beforeend', '<span>/</span><a href="index.html#san-pham" data-loai="' + x.loai + '">' + loai.ten + '</a><span>/</span><b>' + e(x.ma) + '</b>');
 
   var tp = x.tp && x.tp.length ? '<ul class="ds-tp">' + x.tp.map(function (c) { return '<li>' + e(c) + '</li>'; }).join('') + '</ul>' : '';
+  var ten = tachTen(x), dai = Math.max(ten[0].length, ten[1].length), T = $('#trangSp');
+  T.style.setProperty('--nen', mauNen(x)); T.dataset.loai = x.loai; T.classList.toggle('mot', !(x.toiDa > 1));
+  var phu = x.loai === 'charm' ? ['thiet-ke.html', 'Gắn thử vào chuỗi'] : x.loai === 'nhan' ? ['chon-size.html#nhan', 'Cách đo cỡ nhẫn'] : x.loai === 'vong' ? ['chon-size.html#vong', 'Cách đo ni tay']
+    : x.loai === 'chuoi' || x.loai === 'tron' || x.loai === 'lac' ? ['chon-size.html#vong', 'Cách đo cỡ tay'] : null;
   $('#spChinh').innerHTML =
     '<div class="sp-anh">' +
       '<div class="khung-anh" id="khungAnh" data-mo-anh>' + x.anh.map(function (id, i) {
@@ -82,39 +131,29 @@ function dungTrang(x) {
         '<span class="goi-soi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5M10.5 8v5"/></svg>' +
           (matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Rê chuột để soi' : 'Chạm giữ để soi') + '</span>' +
       '</div>' +
+    '</div>' +
+    '<div class="sp-tt"><div class="dinh">' +
       (x.anh.length > 1 ? '<div class="nho-anh" id="nhoAnh">' + x.anh.map(function (id, i) {
         return '<button class="' + (i ? '' : 'on') + '" data-i="' + i + '" aria-label="Ảnh ' + (i + 1) + '">' + hinh(id, '', 240) + '</button>'; }).join('') + '</div>' : '') +
-    '</div>' +
-    '<div class="sp-tt">' +
-      '<div class="dinh">' +
-        '<span class="nho" data-hien>' + loai.ten + ' · ' + e(nhanSp(x)) + '</span>' +
-        '<h1 class="tieu-de"><span class="dong-chu"><span>' + e(x.ten) + '</span></span></h1>' +
-        '<div class="ma-ct" data-hien><span>Mã ' + e(x.ma) + '</span><span class="chip' + (/bán/i.test(tt) ? ' ban' : '') + '">' + e(tt) + '</span></div>' +
-        (CHE_SI ? '<div class="gia-sp si-gia" data-hien><b>' + (gs ? gia(gs) : 'Hỏi giá sỉ') + '</b><small>' + (gs ? 'Giá sỉ · dành cho khách sỉ' : 'Nhắn Zalo để được báo giá sỉ') + '</small></div>' +
-          '<div class="hang-mua" data-hien>' +
-            '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" rel="noopener" data-chep-si="' + e(khoa(x)) + '">Hỏi sỉ qua Zalo</a>' +
-            (ban ? '' : '<button class="nut" data-si-ds="' + e(khoa(x)) + '" data-chu></button>') +
-          '</div>' +
-          '<p class="ghi-ct" data-hien>Bấm "Hỏi sỉ qua Zalo", mã và giá sỉ được chép sẵn — bạn chỉ cần dán vào tin nhắn. Lấy nhiều món thì gom vào <a class="si-xem-ds" href="si.html#ds">danh sách hỏi sỉ<i data-so-si hidden></i></a> rồi gửi một lần.</p>' +
-          '<div class="si-an">' : '') +
-        '<div class="gia-sp" data-hien><b>' + gia(x.gia) + '</b><small>' + (!x.gia ? 'Nhắn shop để được báo giá' : x.toiDa > 1 ? 'Giá bán lẻ · có sẵn nhiều chiếc' : 'Giá bán lẻ · mỗi món chỉ có một') + '</small></div>' +
-        (/bán/i.test(tt) || !x.gia ? '' : htmlChon(x)) +
-        '<div class="hang-mua" data-hien>' +
-          (/bán/i.test(tt) ? '' : '<button class="nut dac" data-gio="' + e(khoa(x)) + '">Thêm vào giỏ</button>') +
-          '<a class="nut zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Hỏi mua qua Zalo</a>' +
-          '<a class="nut" href="' + linkFb() + '" target="_blank" data-chep="' + e(x.ma) + '">Nhắn Messenger</a>' +
-          '<button class="nut nut-yt" id="nutYt" data-ma="' + e(x.ma) + '"><span>♡</span> Lưu vào yêu thích</button>' +
-        '</div>' +
-        (x.gia && !/bán/i.test(tt) ? '<p class="ship-sp" data-hien><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>' +
-          (x.gia >= NGUONG_SHIP ? '<span>Món này được <b>miễn ship</b>.</span>'
-                                : '<span>Mua thêm <b>' + gia(NGUONG_SHIP - x.gia) + '</b> để được <b>miễn ship</b>.</span>') + '</p>' : '') +
-        (CHE_SI ? '</div>' : '') +
-        '<div id="phoiCharm"></div>' +
-        '<ul class="cam-ket-sp" data-hien>' +
-          '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>Ảnh thật<small>Chụp đúng món</small></span></li>' +
-          '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/></svg><span>Xem video<small>Gửi trước khi chốt</small></span></li>' +
-          '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>Giao toàn quốc<small>Đóng hộp cẩn thận</small></span></li>' +
-        '</ul>' +
+      '<h1 class="tieu-de" aria-label="' + e(x.ten) + '" style="--dai:' + dai + '"><span class="dong-chu"><span>' + e(ten[0]) + '</span></span>' + (ten[1] ? '<span class="dong-chu"><span><em>' + e(ten[1]) + '</em></span></span>' : '') + '</h1>' +
+      '<p class="sp-dong">' + e(dongTt(x)) + '</p>' +
+      (CHE_SI
+        ? '<div class="gia-sp si-gia"><b>' + (gs ? gia(gs) : 'Hỏi giá sỉ') + '</b><small>' + (gs ? 'Giá sỉ · dành cho khách sỉ' : 'Nhắn Zalo để được báo giá sỉ') + '</small></div>'
+        : '<div class="gia-sp"><b>' + (ban ? 'Đã bán' : gia(x.gia)) + '</b>' + (ban ? '<small>' + gia(x.gia) + '</small>' : !x.gia ? '<small>Nhắn shop để được báo giá</small>' : '') + '</div>' + (ban || !x.gia ? '' : htmlChon(x))) +
+      '<div class="hang-mua">' +
+        (CHE_SI
+          ? '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" rel="noopener" data-chep-si="' + e(khoa(x)) + '">Hỏi sỉ qua Zalo</a>' + (ban ? '' : '<button class="nut" data-si-ds="' + e(khoa(x)) + '" data-chu></button>')
+          : (ban ? '' : '<button class="nut dac" data-gio="' + e(khoa(x)) + '">Thêm vào giỏ</button>') + '<a class="nut zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Hỏi qua Zalo</a>' +
+            '<button class="nut nut-yt" id="nutYt" data-ma="' + e(x.ma) + '" aria-label="Lưu vào yêu thích"><span>♡</span></button>') +
+      '</div>' +
+      (phu ? '<a class="sp-phu" href="' + phu[0] + '">' + phu[1] + '</a>' : '') +
+    '</div></div>' +
+    '<a class="sp-xuong" href="#' + (x.anh.length > 1 ? 'xemKi' : 'spDuoi') + '">Cuộn xuống xem kỹ hơn<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>';
+
+  $('#spCt').innerHTML =
+    '<div class="ct-trai">' +
+      '<h2 class="ct-ten">' + e(x.ten) + '</h2>' +
+      '<div class="ma-ct"><span>Mã ' + e(x.ma) + '</span><span class="chip' + (ban ? ' ban' : '') + '">' + e(tt) + '</span></div>' +
         '<div class="mo-rong" data-hien>' +
           '<details open><summary>Thông tin sản phẩm</summary><div class="tl"><div>' +
             /* 13/12: mô tả web tự viết theo khuôn anh duyệt (xuat_du_lieu mo_ta_web); món cũ chưa có thì dùng mô tả kho như trước */
@@ -126,10 +165,20 @@ function dungTrang(x) {
           '<details><summary>Giao hàng</summary><div class="tl"><div>' + dsCs('giao') + '</div></div></details>' +
           '<details><summary>Đổi trả &amp; bảo hành</summary><div class="tl"><div><p class="nhan-tp">Đổi trả</p>' + dsCs('doi') + '<p class="nhan-tp">Bảo hành</p>' + dsCs('bh') + '<p class="nhan-tp">Lưu ý về charm vàng</p>' + dsCs('luuY') + '</div></div></details>' +
           (x.tram ? GIU_TRAM : GIU_NGOC) +
-          '' +
-          ''  +
-        '</div>' +
       '</div>' +
+    '</div>' +
+    '<div class="ct-phai">' +
+      (CHE_SI ? '<p class="ghi-ct">Bấm "Hỏi sỉ qua Zalo", mã và giá sỉ được chép sẵn — bạn chỉ cần dán vào tin nhắn. Lấy nhiều món thì gom vào <a class="si-xem-ds" href="si.html#ds">danh sách hỏi sỉ<i data-so-si hidden></i></a> rồi gửi một lần.</p>' :
+        (x.gia && !/bán/i.test(tt) ? '<p class="ship-sp" data-hien><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>' +
+          (x.gia >= NGUONG_SHIP ? '<span>Món này được <b>miễn ship</b>.</span>'
+                                : '<span>Mua thêm <b>' + gia(NGUONG_SHIP - x.gia) + '</b> để được <b>miễn ship</b>.</span>') + '</p>' : '')) +
+        '<ul class="cam-ket-sp" data-hien>' +
+          '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>Ảnh thật<small>Chụp đúng món</small></span></li>' +
+          '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/></svg><span>Xem video<small>Gửi trước khi chốt</small></span></li>' +
+          '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>Giao toàn quốc<small>Đóng hộp cẩn thận</small></span></li>' +
+        '</ul>' +
+        (CHE_SI ? '' : '<a class="nut ct-fb" href="' + linkFb() + '" target="_blank" data-chep="' + e(x.ma) + '">Nhắn Messenger về món này</a>') +
+        '<div id="phoiCharm"></div>' +
     '</div>';
 
   /* thanh mua dính dưới đáy (điện thoại) */
@@ -145,9 +194,21 @@ function dungTrang(x) {
   function thanh() { $('#thanhMua').classList.toggle('hien', hm.getBoundingClientRect().bottom < 0 && lq.getBoundingClientRect().top > innerHeight); }
   addEventListener('scroll', thanh, {passive: true}); thanh();
 
-  theoDoi($('#spChinh'));
-  requestAnimationFrame(function () { $('#khungAnh').classList.add('hien'); $('.sp-tt .tieu-de').classList.add('hien'); });
+  if (typeof capNhatDau === 'function') capNhatDau();
+  theoDoi($('#spCt')); veNutThem();
+  requestAnimationFrame(function () { $('#khungAnh').classList.add('hien'); $('.sp-tt .tieu-de').classList.add('hien'); $('#spChinh').classList.add('vao'); });
+  anhLech();
+  /* trang sp/<mã>.html có <base href="../"> nên neo # phải tự cuộn */
+  $('.sp-xuong').addEventListener('click', function (ev) { ev.preventDefault(); $(this.getAttribute('href')).scrollIntoView({behavior: GIAM ? 'auto' : 'smooth'}); });
   boAnh(x);
+}
+
+/* ảnh dọc ghép nhiều tấm, hoặc ảnh nhỏ kém nét → không phóng tràn màn, hiện gọn trong khung cho khỏi vỡ */
+function anhLech() {
+  $$('#khungAnh figure img').forEach(function (im) {
+    function xet() { var w = im.naturalWidth, h = im.naturalHeight; if (w) im.closest('figure').classList.toggle('gon', w / h < .7 || Math.min(w, h) < 620); }
+    if (im.complete) xet(); im.addEventListener('load', xet);
+  });
 }
 
 /* 12/12: chọn màu (món nhiều màu, data x.mau) + số lượng (món có sẵn nhiều chiếc, x.toiDa) ngay trên trang chi tiết.
@@ -304,6 +365,7 @@ function kinhLup(k, x, layI) {
     if (Math.abs(T.x - C.x) > .2 || Math.abs(T.y - C.y) > .2) raf = requestAnimationFrame(ve);
   }
   function dat(cx, cy) {
+    if (k.querySelector('figure.on.gon')) return tat();
     var r = k.getBoundingClientRect();
     if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return tat();
     T.x = cx; T.y = cy;
@@ -375,57 +437,22 @@ var BO_GOC = function () { return 4 * (parseFloat(getComputedStyle(document.docu
 
 /* ảnh lớn: xem kĩ từng góc. Máy tính (≥3 ảnh): dải ảnh dọc, rê vào dải nào dải đó mở rộng (#389).
    Điện thoại / máy cảm ứng: 2 cột so le như cũ. Bấm ảnh nào cũng mở màn xem lớn từ đúng chỗ ảnh đó. */
-function dungXemKi(x) {
-  if (x.anh.length < 2) return;
-  var k = $('#xemKi'), mq = matchMedia('(hover:hover) and (pointer:fine) and (min-width:901px)'), than;
-  k.innerHTML = '<div class="khung"><div class="dau-xk"><span class="nho" data-hien>Ảnh thật · chụp đúng món</span>' +
-    '<h2 class="tieu-de"><span class="dong-chu"><span>Xem kĩ <em>từng góc</em></span></span></h2>' +
-    '<p data-hien>Bấm vào ảnh để xem phóng to. Muốn xem rõ màu ngọc hơn, <a href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">nhắn Ngọc Trầm</a> để nhận video quay trực tiếp món này.</p></div>' +
-    '<div class="xk-than"></div></div>';
-  than = k.querySelector('.xk-than');
-  function dung() {
-    var dai = x.anh.length >= 3 && mq.matches;
-    than.innerHTML = dai
-      ? '<div class="dai-xk" data-hien>' + x.anh.map(function (id, i) {
-          return '<button type="button" class="dai' + (i ? '' : ' on') + '" data-i="' + i + '" style="--i:' + i + '" aria-label="Xem ảnh ' + (i + 1) + ' toàn màn hình">' +
-            hinh(id, x.ten + ' – ảnh ' + (i + 1), 1400) + '<span class="so">' + ('0' + (i + 1)).slice(-2) + '</span><span class="goi">Bấm để phóng to</span></button>'; }).join('') + '</div>'
-      : '<div class="luoi-xk">' + [0, 1].map(function (c) {   // 2 cột so le: ảnh lẻ bên trái, ảnh chẵn bên phải (lệch xuống)
-          return '<div class="cot">' + x.anh.map(function (id, i) {
-            return i % 2 !== c ? '' : '<figure data-hien data-i="' + i + '"><button type="button" aria-label="Xem ảnh ' + (i + 1) + ' toàn màn hình">' + hinh(id, x.ten + ' – ảnh ' + (i + 1), 1400) + '</button>' +
-              '<figcaption>' + ('0' + (i + 1)).slice(-2) + '</figcaption></figure>'; }).join('') + '</div>'; }).join('') + '</div>';
-    if (dai && window.ResizeObserver) new ResizeObserver(doDai).observe(than.querySelector('.dai-xk'));
-    theoDoi(k);
-  }
-  function doDai() {   // dải đang mở rộng ≈ khổ ảnh 4:5 của chiều cao hàng
-    var c = than.querySelector('.dai-xk'); if (!c) return;
-    var n = c.children.length, g = parseFloat(getComputedStyle(c).columnGap) || 0, W = c.clientWidth - g * (n - 1), H = c.clientHeight;
-    if (W <= 0 || H <= 0) return;
-    var f = Math.min(.6, Math.max(1 / n + .05, H * .8 / W));
-    c.style.setProperty('--k', ((n - 1) * f / (1 - f)).toFixed(3));
-    c.style.setProperty('--rong', Math.round(W * f) + 'px');
-  }
-  function chon(d, tuc) {
-    var c = d.parentNode; if (d.classList.contains('on')) return;
-    if (tuc) c.classList.add('tuc');
-    c.querySelectorAll('.dai').forEach(function (b) { b.classList.toggle('on', b === d); });
-    if (tuc) { void c.offsetWidth; c.classList.remove('tuc'); }
-  }
-  var hen;
-  than.addEventListener('mouseover', function (ev) {
-    var d = ev.target.closest('.dai'); clearTimeout(hen); if (d) hen = setTimeout(function () { chon(d); }, 60);
+function dungXemKi(x) {   // 24/12: ảnh lát full màn — ảnh lớn bên trái, hai ảnh bên phải và ô thông tin; bấm ảnh nào mở ảnh đó toàn màn hình
+  var n = x.anh.length; if (n < 2) return;
+  var k = $('#xemKi'), thu = [1, 2, 3].filter(function (i) { return i < n; }); if (n === 2) thu = [1]; if (n === 3) thu = [1, 2];
+  var ts = thongSo(x).filter(function (r) { return !/^(Mã|Tình trạng|Dòng)/.test(r[0]); }).slice(0, 3), con = n - 1 - thu.length;
+  k.dataset.so = thu.length;
+  k.innerHTML = thu.map(function (i, t) {
+      return '<button type="button" class="xk-o xk-' + t + '" data-i="' + i + '" aria-label="Xem ảnh ' + (i + 1) + ' toàn màn hình">' + hinh(x.anh[i], x.ten + ' – ảnh ' + (i + 1), t ? 1000 : 1600) +
+        (t === thu.length - 1 && con > 0 ? '<span class="xk-con">Xem thêm ' + con + ' ảnh</span>' : '') + '</button>'; }).join('') +
+    '<div class="xk-chu"><h2 class="tieu-de"><span class="dong-chu"><span>Xem kỹ</span></span><span class="dong-chu"><span><em>từng góc</em></span></span></h2></div>' +
+    '<div class="xk-tt"><dl>' + ts.map(function (r) { return '<div><dt>' + e(r[0]) + '</dt><dd>' + e(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      '<p>Ảnh chụp đúng món. Muốn xem rõ màu ngọc hơn, <a href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">nhắn Ngọc Trầm</a> để nhận video quay trực tiếp.</p></div>';
+  k.addEventListener('click', function (ev) {
+    var f = ev.target.closest('.xk-o'); if (!f) return;
+    moDen(x, +f.dataset.i, function (j) { var o = k.querySelector('.xk-o[data-i="' + j + '"]'); return o ? {img: o.querySelector('img'), cat: o} : null; });
   });
-  than.addEventListener('focusin', function (ev) { var d = ev.target.closest('.dai'); if (d) chon(d); });
-  than.addEventListener('click', function (ev) {
-    var f = ev.target.closest('[data-i]'); if (!f) return;
-    moDen(x, +f.dataset.i, function (j) {
-      var o = than.querySelector('[data-i="' + j + '"]'); if (!o) return null;
-      if (o.classList.contains('dai')) chon(o, true);
-      return {img: o.querySelector('img'), cat: o};
-    });
-  });
-  if (mq.addEventListener) mq.addEventListener('change', dung);
-  k.hidden = false;
-  dung();
+  k.hidden = false; theoDoi(k);
 }
 
 /* xem ảnh toàn màn hình (#061): ảnh bay ra từ đúng chỗ ảnh nhỏ, đóng thì thu về chỗ cũ.
@@ -636,7 +663,7 @@ function dungLienQuan(x) {
 }
 
 /* ♡ yêu thích — lưu ngay ở máy khách, đăng nhập thì đồng bộ lên tài khoản */
-function veYt() { var b = $('#nutYt'); if (!b) return; var co = YT.co(b.dataset.ma); b.classList.toggle('on', co); b.innerHTML = '<span>' + (co ? '♥' : '♡') + '</span> ' + (co ? 'Đã lưu yêu thích' : 'Lưu vào yêu thích'); }
+function veYt() { var b = $('#nutYt'); if (!b) return; var co = YT.co(b.dataset.ma); b.classList.toggle('on', co); b.innerHTML = '<span>' + (co ? '♥' : '♡') + '</span> ' + (co ? 'Đã lưu yêu thích' : 'Lưu vào yêu thích'); b.setAttribute('aria-label', co ? 'Bỏ khỏi yêu thích' : 'Lưu vào yêu thích'); }
 if (KHACH.bat) { KHACH.nghe.push(veYt); KHACH.san.then(function () { setTimeout(veYt, 300); }); }
 document.addEventListener('click', function (ev) {
   var b = ev.target.closest('#nutYt'); if (!b) return;
@@ -830,6 +857,7 @@ function moManNoi() {
    Bộ ảnh thật (kính lúp, xem lớn như món ngọc) · chọn quy cách → giá · số lượng · thêm vào giỏ (mã td-<id>-<quy cách>, cộng dồn) · hỏi Zalo
    · thông tin dòng trầm + đặc điểm · giao hàng / đổi trả / cách giữ trầm · các món khác cùng dòng. */
 function dungTram() {
+  boMan();
   var l = null, s = null;
   (TD.loai || []).forEach(function (a) { (a.sp || []).forEach(function (b) { if (!s && String(b.id) === maTram) { l = a; s = b; } }); });
   if (!s) return khongThay();

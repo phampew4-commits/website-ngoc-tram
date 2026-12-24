@@ -467,7 +467,7 @@ function dienThoai() { return innerWidth <= 900; }
 
 /* ---------- đầu trang + menu ---------- */
 var dau = $('#dau');
-function capNhatDau() { dau.classList.toggle('dac', !$('.hero') || scrollY > 24); }
+function capNhatDau() { dau.classList.toggle('dac', $('.sp-man') ? scrollY > innerHeight - 90 : !$('.hero') || scrollY > 24); }
 addEventListener('scroll', capNhatDau, {passive: true}); capNhatDau();
 $('#moMenu').onclick = function () {
   var r = this.getBoundingClientRect(), mn = $('#menu');   // #045 tâm vòng loang = giữa nút ☰

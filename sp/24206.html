@@ -15,9 +15,10 @@
 <link rel="icon" href="img/hoa.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" href="data/san-pham.json?v=0aec35cc36" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+<link rel="preload" href="data/san-pham.json?v=668b7da826" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=08795364bc">
 <link rel="stylesheet" href="css/san-pham-hu.css?v=757bbd287b">
+<link rel="stylesheet" href="css/san-pham-man.css?v=25060ac479">
 <link rel="stylesheet" href="css/si.css?v=441d51a2f9">
 <!-- #328: mở từ thẻ món ở trang trước → giữ lớp giấy + ảnh đúng chỗ tới khi ảnh chính tải xong (chi-tiet.js vén màn) -->
 <script>(function(){try{var n=JSON.parse(sessionStorage.getItem('noRa')||'null');sessionStorage.removeItem('noRa');if(n&&Date.now()-n.t<5000&&n.r&&(new URLSearchParams(location.search).get('ma')||document.documentElement.dataset.ma)===n.k&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('tu-the');window.NO_RA=n}}catch(e){}})()</script>
@@ -45,17 +46,19 @@
   </div>
 </header>
 
-<main class="trang-sp" id="trangSp">
-  <div class="khung">
-    <nav class="duong" id="duong" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a><span>/</span><a href="cua-hang.html?loai=charm">Charm vàng</a><span>/</span><b>24206</b></nav>
-    <div class="sp-chinh" id="spChinh">
+<main class="trang-sp sp-man" id="trangSp">
+  <!-- 24/12: mở trang là món full màn (anh duyệt trên Figma), cuộn xuống mới tới ảnh từng góc và thông tin — chi-tiet.js đổ nội dung, css/san-pham-man.css -->
+  <div class="sp-chinh" id="spChinh">
       <div class="sp-anh"><div class="khung-anh cho-anh"><img class="sp-truoc-anh" src="https://lh3.googleusercontent.com/d/19J57QvOueIL7RDG8sfGUmz-cCyH0G2r6=w1400" alt="Charm rơi 1 viên bích tròn 925" referrerpolicy="no-referrer" fetchpriority="high"></div></div>
       <div class="sp-tt"><div class="sp-truoc"><h1>Charm rơi 1 viên bích tròn 925</h1><p>Charm vàng · Mã 24206 · 190.000đ · Còn hàng</p><p>Charm rơi, bạc 925. Đính 1 viên bích tròn. Gắn được vào chuỗi ngọc, vòng hoặc lắc; xem thử cách phối ở trang Tự thiết kế chuỗi. Cửa hàng có sẵn 7 chiếc cùng mẫu; ngọc tự nhiên nên vân và sắc mỗi chiếc có thể khác nhẹ so với ảnh.</p></div><div class="cho-chu"></div><div class="cho-chu ngan"></div></div>
-    </div>
+  </div>
+  <section class="xk-man" id="xemKi" hidden></section>
+  <div class="khung sp-duoi" id="spDuoi">
+    <nav class="duong" id="duong" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a><span>/</span><a href="cua-hang.html?loai=charm">Charm vàng</a><span>/</span><b>24206</b></nav>
+    <div class="sp-ct" id="spCt"></div>
   </div>
 
-  <!-- ảnh lớn từng góc · cách chọn món · (liên quan) · hỏi đáp · vừa xem — chi-tiet.js đổ nội dung -->
-  <section class="xem-ki" id="xemKi" hidden></section>
+  <!-- cách chọn món · (liên quan) · hỏi đáp · vừa xem — chi-tiet.js đổ nội dung -->
   <section class="sp-quy" id="spQuy" hidden></section>
   <section class="muc lien-quan" id="lienQuan" hidden>
     <div class="khung">
@@ -93,10 +96,11 @@
 <div class="thong-bao" id="thongBao"></div>
 
 <script src="js/cau-hinh.js?v=7527fca0af"></script>
-<script src="js/chung.js?v=9a5815bc23"></script>
+<script src="js/chung.js?v=37129df4c0"></script>
 <script src="js/khach.js?v=4b23764062"></script>
 <script src="js/si.js?v=5460b65cab"></script>
-<script src="js/chi-tiet.js?v=814733dd73"></script>
+<script src="js/chi-tiet.js?v=6b9e5650b9"></script>
+<script src="js/cuon-khop.js?v=b1433cf313"></script>
 <script src="js/lucian-web.js?v=b9fabcdeeb"></script>
 </body>
 </html>
