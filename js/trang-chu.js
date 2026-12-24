@@ -403,7 +403,7 @@ function dungBst() {
   });
   /* 24/12 anh chọn "cuộn đổi từng dòng": mục giữ lại trên màn, mỗi nấc cuộn (--buoc trong css/bo-suu-tap.css) sáng một dòng, đổi một ảnh thật của dòng đó.
      Rê chuột / phím Tab vào dòng nào thì dòng đó sáng ngay; cuộn tiếp thì lại theo cuộn. */
-  var muc = $('#bo-suu-tap'), khung = $('#bstAnh'), dang = -1, lop = 1, im = [], theo = false;
+  var muc = $('#bo-suu-tap'), khung = $('#bstAnh'), dang = -1, lop = 1, im = [], theo = false, nutTat = $('.bst-chu .nut', muc), henRe = 0;
   muc.style.setProperty('--n', ls.length);
   $('#dsBst').innerHTML = ls.map(function (l, i) {
     return '<li><a href="#san-pham" data-loai="' + l + '" data-i="' + i + '">' + LOAI[l].ten + '<sup>' + dem[l] + '</sup></a></li>'; }).join('');
@@ -416,6 +416,7 @@ function dungBst() {
     if (i === dang || !mon[i]) return;
     var h = i > dang ? 1 : -1, dau = dang < 0, m = nap(i); dang = i;
     ten.forEach(function (a, n) { a.classList.toggle('on', n === i); });
+    nutTat.href = 'cua-hang.html?loai=' + ls[i]; nutTat.setAttribute('aria-label', nutTat.textContent.trim() + ': ' + LOAI[ls[i]].ten);   /* 24/12: nút dẫn tới đúng loại đang sáng */
     m.style.zIndex = ++lop; if (m.parentNode !== khung) khung.appendChild(m);
     if (!dau && !GIAM && m.animate) m.animate([{clipPath: h > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', scale: '1.1'}, {clipPath: 'inset(0 0 0 0)', scale: '1'}], {duration: 720, easing: 'cubic-bezier(.16,1,.3,1)'});
   }
@@ -431,7 +432,9 @@ function dungBst() {
   $('#dsBst').addEventListener('click', function (ev) { var a = ev.target.closest('a'); if (a) chonLoai(a.dataset.loai); });
   function chi(ev) { var a = ev.target.closest('a'); if (a) doi(+a.dataset.i); }
   if (matchMedia('(hover:hover)').matches) {   /* trang trôi dưới con trỏ đứng yên cũng bắn mouseover → chỉ nghe khi chuột thật sự di */
-    var cx = 0, cy = 0; $('#dsBst').addEventListener('mousemove', function (ev) { if (Math.abs(ev.clientX - cx) + Math.abs(ev.clientY - cy) < 3) return; cx = ev.clientX; cy = ev.clientY; chi(ev); });
+    var cx = 0, cy = 0; $('#dsBst').addEventListener('mousemove', function (ev) { if (Math.abs(ev.clientX - cx) + Math.abs(ev.clientY - cy) < 3) return; cx = ev.clientX; cy = ev.clientY;
+      clearTimeout(henRe); henRe = setTimeout(chi, ev.target.closest('a.on') ? 0 : 130, {target: ev.target}); });   /* phải dừng lại trên dòng mới đổi: rê ngang qua để xuống nút thì giữ nguyên */
+    $('#dsBst').addEventListener('mouseleave', function () { clearTimeout(henRe); });
   }
   $('#dsBst').addEventListener('focusin', function (ev) { if (ev.target.matches(':focus-visible')) chi(ev); });
 }
