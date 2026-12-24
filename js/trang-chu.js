@@ -401,39 +401,39 @@ function dungBst() {
     if (x && x.anh && x.anh[0]) return x;
     var c = conHang(l); return c[Math.min(1, c.length - 1)];
   });
-  /* #276: mỗi dòng ngọc một ảnh thật của chính dòng đó — máy tính: ảnh nổi theo chuột; điện thoại: ảnh nhỏ cạnh tên */
+  /* 24/12 anh chọn "cuộn đổi từng dòng": mục giữ lại trên màn, mỗi nấc cuộn (--buoc trong css/bo-suu-tap.css) sáng một dòng, đổi một ảnh thật của dòng đó.
+     Rê chuột / phím Tab vào dòng nào thì dòng đó sáng ngay; cuộn tiếp thì lại theo cuộn. */
+  var muc = $('#bo-suu-tap'), khung = $('#bstAnh'), dang = -1, lop = 1, im = [], theo = false;
+  muc.style.setProperty('--n', ls.length);
   $('#dsBst').innerHTML = ls.map(function (l, i) {
-    var a = mon[i];
-    return '<li data-hien><a href="#san-pham" data-loai="' + l + '" data-i="' + i + '">' +
-      (a ? '<img class="tc-bst-nho" src="' + anh(a.anh[0], 160) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
-      LOAI[l].ten + '<sup>' + dem[l] + '</sup></a></li>';
-  }).join('');
-  theoDoi($('#dsBst'));
-  var xem = $('#xemChuot'), mx = 0, my = 0, x = 0, y = 0, chay = false, dai = null;
-  $('#dsBst').addEventListener('click', function (ev) { var a = ev.target.closest('a'); if (a) chonLoai(a.dataset.loai); });
-  if (!matchMedia('(hover:hover)').matches) return;
-  $('#dsBst').addEventListener('mouseover', function (ev) {
-    var a = ev.target.closest('a'); if (!a) return;
-    mx = ev.clientX; my = ev.clientY;
-    if (!dai) {   // một dải ảnh xếp dọc — đổi dòng thì dải trượt lên / xuống tới ảnh của dòng mới
-      xem.innerHTML = '<div class="tc-dai">' + mon.map(function (m, i) {
-        return '<img src="' + (m ? anh(m.anh[0], 500) : '') + '" alt="" style="--i:' + i + '" decoding="async" referrerpolicy="no-referrer">'; }).join('') + '</div>';
-      dai = xem.firstChild;
-    }
-    var moi = !xem.classList.contains('on');
-    if (moi) dai.style.transition = 'none';
-    dai.style.translate = '0 ' + (-(+a.dataset.i || 0) * 100) + '%';
-    if (moi) { void dai.offsetWidth; dai.style.transition = ''; }
-    xem.classList.add('on');
-    if (!chay) { chay = true; x = mx; y = my; buoc(); }
-  });
-  $('#dsBst').addEventListener('mouseleave', function () { xem.classList.remove('on'); });
-  addEventListener('mousemove', function (ev) { mx = ev.clientX; my = ev.clientY; }, {passive: true});
-  function buoc() {
-    x += (mx - x) * .14; y += (my - y) * .14;
-    xem.style.transform = 'translate(' + (x - 100) + 'px,' + (y - 125) + 'px) rotate(' + ((mx - x) * .04).toFixed(2) + 'deg)';
-    if (xem.classList.contains('on') || Math.abs(mx - x) > .5) requestAnimationFrame(buoc); else chay = false;
+    return '<li><a href="#san-pham" data-loai="' + l + '" data-i="' + i + '">' + LOAI[l].ten + '<sup>' + dem[l] + '</sup></a></li>'; }).join('');
+  var ten = $$('#dsBst a');
+  function nap(i) {
+    if (im[i] || !mon[i]) return im[i];
+    var m = im[i] = new Image(); m.alt = ''; m.decoding = 'async'; m.referrerPolicy = 'no-referrer'; m.src = anh(mon[i].anh[0], innerWidth > 900 ? 1800 : 1000); return m;
   }
+  function doi(i) {
+    if (i === dang || !mon[i]) return;
+    var h = i > dang ? 1 : -1, dau = dang < 0, m = nap(i); dang = i;
+    ten.forEach(function (a, n) { a.classList.toggle('on', n === i); });
+    m.style.zIndex = ++lop; if (m.parentNode !== khung) khung.appendChild(m);
+    if (!dau && !GIAM && m.animate) m.animate([{clipPath: h > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', scale: '1.1'}, {clipPath: 'inset(0 0 0 0)', scale: '1'}], {duration: 720, easing: 'cubic-bezier(.16,1,.3,1)'});
+  }
+  function tinh() {   // đang cuộn tới dòng thứ mấy
+    theo = false; var r = muc.getBoundingClientRect(), dai = r.height - innerHeight;
+    if (dai > 40) doi(Math.max(0, Math.min(ls.length - 1, Math.floor((-r.top + 6) / (dai / ls.length)))));
+  }
+  function nghe() { if (!theo) { theo = true; requestAnimationFrame(tinh); } }
+  doi(0);
+  new IntersectionObserver(function (es) {
+    if (es[es.length - 1].isIntersecting) { ls.forEach(function (l, i) { nap(i); }); tinh(); addEventListener('scroll', nghe, {passive: true}); } else removeEventListener('scroll', nghe);
+  }, {rootMargin: '600px 0px'}).observe(muc);
+  $('#dsBst').addEventListener('click', function (ev) { var a = ev.target.closest('a'); if (a) chonLoai(a.dataset.loai); });
+  function chi(ev) { var a = ev.target.closest('a'); if (a) doi(+a.dataset.i); }
+  if (matchMedia('(hover:hover)').matches) {   /* trang trôi dưới con trỏ đứng yên cũng bắn mouseover → chỉ nghe khi chuột thật sự di */
+    var cx = 0, cy = 0; $('#dsBst').addEventListener('mousemove', function (ev) { if (Math.abs(ev.clientX - cx) + Math.abs(ev.clientY - cy) < 3) return; cx = ev.clientX; cy = ev.clientY; chi(ev); });
+  }
+  $('#dsBst').addEventListener('focusin', function (ev) { if (ev.target.matches(':focus-visible')) chi(ev); });
 }
 
 /* ---------- câu chuyện: ảnh trôi + chữ sáng dần theo cuộn ---------- */
