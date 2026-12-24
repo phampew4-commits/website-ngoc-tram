@@ -1,8 +1,8 @@
 /* =====================================================================
-   MỤC CHARM (trang chủ) — 24/12 anh duyệt kiểu B: nền tối, từng chiếc nổi lên thật lớn, viền ảnh tan vào nền; một cú vuốt là một chiếc.
+   MỤC CHARM (trang chủ) — 24/12 anh duyệt kiểu B: nền tối, từng chiếc hiện lên thật lớn, ẢNH CHỤP GỐC làm mờ viền bằng CSS (anh dặn: không tách nền); một cú vuốt là một chiếc.
    · Tên, giá, còn hàng lấy từ kho lúc mở trang: chiếc bán rồi tự nhường chỗ cho chiếc dự bị phía dưới.
-   · Thêm chiếc: cắt ảnh bằng thiet-ke-trang-chu/ban-5-charm-tram/tanweb.py ra img/charm-tan/ (<mã>-1300, -720, -mo .webp) rồi thêm một dòng vào C.
-   · Giữ lại khi cuộn: data-khop="ghim" (js/cuon-khop.js). Màu nền trong css/charm-tan.css phải trùng màu nền đã cắt (#122026).
+   · Thêm chiếc: cắt vuông quanh charm bằng thiet-ke-trang-chu/ban-5-charm-tram/khungthat.py ra img/charm-that/ (<mã>-1400, -760 .webp) rồi thêm một dòng vào C.
+   · Giữ lại khi cuộn: data-khop="ghim" (js/cuon-khop.js).
    ===================================================================== */
 (function charmTan() {
   var muc = $('#charm'); if (!muc) return;
@@ -17,9 +17,9 @@
   muc.hidden = false; muc.style.setProperty('--n', L.length);
   var san = $('.chm-san', muc), mon = $('.chm-mon', muc), xem = $('.chm-xem', muc), dang = -1, theo = false, hen = 0;
   var O = L.map(function (m) { var o = document.createElement('div'); o.className = 'chm-o'; san.appendChild(o); return o; });
-  function nap(i) {   // ảnh mờ nhỏ hiện lúc còn ở trên / dưới, ảnh nét hiện khi vào giữa
-    var o = O[i]; if (!o || o.firstChild) return;
-    ['mo', innerWidth > 900 ? '1300' : '720'].forEach(function (k, n) { var a = new Image(); a.alt = ''; a.decoding = 'async'; a.className = n ? 'ro' : 'mo'; a.src = 'img/charm-tan/' + L[i].c.ma + '-' + k + '.webp'; o.appendChild(a); });
+  function nap(i) {
+    var o = O[i]; if (!o || o.firstChild) return; var a = new Image(); a.alt = ''; a.decoding = 'async';
+    a.src = 'img/charm-that/' + L[i].c.ma + (innerWidth > 900 || devicePixelRatio > 2.2 ? '-1400' : '-760') + '.webp'; o.appendChild(a);
   }
   function chu() { var m = L[dang]; mon.innerHTML = '<b>' + e(m.c.ten) + '</b><p>' + gia(m.x.gia) + '</p>'; xem.href = linkSp(m.x); xem.setAttribute('aria-label', 'Xem charm ' + m.c.ten); }
   function doi(i) {
