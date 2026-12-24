@@ -43,11 +43,14 @@
     [].forEach.call(mon.children, function (o, n) { chay(o.firstChild, [{transform: 'none'}, {transform: 'translateY(-110%)'}], 320, {delay: n * 30, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards'}); });
     Promise.all([nap(k), new Promise(function (r) { setTimeout(r, GIAM ? 0 : 300); })]).then(function () {
       if (l !== luot) return;
-      i = sau; dat(k); k.im.style.transform = ''; san.appendChild(k.im); chu(true);
+      i = sau;
+      /* 24/12 anh báo nền đen trơ: ảnh rời đi còn giữ độ mờ 0, vòng sau quay lại đúng chiếc đó là mất hình → huỷ lượt rời đi cũ (giữ sẵn ở k.di; ảnh đã gỡ khỏi trang thì getAnimations không thấy) */
+      if (k.di) { k.di.cancel(); k.di = null; }
+      dat(k); k.im.style.transform = ''; san.appendChild(k.im); chu(true);
       chay(k.im, [{opacity: 0, transform: 'translateX(' + huong * 9 + '%) scale(1.06)'}, {opacity: 1, transform: 'none'}], 1100);
-      chay(cu.im, [{opacity: 1, transform: cu.im.style.transform || 'none'}, {opacity: 0, transform: 'translateX(' + -huong * 9 + '%)'}], 620, {easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards'});
+      if (!GIAM && cu.im.animate) cu.di = cu.im.animate([{opacity: 1, transform: cu.im.style.transform || 'none'}, {opacity: 0, transform: 'translateX(' + -huong * 9 + '%)'}], {duration: 620, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards'});
       tay.appendChild(k.tay); chay(k.tay, [{clipPath: 'inset(100% 0 0 0)', transform: 'scale(1.18)'}, {clipPath: 'inset(0 0 0 0)', transform: 'none'}], 1000);
-      setTimeout(function () { if (l !== luot) return; [san, tay].forEach(function (o) { while (o.children.length > 1) o.removeChild(o.firstChild); }); cu.im.getAnimations && cu.im.getAnimations().forEach(function (a) { a.cancel(); }); henChay(); }, GIAM ? 0 : 1120);
+      setTimeout(function () { [san, tay].forEach(function (o) { while (o.children.length > 1) o.removeChild(o.firstChild); }); if (l === luot) henChay(); }, GIAM ? 0 : 1120);
       nap(L[(i + huong + L.length) % L.length]);
     });
   }

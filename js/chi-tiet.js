@@ -22,7 +22,6 @@ else Promise.all([taiDuLieu, CHE_SI ? SI.san() : null]).then(function (r) {
   if (!x) return khongThay();
   dungTrang(x);
   dungXemKi(x);
-  dungQuy();
   if (!CHE_SI) { dungPhoiCharm(x); dungTronBo(x); }
   dungLienQuan(x);
   dungHd(x);
@@ -557,23 +556,6 @@ function moDen(x, i, nguon) {
   requestAnimationFrame(function () { d.classList.add('mo'); var c = d.querySelector('.dong'); if (c) c.focus({preventScroll: true}); });
 }
 
-/* dải "Cách Ngọc Trầm chọn từng món" — chữ lấy từ phần Nội dung trang chủ (app › Cài đặt web) */
-function dungQuy() {
-  var v = ((CH.noiDung || {}).van || {}).quy || {}, k = $('#spQuy');
-  var buoc = [
-    [v.b1t || 'Chọn ngọc', v.b1n || 'Từng viên ngọc được xem dưới ánh sáng tự nhiên — màu, độ trong, vân ngọc — trước khi vào kho.',
-      '<circle pathLength="1" cx="40" cy="40" r="14"/><circle pathLength="1" cx="70" cy="34" r="14"/><circle pathLength="1" cx="100" cy="40" r="14"/><circle pathLength="1" cx="118" cy="66" r="14"/><circle pathLength="1" cx="28" cy="68" r="14"/><path pathLength="1" d="M64 74c0 0 0 14 11 24c11-10 11-24 11-24c-6-5-16-5-22 0z"/><path pathLength="1" d="M75 60v14"/>'],
-    [v.b2t || 'Phối charm vàng', v.b2n || 'Chuỗi được phối với charm vàng theo tông ngọc, để mỗi bộ là một thiết kế không lặp lại.',
-      '<path pathLength="1" d="M20 30c30 50 80 50 110 0"/><circle pathLength="1" cx="45" cy="58" r="7"/><circle pathLength="1" cx="75" cy="66" r="7"/><circle pathLength="1" cx="105" cy="58" r="7"/><path pathLength="1" d="M75 73v10"/><path pathLength="1" d="M66 92a9 9 0 1018 0c0-8-9-9-9-9s-9 1-9 9z"/><path pathLength="1" d="M75 101v8"/>'],
-    [v.b3t || 'Đóng hộp & gửi đi', v.b3n || 'Mỗi món được kiểm tra lần cuối, gửi video cho bạn xem trước, rồi đóng hộp cẩn thận và giao tận nơi.',
-      '<rect pathLength="1" x="30" y="50" width="90" height="60" rx="3"/><path pathLength="1" d="M24 50h102v-14H24z"/><path pathLength="1" d="M75 36v74"/><path pathLength="1" d="M75 36c-14-22-34-10-22 0M75 36c14-22 34-10 22 0"/>']];
-  var tieu = (v.tieu || 'Cách Ngọc Trầm\n*chọn* từng món').split('\n');
-  k.innerHTML = '<div class="khung"><h2 class="tieu-de">' + tieu.map(function (d) { return '<span class="dong-chu"><span>' + ndHtml(d) + '</span></span>'; }).join('') + '</h2>' +
-    '<div class="buoc-ngang">' + buoc.map(function (b, i) {
-      return '<article data-hien style="--i:' + i + '"><svg viewBox="0 0 150 130" aria-hidden="true">' + b[2] + '</svg><span class="so">0' + (i + 1) + '</span><h3>' + e(b[0]) + '</h3><p>' + e(b[1]) + '</p></article>'; }).join('') +
-    '</div></div>';
-  k.hidden = false; theoDoi(k);
-}
 
 /* hỏi đáp (app › Nội dung › Hỏi đáp) + gợi ý tự thiết kế với chuỗi / charm */
 function dungHd(x) {
