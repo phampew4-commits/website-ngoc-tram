@@ -4,7 +4,7 @@ var dsVideo = window.dsVideoSom || fetch('video/sp/ds.json', {cache: 'no-cache'}
 
 taiDuLieu.then(function () {
   if ($('#tongSp')) $('#tongSp').textContent = ds.filter(function (x) { return x.tt !== 'Đã bán'; }).length;   // 12/12: chỉ đếm món còn hàng (khớp trang Về Ngọc Trầm)
-  dungHero(); dungNoiBat(); dungBst(); dungChay(); dungPhong(); dungTab(); hienLuoi(true); dungLap();
+  dungHero(); dungNoiBat(); dungBst(); dungChay(); dungTab(); hienLuoi(true); dungLap();
   moTheoHash();
   var h = location.hash.slice(1), lo = /^loai-(\w+)$/.exec(h), dh = /^hd-/.test(h) && document.getElementById(h);
   if (lo) { chonLoai(lo[1]); setTimeout(function () { cuonToi(document.getElementById('san-pham')); }, 300); }
@@ -439,21 +439,6 @@ function dungBst() {
   $('#dsBst').addEventListener('focusin', function (ev) { if (ev.target.matches(':focus-visible')) chi(ev); });
 }
 
-/* ---------- câu chuyện: ảnh trôi + chữ sáng dần theo cuộn ---------- */
-function dungPhong() {
-  /* 28/11: nền = video sản phẩm (video/nen-cau-chuyen.mp4) chạy chậm, chỉ tải + chạy khi phần này gần / trên màn hình; ảnh hạt ngọc làm ảnh chờ.
-     Giảm chuyển động: chỉ hiện ảnh chờ. Bụi vàng phủ phía trên (js/bui-vang.js). */
-  var v = $('#phong .phong-anh');
-  if (v && v.tagName === 'VIDEO' && !GIAM && 'IntersectionObserver' in window) new IntersectionObserver(function (es) {
-    if (es[0].isIntersecting) {
-      if (!v.src) { v.src = v.dataset.src; v.load(); }
-      v.defaultPlaybackRate = v.playbackRate = .8; var p = v.play(); if (p && p.catch) p.catch(function () {});
-    } else if (!v.paused) v.pause();
-  }, {rootMargin: '200px 0px'}).observe(v);
-  var q = $('#chuQuet');
-  q.innerHTML = q.textContent.split(/(\s+)/).map(function (w) { return /^\s+$/.test(w) ? w : '<span>' + e(w) + '</span>'; }).join('');
-}
-
 /* ---------- chữ chạy khổng lồ ---------- */
 function dungChay() {
   var c = conHang(), anhs = [c[2], c[6], c[9], c[12]].filter(Boolean);
@@ -465,24 +450,17 @@ function dungChay() {
   var r = $$('#chay .hang'); r[0].innerHTML = h1; r[1].innerHTML = h2;
 }
 
-/* ---------- vòng lặp cuộn: đầu trang, ảnh trôi, chữ chạy, chữ sáng ---------- */
+/* ---------- vòng lặp cuộn: đầu trang, chữ chạy ---------- */
 var cho = false;
 function khiCuon() {
   cho = false;
   if (GIAM) return;
   var vh = innerHeight;
-  var ph = $('#phong'), img = ph && ph.querySelector('.phong-anh');
-  if (img) { var r = ph.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) img.style.transform = 'translate3d(0,' + ((r.top / vh) * -8).toFixed(2) + '%,0) scale(1.05)'; }
   var ch = $('#chay'), rc = ch.getBoundingClientRect();
   if (rc.bottom > 0 && rc.top < vh) $$('#chay .hang').forEach(function (h) {
     var p = (vh - rc.top) / (vh + rc.height), d = +h.dataset.huong;
     h.style.transform = 'translate3d(' + (d < 0 ? -p * 30 : -30 + p * 30) + '%,0,0)';
   });
-  var q = $('#chuQuet'), rq = q.getBoundingClientRect();
-  if (rq.top < vh && rq.bottom > 0) {
-    var tl = Math.min(1, Math.max(0, (vh * .85 - rq.top) / (rq.height + vh * .35))), sp = q.children, n = Math.round(tl * sp.length);
-    for (var i = 0; i < sp.length; i++) sp[i].classList.toggle('sang', i < n);
-  }
 }
 addEventListener('scroll', function () { if (!cho) { cho = true; requestAnimationFrame(khiCuon); } }, {passive: true});
 addEventListener('resize', khiCuon);
@@ -827,25 +805,7 @@ tachHero($('.hero .tieu-de'));
 (function () {
   if (GIAM || !window.IntersectionObserver) return;
   var io2 = new IntersectionObserver(function (es) { es.forEach(function (x) { x.target.classList.toggle('tc-thay', x.isIntersecting); }); });
-  $$('.hero .tieu-de, .moi-tk h2, .chuyen .phong h2').forEach(function (h) { io2.observe(h); });
-})();
-
-/* ---------- #348 huy hiệu chữ chạy vòng tròn — rê chuột quay nhanh, rời ra chậm dần theo quán tính ---------- */
-(function huyHieu() {
-  var a = $('#tcHuy'); if (!a || GIAM) return;
-  var s = a.querySelector('svg'), goc = 0, v = 14, dich = 14, trong = false, raf = 0, last = 0;
-  a.addEventListener('pointerenter', function () { dich = 80; });
-  a.addEventListener('pointerleave', function () { dich = 14; });
-  function buoc(now) {
-    raf = 0; if (!trong || document.hidden) return;
-    var dt = Math.min(.05, (now - last) / 1000); last = now;
-    v += (dich - v) * Math.min(1, dt * (dich > v ? 4 : 1.4));
-    goc = (goc + v * dt) % 360; s.style.transform = 'rotate(' + goc.toFixed(2) + 'deg)';
-    raf = requestAnimationFrame(buoc);
-  }
-  function batLai() { if (trong && !document.hidden && !raf) { last = performance.now(); raf = requestAnimationFrame(buoc); } }
-  new IntersectionObserver(function (es) { trong = es[0].isIntersecting; batLai(); }).observe(a);
-  document.addEventListener('visibilitychange', batLai);
+  $$('.hero .tieu-de, .moi-tk h2').forEach(function (h) { io2.observe(h); });
 })();
 
 /* ---------- #338 một từ tự lăn (hộp 3D) giữa các dòng sản phẩm thật — số món đếm từ kho, bấm là lọc luôn ---------- */
