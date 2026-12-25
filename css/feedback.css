@@ -1,0 +1,34 @@
+/* Mục Feedback trang chủ (25/12, anh chọn bản 6) — js/feedback.js */
+.fb{height:100svh;min-height:560px;display:grid;grid-template-columns:calc(480px*var(--z)) 1fr;background:var(--giay);overflow:hidden}
+.fb[hidden]{display:none}
+.fb-chu{padding-left:max(24px,calc(80px*var(--z)));align-self:center}
+.fb-chu h2{margin:0;font:400 min(calc(58px*var(--z)),8svh)/1.16 var(--serif);letter-spacing:-.01em;color:var(--muc);white-space:nowrap}
+.fb-chu h2 em{color:#a07a35}
+.fb-chu p{margin:calc(18px*var(--z)) 0 0;max-width:19em;font-size:calc(17px*var(--z));line-height:1.6;color:#48606a;text-wrap:balance}
+.fb-cot{min-width:0;height:100%;overflow:hidden;display:grid;grid-template-columns:repeat(var(--cot,3),minmax(0,calc(300px*var(--z))));justify-content:end;gap:calc(18px*var(--z));margin:0 calc(60px*var(--z)) 0 calc(60px*var(--z));padding:0 14px;
+  -webkit-mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent)}
+.fb-k{min-width:0}
+.fb-chay{animation:fb-troi 60s linear infinite;animation-play-state:paused}
+.fb-thay .fb-chay{animation-play-state:running}
+.fb-cot.giu .fb-chay,.fb-cot:focus-within .fb-chay{animation-play-state:paused}
+@media (hover:hover){.fb-cot:hover .fb-chay{animation-play-state:paused}}
+@keyframes fb-troi{to{transform:translateY(-50%)}}
+.fb-l{display:flow-root}
+.fb-the{margin:0 0 calc(18px*var(--z));background:#fffdf8;border-radius:18px;overflow:hidden;box-shadow:0 14px 30px -22px rgba(29,58,70,.3)}
+.fb-the img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--giay2)}
+.fb-the blockquote{margin:0;padding:calc(22px*var(--z)) calc(22px*var(--z)) calc(8px*var(--z));font:400 calc(20px*var(--z))/1.45 var(--serif);color:var(--muc);overflow-wrap:anywhere}
+.fb-the figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:0 calc(22px*var(--z)) calc(18px*var(--z));font-size:calc(14px*var(--z));line-height:1.6;color:#5f717a}
+.fb-the a{color:var(--muc);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(29,58,70,.35);padding:4px 0;margin:-4px 0}
+@media (min-width:901px){.fb-it .fb-cot{justify-content:center;grid-template-columns:repeat(var(--cot,1),minmax(0,calc(370px*var(--z))));gap:calc(26px*var(--z))}}
+.fb-yen{height:auto}.fb-yen .fb-cot{height:auto;-webkit-mask-image:none;mask-image:none;align-items:start;padding:calc(70px*var(--z)) 14px}.fb-yen .fb-chay{animation:none}
+@media (max-width:900px){
+  .fb{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .fb-chu{padding:min(34px,5svh) 20px 0}
+  .fb-chu h2{font-size:min(36px,5.8svh)}
+  .fb-chu p{font-size:15px;margin-top:6px;max-width:none}
+  .fb-cot{margin:min(16px,2svh) 16px 0;padding:0;gap:12px;justify-content:center;grid-template-columns:repeat(var(--cot,2),minmax(0,340px))}
+  .fb-the{margin-bottom:12px;border-radius:15px}
+  .fb-the blockquote{font-size:16.5px;padding:14px 14px 6px}
+  .fb-the figcaption{font-size:13px;padding:0 14px 13px}
+  .fb-yen .fb-cot{padding:20px 0 40px}
+}
