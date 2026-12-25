@@ -16,9 +16,9 @@ taiDuLieu.then(function () {
    mon = [mã, ảnh thứ mấy] đã chọn tay cho đẹp ở khung dọc; món bán rồi tự bỏ, thiếu thì lấy món mới của loại đó bù vào. */
 var HERO_LOAI = {
   chuoi: {},
-  charm: {tieu: 'Ngọc nhỏ, viền vàng\n*gắn lên chuỗi*', moTa: 'Phỉ thuý, ngọc bích tạc hồ lô, hạt đậu, túi tiền, bọc vàng sẵn.', nut: 'Xem charm',
+  charm: {tieu: 'Chạm khắc\ntâm ý,\n*viền vàng nâng ngọc*', moTa: 'Tạo hình hồ lô, hạt đậu và túi tiền tự nhiên, chế tác để phối linh hoạt.', nut: 'Xem charm',
     mon: [['CT10BO2Q', 1], ['23139', 0], ['25798', 2], ['CT10BZ9V', 1], ['25800', 2], ['25784', 1]]},
-  nhan: {tieu: 'Đai vàng, mặt ngọc\n*trên ngón tay*', moTa: 'Nhẫn phỉ thuý mặt ovoan, hồ lô, giọt lệ, vô sự bài.', nut: 'Xem nhẫn',
+  nhan: {tieu: 'Nét ngọc\nvô sự,\n*an yên nơi đầu tay*', moTa: 'Phỉ thúy tự nhiên tạc dáng cổ điển, mang theo lời chúc bình an mỗi ngày.', nut: 'Xem nhẫn',
     mon: [['CT10UXL2', 1], ['CT10UWET', 1], ['SP026963', 1], ['CT10UXWC', 1], ['CT10URWT', 2], ['CT10URDJ', 0]]},
   khuyen: {tieu: 'Ngọc sáng, khẽ lay\n*bên vành tai*', moTa: 'Khuyên phỉ thuý vàng 14K và bạc 925, từ nụ nhỏ tới điếu rơi.', nut: 'Xem khuyên tai',
     mon: [['CT0ZJY8C', 2], ['SP026785', 0], ['SP026784', 0], ['24582', 2], ['SP026786', 0], ['SP026782', 0]]},
@@ -358,9 +358,7 @@ function chuHero(l) {
   var cu = document.createElement('span'); cu.className = 'tc-lop-cu'; cu.setAttribute('aria-hidden', 'true');
   while (h.firstChild) cu.appendChild(h.firstChild);
   h.innerHTML = tieu; tachHero(h); h.style.fontSize = '';
-  /* chữ sửa trong app dài quá bề ngang thì nhỏ lại cho vừa, không bị cắt */
-  var cho = h.clientWidth, dai = 0; [].forEach.call(h.children, function (d) { var r = [].map.call(d.querySelectorAll('.tc-tu'), function (t) { return [t.offsetTop, t.getBoundingClientRect()]; }); if (r.length) dai = Math.max(dai, Math.max.apply(null, r.map(function (z) { return z[1].right; })) - h.getBoundingClientRect().left); });
-  if (dai > cho + 2) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * cho / dai * .985).toFixed(2) + 'px';
+  vuaHero();
   if (!GIAM) {
     h.appendChild(cu);
     [].forEach.call(cu.querySelectorAll('.tc-tu'), function (t, i) { t.animate([{translate: '0 0'}, {translate: '0 -145%'}], {duration: 550, delay: i * 32, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'both'}); });
@@ -810,6 +808,10 @@ var tachHero = function (h) {
     c.innerHTML = '<span class="dong-chu"><span>' + e(m[1]) + '</span></span><span class="dong-chu"><span>' + e(m[2]) + '</span></span>';
     d.parentNode.replaceChild(c, d);
   });
+  /* 25/12: tiêu đề gõ ba dòng ("Kim ngọc / giao hòa, / *trọn vẹn một đời*") → hai dòng đầu gộp vào .dong-cap: máy tính ba dòng, điện thoại hai dòng */
+  var D = [].slice.call(h.children); if (D.length === 3 && D.every(function (d) { return d.classList.contains('dong-chu'); }) && !D[0].querySelector('em') && !D[1].querySelector('em')) {
+    var cap = document.createElement('span'); cap.className = 'dong-cap'; h.insertBefore(cap, D[0]); cap.appendChild(D[0]); cap.appendChild(D[1]);
+  }
   function tach(node) {
     [].slice.call(node.childNodes).forEach(function (n) {
       if (n.nodeType === 3) {
@@ -1039,17 +1041,22 @@ function dungLap() {
 })();
 
 /* 13/12: tiêu đề đầu trang — mỗi dòng giữ trọn một dòng (CSS nowrap); máy hẹp mà dòng dài hơn khung thì thu nhỏ chữ vừa đủ */
-(function vuaTieuDe() {
-  var h = $('.hero h1'); if (!h) return;
-  function vua() {
-    h.style.fontSize = '';
-    var khung = h.clientWidth, dai = 0;   /* 23/12: đo theo khung chữ của kiểu A */
-    [].forEach.call(h.children, function (s) { dai = Math.max(dai, s.classList.contains('dong-cap') ? [].reduce.call(s.children, function (a, x) { var w = x.firstElementChild.scrollWidth; return getComputedStyle(s).display === 'block' ? Math.max(a, w) : a + w + parseFloat(getComputedStyle(h).fontSize) * .25; }, 0) : (s.firstElementChild || s).scrollWidth); });
-    if (dai > khung && khung > 0) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * khung / dai * .98).toFixed(1) + 'px';
+/* 25/12: dòng nghiêng dài ("viền vàng nâng ngọc") thì chỉ dòng đó nhỏ lại, hai dòng đứng giữ cỡ: đổi loại không làm hàng nút phía trên nhảy chỗ */
+function vuaHero() {
+  var h = $('.hero h1'); if (!h) return; var em = h.querySelector(':scope>:not(.tc-lop-cu) em'), cho = h.clientWidth; if (!cho) return;
+  h.style.fontSize = ''; if (em) em.style.fontSize = '';
+  function rong(loc) {
+    var dai = 0, trai = h.getBoundingClientRect().left;
+    [].forEach.call(h.querySelectorAll(':scope>:not(.tc-lop-cu) .tc-tu'), function (t) { if (!!t.closest('em') === loc) dai = Math.max(dai, t.getBoundingClientRect().right - trai); });
+    return dai;
   }
-  vua();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(vua);
-  var hen; addEventListener('resize', function () { clearTimeout(hen); hen = setTimeout(vua, 120); });
+  function co(o, dai) { if (dai > cho + 2) o.style.fontSize = (parseFloat(getComputedStyle(o).fontSize) * cho / dai * .985).toFixed(2) + 'px'; }
+  co(h, rong(false)); if (em) co(em, rong(true));
+}
+(function vuaTieuDe() {
+  vuaHero();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(vuaHero);
+  var hen; addEventListener('resize', function () { clearTimeout(hen); hen = setTimeout(vuaHero, 120); });
 })();
 
 /* 17/12 mục TikTok trang chủ: 3 video mới nhất của kênh, đọc từ data/tiktok-moi.json (app trên máy Mac ghi, web tự đăng); tệp video nằm trên web.
