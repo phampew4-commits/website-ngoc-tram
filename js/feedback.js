@@ -5,31 +5,66 @@
    ===================================================================== */
 (function feedback() {
   var muc = $('#cam-nhan'), L = (ND.camNhan || []).filter(function (x) { return x && x.noi; }); if (!muc || !L.length) return;
-  var bc = $('.fb-cot', muc), rong = 0;
-  function the(x) {
+  var bc = muc.querySelector('.fb-cot'), rong = 0;
+  function the(x, i) {
     var m = x.ma ? ds.filter(function (y) { return String(y.ma) === String(x.ma); })[0] : null;
     var a = x.anh ? 'img/cam-nhan/' + encodeURIComponent(x.anh) : m && m.anh && m.anh[0] ? anh(m.anh[0], 700) : '';
-    return '<figure class="fb-the">' + (a ? '<img src="' + a + '" alt="' + e(x.anh ? 'Ảnh khách gửi' : m.ten) + '" decoding="async" referrerpolicy="no-referrer">' : '') +
+    return '<figure class="fb-the" data-i="' + i + '" role="button" tabindex="0" aria-label="Xem lớn lời nhắn của ' + e(x.ten || 'khách') + '">' + (a ? '<img src="' + a + '" alt="' + e(x.anh ? 'Ảnh khách gửi' : m.ten) + '" decoding="async" referrerpolicy="no-referrer">' : '') +
       '<blockquote>' + e(x.noi) + '</blockquote><figcaption>' + e(x.ten || 'Khách của Ngọc Trầm') + (x.tu ? ' · ' + e(x.tu) : '') +
       (m ? '<a href="' + linkSp(m) + '" aria-label="Xem ' + e(m.ten) + '">Xem món</a>' : '') + '</figcaption></figure>';
   }
   function xep() {
-    if (innerWidth === rong) return; rong = innerWidth;   /* thanh địa chỉ điện thoại co giãn chỉ đổi chiều cao: khỏi xếp lại */
+    if (innerWidth === rong) return; rong = innerWidth; if (mo) dong(true);   /* thanh địa chỉ điện thoại co giãn chỉ đổi chiều cao: khỏi xếp lại */
     var n = Math.min(innerWidth > 900 ? 3 : 2, L.length), cot, cao = bc.clientHeight;
     for (; n > 0; n--) {
       bc.innerHTML = new Array(n + 1).join('<div class="fb-k"><div class="fb-chay"><div class="fb-l"></div></div></div>'); bc.style.setProperty('--cot', n); muc.classList.toggle('fb-it', n < 3);
-      cot = $$('.fb-l', bc); L.forEach(function (x) { var c = [].slice.call(cot).sort(function (a, b) { return a.offsetHeight - b.offsetHeight; })[0]; c.insertAdjacentHTML('beforeend', the(x)); });
+      cot = [].slice.call(bc.querySelectorAll('.fb-l')); L.forEach(function (x, i) { var c = [].slice.call(cot).sort(function (a, b) { return a.offsetHeight - b.offsetHeight; })[0]; c.insertAdjacentHTML('beforeend', the(x, i)); });
       if ([].every.call(cot, function (c) { return c.offsetHeight >= cao * 1.12; })) break;
     }
     muc.classList.toggle('fb-yen', !n || GIAM); if (!n || GIAM) return;   /* ít quá hoặc khách tắt chuyển động: đứng yên */
     [].forEach.call(cot, function (c, i) {
-      var b = c.cloneNode(true); b.setAttribute('aria-hidden', 'true'); b.inert = true; c.after(b);
+      var b = c.cloneNode(true); b.setAttribute('aria-hidden', 'true'); [].forEach.call(b.querySelectorAll('[tabindex],a'), function (o) { o.tabIndex = -1; }); c.after(b);
       c.parentNode.style.animationDuration = Math.round(c.offsetHeight / [24, 19, 28][i]) + 's'; if (i === 1) c.parentNode.style.animationDirection = 'reverse';
     });
   }
+  /* ---------- 25/12 anh xin: bấm một thẻ thì thẻ đó bay to ra. Máy tính: đáp vào bên trái, chỗ tiêu đề; điện thoại: ra giữa mục. Bấm ngoài / Esc / nút đóng thì bay về đúng chỗ cũ, bấm thẻ khác thì hai thẻ đổi chỗ ---------- */
+  var mo = null, EM = 'cubic-bezier(.3,1.12,.4,1)';
+  function tu(p, c) {   /* khung nhỏ của thẻ gốc, tính theo thẻ lớn: thu đều hai chiều nên chữ và ảnh không méo, phần dư bên dưới cắt bằng clip-path */
+    var a = c.getBoundingClientRect(), b = p.getBoundingClientRect(), k = a.width / b.width, du = Math.max(0, b.height - a.height / k);
+    return {transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + k + ')', clipPath: 'inset(0 0 ' + du + 'px 0 round ' + 18 / k + 'px)'};
+  }
+  var DAY = {transform: 'none', clipPath: 'inset(0 0 0 0 round 24px)'};
+  function dong(ngay) {
+    if (!mo) return; var m = mo; mo = null; muc.classList.remove('fb-mo');
+    function xong() { m.p.remove(); m.c.classList.remove('dang-bay'); }
+    if (m.a) m.a.cancel(); m.p.style.pointerEvents = 'none'; m.p.style.zIndex = 4;
+    if (ngay || GIAM || !m.p.animate || !m.c.isConnected) { xong(); return; }
+    m.p.classList.add('ve'); m.p.animate([DAY, tu(m.p, m.c)], {duration: 520, easing: 'cubic-bezier(.4,0,.15,1)', fill: 'forwards'}).onfinish = xong;
+  }
+  function moRa(c) {
+    if (mo && mo.c === c) return; dong(); var x = L[+c.dataset.i], p = document.createElement('div'), im = c.querySelector('img'), a = c.querySelector('figcaption a');
+    p.className = 'fb-to' + (x.noi.length > 170 ? ' dai' : '') + (im ? '' : ' khong-anh'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Lời nhắn của ' + (x.ten || 'khách'));
+    p.innerHTML = (im ? '<div class="fb-anh"><img src="' + im.src + '" alt="' + e(im.alt) + '" referrerpolicy="no-referrer"></div>' : '') +
+      '<div class="fb-loi"><blockquote>' + e(x.noi) + '</blockquote><p><b>' + e(x.ten || 'Khách của Ngọc Trầm') + '</b>' + (x.tu ? e(x.tu) : '') + '</p>' + (a ? '<a class="nut dac" href="' + a.getAttribute('href') + '">Xem món này</a>' : '') + '</div>' +
+      '<button type="button" class="fb-dong" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    /* dùng ngay ảnh nhỏ đã có, ảnh nét tải xong mới thay: không chớp, mạng lỗi vẫn còn ảnh */
+    if (im && /=w700$/.test(im.src)) { var net = new Image(); net.referrerPolicy = 'no-referrer'; net.onload = function () { p.querySelector('.fb-anh img').src = net.src; }; net.src = im.src.replace(/=w700$/, '=w1200'); }
+    muc.appendChild(p); muc.classList.add('fb-mo'); var m = mo = {p: p, c: c, a: null};
+    if (!GIAM && p.animate) m.a = p.animate([tu(p, c), DAY], {duration: 760, easing: EM});
+    c.classList.add('dang-bay'); p.querySelector('.fb-dong').focus({preventScroll: true});
+  }
+  muc.addEventListener('click', function (ev) {
+    if (ev.target.closest('.fb-the a, .fb-to a')) return; var c = ev.target.closest('.fb-the');
+    if (ev.target.closest('.fb-dong')) { var g = mo && mo.c; dong(); if (g) g.focus({preventScroll: true}); } else if (c) moRa(c); else if (!ev.target.closest('.fb-to')) dong();
+  });
+  muc.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && mo) { var g = mo.c; dong(); g.focus({preventScroll: true}); }
+    else if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('fb-the')) { ev.preventDefault(); moRa(ev.target); }
+  });
+
   taiDuLieu.then(function () {
     muc.hidden = false; xep(); addEventListener('resize', xep);
-    new IntersectionObserver(function (es) { muc.classList.toggle('fb-thay', es[es.length - 1].isIntersecting); }).observe(bc);
+    new IntersectionObserver(function (es) { var t = es[es.length - 1].isIntersecting; muc.classList.toggle('fb-thay', t); if (!t) dong(true); }).observe(bc);
     /* điện thoại: giữ tay để đọc, nhấc tay chạy tiếp */
     bc.addEventListener('touchstart', function () { bc.classList.add('giu'); }, {passive: true});
     ['touchend', 'touchcancel'].forEach(function (k) { bc.addEventListener(k, function () { bc.classList.remove('giu'); }, {passive: true}); });
