@@ -282,7 +282,104 @@
         "dap": "{diaChi}. Mở cửa {gio}."
       }
     ],
-    "camNhan": [],
+    "camNhan": [
+      {
+        "ten": "",
+        "noi": "Chuỗi xanh quấn bảy vòng, mỗi vòng một charm khác nhau.",
+        "sao": 5,
+        "tu": "",
+        "anh": "khach-37.jpg",
+        "ma": ""
+      },
+      {
+        "ten": "",
+        "noi": "Vòng xanh lam đeo cạnh vòng vàng trơn, đơn giản mà hợp nhau.",
+        "sao": 5,
+        "tu": "",
+        "anh": "khach-32.jpg",
+        "ma": ""
+      },
+      {
+        "ten": "",
+        "noi": "Đi cùng nhau, mỗi người một chuỗi, mỗi người một màu.",
+        "sao": 5,
+        "tu": "",
+        "anh": "khach-34.jpg",
+        "ma": ""
+      },
+      {
+        "ten": "",
+        "noi": "Năm chiếc nhẫn trên hai bàn tay, chiếc nào cũng một dáng riêng.",
+        "sao": 5,
+        "tu": "",
+        "anh": "khach-38.jpg",
+        "ma": ""
+      },
+      {
+        "ten": "",
+        "noi": "Màu vòng chuyển dần từ trắng xanh sang tím nhạt.",
+        "sao": 5,
+        "tu": "",
+        "anh": "khach-40.jpg",
+        "ma": ""
+      },
+      {
+        "ten": "",
+        "noi": "Chuỗi hồng đeo cùng vòng bản tím nhạt, thêm một chuỗi vàng đặt cạnh.",
+        "sao": 5,
+        "tu": "",
+        "anh": "khach-42.jpg",
+        "ma": ""
+      },
+      {
+        "ten": "",
+        "noi": "Nhẫn mặt ngọc xanh đậm, nằm gọn trong hộp.",
+        "sao": 5,
+        "tu": "",
+        "anh": "khach-31.jpg",
+        "ma": ""
+      },
+      {
+        "ten": "",
+        "noi": "Bốn cổ tay, bốn chuỗi, không chuỗi nào giống chuỗi nào.",
+        "sao": 5,
+        "tu": "",
+        "anh": "khach-35.jpg",
+        "ma": ""
+      },
+      {
+        "ten": "",
+        "noi": "Vòng tím nhạt, nhẫn ngọc trắng và một chiếc nhẫn đá, cả bàn tay nhìn nhẹ hẳn.",
+        "sao": 5,
+        "tu": "",
+        "anh": "khach-33.jpg",
+        "ma": ""
+      },
+      {
+        "ten": "",
+        "noi": "Chuỗi xanh quấn kín cổ tay, thêm chiếc nhẫn vàng điểm ngọc cùng màu.",
+        "sao": 5,
+        "tu": "",
+        "anh": "khach-39.jpg",
+        "ma": ""
+      },
+      {
+        "ten": "",
+        "noi": "Vòng xanh lục đeo cùng vòng vàng, chụp chung với giấy kiểm định của vòng.",
+        "sao": 5,
+        "tu": "",
+        "anh": "khach-36.jpg",
+        "ma": ""
+      },
+      {
+        "ten": "",
+        "noi": "Một tay đeo chuỗi hồng nhạt, tay kia đeo vòng bản và hai chiếc nhẫn.",
+        "sao": 5,
+        "tu": "",
+        "anh": "khach-30.jpg",
+        "ma": ""
+      }
+    ],
     "gioiThieu": "Phỉ thuý & trang sức vàng, chọn tay từng món từ năm 2013."
   }
 }

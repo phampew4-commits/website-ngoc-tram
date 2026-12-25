@@ -283,7 +283,7 @@ function dungMenu() {
   var megaVe = '<div class="mega" id="megaVe">' +
     '<div class="mega-trong ve">' +
       '<div class="mega-cot"><h3>Về chúng tôi</h3><ul class="mega-ds mega-dong">' +
-        lk([['Câu chuyện Ngọc Trầm', 've-ngoc-tram.html', 0, 'ic/cau-chuyen'], ['Cách chọn từng món', 'cach-chon.html', 0, 'ic/chon-mon']].concat((ND.camNhan || []).length ? [['Cảm nhận khách hàng', v + '#cam-nhan', 0, 'ic/cam-nhan']] : [], [['Liên hệ & cửa hàng', 'lien-he.html', 0, 'ic/lien-he']])) + '</ul></div>' +
+        lk([['Câu chuyện Ngọc Trầm', 've-ngoc-tram.html', 0, 'ic/cau-chuyen'], ['Cách chọn từng món', 'cach-chon.html', 0, 'ic/chon-mon']].concat((ND.camNhan || []).length ? [[ND.camNhan.some(function (x) { return x.ten; }) ? 'Cảm nhận khách hàng' : 'Ngọc Trầm trên tay khách', v + '#cam-nhan', 0, 'ic/cam-nhan']] : [], [['Liên hệ & cửa hàng', 'lien-he.html', 0, 'ic/lien-he']])) + '</ul></div>' +
       '<div class="mega-cot"><h3>Theo dõi</h3><ul class="mega-ds mega-dong">' +
         lk([['Facebook', (LIEN_HE.fanpage[0] || {}).link, 1, 'ic/facebook'], ['Instagram', LIEN_HE.instagram, 1, 'ic/instagram'], ['TikTok', LIEN_HE.tiktok, 1, 'ic/tiktok']].filter(function (x) { return x[1]; })) + '</ul></div>' +
       '<a class="mega-the" id="megaTheVe" href="ve-ngoc-tram.html"><span class="h"><img src="img/cua-hang/quay-ngoc-doc-800.jpg" alt="" loading="lazy" decoding="async" style="object-position:50% 22%"></span>' +
