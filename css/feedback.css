@@ -29,9 +29,9 @@
 .fb-mo .fb-the{opacity:.38}.fb-mo .fb-chay{animation-play-state:paused!important}
 @media (hover:hover){.fb-mo .fb-the:hover{opacity:.8}}
 .fb-to{position:absolute;z-index:5;left:max(20px,calc(64px*var(--z)));top:calc(80px*var(--z));bottom:20px;margin:auto 0;width:min(calc(440px*var(--z)),40vw);height:fit-content;max-height:calc(100svh - 80px*var(--z) - 20px);display:flex;flex-direction:column;background:#fffdf8;border-radius:24px;overflow:hidden;transform-origin:0 0;will-change:transform;box-shadow:0 40px 80px -40px rgba(29,58,70,.5)}
-.fb-anh{flex:0 1 auto;aspect-ratio:1;min-height:24svh;max-height:50svh;background:var(--giay2);overflow:hidden}
+.fb-anh{flex:0 999 auto;aspect-ratio:1;min-height:24svh;max-height:50svh;background:var(--giay2);overflow:hidden}
 .fb-anh img{display:block;width:100%;height:100%;object-fit:cover}
-.fb-loi{padding:calc(26px*var(--z)) calc(32px*var(--z)) calc(30px*var(--z));overflow:auto;min-height:0;flex:0 .001 auto}
+.fb-loi{padding:calc(26px*var(--z)) calc(32px*var(--z)) calc(30px*var(--z));overflow:auto;min-height:0;flex:0 1 auto}
 body:has(.fb-mo) .len-dau{opacity:0;visibility:hidden}
 .fb-loi blockquote{margin:0;font:400 calc(29px*var(--z))/1.4 var(--serif);color:var(--muc);overflow-wrap:anywhere}.fb-to.dai blockquote{font-size:calc(21px*var(--z));line-height:1.5}
 .fb-loi p{margin:calc(14px*var(--z)) 0 0;font-size:calc(15px*var(--z));line-height:1.55;color:#5f717a}.fb-loi p b{display:block;font:400 calc(20px*var(--z))/1.4 var(--serif);color:var(--muc)}
