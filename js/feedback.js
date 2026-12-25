@@ -59,12 +59,16 @@
     if (!GIAM && p.animate) m.a = p.animate([tu(p, c), DAY], {duration: 760, easing: EM});
     c.classList.add('dang-bay'); p.querySelector('.fb-dong').focus({preventScroll: true});
   }
+  /* mở bằng phím thì đóng xong trả con trỏ phím về thẻ (cột dừng để đọc); mở bằng chuột / chạm thì không, để cột trôi tiếp */
+  var phim = false; function datPhim(b) { phim = b; bc.classList.toggle('phim', b); }
+  addEventListener('keydown', function (ev) { if (ev.key === 'Tab' || ev.key === 'Enter' || ev.key === ' ') datPhim(true); }, true);
+  addEventListener('pointerdown', function () { datPhim(false); }, true);
   muc.addEventListener('click', function (ev) {
     if (ev.target.closest('.fb-the a, .fb-to a')) return; var c = ev.target.closest('.fb-the');
-    if (ev.target.closest('.fb-dong')) { var g = mo && mo.c; dong(); if (g) g.focus({preventScroll: true}); } else if (c) moRa(c); else if (!ev.target.closest('.fb-to')) dong();
+    if (ev.target.closest('.fb-dong')) { var g = mo && mo.c; dong(); if (g && phim) g.focus({preventScroll: true}); } else if (c) moRa(c); else if (!ev.target.closest('.fb-to')) dong();
   });
   muc.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && mo) { var g = mo.c; dong(); g.focus({preventScroll: true}); }
+    if (ev.key === 'Escape' && mo) { var g = mo.c; dong(); if (phim) g.focus({preventScroll: true}); }
     else if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('fb-the')) { ev.preventDefault(); moRa(ev.target); }
   });
 

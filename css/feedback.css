@@ -10,8 +10,9 @@
 .fb-k{min-width:0}
 .fb-chay{animation:fb-troi 60s linear infinite;animation-play-state:paused}
 .fb-thay .fb-chay{animation-play-state:running}
-.fb-cot.giu .fb-chay,.fb-cot:focus-within .fb-chay{animation-play-state:paused}
-@media (hover:hover){.fb-cot:hover .fb-chay{animation-play-state:paused}}
+/* 25/12: chỉ dừng khi đi phím (lớp phim do js gắn), không dừng theo focus của chuột: trước đây đóng ảnh xong là cả ba cột đứng luôn */
+.fb-cot.giu .fb-chay,.fb-cot.phim:focus-within .fb-chay{animation-play-state:paused}
+@media (hover:hover){.fb-k:hover .fb-chay{animation-play-state:paused}}   /* chỉ cột đang rê dừng để đọc, các cột kia vẫn trôi */
 @keyframes fb-troi{to{transform:translateY(-50%)}}
 .fb-l{display:flow-root}
 .fb-the{margin:0 0 calc(18px*var(--z));background:#fffdf8;border-radius:18px;overflow:hidden;box-shadow:0 14px 30px -22px rgba(29,58,70,.3)}
