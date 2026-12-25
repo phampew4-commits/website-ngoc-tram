@@ -79,6 +79,10 @@ html.dau-an .si-thanh{top:0}
 .si-sp .viec .tron.on{background:var(--muc);color:#fff}
 .si-trong{grid-column:1/-1;text-align:center;color:var(--mo);padding:calc(60px*var(--z)) 0}
 
+.si-dong{margin-bottom:calc(16px*var(--z))}.si-dong[hidden]{display:none}
+.si-dong button{min-height:44px;color:var(--chu);cursor:pointer}.si-dong button.on{color:#fff}
+@media (max-width:660px){.si-dong{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.si-dong::-webkit-scrollbar{display:none}.si-dong button{flex:none;white-space:nowrap}}
+
 /* danh sách hỏi sỉ */
 .si-gom-ds{list-style:none;margin:0;padding:0;border-top:1px solid var(--vien)}
 .si-gom-ds li{display:grid;grid-template-columns:calc(72px*var(--z)) 1fr auto auto;align-items:center;gap:calc(16px*var(--z));padding:calc(14px*var(--z)) 0;border-bottom:1px solid var(--vien)}
@@ -137,3 +141,4 @@ html.dau-an .si-thanh{top:0}
 
 /* 02/12: link chính sách sỉ & CTV dưới câu dẫn */
 .si-cs{margin-top:14px;font-size:14px}.si-cs a{color:var(--vang-chu);text-decoration:underline;text-underline-offset:3px}
+.che-si main .hang-mua .nut{text-transform:none;letter-spacing:0;white-space:nowrap;font-size:calc(14.5px*var(--z));padding-inline:calc(18px*var(--z))}

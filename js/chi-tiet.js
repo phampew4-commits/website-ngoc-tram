@@ -15,7 +15,10 @@ if (CHE_SI) document.documentElement.classList.add('che-si');
 
 /* ?tram=<id món trầm>: chi tiết sản phẩm trầm đốt (data/tram-dot.json) — 28/11, trước đây món trầm chỉ bán ngay trên thẻ ở tram-huong.html */
 var maTram = new URLSearchParams(location.search).get('tram') || '';
-if (maTram) taiTramDot.then(dungTram).catch(khongThay);
+if (maTram) Promise.all([taiTramDot, CHE_SI ? SI.san() : null, CHE_SI ? taiDuLieu : null]).then(function (r) {
+  if (CHE_SI && !r[1]) { location.replace('si.html?ve=' + encodeURIComponent(maTram.toUpperCase())); return; }
+  dungTram(); if (CHE_SI) SI.ve();
+}).catch(khongThay);
 else Promise.all([taiDuLieu, CHE_SI ? SI.san() : null]).then(function (r) {
   if (CHE_SI && !r[1]) { location.replace('si.html?ve=' + encodeURIComponent(maSp)); return; }
   var x = ds.filter(function (y) { return khoa(y) === maSp; })[0] || ds.filter(function (y) { return y.ma === maSp; })[0];
@@ -853,6 +856,11 @@ function dungTram() {
   document.title = x.ten + ' · Trầm đốt · Ngọc Trầm Store';
   var md = document.querySelector('meta[name="description"]'); if (md) md.content = x.ten + ' – trầm đốt nhà làm Ngọc Trầm. ' + (s.mo || l.mo || '');
   $('#duong').innerHTML = '<a href="index.html">Trang chủ</a><span>/</span><a href="tram-dot.html">Trầm đốt</a><span>/</span><a href="tram-dot.html?dong=' + e(l.id) + '">' + e(l.ten) + '</a><span>/</span><b>' + e(x.ma) + '</b>';
+  var gs = CHE_SI ? giaSiCua({ma: x.ma}) : 0;   /* khách sỉ: giá sỉ, không giỏ hàng */
+  if (CHE_SI) {
+    document.title = x.ten + ' · Giá sỉ · Ngọc Trầm Store';
+    $('#duong').innerHTML = '<a href="index.html">Trang chủ</a><span>/</span><a href="si.html">Khách sỉ</a><span>/</span><a href="si.html#loai=tramdot">Trầm đốt</a><span>/</span><b>' + e(x.ma) + '</b>';
+  }
   var IC_TUI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>';
   var chip = q.map(function (y) { return '<button type="button" data-qc="' + e(y.id) + '" data-gia="' + (+y.gia > 0 ? +y.gia : '') + '"' + (y === co ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + e(y.ten) + '</button>'; }).join('');
   var dd = (l.dacDiem || []).filter(function (t) { return typeof t === 'string'; });
@@ -873,6 +881,11 @@ function dungTram() {
       '<span class="nho" data-hien>Trầm đốt nhà làm · ' + e(l.ten) + '</span>' +
       '<h1 class="tieu-de"><span class="dong-chu"><span>' + e(x.ten) + '</span></span></h1>' +
       '<div class="ma-ct" data-hien><span>Mã ' + e(x.ma) + '</span><span class="chip">Nhà làm</span></div>' +
+      (CHE_SI
+        ? '<div class="gia-sp si-gia" data-hien><b>' + (gs ? gia(gs) : 'Hỏi giá sỉ') + '</b><small>' + (gs ? 'Giá sỉ cho ' + e(co.ten.toLowerCase()) : 'Nhắn Zalo để được báo giá sỉ') + '</small></div>' +
+          '<div class="hang-mua" data-hien><a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" rel="noopener" data-chep-si="' + e(x.ma) + '">Hỏi sỉ qua Zalo</a><button class="nut" data-si-ds="' + e(x.ma) + '" data-chu></button></div>' +
+          '<p class="ghi-ct">Bấm "Hỏi sỉ qua Zalo", mã và giá sỉ được chép sẵn — bạn chỉ cần dán vào tin nhắn. Lấy nhiều món thì gom vào <a class="si-xem-ds" href="si.html#ds">danh sách hỏi sỉ<i data-so-si hidden></i></a> rồi gửi một lần.</p>'
+        :
       '<div class="gia-sp" data-hien><b id="tctGia">' + (+co.gia > 0 ? gia(+co.gia) : 'Liên hệ') + '</b><small id="tctGiaGhi">' + (+co.gia > 0 ? 'Giá cho ' + e(co.ten.toLowerCase()) : 'Nhắn shop để được báo giá') + '</small></div>' +
       '<div class="tct-chon" data-hien><span class="tct-nhan">Quy cách</span><div class="tct-qc" role="group" aria-label="Quy cách">' + chip + '</div></div>' +
       '<div class="tct-chon" data-hien><span class="tct-nhan">Số lượng</span><div class="tct-sl"><button type="button" class="tct-bot" aria-label="Bớt một">−</button><input type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="Số lượng"><button type="button" class="tct-cong" aria-label="Thêm một">+</button></div></div>' +
@@ -880,7 +893,7 @@ function dungTram() {
         '<button type="button" class="nut dac tct-them" data-khong-lan>' + IC_TUI + '<span>Thêm vào giỏ</span></button>' +
         '<a class="nut zalo" href="' + linkZalo() + '" target="_blank" rel="noopener" data-chep="' + e(x.ma + ' – ' + x.ten) + '">Hỏi qua Zalo</a>' +
       '</div>' +
-      '<p class="ghi-ct tct-trong-gio" id="tctDa" data-hien hidden></p>' +
+      '<p class="ghi-ct tct-trong-gio" id="tctDa" data-hien hidden></p>') +
       '<div class="mo-rong" data-hien>' +
         '<details open><summary>Thông tin sản phẩm</summary><div class="tl"><div>' +
           (s.mo ? '<p class="mo-ta-sp">' + e(s.mo) + '</p>' : '') +
@@ -894,6 +907,8 @@ function dungTram() {
       '</div>' +
     '</div></div>';
 
+  if (CHE_SI) $('#thanhMua').innerHTML = '<div><small>Mã ' + e(x.ma) + ' · giá sỉ</small><b>' + (gs ? gia(gs) : 'Hỏi giá') + '</b></div><a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" rel="noopener" data-chep-si="' + e(x.ma) + '">Hỏi sỉ qua Zalo</a>';
+  else {
   var o = $('.tct-sl input');
   function sl(n) { n = Math.max(1, Math.min(99, parseInt(n, 10) || 1)); o.value = n; $('.tct-bot').disabled = n <= 1; return n; }
   function dangChon() { return $('.tct-qc button.on'); }
@@ -933,6 +948,7 @@ function dungTram() {
     var nb = $('#thanhMua button'); if (nb) nb.onclick = function () { them(nb); };
   }
   veThanh();
+  }
   var hm = $('.hang-mua'), lq = $('#lien-he');
   function thanh() { $('#thanhMua').classList.toggle('hien', hm.getBoundingClientRect().bottom < 0 && lq.getBoundingClientRect().top > innerHeight); }
   addEventListener('scroll', thanh, {passive: true}); thanh();
@@ -948,7 +964,9 @@ function dungTram() {
   if (khac.length) {
     $('#lienQuan').hidden = false;
     $('#lienQuan .nho').textContent = 'Cùng dòng ' + l.ten.toLowerCase();
-    var tc = $('#lienQuan .them a'); if (tc) { tc.href = 'tram-dot.html'; tc.textContent = 'Xem tất cả trầm đốt'; }
+    var tc = $('#lienQuan .them a'); if (tc) { tc.href = CHE_SI ? 'si.html#loai=tramdot' : 'tram-dot.html'; tc.textContent = 'Xem tất cả trầm đốt' + (CHE_SI ? ' giá sỉ' : ''); }
+    if (CHE_SI) $('#luoiLq').innerHTML = khac.slice(0, 8).map(function (y, i) { return SI.the(SI.mon(y.ma || String(y.id).toUpperCase()), i, SI.du); }).join('');
+    else
     $('#luoiLq').innerHTML = khac.slice(0, 8).map(function (y) {
       var g = (y.quyCach || []).reduce(function (m, z) { return +z.gia > 0 && (!m || +z.gia < m) ? +z.gia : m; }, 0);
       return '<a class="tct-the" data-hien href="san-pham.html?tram=' + encodeURIComponent(y.id) + '"><span class="h">' + (y.anh ? hinh(y.anh, y.ten, 500) : '') + '</span>' +

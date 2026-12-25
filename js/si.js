@@ -3,7 +3,7 @@
    anh khoá / đổi mật khẩu một tài khoản thì khoá chung đổi theo → máy cũ phải đăng nhập lại.
    Danh sách hỏi sỉ: khách gom nhiều mã (localStorage 'dsSi') rồi chép một lần gửi qua Zalo. */
 var SI = (function () {
-  var NHO = 'si-k', TIEN_TO = 'ngoc-tram-si:', tep = null, san = null;
+  var NHO = 'si-k', TIEN_TO = 'ngoc-tram-si:', tep = null, san = null, tramDs = null;
   function ub(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
   function b64(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
   function ten(s) { return boDau(s || '').replace(/[^a-z0-9]/g, ''); }
@@ -58,7 +58,25 @@ var SI = (function () {
     },
     du: null,
     thoat: function () { try { localStorage.removeItem(NHO); } catch (er) {} san = null; SI.du = null; },
-    ct: function (k) { return 'san-pham.html?ma=' + encodeURIComponent(k) + '&si=1'; },
+    /* 25/12: trầm đốt nằm ở data/tram-dot.json (TD), không có trong ds → đổi sang dạng món thường để trang sỉ dùng chung; gọi sau khi taiTramDot xong */
+    tram: function () {
+      if (tramDs) return tramDs;
+      var r = [];
+      (TD.loai || []).forEach(function (l) {
+        (l.sp || []).forEach(function (s) {
+          if (!s || !s.id || !s.ten) return;
+          r.push({ma: s.ma || String(s.id).toUpperCase(), trId: s.id, ten: s.ten, loai: 'tramdot', tram: true, dong: l.ten, dongId: l.id, tt: 'Còn hàng', ngay: '',
+                  mo_ta: (s.mo || '') + ' ' + l.ten, donVi: s.quyCach && s.quyCach[0] ? s.quyCach[0].ten : '',
+                  anh: s.anh ? [s.anh].concat(s.anhThem || []).filter(Boolean) : ['img/tram/' + (l.ve || l.id) + '.svg']});
+        });
+      });
+      if (r.length) tramDs = r;
+      return r;
+    },
+    mon: function (k) { k = String(k); return ds.concat(SI.tram()).filter(function (x) { return String(khoa(x)) === k; })[0]; },
+    ct: function (k) {
+      var t = SI.tram().filter(function (x) { return x.ma === String(k); })[0];
+      return t ? 'san-pham.html?tram=' + encodeURIComponent(t.trId) + '&si=1' : 'san-pham.html?ma=' + encodeURIComponent(k) + '&si=1'; },
 
     /* ---- danh sách hỏi sỉ ---- */
     ds: function () { try { return (JSON.parse(localStorage.getItem('dsSi') || '[]') || []).map(String); } catch (er) { return []; } },
@@ -85,10 +103,10 @@ var SI = (function () {
     the: function (x, i, d) {
       var k = e(khoa(x)), g = d && d.g[khoa(x)] || 0;
       return '<div class="sp si-sp" data-hien style="--i:' + (i % 4) + '" data-k="' + k + '"><div class="h">' +
-        '<span class="nhan">' + e(nhanSp(x)) + '</span>' + (x.tt && x.tt !== 'Còn hàng' ? '<span class="tt">' + e(x.tt) + '</span>' : '') +
+        '<span class="nhan">' + e(x.dong || nhanSp(x)) + '</span>' + (x.tt && x.tt !== 'Còn hàng' ? '<span class="tt">' + e(x.tt) + '</span>' : '') +
         hinh(x.anh[0], x.ten, 700) + (x.anh[1] ? hinh(x.anh[1], x.ten, 700, ' class="sau"') : '') +
         '<div class="viec"><button class="tron" data-si-ds="' + k + '" aria-label="Thêm vào danh sách hỏi sỉ">' + IC_SI_THEM + '</button></div></div>' +
-        '<h3>' + e(x.ten) + '</h3><div class="g">' + (g ? gia(g) : '<span class="si-hoi">Hỏi giá sỉ</span>') + '<span class="ma">#' + e(x.ma) + '</span></div></div>';
+        '<h3>' + e(x.ten) + '</h3><div class="g">' + (g ? gia(g) : '<span class="si-hoi">Hỏi giá sỉ</span>') + '<span class="ma">' + (x.donVi ? e(x.donVi) + ' · ' : '') + '#' + e(x.ma) + '</span></div></div>';
     },
     /* chữ để dán Zalo: từng mã + tên + giá sỉ */
     chu: function (mon, d, tenKhach) {
@@ -115,7 +133,7 @@ document.addEventListener('click', function (ev) {
 document.addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-chep-si]'); if (!b) return;
   var k = b.dataset.chepSi, d = SI.du;   // dữ liệu đã giải sẵn → chép ngay trong lúc bấm (Safari đòi vậy)
-  var x = ds.filter(function (y) { return String(khoa(y)) === k; })[0]; if (!x || !d) return;
+  var x = SI.mon(k); if (!x || !d) return;
   if (navigator.clipboard) navigator.clipboard.writeText(SI.chu([x], d, d.ten)).catch(function () {});
   baoTin('Đã chép mã ' + x.ma + ' — dán vào Zalo nhé');
 });

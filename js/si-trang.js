@@ -2,12 +2,12 @@
    #ds = danh sách hỏi sỉ đã gom. Giá sỉ lấy từ SI (js/si.js), không có trong san-pham.json. */
 (function () {
   var Q = new URLSearchParams(location.search), VE = Q.get('ve') || '';
-  var du = null, MOI = 24, hien = MOI, loaiDang = '';
+  var du = null, MOI = 24, hien = MOI, loaiDang = '', dongDang = '';
 
   window.moSp = function (k) { sangTrang(SI.ct(k)); };
 
   function giaSi(x) { return du && du.g[khoa(x)] || 0; }
-  function con(loai) { return ds.filter(function (x) { return x.tt !== 'Đã bán' && (!loai || x.loai === loai); }); }
+  function con(loai) { return (loai === 'tramdot' ? SI.tram() : ds).filter(function (x) { return x.tt !== 'Đã bán' && (!loai || x.loai === loai); }); }
 
   /* ---------- đăng nhập ---------- */
   function hienKhoa() {
@@ -21,7 +21,7 @@
     var f = ev.target, nut = $('#siVao'), loi = $('#siLoi');
     loi.hidden = true; nut.disabled = true; nut.textContent = 'Đang mở bảng giá…';
     SI.dangNhap(f.ten.value, f.mk.value).then(function (d) {
-      if (VE) { location.replace(SI.ct(VE)); return; }
+      if (VE) { taiTramDot.then(function () { location.replace(SI.ct(VE)); }); return; }
       baoTin('Chào ' + d.ten + ' — đã mở bảng giá sỉ'); vao(d);
     }).catch(function (er) {
       loi.textContent = er === 'sai' ? 'Tên đăng nhập hoặc mật khẩu chưa đúng.'
@@ -41,7 +41,7 @@
 
   function vao(d) {
     du = d;
-    taiDuLieu.then(function () {
+    Promise.all([taiDuLieu, taiTramDot]).then(function () {
       $('#siKhoa').hidden = true; $('#siNoi').hidden = false;
       $('#siChao').innerHTML = '<span class="si-xc">Xin chào </span><b>' + e(d.ten) + '</b>' + (d.luc ? '<span> · giá sỉ cập nhật ' + e(d.luc.split(' ')[0]) + '</span>' : '');
       SI.ve(); theo();
@@ -73,10 +73,14 @@
 
   /* ---------- danh mục ---------- */
   function veDm() {
-    var o = THU_TU.map(function (l) {
+    var o = THU_TU.concat('tramdot').map(function (l) {
       var mon = con(l); if (!mon.length) return '';
       var co = mon.filter(giaSi).length;
       var bia = mon.slice().sort(function (a, b) { return (giaSi(b) ? 1 : 0) - (giaSi(a) ? 1 : 0) || ngaySo(b.ngay) - ngaySo(a.ngay); }).slice(0, 3);
+      if (l === 'tramdot') {   /* ảnh bìa: mỗi dòng một kiểu */
+        var ba = ['nhang-vong', 'co-tam', 'lu-xong'].map(function (d) { return mon.filter(function (x) { return x.dongId === d; })[0]; }).filter(Boolean);
+        if (ba.length === 3) bia = ba;
+      }
       return '<a class="si-dm-o" href="#loai=' + l + '" data-hien>' +
         '<span class="si-dm-anh">' + bia.map(function (x, i) { return hinh(x.anh[0], '', 600, ' class="a' + i + '"'); }).join('') + '</span>' +
         '<span class="si-dm-chu"><b>' + e(LOAI[l].ten) + '</b><small>' + mon.length + ' món' + (co < mon.length ? (co ? ' · ' + co + ' món có giá sỉ' : ' · hỏi giá sỉ') : '') + '</small></span>' +
@@ -91,6 +95,7 @@
   function locMon() {
     var t = boDau($('#siTim').value.trim()), xep = $('#siXep').value;
     var mon = con(loaiDang).filter(function (x) {
+      if (dongDang && x.dongId !== dongDang) return false;
       if (!t) return true;
       var s = boDau(x.ten + ' ' + x.ma + ' ' + (x.mo_ta || ''));
       return t.split(/\s+/).every(function (w) { return s.indexOf(w) >= 0; });
@@ -111,10 +116,29 @@
     $('#siThem').hidden = mon.length <= hien;
     SI.ve(); theoDoi($('#siLuoi'));
   }
-  function veMon(l) {
-    if (loaiDang !== l) { loaiDang = l; hien = MOI; $('#siTim').value = ''; $('#siXep').value = 'moi'; }
-    datTieu(e(LOAI[l].ten) + ' <em>giá sỉ</em>', e(LOAI[l].ten));
+  function veDong() {   // trầm đốt: hàng nút lọc theo dòng (có tăm, nụ, nhang vòng, lư…)
+    var o = $('#siDong'), co = loaiDang === 'tramdot', dong = [];
+    o.hidden = !co; if (!co) return;
+    var mon = con('tramdot');
+    mon.forEach(function (x) {
+      var d = dong.filter(function (y) { return y.id === x.dongId; })[0];
+      if (d) d.n++; else dong.push({id: x.dongId, ten: x.dong, n: 1});
+    });
+    o.innerHTML = [{id: '', ten: 'Tất cả', n: mon.length}].concat(dong).map(function (d) {
+      var on = d.id === dongDang;
+      return '<button type="button" data-dong="' + e(d.id) + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + e(d.ten) + '<span>' + d.n + '</span></button>';
+    }).join('');
+  }
+  $('#siDong').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    dongDang = b.dataset.dong; hien = MOI;
+    $$('#siDong button').forEach(function (y) { y.classList.toggle('on', y === b); y.setAttribute('aria-pressed', y === b); });
     veLuoi();
+  });
+  function veMon(l) {
+    if (loaiDang !== l) { loaiDang = l; dongDang = ''; hien = MOI; $('#siTim').value = ''; $('#siXep').value = 'moi'; }
+    datTieu(e(LOAI[l].ten) + ' <em>giá sỉ</em>', e(LOAI[l].ten));
+    veDong(); veLuoi();
   }
   var hen;
   $('#siTim').addEventListener('input', function () { clearTimeout(hen); hen = setTimeout(function () { hien = MOI; veLuoi(); }, 160); });
@@ -124,7 +148,7 @@
   /* ---------- danh sách hỏi sỉ ---------- */
   function veGom() {
     datTieu('Danh sách <em>hỏi sỉ</em>', 'Danh sách hỏi sỉ');
-    var ma = SI.ds(), mon = ma.map(function (k) { return ds.filter(function (x) { return String(khoa(x)) === k; })[0]; }).filter(Boolean);
+    var ma = SI.ds(), mon = ma.map(SI.mon).filter(Boolean);
     var tong = mon.reduce(function (s, x) { return s + (x.tt === 'Đã bán' ? 0 : giaSi(x)); }, 0);
     $('#siGomNoi').innerHTML = !mon.length
       ? '<div class="si-trong-ds"><p>Chưa có món nào. Bấm biểu tượng <span class="si-ic">' + IC_SI_THEM + '</span> trên ảnh món, hoặc nút "Thêm vào danh sách sỉ" ở trang chi tiết.</p><a class="nut" href="si.html">Xem hàng</a></div>'
@@ -146,7 +170,7 @@
     if (b) { SI.doi(b.dataset.siBo); return veGom(); }
     if (ev.target.closest('.si-xoa-het')) { SI.xoaHet(); baoTin('Đã xoá danh sách hỏi sỉ'); return veGom(); }
     var g = ev.target.closest('.si-gui'); if (!g || !du) return;
-    var mon = SI.ds().map(function (k) { return ds.filter(function (x) { return String(khoa(x)) === k && x.tt !== 'Đã bán'; })[0]; }).filter(Boolean);
+    var mon = SI.ds().map(SI.mon).filter(function (x) { return x && x.tt !== 'Đã bán'; });
     if (navigator.clipboard) navigator.clipboard.writeText(SI.chu(mon, du, du.ten)).catch(function () {});
     baoTin('Đã chép ' + mon.length + ' mã — dán vào Zalo nhé');
   });
@@ -154,7 +178,7 @@
   /* ---------- mở trang ---------- */
   if (!SI.duoc()) { hienKhoa(); return; }
   SI.san().then(function (d) {
-    if (d && VE) { location.replace(SI.ct(VE)); return; }
+    if (d && VE) { taiTramDot.then(function () { location.replace(SI.ct(VE)); }); return; }
     if (d) vao(d); else hienKhoa();
   });
 })();
