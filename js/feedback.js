@@ -7,8 +7,9 @@
   var muc = $('#cam-nhan'), L = (ND.camNhan || []).filter(function (x) { return x && x.noi; }); if (!muc || !L.length) return;
   /* 25/12: bình luận THẬT trên các video TikTok của tiệm, chép nguyên văn (không ghi tên người viết), mỗi câu dẫn về đúng video. Không tự thêm câu nào không có thật.
      Rải đều giữa các ảnh, thêm câu vào TT là tự chia lại. */
-  var TT = [['Ui chúng mình cùng tên. Charm nhà bạn xinh quá 🥰', '7656261676538318101'], ['Chuỗi này xinh quá😭😭', '7585026633090731284'], ['mê charm nhà c quá kkk', '7680798495531486484'],
-    ['Mê quá ạ🥰', '7585026633090731284'], ['trời ơi quá đẹp lun', '7680798495531486484'], ['Màu nền nho + điểm xanh nước hồ quá đẹp', '7664052386507394311'], ['xinh quá ạ 🥰', '7585026633090731284']];
+  var TT = [['Ui chúng mình cùng tên. Charm nhà bạn xinh quá 🥰', '7656261676538318101'], ['Chuỗi này xinh quá😭😭', '7585026633090731284'], ['Xinh quá. Tích tièn qua shop mới đc', '7693017312026316052'],
+    ['mê charm nhà c quá kkk', '7680798495531486484'], ['Màu nền nho + điểm xanh nước hồ quá đẹp', '7664052386507394311'], ['Em này quá xinhh', '7674819823779450133'],
+    ['Mê quá ạ🥰', '7585026633090731284'], ['trời ơi quá đẹp lun', '7680798495531486484'], ['Hàng đẹp quá', '7661168862825581842']];
   var so = L.length; TT.forEach(function (b, i) { L.splice(Math.round((i + 1) * so / (TT.length + 1)) + i, 0, {noi: '“' + b[0] + '”', tu: 'Bình luận trên TikTok', video: 'https://www.tiktok.com/@ngc.trm.store2025/video/' + b[1]}); });
   /* 25/12 anh gửi ảnh khách, lời do tiệm viết: mục KHÔNG có tên khách là lời bình của Ngọc Trầm → không ghi như lời khách nói.
      Cả danh sách đều là lời của tiệm thì đổi tiêu đề; có lời khách thật (có tên) thì tiêu đề cũ trở lại. */
