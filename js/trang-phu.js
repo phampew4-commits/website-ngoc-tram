@@ -620,7 +620,7 @@ if (TRANG === 've-ngoc-tram') (function () {
   var HINH_GIU = [
     [/ngọc tự nhiên/i, '<img src="img/giu/giay-kiem-dinh.jpg" alt="Giấy kiểm định ngọc phỉ thuý tự nhiên cầm trên tay" loading="lazy" decoding="async">'],
     [/ảnh thật|video thật/i, '<video muted loop playsinline preload="none" poster="video/sp/03674.jpg" data-src="video/sp/03674.mp4" aria-label="Video quay một chuỗi phỉ thuý đeo trên tay"></video>'],
-    [/tư vấn/i, '<img src="img/giu/quay-hang.jpg" alt="Nhân viên Ngọc Trầm ở quầy hàng" loading="lazy" decoding="async">'],
+    [/tư vấn/i, '<video muted loop playsinline preload="none" poster="video/tu-van-thu-vong.jpg" data-src="video/tu-van-thu-vong.mp4" aria-label="Đeo thử vòng ngọc cho khách"></video>'],
     [/thông tin/i, '<div class="ck-the" aria-label="Ví dụ thông tin một món trên web"><small>Mã 03674</small><strong>Chuỗi phỉ thuý dáng bánh xe mix charm vàng</strong>' +
       '<dl><div><dt>Dòng sản phẩm</dt><dd>Chuỗi mix charm</dd></div><div><dt>Chất ngọc</dt><dd>Phỉ thuý</dd></div><div><dt>Charm vàng</dt><dd>14K – 18K</dd></div><div><dt>Đi kèm</dt><dd>5 chi tiết, ghi rõ từng món</dd></div></dl></div>']
   ];
@@ -640,11 +640,20 @@ if (TRANG === 've-ngoc-tram') (function () {
   /* video trong thẻ (clip món hàng, ~1 MB, không tiếng): vào khung nhìn mới tải + chạy, khuất thì dừng */
   (function () {
     var vds = $$('#vntCk .ck-hinh video'); if (!vds.length || IT || !('IntersectionObserver' in window)) return;
-    var io = new IntersectionObserver(function (es) { es.forEach(function (x) {
-      var vd = x.target;
-      if (x.intersectionRatio >= .4) { if (!vd.getAttribute('src')) vd.src = vd.dataset.src; var q = vd.play(); if (q && q.catch) q.catch(function () {}); }
-      else if (!vd.paused) vd.pause();
-    }); }, {threshold: [0, .4]});
+    /* 25/12 hai thẻ đều là video (ô 03 đổi sang clip đeo thử vòng): mỗi lúc chỉ một video chạy, hết lượt thì tới video kế đang thấy, để trang giữ 120 khung */
+    var thay = [], dang = null;
+    function luot(sau) {
+      if (dang && thay.indexOf(dang) < 0) { dang.pause(); dang = null; }
+      if (!thay.length || (dang && !sau)) return;
+      var ds = vds.filter(function (o) { return thay.indexOf(o) >= 0; }); dang = ds[(ds.indexOf(sau || dang) + 1) % ds.length];
+      if (!dang.getAttribute('src')) dang.src = dang.dataset.src;
+      var q = dang.play(); if (q && q.catch) q.catch(function () {});
+    }
+    vds.forEach(function (vd) { vd.loop = false; vd.addEventListener('ended', function () { luot(vd); }); });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (x) { var k = thay.indexOf(x.target); if (x.intersectionRatio >= .4) { if (k < 0) thay.push(x.target); } else if (k >= 0) thay.splice(k, 1); });
+      luot();
+    }, {threshold: [0, .4]});
     vds.forEach(function (vd) { io.observe(vd); });
   })();
   if (GIU.length >= 4) ck.classList.add('bento');
