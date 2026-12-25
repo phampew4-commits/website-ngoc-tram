@@ -113,7 +113,7 @@
     function boCharm(o) { if (o.giu.parent) o.giu.parent.remove(o.giu); DS.delete(o.g); o.giu.traverse(function (x) { if (x.geometry && !x.isInstancedMesh) x.geometry.dispose(); }); }
 
     /* ---------- trạng thái từ thiet-ke.js ---------- */
-    var tt = null, khoaCanh = '', canNhin = null, xoay = 0, vX = 0, ngThem = 0, spin = 0, tuSpin = true, chonO = null;
+    var tt = null, khoaCanh = '', canNhin = null, xoay = 0, vX = 0, ngThem = 0, spin = 0, chonO = null;
     var BKm = {}, gocJ = {}, xeps = [];
     function ve(t) {
       tt = t;
@@ -127,7 +127,8 @@
         HAT.forEach(function (h) { h.dat = false; }); BKm = {}; canNhin = null;
         var chua = t.cheDo === 'deo' ? deoG : quay; chua.add(hat); DS.forEach(function (o) { chua.add(o.giu); });
         nghieng.visible = t.cheDo !== 'deo'; deoG.visible = t.cheDo === 'deo'; dayChun.visible = bong.visible = t.cheDo !== 'deo';
-        if (t.cheDo === 'deo') { tuSpin = true; spin = -.95; lanCham = performance.now() - 1500; } else { xoay = 0; vX = 0; }
+        if (t.cheDo === 'deo') { spin = -.95; lanCham = -1e9; }   /* mở ra thấy ngay cụm charm rồi quay luôn */
+        else { xoay = 0; vX = 0; }
       }
       DS.forEach(function (o) { if (thay.indexOf(o.g) < 0 && !o.ra) o.ra = true; });
       var moiDat = [];
@@ -244,7 +245,7 @@
       var o = tt.cheDo !== 'deo' ? trungCharm(ev) : null;
       lanCham = performance.now();
       keo = { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, o: o, di: false };
-      cv.setPointerCapture(ev.pointerId); canNhin = null; tuSpin = false; san.classList.add('keo-3d');
+      cv.setPointerCapture(ev.pointerId); canNhin = null; san.classList.add('keo-3d');
     });
     cv.addEventListener('pointermove', function (ev) {
       if (!keo) {   // rê chuột (máy tính): con trỏ bàn tay khi ở trên charm
@@ -286,7 +287,9 @@
       if (mini) veMini();
       if (V.khi.khung) V.khi.khung();
       /* đứng yên hẳn (không kéo, không lướt, con lắc tắt) → nghỉ vẽ cho đỡ tốn pin */
-      var dong = keo || canNhin || hatDong || (!GIAM && tt.cheDo !== 'deo' && !chonO) ||   // thiết kế: chạy tiếp để tự xoay (kể cả lúc chờ 4 giây sau khi khách chạm) cam.position.distanceToSquared(cT) > 1e-6 || Math.abs(vX) > 1e-4 || (tt.cheDo === 'deo' && tuSpin) || vongChon.visible;
+      var deo = tt.cheDo === 'deo';
+      /* còn tự xoay (thiết kế lẫn đeo thử, kể cả lúc chờ sau khi khách chạm) thì phải vẽ tiếp */
+      var dong = keo || canNhin || hatDong || (!GIAM && (deo || !chonO)) || cam.position.distanceToSquared(cT) > 1e-6 || Math.abs(vX) > 1e-4 || vongChon.visible;
       DS.forEach(function (o) { if (o.e < 1 || o.ra || (o.treo && o.bT && o.b.distanceToSquared(o.bT) > 1e-9)) dong = true; });
       if (!dong) { yen++; if (yen > 90) { dangChay = false; return; } } else yen = 1;
       requestAnimationFrame(f);
@@ -294,7 +297,7 @@
     function buoc(dt) {   // 1 bước mô phỏng: xoay, xếp hạt, đặt charm, máy ảnh (không vẽ)
       var deo = tt.cheDo === 'deo';
       if (!keo) {
-        if (deo) { if (tuSpin && performance.now() - lanCham > 4000) spin += dt * .35; }
+        if (deo) { if (!GIAM && performance.now() - lanCham > 2000) spin += dt * (.32 + .3 * (1 - Math.cos(spin + .4))); }   /* phía có charm quay chậm cho kịp ngắm, phía toàn hạt lướt nhanh hơn */
         else if (canNhin && DS.get(canNhin.g) === canNhin && canNhin.dat) {   // đưa charm vừa gắn ra trước mặt
           var d = canNhin.a - PI / 2 - xoay; d = Math.atan2(Math.sin(d), Math.cos(d)); xoay += d * Math.min(1, dt * 3.2); vX = 0; if (Math.abs(d) < .01) canNhin = null; }
         else { vX *= Math.pow(.02, dt); xoay += vX; if (tuQuay()) xoay += dt * .3; }
