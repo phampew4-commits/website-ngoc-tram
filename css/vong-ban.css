@@ -3,8 +3,8 @@
 .vb-ghim{position:sticky;top:0;height:100svh;min-height:520px;display:grid;grid-template-columns:45% 1fr;grid-template-rows:100%;overflow:hidden}
 .vb-chu{display:flex;flex-direction:column;justify-content:center;padding:0 clamp(32px,4.45vw,calc(88px*var(--z)));min-width:0;contain:layout}
 /* 25/12 anh xin: một tiêu đề lớn + một dòng phụ đề. Tên màu đang mở phải nhỏ hơn tiêu đề */
-.vb h2{margin:0;font:400 min(calc(68px*var(--z)),8.2svh)/1.15 var(--serif);letter-spacing:-.01em}
-.vb-phu{margin:min(calc(8px*var(--z)),1svh) 0 min(calc(30px*var(--z)),3.2svh);font-size:calc(18px*var(--z));line-height:1.45;color:#48606a}
+.vb h2{margin:0;white-space:nowrap;font:400 min(calc(68px*var(--z)),8.2svh,3.95vw)/1.15 var(--serif);letter-spacing:-.01em}
+.vb-phu{margin:min(calc(8px*var(--z)),1svh) 0 min(calc(30px*var(--z)),3.2svh);font-size:calc(18px*var(--z));line-height:1.45;color:#48606a;text-wrap:balance}
 .vb-ds{list-style:none;margin:0;padding:0}
 .vb-ds li{border-top:1px solid rgba(29,58,70,.16)}
 .vb-dong{position:relative;display:block;width:100%;height:var(--dong);padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;transition:height .7s var(--em)}
@@ -34,11 +34,11 @@
 .vb :focus-visible{outline:2px solid #9a7430;outline-offset:3px}
 html.vb-ne .len-dau{opacity:0;visibility:hidden;translate:0 12px;pointer-events:none}
 @media (max-width:900px){
-  .vb{--buoc:260px;--dong:min(42px,4.9svh);--ten:min(48px,6.2svh)}
-  .vb-ghim{grid-template-columns:1fr;grid-template-rows:26svh 1fr;min-height:0}
+  .vb{--buoc:260px;--dong:min(42px,4.6svh);--ten:min(48px,6.2svh)}
+  .vb-ghim{grid-template-columns:1fr;grid-template-rows:24svh 1fr;min-height:0}
   .vb-hinh{order:-1}
   .vb-anh img{object-position:50% 40%}
-  .vb-tay{width:min(80px,12svh);right:14px;bottom:14px;box-shadow:0 0 0 3px var(--giay)}
+  .vb-tay{width:min(76px,11svh);right:14px;bottom:14px;box-shadow:0 0 0 3px var(--giay)}
   .vb-chu{padding:0 20px;justify-content:flex-start;padding-top:min(16px,2svh)}
   .vb h2{font-size:min(34px,5.2svh)}
   .vb-phu{margin:2px 0 min(12px,1.4svh);font-size:15px}

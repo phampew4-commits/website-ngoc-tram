@@ -19,9 +19,9 @@
 <script>/* 23/12: danh sách video đầu trang tải ngay từ đầu, không đợi js */window.dsVideoSom = fetch('video/sp/ds.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });</script>
 <link rel="stylesheet" href="css/style.css?v=08795364bc">
 <link rel="stylesheet" href="css/trang-chu-hu.css?v=9f20849461">
-<link rel="stylesheet" href="css/lookbook.css?v=1692708253">
+<link rel="stylesheet" href="css/lookbook.css?v=51a5e278a5">
 <link rel="stylesheet" href="css/charm-tan.css?v=5e4967c965">
-<link rel="stylesheet" href="css/vong-ban.css?v=c436710ac2">
+<link rel="stylesheet" href="css/vong-ban.css?v=64ab4cf64a">
 <link rel="stylesheet" href="css/cau-chuyen.css?v=0d20288144">
 <link rel="stylesheet" href="css/bo-suu-tap.css?v=a723a53494">
 <link rel="stylesheet" href="css/nhan.css?v=61bf1b3ea3">
@@ -110,8 +110,8 @@
 <!-- ========== LOOKBOOK "Soi thật gần" (23/12, thay mục Cách Ngọc Trầm chọn từng món; chuyện chọn hàng vẫn ở cach-chon.html) — js/lookbook.js ========== -->
 <section class="lb" id="lookbook" aria-label="Lookbook chuỗi ngọc" hidden>
   <div class="lb-chu">
-    <h2 class="tieu-de" data-nd="lb.tieu"><span class="dong-chu"><span>Soi thật gần</span></span></h2>
-    <p class="lb-mota" data-hien data-nd="lb.moTa">Chạm vào từng điểm trên chuỗi để xem hạt ngọc và charm ở cỡ lớn.</p>
+    <h2 class="tieu-de" data-nd="lb.tieu"><span class="dong-chu"><span>Tinh hoa</span></span><span class="dong-chu"><span>nơi cổ tay</span></span></h2>
+    <p class="lb-mota" data-hien data-nd="lb.moTa">Phóng cận từng hạt ngọc, từng món charm mang đậm dấu ấn Á Đông.</p>
     <div class="lb-ten" aria-live="polite"></div>
     <ul class="lb-ds"></ul>
     <div class="lb-mon"></div>
@@ -133,7 +133,7 @@
 <!-- ========== VÒNG BẢN (24/12, anh chọn kiểu A trên Figma: danh sách tên, cuộn tới chiếc nào mở thông tin chiếc đó) — js/vong-ban.js ========== -->
 <section class="vb" id="vong-ban" data-khop="ghim">
   <div class="vb-ghim">
-    <div class="vb-chu"><h2>Vòng bản</h2><p class="vb-phu">Tròn liền một khối, mẹ trao cho con.</p><ul class="vb-ds"></ul></div>
+    <div class="vb-chu"><h2>Vòng bản phỉ thúy</h2><p class="vb-phu">Viên mãn trong dáng tròn, điềm tĩnh trong từng sắc ngọc.</p><ul class="vb-ds"></ul></div>
     <div class="vb-hinh" aria-hidden="true"><div class="vb-anh"></div><div class="vb-tay"></div></div>
   </div>
 </section>

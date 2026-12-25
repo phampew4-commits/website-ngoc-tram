@@ -6,6 +6,7 @@
 .lb[hidden]{display:none}
 .lb-chu{display:flex;flex-direction:column;align-items:flex-start;padding:min(calc(88px*var(--z)),8svh) calc(28px*var(--z)) min(calc(72px*var(--z)),6.4svh) max(calc(24px*var(--z)),calc((100vw - 1192px*var(--z))/2));min-width:0}
 .lb .tieu-de{color:#fff;font-size:clamp(calc(36px*var(--z)),calc(20px*var(--z)) + 2.4vw,calc(56px*var(--z)))}
+@media (min-width:901px){.lb .tieu-de{font-size:min(clamp(calc(36px*var(--z)),calc(20px*var(--z)) + 2.4vw,calc(56px*var(--z))),6.3svh)}}   /* tiêu đề hai dòng: màn thấp thì nhỏ lại, nút dưới không chạm đáy */
 .lb-mota{margin:calc(18px*var(--z)) 0 0;max-width:calc(360px*var(--z));font-size:calc(16px*var(--z));line-height:1.6;color:rgba(255,255,255,.76)}
 .lb-ds{list-style:none;margin:min(calc(48px*var(--z)),4.6svh) 0 0;padding:0;display:grid;gap:var(--cach);align-content:start;--nho:min(calc(84px*var(--z)),7.8svh);--cach:clamp(8px,calc(6svh - 28px),calc(34px*var(--z)));min-height:calc(4*var(--nho) + 3*var(--cach))}
 .lb-ds button{display:flex;align-items:center;gap:calc(20px*var(--z));text-align:left;color:#fff}
