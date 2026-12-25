@@ -6,7 +6,7 @@
    ===================================================================== */
 (function cuonKhop() {
   var DAI = 720, GAN = .6, KE = 1.15;   /* thời gian trượt; khoảng bắt (số lần chiều cao màn hình) khi đang cuộn, và khi đang đứng khớp khung */
-  var NHIP = 650, gLuc = -1e4, gDon = 0, gBuoc = 0;   /* nhịp đổi dòng trong mục giữ lại (ms) */
+  var NHIP = 650, gLuc = -1e4, gDon = 0, gBuoc = 0;   /* nhịp đổi dòng trong mục giữ lại (ms); mục nào muốn nhanh hơn thì đặt --nhip trong css (Charm 380) */
   var chot = -1e4, ghim = [];   /* mục giữ lại khi cuộn (data-khop="ghim"): [đầu, cuối]; bên trong cuộn tự do, chỉ khớp ở hai đầu */
   var moc = [], dang = false, xong = -1e4, dinh = 0, cuoi = 0, lucCuoi = 0, don = 0, nghe = false, raf = 0, cham = false, troi = 0;
   function cao() { return innerHeight; }
@@ -14,12 +14,13 @@
     var h = document.documentElement.clientHeight || cao();
     moc = [].filter.call(document.querySelectorAll('main section'), function (s) { var c = s.offsetHeight / h; return c >= .97 && c <= 1.04; })
       .map(function (s) { return Math.round(s.getBoundingClientRect().top + scrollY); });
-    ghim = [].map.call(document.querySelectorAll('[data-khop="ghim"]'), function (s) { var t = Math.round(s.getBoundingClientRect().top + scrollY); return [t, t + s.offsetHeight - h, +getComputedStyle(s).getPropertyValue('--n') || 8]; }).filter(function (g) { return g[1] - g[0] > 40; });
+    ghim = [].map.call(document.querySelectorAll('[data-khop="ghim"]'), function (s) { var t = Math.round(s.getBoundingClientRect().top + scrollY); return [t, t + s.offsetHeight - h, +getComputedStyle(s).getPropertyValue('--n') || 8, +getComputedStyle(s).getPropertyValue('--nhip') || NHIP]; }).filter(function (g) { return g[1] - g[0] > 40; });
     ghim.forEach(function (g) { moc.push(g[0], g[1]); });
     canh();
   }
   function trongGhim(huong) { var y = scrollY; return ghim.some(function (g) { return huong > 0 ? y >= g[0] - 3 && y < g[1] - 3 : huong < 0 ? y > g[0] + 3 && y <= g[1] + 3 : y > g[0] + 3 && y < g[1] - 3; }); }
   function oDay(y) { return ghim.filter(function (o) { return y >= o[0] - 3 && y <= o[1] + 3; })[0]; }
+  function nhip() { var g = oDay(scrollY); return g ? g[3] : NHIP; }
   function nac(huong) {   // chỗ của dòng kế trong mục giữ lại; dòng cuối nằm đúng cuối mục: cú sau là sang mục khác, không có cú nào "vuốt mà không đổi gì"
     var y = scrollY, g = oDay(y), b = (g[1] - g[0]) / Math.max(1, g[2] - 1);
     return Math.max(g[0], Math.min(g[1], Math.round(g[0] + b * (Math.round((y - g[0]) / b) + huong))));
@@ -53,7 +54,7 @@
     var moi = (cach > 160 && !(nay - xong < 700 && lon < dinh * .5)) || (lon > cuoi * 1.6 + 12 && lon > dinh * .5);   // cú vuốt mới, không phải đà còn lại của cú trước
     clearTimeout(hen); hen = setTimeout(function () { chinh(.05); }, 220);   /* lệch vài chục px thì về lại khung */
     dinh = moi ? lon : Math.max(dinh, lon); cuoi = lon; lucCuoi = nay;
-    if (dang || nay - chot < NHIP) { ev.preventDefault(); if (!dang) xong = nay; return; }   /* vừa tới đầu / cuối mục giữ lại: đứng lại một nhịp */
+    if (dang || nay - chot < nhip()) { ev.preventDefault(); if (!dang) xong = nay; return; }   /* vừa tới đầu / cuối mục giữ lại: đứng lại một nhịp */
     if (moi) xong = -1e4;
     /* đà còn lại của cú vuốt bàn di (nhỏ dần) thì nuốt hết; bánh xe chuột (đều nhau) chỉ nuốt một nhịp ngắn */
     if (!moi && nay - xong < (lon < dinh * .85 ? 1600 : 420)) { ev.preventDefault(); return; }
@@ -62,7 +63,7 @@
       ev.preventDefault(); troi = 0;
       if (moi || dy * gDon < 0) { gDon = 0; gBuoc = 0; }
       gDon += dy;
-      if (nay - gLuc < NHIP || (gBuoc ? lon < dinh * .6 || Math.abs(gDon) < 140 : Math.abs(gDon) < 12)) return;
+      if (nay - gLuc < nhip() || (gBuoc ? lon < dinh * .6 || Math.abs(gDon) < 140 : Math.abs(gDon) < 12)) return;
       var y = scrollY, m = nac(dy > 0 ? 1 : -1), g = oDay(y);
       gLuc = nay; gDon = 0; gBuoc++;
       scrollTo({top: m, behavior: 'instant'}); if (m === g[0] || m === g[1]) { xong = chot = nay; dinh = Math.max(dinh, lon * 1.2); } return;
@@ -94,7 +95,7 @@
       if (giu === 2) return; var t = ev.touches[0], d = y0 - t.clientY;
       if (!giu) { if (!d && t.clientX === x0) return; if (Math.abs(t.clientX - x0) > Math.abs(d) || !ev.cancelable || !trongGhim(d)) { giu = 2; return; } giu = 1; }
       if (ev.cancelable) ev.preventDefault();
-      var nay = ev.timeStamp; if (Math.abs(d) < (so ? 110 : 22) || (so && nay - gLuc < NHIP) || !trongGhim(d)) return;
+      var nay = ev.timeStamp; if (Math.abs(d) < (so ? 110 : 22) || (so && nay - gLuc < nhip()) || !trongGhim(d)) return;
       gLuc = nay; so++; y0 = t.clientY; scrollTo({top: nac(d > 0 ? 1 : -1), behavior: 'instant'});
     }, {passive: false});
   });

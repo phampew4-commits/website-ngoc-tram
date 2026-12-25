@@ -27,7 +27,7 @@
     O.forEach(function (o, k) { var d = Math.max(-2, Math.min(2, k - i)); o.dataset.d = d; o.style.setProperty('--d', d); });
     clearTimeout(hen); mon.style.setProperty('--h', h);
     if (dau || GIAM) { chu(); return; }
-    mon.classList.add('an'); hen = setTimeout(function () { chu(); mon.classList.remove('an'); if (mon.animate) mon.animate([{opacity: 0, transform: 'translateY(' + 26 * h + 'px)'}, {opacity: 1, transform: 'none'}], {duration: 520, easing: 'cubic-bezier(.16,1,.3,1)'}); }, 170);
+    mon.classList.add('an'); hen = setTimeout(function () { chu(); mon.classList.remove('an'); if (mon.animate) mon.animate([{opacity: 0, transform: 'translateY(' + 26 * h + 'px)'}, {opacity: 1, transform: 'none'}], {duration: 360, easing: 'cubic-bezier(.16,1,.3,1)'}); }, 100);
   }
   function tinh() {
     theo = false; var r = muc.getBoundingClientRect(), d = r.height - innerHeight;

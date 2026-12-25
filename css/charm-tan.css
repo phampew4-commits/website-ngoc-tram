@@ -1,14 +1,15 @@
 /* MỤC CHARM trang chủ — 24/12 anh duyệt kiểu B. JS: js/charm-tan.js. Ảnh chụp gốc, viền mờ bằng mask (không tách nền). */
-.chm{--buoc:160px;--em:cubic-bezier(.22,1,.36,1);position:relative;z-index:2;height:calc(100svh + var(--n,7)*var(--buoc));background:#122026;color:#fff}
+/* --nhip: mỗi chiếc đứng ít nhất bao nhiêu ms khi cuộn (25/12 anh xin ngắn lại, trước là 650) */
+.chm{--buoc:160px;--nhip:380;--em:cubic-bezier(.22,1,.36,1);position:relative;z-index:2;height:calc(100svh + var(--n,7)*var(--buoc));background:#122026;color:#fff}
 .chm[hidden]{display:none}
 .chm-ghim{position:sticky;top:0;height:100svh;min-height:520px;overflow:hidden}
 .chm-san{position:absolute;right:0;top:0;width:72%;height:100%;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0.00) 0%,rgba(0,0,0,0.07) 9%,rgba(0,0,0,0.26) 17%,rgba(0,0,0,0.50) 26%,rgba(0,0,0,0.74) 35%,rgba(0,0,0,0.93) 43%,rgba(0,0,0,1.00) 52%,rgba(0,0,0,1.00) 74%,rgba(0,0,0,0.89) 80%,rgba(0,0,0,0.65) 87%,rgba(0,0,0,0.41) 94%,rgba(0,0,0,0.30) 100%),linear-gradient(rgba(0,0,0,0.22) 0%,rgba(0,0,0,0.34) 8%,rgba(0,0,0,0.61) 17%,rgba(0,0,0,0.88) 26%,rgba(0,0,0,1.00) 34%,rgba(0,0,0,1.00) 66%,rgba(0,0,0,0.88) 74%,rgba(0,0,0,0.61) 83%,rgba(0,0,0,0.34) 92%,rgba(0,0,0,0.22) 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,rgba(0,0,0,0.00) 0%,rgba(0,0,0,0.07) 9%,rgba(0,0,0,0.26) 17%,rgba(0,0,0,0.50) 26%,rgba(0,0,0,0.74) 35%,rgba(0,0,0,0.93) 43%,rgba(0,0,0,1.00) 52%,rgba(0,0,0,1.00) 74%,rgba(0,0,0,0.89) 80%,rgba(0,0,0,0.65) 87%,rgba(0,0,0,0.41) 94%,rgba(0,0,0,0.30) 100%),linear-gradient(rgba(0,0,0,0.22) 0%,rgba(0,0,0,0.34) 8%,rgba(0,0,0,0.61) 17%,rgba(0,0,0,0.88) 26%,rgba(0,0,0,1.00) 34%,rgba(0,0,0,1.00) 66%,rgba(0,0,0,0.88) 74%,rgba(0,0,0,0.61) 83%,rgba(0,0,0,0.34) 92%,rgba(0,0,0,0.22) 100%);mask-composite:intersect}  /* phần mờ viền đứng yên, ảnh đổi bên trong: không lộ mép ảnh lúc chuyển */
-.chm-o{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translate3d(0,calc(var(--d)*3%),0) scale(1.14);transition:transform .95s var(--em),opacity .6s,visibility 0s .6s}
-.chm-o[data-d="0"]{opacity:1;visibility:visible;transform:none;z-index:2;transition:transform .95s var(--em),opacity .7s,visibility 0s}
+.chm-o{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translate3d(0,calc(var(--d)*3%),0) scale(1.14);transition:transform .6s var(--em),opacity .38s,visibility 0s .38s}
+.chm-o[data-d="0"]{opacity:1;visibility:visible;transform:none;z-index:2;transition:transform .6s var(--em),opacity .42s,visibility 0s}
 .chm-o img{width:100%;height:100%;object-fit:cover}
 .chm-chu{position:absolute;left:clamp(32px,4.45vw,calc(88px*var(--z)));top:50%;translate:0 -50%;z-index:3;max-width:44%}
 .chm h2{margin:0 0 min(calc(16px*var(--z)),2svh);font:italic 400 calc(26px*var(--z))/1.3 var(--serif);color:var(--vang2)}
-.chm-mon{min-height:calc(118px*var(--z));transition:opacity .16s,transform .16s}
+.chm-mon{min-height:calc(118px*var(--z));transition:opacity .1s,transform .1s}
 .chm-mon.an{opacity:0;transform:translateY(calc(var(--h,1)*-14px))}
 .chm-mon b{display:block;font:400 min(calc(64px*var(--z)),4.7vw,9svh)/1.18 var(--serif);letter-spacing:-.01em}
 .chm-mon p{margin:calc(12px*var(--z)) 0 0;font-size:calc(22px*var(--z));color:#ecd29a;font-variant-numeric:tabular-nums}
