@@ -22,7 +22,7 @@
     var DINH = true;
     for (var to = s; to && to !== document.body && to !== document.documentElement; to = to.parentElement) { var kieu = getComputedStyle(to); if (/auto|scroll|hidden|overlay/.test(kieu.overflowX + ' ' + kieu.overflowY)) { DINH = false; break; } }
     if (!DINH) hop.classList.add('day');
-    var W = 0, H = 0, Hc = 0, lech = 0, cuonLuc = 0, hs = [], t = 0, thay = false, chay = false, truoc = 0, mx = -1e4, my = -1e4, hen = 0;
+    var W = 0, H = 0, Hc = 0, lech = 0, cuonLuc = 0, hs = [], t = 0, thay = false, chay = false, truoc = 0, mx = -1e4, my = -1e4, hen = 0, khungT = 0, tb = 12, yeu = false;
     function R() { return Math.random(); }
     function moi(h, dau) {
       var sau = R() < .14;   // lớp sau: đốm mờ to
@@ -61,7 +61,9 @@
     }
     function lap(now) {
       if (!thay || document.hidden) { chay = false; return; }
-      if (now - truoc < 31 && now - cuonLuc > 160) { requestAnimationFrame(lap); return; }   /* đang cuộn: vẽ mọi khung để hạt bám theo trang, không giật */
+      /* 25/12: vẽ mọi khung (màn 120Hz → 120 lần/giây). Máy yếu, khung trung bình quá 24ms thì mới vẽ thưa lại 30 lần/giây, trừ lúc đang cuộn */
+      if (khungT) tb += (Math.min(100, now - khungT) - tb) * .04; khungT = now; if (tb > 24) yeu = true;
+      if (yeu && now - truoc < 31 && now - cuonLuc > 160) { requestAnimationFrame(lap); return; }
       var dt = Math.min(.06, (now - (truoc || now)) / 1000 || .033); truoc = now; t += dt;
       for (var i = 0; i < hs.length; i++) {
         var h = hs[i]; h.y -= h.v * dt;
@@ -73,7 +75,7 @@
       }
       ve(); requestAnimationFrame(lap);
     }
-    function batLai() { if (GIAM || chay || !thay || document.hidden || !W) return; chay = true; truoc = 0; requestAnimationFrame(lap); }
+    function batLai() { if (GIAM || chay || !thay || document.hidden || !W) return; chay = true; truoc = 0; khungT = 0; requestAnimationFrame(lap); }
     co(); t = 2; ve();
     if ('ResizeObserver' in window) new ResizeObserver(function () { clearTimeout(hen); hen = setTimeout(function () { co(); ve(); }, 180); }).observe(s);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { thay = es[0].isIntersecting; batLai(); }).observe(s);

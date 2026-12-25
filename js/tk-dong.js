@@ -105,15 +105,16 @@
       var mn = +tay.min, mx = +tay.max, k = (+tay.value - mn) / (mx - mn), w = tay.clientWidth, th = 18;
       return th / 2 + k * (w - th);
     }
-    function ve() {
+    var luc = 0;
+    function ve(now) {
       raf = 0;
-      var x = viTri();
+      var x = viTri(), f = luc && now ? Math.min(4, (now - luc) / 16.67) : 1; luc = now || 0;
       if (x0 !== null && !GIAM) vt += (x - x0) * .9;
       x0 = x;
-      vt *= .78; nghieng += (Math.max(-24, Math.min(24, -vt)) - nghieng) * .35;
+      vt *= Math.pow(.78, f); nghieng += (Math.max(-24, Math.min(24, -vt)) - nghieng) * (1 - Math.pow(.65, f));
       bong.style.left = x + 'px'; bong.style.rotate = nghieng.toFixed(2) + 'deg';
       chu.textContent = String(+tay.value).replace('.', ',') + ' cm';
-      if (Math.abs(nghieng) > .2 || Math.abs(vt) > .2) raf = requestAnimationFrame(ve);
+      if (Math.abs(nghieng) > .2 || Math.abs(vt) > .2) raf = requestAnimationFrame(ve); else luc = 0;
     }
     function chay() { if (!raf) raf = requestAnimationFrame(ve); }
     tay.addEventListener('input', chay);

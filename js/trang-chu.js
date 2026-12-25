@@ -445,10 +445,12 @@ function noiBst(ls) {
     if (h && !o.tai) { o.tai = 1; setTimeout(function () { ls.forEach(function (l) { bo(l).forEach(function (m) { var q = new Image(); q.referrerPolicy = 'no-referrer'; q.fetchPriority = 'low'; q.src = anh(m.a, 500); }); }); }, 900); }   /* tải sẵn để rê là đổi ngay */
   }, {threshold: .25}).observe(muc);
   if (GIAM || !matchMedia('(hover:hover)').matches) return;
-  function buoc() {   /* chỉ chạy khi chuột vừa di, êm lại thì dừng hẳn */
-    x += (mx - x) * .07; y += (my - y) * .07;
+  var luc = 0;
+  function buoc(now) {   /* chỉ chạy khi chuột vừa di, êm lại thì dừng hẳn; bước theo thời gian thật */
+    var g = 1 - Math.pow(.93, luc ? Math.min(6, (now - luc) / 8.33) : 1); luc = now;
+    x += (mx - x) * g; y += (my - y) * g;
     noi.forEach(function (a, i) { a.style.transform = 'translate3d(' + (-x * SAU[i]).toFixed(1) + 'px,' + (-y * SAU[i]).toFixed(1) + 'px,0) rotateY(' + (x * 7).toFixed(2) + 'deg) rotateX(' + (-y * 7).toFixed(2) + 'deg)'; });
-    if (Math.abs(mx - x) + Math.abs(my - y) > .002) requestAnimationFrame(buoc); else chay = false;
+    if (Math.abs(mx - x) + Math.abs(my - y) > .002) requestAnimationFrame(buoc); else { chay = false; luc = 0; }
   }
   function di(nx, ny) { mx = nx; my = ny; if (!chay) { chay = true; requestAnimationFrame(buoc); } }
   muc.addEventListener('mousemove', function (ev) { var r = muc.getBoundingClientRect(); di((ev.clientX / r.width - .5) * 2, ((ev.clientY - r.top) / r.height - .5) * 2); }, {passive: true});
@@ -492,10 +494,12 @@ function dungBst() {
   });
   $('#dsBst').addEventListener('mouseleave', function () { xem.classList.remove('on'); });
   addEventListener('mousemove', function (ev) { mx = ev.clientX; my = ev.clientY; }, {passive: true});
-  function buoc() {
-    x += (mx - x) * .14; y += (my - y) * .14;
+  var luc = 0;
+  function buoc(now) {
+    var g = 1 - Math.pow(.86, luc && now ? Math.min(6, (now - luc) / 8.33) : 1); luc = now || 0;
+    x += (mx - x) * g; y += (my - y) * g;
     xem.style.transform = 'translate(' + (x - 100) + 'px,' + (y - 125) + 'px) rotate(' + ((mx - x) * .04).toFixed(2) + 'deg)';
-    if (xem.classList.contains('on') || Math.abs(mx - x) > .5) requestAnimationFrame(buoc); else chay = false;
+    if (xem.classList.contains('on') || Math.abs(mx - x) > .5) requestAnimationFrame(buoc); else { chay = false; luc = 0; }
   }
 }
 
@@ -737,16 +741,17 @@ tachHero($('.hero .tieu-de'));
   });
   hero.addEventListener('pointerleave', function () { ptr = null; chay(); });
   function chay() { if (!raf) raf = requestAnimationFrame(buoc); }
-  function buoc() {
-    raf = 0; var con = false;
+  var luc = 0;
+  function buoc(now) {
+    raf = 0; var con = false, n = luc ? Math.min(6, (now - luc) / 8.33) : 1, g = 1 - Math.pow(ptr ? .84 : .92, n); luc = now;
     for (var i = 0; i < chu.length; i++) {
       var f = 0;
       if (ptr && vt[i]) { var dx = vt[i][0] - ptr[0], dy = (vt[i][1] - ptr[1]) * 1.3, d = Math.sqrt(dx * dx + dy * dy); f = d < R ? .5 + .5 * Math.cos(d / R * Math.PI) : 0; }
-      var m = cur[i] + (f - cur[i]) * (ptr ? .16 : .08);
+      var m = cur[i] + (f - cur[i]) * g;
       if (Math.abs(m - f) < .004) m = f; else con = true;
       if (m !== cur[i]) { cur[i] = m; chu[i].style.setProperty('--sw', m.toFixed(3)); }
     }
-    if (con) chay();
+    if (con) chay(); else luc = 0;
   }
 })();
 
@@ -967,11 +972,22 @@ function vuaHero() {
     var os = [].slice.call(luoi.querySelectorAll('.tc-tt-o')), vds = os.map(function (o) { return o.querySelector('video'); });
     var tieng = null, hep = window.matchMedia ? window.matchMedia('(max-width:900px)') : {matches: false};
     function tat(vd) { vd.pause(); vd.muted = true; vd.loop = true; vd.controls = false; vd.closest('.tc-tt-o').classList.remove('mo'); if (tieng === vd) tieng = null; }
+    /* 25/12 (anh muốn 120 khung/giây): từ hai phim chạy cùng lúc là Chrome hạ cả trang xuống 30 khung/giây.
+       Máy tính: mỗi lúc một phim chạy, 5 giây chuyền sang phim kế; rê chuột vào phim nào thì phim đó chạy. */
+    var luot = 0, re = -1, henL = 0;
+    function chuyen() { henL = 0; if (re < 0 && !document.hidden) { for (var k = 1; k <= vds.length; k++) { var j = (luot + k) % vds.length; if (vds[j] && vds[j]._thay) { luot = j; break; } } } cap(); }
+    os.forEach(function (o, i) {
+      o.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') { re = luot = i; cap(); } });
+      o.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') { re = -1; clearTimeout(henL); henL = 0; cap(); } });
+    });
     function cap() {
       if (tieng && !tieng._thay) tat(tieng);
+      var co = vds.some(function (v) { return v && v._thay; });
+      if (co && vds[luot] && !vds[luot]._thay) vds.some(function (v, i) { if (v && v._thay) { luot = i; return true; } });
+      if (co && !hep.matches && !tieng && !IT) { if (!henL) henL = setTimeout(chuyen, 5000); } else { clearTimeout(henL); henL = 0; }
       vds.forEach(function (vd, i) {
         if (vd === tieng) return;
-        var muon = !IT && !tieng && vd._thay && (!hep.matches || os[i].classList.contains('giua'));
+        var muon = !IT && !tieng && vd._thay && (hep.matches ? os[i].classList.contains('giua') : i === luot);
         if (muon) {
           if (!vd.getAttribute('src')) { vd.src = vd.getAttribute('data-src'); vd.preload = 'auto'; }
           vd.muted = true; vd.loop = true;

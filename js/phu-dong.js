@@ -299,8 +299,9 @@
       raf = 0;
       var dt = tr ? Math.min(.05, (bay - tr) / 1000) : .016; tr = bay;
       var dy = scrollY - yCu; yCu = scrollY;
-      toc += (kep(dy, -90, 90) - toc) * .12;   // tốc độ cuộn đã làm mượt (px / khung hình)
-      hangs.forEach(function (h) { h.x += h.dir * (h.v * z * dt + toc * 1.3); dat(h); });
+      var f = Math.max(.2, dt * 60);
+      toc += (kep(dy / f, -90, 90) - toc) * (1 - Math.pow(.88, f));   // tốc độ cuộn đã làm mượt (px mỗi 1/60 giây)
+      hangs.forEach(function (h) { h.x += h.dir * (h.v * z * dt + toc * 1.3 * f); dat(h); });
       if (thay) raf = requestAnimationFrame(buoc);
     }
     if (CO_IO) new IntersectionObserver(function (es) {

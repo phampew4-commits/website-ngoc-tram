@@ -54,12 +54,13 @@
     else if (buoc === 1) chu('Cỡ tay ' + coTay.toFixed(1).replace('.', ',') + ' cm', soHat(d, coTay) + ' hạt · ' + d.co + ' ly', '1');
     else chu('Charm vàng', 'Kéo charm tới đúng chỗ bạn muốn', '2');
   }
+  var nhipT = 0;
   function nhip(t) {   // đồng hồ chung: đổi bước, đổi dây, cỡ tay
     var tg = t - batDau;
     if (tuChay && !dangKeo && tg > TG) datBuoc((buoc + 1) % 3);
     if (buoc === 0 && tg > TG * (daDoi + 1) / 3 && daDoi < 2) { dayI = (dayI + 1) % DAY.length; daDoi++; }   // mỗi lượt bước 01 xem 3 loại dây
     if (buoc === 1) coTay = 15.5 + 2.2 * Math.sin(tg / TG * Math.PI * 2);
-    else coTay += (15.5 - coTay) * .08;
+    else coTay += (15.5 - coTay) * (1 - Math.pow(.92, nhipT ? Math.min(4, (t - nhipT) / 16.67) : 1)); nhipT = t;
     capNhatChu(t);
   }
 
@@ -284,7 +285,7 @@
         day.scale.setScalar(BK); bong.scale.setScalar(BK * 2.25);
 
         // xoay: tự quay chậm + quán tính khi kéo
-        if (!keo) { vXoay += ((GIAM ? 0 : .0035) - vXoay) * Math.min(1, dt * 1.5); xoay += vXoay; nghiengThem *= .97; }
+        if (!keo) { vXoay += ((GIAM ? 0 : .21 * dt) - vXoay) * Math.min(1, dt * 1.5); xoay += vXoay; nghiengThem *= Math.pow(.97, dt * 60); }
         quay.rotation.y = xoay;
         nghieng.rotation.x = .95 + nghiengThem + (GIAM ? 0 : Math.sin(t / 2600) * .04);
         nghieng.position.y = .35 + (GIAM ? 0 : Math.sin(t / 1900) * .08);   // nhích lên, chừa chỗ nhãn

@@ -1515,15 +1515,16 @@ var hienDau = function () {};
   });
   var mx = -1e4, my = -1e4, cy = 0, chay = false;
   function do_() { ch.forEach(function (o) { var r = o.s.getBoundingClientRect(); o.x = r.left + r.width / 2; cy = r.top + r.height / 2; }); }
-  function ve() {
-    var yen = true;
+  var tr = 0;
+  function ve(now) {
+    var yen = true, f = tr ? Math.min(2.5, Math.max(.2, (now - tr) / 8.33)) : 1; tr = now;   /* theo thời gian thật, không theo số khung */
     ch.forEach(function (o) {
       var d = Math.hypot(o.x - mx, (cy - my) * 1.6), dich = d < 64 ? -3.4 * Math.pow(1 - d / 64, 2) : 0;
-      o.v = (o.v + (dich - o.y) * .16) * .74; o.y += o.v;
+      o.v = (o.v + (dich - o.y) * .16 * f) * Math.pow(.74, f); o.y += o.v * f;
       if (Math.abs(o.v) > .01 || Math.abs(dich - o.y) > .01) yen = false;
       o.s.style.transform = Math.abs(o.y) < .01 ? '' : 'translateY(' + o.y.toFixed(2) + 'px)';
     });
-    if (yen && mx < -1e3) { chay = false; return; }
+    if (yen && mx < -1e3) { chay = false; tr = 0; return; }
     requestAnimationFrame(ve);
   }
   dau.addEventListener('pointerenter', do_);
@@ -1605,19 +1606,21 @@ document.addEventListener('pointerdown', function (ev) {   // #006 (cả điện
   document.addEventListener('mouseout', function (ev) { if (!ev.relatedTarget) { c.classList.remove('hien'); dau_ = true; } });
   document.addEventListener('pointerdown', function () { c.classList.add('nhan'); }, {passive: true});
   document.addEventListener('pointerup', function () { c.classList.remove('nhan'); }, {passive: true});
-  function ve() {
+  var luc = 0;
+  function ve(now) {
+    var f = luc ? Math.min(6, (now - luc) / 8.33) : 1; luc = now;
     var tx = p.x, ty = p.y, tw, th, tr;
     if (om && om.isConnected) {
       var r = om.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       tw = r.width + 10; th = r.height + 10; tr = Math.min(omR + 5, th / 2);
       tx = cx + (p.x - cx) * .1; ty = cy + (p.y - cy) * .1;
     } else { tw = th = c.classList.contains('bam') ? 42 : 26; tr = tw / 2; }
-    var k = .2;
+    var k = 1 - Math.pow(.8, f);
     o.x += (tx - o.x) * k; o.y += (ty - o.y) * k; o.w += (tw - o.w) * k; o.h += (th - o.h) * k; o.r += (tr - o.r) * k;
     c.style.transform = 'translate3d(' + (o.x - o.w / 2).toFixed(1) + 'px,' + (o.y - o.h / 2).toFixed(1) + 'px,0)';
     c.style.width = o.w.toFixed(1) + 'px'; c.style.height = o.h.toFixed(1) + 'px'; c.style.borderRadius = o.r.toFixed(1) + 'px';
     if (Math.abs(tx - o.x) + Math.abs(ty - o.y) + Math.abs(tw - o.w) + Math.abs(th - o.h) > .3 || om) requestAnimationFrame(ve);
-    else chay = false;
+    else { chay = false; luc = 0; }
   }
 })();
 

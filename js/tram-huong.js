@@ -491,18 +491,19 @@
       }
       doVung();
     }
+    var khungT = 0, tb = 12, yeu = false;
     function buoc(dt) {
       t += dt;
-      cr += ((chuot ? 1 : 0) - cr) * Math.min(1, dt * 4);
+      cr += ((chuot ? 1 : 0) - cr) * Math.min(1, dt * 4); var ham = Math.pow(.985, dt * 30), rung = Math.sqrt(1 / Math.max(.2, dt * 30));   /* đà và độ rung không đổi theo số khung hình */
       cum.forEach(function (c) {   // tâm chòm trôi rất chậm, dội lại ở mép
         c.x += c.vx * dt; c.y += c.vy * dt;
         if (c.x < W * .08 || c.x > W * .95) c.vx *= -1; if (c.y < H * .08 || c.y > H * .92) c.vy *= -1;
       });
       for (var i = 0; i < ds.length; i++) {
-        var p = ds[i], ax = (R() - .5) * 6, ay = (R() - .5) * 6;
+        var p = ds[i], ax = (R() - .5) * 6 * rung, ay = (R() - .5) * 6 * rung;
         if (p.c) { var dx = p.c.x + p.ox * p.c.r * .6 - p.x, dy = p.c.y + p.oy * p.c.r * .6 - p.y; ax += dx * .25; ay += dy * .25; }   // kéo nhẹ về chòm
         if (chuot) { var mx = chuot.x - p.x, my = chuot.y - p.y, d = Math.sqrt(mx * mx + my * my); if (d < 200 && d > 1) { var k = (1 - d / 200) * 40; ax += mx / d * k; ay += my / d * k; } }
-        p.vx = (p.vx + ax * dt) * .985; p.vy = (p.vy + ay * dt) * .985;
+        p.vx = (p.vx + ax * dt) * ham; p.vy = (p.vy + ay * dt) * ham;
         var v = Math.sqrt(p.vx * p.vx + p.vy * p.vy), vm = 22; if (v > vm) { p.vx *= vm / v; p.vy *= vm / v; }
         p.x += p.vx * dt; p.y += p.vy * dt;
         if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
@@ -550,10 +551,11 @@
     }
     function lap(now) {
       if (!thay || document.hidden) { chay = false; return; }
-      if (!truoc || now - truoc >= 30) { var dt = Math.min(.06, (now - (truoc || now)) / 1000 || .033); truoc = now; buoc(dt); }   /* ~30 khung/giây theo đồng hồ (trước: cách một khung, màn 120Hz thành 60 lần/giây) */
+      if (khungT) tb += (Math.min(100, now - khungT) - tb) * .04; khungT = now; if (tb > 24) yeu = true;
+      if (!yeu || !truoc || now - truoc >= 30) { var dt = Math.min(.06, (now - (truoc || now)) / 1000 || .033); truoc = now; buoc(dt); }   /* 25/12: vẽ mọi khung; chỉ máy yếu mới giữ ~30 khung/giây */
       requestAnimationFrame(lap);
     }
-    function batLai() { if (GIAM || chay || !thay || document.hidden || !W) return; chay = true; truoc = 0; requestAnimationFrame(lap); }
+    function batLai() { if (GIAM || chay || !thay || document.hidden || !W) return; chay = true; truoc = 0; khungT = 0; requestAnimationFrame(lap); }
     co(); for (var k = 0; k < 40; k++) buoc(1 / 30);
     if ('ResizeObserver' in window) new ResizeObserver(function () { clearTimeout(cv._h); cv._h = setTimeout(function () { co(); ve(); batLai(); }, 150); }).observe(hero);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { thay = es[0].isIntersecting; batLai(); }).observe(hero);
@@ -581,17 +583,18 @@
   /* dải chữ chạy: nhanh + nghiêng theo tốc độ cuộn, đổi chiều theo chiều cuộn */
   var chay = document.querySelector('.th-chay-trong');
   if (chay) {
-    var x = 0, v = 0, cu = scrollY, huong = 1, w = 0, thay = false;
+    var x = 0, v = 0, cu = scrollY, huong = 1, w = 0, thay = false, tr = 0;
     var doW = function () { w = chay.scrollWidth / 2; }; doW(); addEventListener('resize', doW);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { thay = es[0].isIntersecting; if (thay) cu = scrollY; }).observe(chay.parentNode); else thay = true;
-    (function lap() {
+    (function lap(now) {
+      var f = tr && now ? Math.min(3, (now - tr) / 16.67) : 1; tr = now || 0;   /* theo thời gian thật: màn 60 hay 120Hz trôi nhanh như nhau */
       if (thay && !document.hidden) {
         var d = scrollY - cu; cu = scrollY;
         if (d) huong = d > 0 ? 1 : -1;
-        v += (Math.min(60, Math.abs(d)) * .5 - v) * .1;
-        x -= huong * (.55 + v);
+        v += (Math.min(60, Math.abs(d) / f) * .5 - v) * (1 - Math.pow(.9, f));
+        x -= huong * (.55 + v) * f;
         if (x <= -w) x += w; if (x > 0) x -= w;
-        chay.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0) skewX(' + (-huong * Math.min(12, v * .6)).toFixed(2) + 'deg)';
+        chay.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0) skewX(' + (-huong * Math.min(12, v * .6)).toFixed(2) + 'deg)';
       }
       requestAnimationFrame(lap);
     })();

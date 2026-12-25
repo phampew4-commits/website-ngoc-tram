@@ -932,13 +932,15 @@ if (TRANG === 've-ngoc-tram') (function () {
         else { for (var i = 0; i < 5; i++) { g.beginPath(); g.ellipse(0, -4.2, 2.6, 3.6, 0, 0, 6.28); g.fill(); g.stroke(); g.rotate(1.2566); } }        // hoa mai
         g.restore();
       }
-      function lap() {
-        if (!chay) return;
-        gio = Math.max(-6, Math.min(6, gio * .9 + (ROI.cx - cxTruoc) * Wc * .6)); cxTruoc = ROI.cx;   /* giới hạn gió: kéo nhanh không thổi bay hết chim/lá */
+      var tr = 0;
+      function lap(now) {
+        if (!chay) { tr = 0; return; }
+        var f = tr ? Math.min(3, Math.max(.2, (now - tr) / 16.67)) : 1; tr = now;   /* theo thời gian thật: màn 120Hz lá không rơi nhanh gấp đôi */
+        gio = Math.max(-6, Math.min(6, gio * Math.pow(.9, f) + (ROI.cx - cxTruoc) * Wc * .6)); cxTruoc = ROI.cx;   /* giới hạn gió: kéo nhanh không thổi bay hết chim/lá */
         g.clearRect(0, 0, Wc, Hc);
         ds.forEach(function (d, i) {
           var th = d.loai === 2 ? ROI.thoi || 0 : 0;   /* cơn gió lùa khóm trúc thổi tạt lá */
-          d.p += .02; d.y += d.v * (1 + th * .6); d.x += Math.sin(d.p) * .5 - gio * (.6 + d.s * .5) - th * (1.6 + d.s * 1.4); d.r += d.vr * (1 + th * 3);
+          d.p += .02 * f; d.y += d.v * (1 + th * .6) * f; d.x += (Math.sin(d.p) * .5 - gio * (.6 + d.s * .5) - th * (1.6 + d.s * 1.4)) * f; d.r += d.vr * (1 + th * 3) * f;
           if (d.y > Hc + 30 || d.x < -60 || d.x > Wc + 60) { var m = moi(false); if (d.x < -60) { m.x = Wc + 30; m.y = Math.random() * Hc; } ds[i] = m; }
           ve1(d);
         });
@@ -992,15 +994,26 @@ if (TRANG === 've-ngoc-tram') (function () {
       vd.addEventListener('pause', function () { o.classList.remove('phat'); });
     });
     /* 17/12 anh bảo cho video tự phát: vào khung nhìn thì tự chạy, tắt tiếng (trình duyệt chỉ cho tự phát khi tắt tiếng), lặp lại.
-       Máy tính: cả ba cùng chạy; điện thoại: chỉ thẻ đang ở giữa slide. Bấm vào video = bật tiếng video đó + hiện thanh điều khiển, các video khác dừng.
+       Máy tính: lần lượt từng video (25/12); điện thoại: chỉ thẻ đang ở giữa slide. Bấm vào video = bật tiếng video đó + hiện thanh điều khiển, các video khác dừng.
        Video có tiếng cuộn khuất thì dừng và quay về kiểu tự phát tắt tiếng. Người chọn giảm chuyển động (IT) thì không tự phát, bấm mới phát. */
     var tieng = null, hep = window.matchMedia ? window.matchMedia('(max-width:900px)') : {matches: false};
     function tat(vd) { vd.pause(); vd.muted = true; vd.loop = true; vd.controls = false; var o = vd.closest('.vnt-vd-o'); if (o) o.classList.remove('da-mo'); if (tieng === vd) tieng = null; }
+    /* 25/12 (anh muốn 120 khung/giây): từ hai phim chạy cùng lúc là Chrome hạ cả trang xuống 30 khung/giây.
+       Máy tính: mỗi lúc một phim chạy, 5 giây chuyền sang phim kế; rê chuột vào phim nào thì phim đó chạy. */
+    var luot = 0, re = -1, henL = 0;
+    function chuyen() { henL = 0; if (re < 0 && !document.hidden) { for (var k = 1; k <= vds.length; k++) { var j = (luot + k) % vds.length; if (vds[j] && vds[j]._thay) { luot = j; break; } } } cap(); }
+    ds.forEach(function (o, i) {
+      o.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') { re = luot = i; cap(); } });
+      o.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') { re = -1; clearTimeout(henL); henL = 0; cap(); } });
+    });
     function cap() {
       if (tieng && !tieng._thay) tat(tieng);
+      var co = vds.some(function (v) { return v && v._thay; });
+      if (co && vds[luot] && !vds[luot]._thay) vds.some(function (v, i) { if (v && v._thay) { luot = i; return true; } });
+      if (co && !hep.matches && !tieng && !IT) { if (!henL) henL = setTimeout(chuyen, 5000); } else { clearTimeout(henL); henL = 0; }
       vds.forEach(function (vd, i) {
         if (!vd || vd === tieng) return;
-        var muon = !IT && !tieng && vd._thay && (!hep.matches || ds[i].classList.contains('giua') || !ds[i].parentNode.classList.contains('co-slide'));
+        var muon = !IT && !tieng && vd._thay && (hep.matches && ds[i].parentNode.classList.contains('co-slide') ? ds[i].classList.contains('giua') : i === luot);
         if (muon) {
           if (!vd.getAttribute('src')) { vd.src = vd.dataset.src; vd.preload = 'auto'; }
           vd.muted = true; vd.loop = true;
@@ -1078,11 +1091,12 @@ if (TRANG === 've-ngoc-tram') (function () {
       thanh.style.setProperty('--p', p.toFixed(4));
       if (!raf) raf = requestAnimationFrame(tre);
     }
-    function tre() {   // số mã đuổi theo chậm hơn
-      raf = 0; pt += (p - pt) * .12;
+    var luc = 0;
+    function tre(now) {   // số mã đuổi theo chậm hơn
+      raf = 0; pt += (p - pt) * (1 - Math.pow(.88, luc ? Math.min(4, (now - luc) / 16.67) : 1)); luc = now;
       var d = kep((p - pt) * lech * .18, -48, 48);   // trễ tối đa 48px: số không trôi sang thẻ bên cạnh
       so.forEach(function (s) { s.style.setProperty('--tre', d.toFixed(1)); });
-      if (Math.abs(p - pt) > .0005) raf = requestAnimationFrame(tre);
+      if (Math.abs(p - pt) > .0005) raf = requestAnimationFrame(tre); else luc = 0;
     }
     addEventListener('scroll', cuon, {passive: true}); ray.addEventListener('scroll', cuon, {passive: true});
     addEventListener('resize', doLai); if (mq.addEventListener) mq.addEventListener('change', doLai);
@@ -1190,13 +1204,16 @@ if (TRANG === 'cach-chon') (function () {
       if (r.bottom < -200 || r.top > vh + 200) return;
       f.style.setProperty('--c', IT ? 0 : Math.max(0, Math.min(1, (r.top - vh * .42) / (vh * .48))).toFixed(3));
     });
+    var nhat = null, xaNhat = 1e9;   /* 25/12: hai phim chạy cùng lúc làm Chrome hạ cả trang xuống 30 khung/giây → chỉ phim gần giữa màn nhất chạy */
     ccVd.forEach(function (x) {
       var r = x.getBoundingClientRect();
       if (r.bottom > -vh * .8 && r.top < vh * 1.8) ccAnh(x);
       var fg = x.closest('.nk-ray .nk-mo'), dangXem = !fg || parseFloat(fg.style.getPropertyValue('--t') || 0) > .5;   /* trong slide kéo: chỉ hình đang xem mới chạy */
       var ck = x.closest('.cc-ck2-ds > li'); if (ck && CK_SAN.matches && !ck.classList.contains('on')) dangXem = false;   /* mục cam kết trên máy tính: 3 video xếp chồng, chỉ video của phần đang xem mới chạy */
-      if (dangXem && r.bottom > vh * .12 && r.top < vh * .88) ccChay(x); else if (!x.paused) x.pause();
+      if (dangXem && r.width && r.bottom > vh * .12 && r.top < vh * .88) { var xa = Math.abs(r.top + r.height / 2 - vh / 2); if (xa < xaNhat) { xaNhat = xa; nhat = x; } }
     });
+    ccVd.forEach(function (x) { if (x !== nhat && !x.paused) x.pause(); });
+    if (nhat) ccChay(nhat);
   }
   function ccHen() { if (!nkCho) nkCho = requestAnimationFrame(ccXem); }
   /* 16/12 Bộ đổi cảnh tự chạy, dùng chung cho mục cam kết và mục "Đọc thông tin một món" (lucian #057 testimonial-carousel):

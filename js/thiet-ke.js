@@ -274,7 +274,8 @@ function capNhatTay() {
 var henXoay = 0;
 function tuXoay() {   // xoay chậm tự động cho tới khi khách tự kéo
   cancelAnimationFrame(henXoay);
-  (function b() { if (cheDo !== 'deo' || dungTu) return; xoay += .006; capNhatTay(); henXoay = requestAnimationFrame(b); })();
+  var tr = 0;
+  (function b(now) { if (cheDo !== 'deo' || dungTu) return; xoay += .36 * (tr && now ? Math.min(.05, (now - tr) / 1000) : .008); tr = now || 0; capNhatTay(); henXoay = requestAnimationFrame(b); })();
 }
 
 /* ---------- bong bóng thông tin charm đang chọn ---------- */
@@ -695,10 +696,12 @@ function docLai() {
     if (ty + H > innerHeight - 12) ty = innerHeight - H - 12;
     return [tx, Math.max(12, ty)];
   }
-  function buoc() {
-    var d = dich(); px += (d[0] - px) * .2; py += (d[1] - py) * .2;
+  var luc = 0;
+  function buoc(now) {
+    var g = 1 - Math.pow(.8, luc && now ? Math.min(6, (now - luc) / 8.33) : 1); luc = now || 0;
+    var d = dich(); px += (d[0] - px) * g; py += (d[1] - py) * g;
     x.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0)';
-    if (dang) requestAnimationFrame(buoc); else chay = false;
+    if (dang) requestAnimationFrame(buoc); else { chay = false; luc = 0; }
   }
   document.addEventListener('mouseover', function (ev) {
     var c = timCharm(ev.target);

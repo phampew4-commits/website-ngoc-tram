@@ -558,7 +558,7 @@
 
     /* ---------- vòng vẽ ---------- */
     var dang = null, hienTab = !document.hidden, chay = false, raf = 0, tTruoc = 0, tCham = 0, tKhoi = 0, keo = null, lanDau = {};
-    var W = 0, H = 0, soVe = 0;
+    var W = 0, H = 0, soVe = 0, khungT = 0, tb = 12, yeu = false;
     function doCo() {
       if (!dang) return;
       var w = dang.fig.clientWidth, h = dang.fig.clientHeight; if (!w || !h) return;
@@ -585,8 +585,9 @@
     function vong(now) {
       raf = 0;
       if (!dang || !hienTab || !dang.thay) { chay = false; return; }
+      if (khungT) tb += (Math.min(100, now - khungT) - tb) * .04; khungT = now; if (tb > 24) yeu = true;   /* 25/12: vẽ mọi khung; chỉ máy yếu mới vẽ thưa lúc không ai chạm */
       var ranh = now - tCham, nhanh = ranh < 8000 || keo || Math.abs(layCanh(dang).v) > .01;
-      if (!nhanh && now - tTruoc < 31) { raf = requestAnimationFrame(vong); return; }
+      if (!nhanh && yeu && now - tTruoc < 31) { raf = requestAnimationFrame(vong); return; }
       var dt = Math.min(.05, Math.max(0, (now - tTruoc) / 1000)); tTruoc = now;
       ve(dt, now);
       if (GIAM || (ranh > 32500 && !keo && layCanh(dang).v === 0)) { chay = false; return; }   // nghỉ hẳn: máy mát
@@ -595,7 +596,7 @@
     function danhThuc(chamMoi) {
       if (chamMoi) tCham = performance.now();
       if (chay || !dang || !hienTab || !dang.thay) return;
-      chay = true; tTruoc = performance.now(); raf = requestAnimationFrame(vong);
+      chay = true; khungT = 0; tTruoc = performance.now(); raf = requestAnimationFrame(vong);
     }
 
     /* chụp khung cuối để lại trong khung cũ (không nháy về nét vẽ khi canvas dời đi) */
@@ -625,11 +626,34 @@
     }
     var ro = new ResizeObserver(function () { doCo(); if (!chay && dang) { if (GIAM) ve(0, performance.now()); else danhThuc(false); } });
 
+    /* 25/12 (anh muốn 120 khung/giây): mô hình chưa dựng thì KHÔNG dựng ngay lúc đang cuộn (khựng 60–400ms).
+       Đợi trang đứng yên rồi mới dựng và biên dịch vật liệu ở nền; trong lúc chờ khách vẫn thấy nét vẽ của dòng đó. */
+    var dich3 = null, henT = 0;
+    function choToi(o) {
+      if (lanDau[o.id]) { dich3 = null; chuyenToi(o); return; }
+      dich3 = o; if (!henT) henT = setTimeout(thuToi, 0);
+    }
+    function thuToi() {
+      henT = 0; var o = dich3; if (!o) return;
+      if (!o.thay) { dich3 = null; return; }
+      if (performance.now() - cuonLuc < 140 || keo) { henT = setTimeout(thuToi, 80); return; }
+      if (!CANH[o.id]) { var c = layCanh(o), w = o.fig.clientWidth, h = o.fig.clientHeight; vuaKhung(c, w && h ? w / h : .8); henT = setTimeout(thuToi, 30); return; }
+      bien(o).then(function () {
+        if (dich3 !== o) return;
+        if (performance.now() - cuonLuc < 140) { if (!henT) henT = setTimeout(thuToi, 80); return; }
+        dich3 = null; if (o.thay) chuyenToi(o);
+      });
+    }
+    function bien(o) {   // biên dịch vật liệu ở nền, mỗi mô hình một lần
+      if (!o.bien) o.bien = Promise.resolve().then(function () { return R.compileAsync(CANH[o.id].scene, CANH[o.id].cam); }).catch(function (er) { console.warn('tram-3d: biên dịch lỗi', o.id, er); });
+      return o.bien;
+    }
+
     /* chọn khung đang nằm trong màn hình nhiều nhất */
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { var o = DS.find(function (x) { return x.fig === e.target; }); if (!o) return; o.tl = e.isIntersecting ? e.intersectionRatio : 0; o.thay = e.isIntersecting; });
       var tot = null; DS.forEach(function (o) { if (o.thay && (!tot || o.tl > tot.tl)) tot = o; });
-      if (tot && tot !== dang) chuyenToi(tot);
+      if (tot && tot !== dang) choToi(tot);
       else if (dang && dang.thay) danhThuc(false);
     }, { threshold: [0, .1, .25, .4, .55, .7, .85, 1] });
     DS.forEach(function (o) { io.observe(o.fig); });
@@ -647,7 +671,7 @@
       var v = choAm.shift();
       try {
         if (v.buoc === 0) { if (!CANH[v.o.id]) { var c = layCanh(v.o); if (!c.asp) vuaKhung(c, .8); choAm.unshift({ o: v.o, buoc: 1 }); } }
-        else if (CANH[v.o.id] && !lanDau[v.o.id]) R.compile(CANH[v.o.id].scene, CANH[v.o.id].cam);
+        else if (CANH[v.o.id] && !lanDau[v.o.id]) bien(v.o);
       } catch (er) { console.warn('tram-3d: dựng sẵn lỗi', v.o.id, er); }
       ranhGoi(amTiep, 300);
     }
