@@ -1,24 +1,30 @@
 /* =====================================================================
    MỤC VÒNG BẢN (trang chủ) — 24/12 anh chọn kiểu A: danh sách tên bên trái, cuộn một nấc là sang chiếc kế, dòng đang sáng mở ra số đo + giá.
-   · Tên, số đo, giá, còn hàng lấy từ kho lúc mở trang: chiếc bán rồi tự nhường chỗ cho chiếc dự bị phía dưới, rồi tới vòng bản khác còn hàng.
-   · Thêm / đổi chiếc: sửa danh sách VB. ten = tên ngắn (bỏ trống thì lấy tên kho); a = ảnh cầm tay, b = ảnh đeo trên tay (đếm từ 0).
+   · Số đo, giá, còn hàng lấy từ kho lúc mở trang; tên = tên màu trong danh sách MAU.
    · Giữ lại trên màn khi cuộn: data-khop="ghim" (js/cuon-khop.js), mỗi nấc = --buoc trong css/vong-ban.css.
    ===================================================================== */
 (function vongBan() {
   var muc = $('#vong-ban'); if (!muc) return;
-  var SO = 7, VB = [
-    /* 25/12: các chiếc mới lên web, xen màu và xen giá */
-    {ma: 'SP022970', ten: 'Băng xanh cay', a: 3, b: 1}, {ma: 'SP024866', ten: 'Tím tử la lan', a: 1, b: 0}, {ma: 'SP025240', ten: 'Trắng điểm xanh', a: 0, b: 1},
-    {ma: 'SP019731', ten: 'Nền băng điểm tím', a: 0, b: 2}, {ma: 'SP024728', ten: 'Tím điểm lục', a: 0, b: 2}, {ma: 'SP021868', ten: 'Băng', a: 0, b: 1}, {ma: 'SP024740', ten: 'Trắng', a: 3, b: 1},
-    /* dự bị */ {ma: 'SP022969', ten: 'Xuân tài băng', a: 1, b: 2}, {ma: 'SP021872', ten: 'Bạch đế thanh', a: 3, b: 2}, {ma: 'SP024681', ten: 'Xanh lục táo', a: 3, b: 1},
-    {ma: 'SP026849', ten: 'Hoa bay lục', a: 0, b: 3}, {ma: 'SP026814', ten: 'Monet tím', a: 0, b: 3}, {ma: 'SP026878', ten: 'Hoa bay', a: 0, b: 2}, {ma: 'SP026846', ten: 'Xuân tài', a: 0, b: 3}
+  /* 25/12 anh dặn: mỗi MÀU một chiếc ĐẮT NHẤT làm biểu tượng, xếp giá từ cao xuống. Mỗi màu: [mã, ảnh lớn, ảnh nhỏ (-1 = không có)], chiếc đầu bán thì sang chiếc kế cùng màu, hết thì ẩn màu đó.
+     Có chiếc mới đắt hơn cùng màu thì chèn lên đầu dòng. Chỉ chọn ảnh không lộ tem / mã. */
+  var MAU = [
+    ['Hoa bay', ['SP022912', 3, 0], ['SP026878', 0, 2]],
+    ['Trắng', ['SP022917', 2, 0], ['SP024740', 3, 1]],
+    ['Xanh cay', ['SP022970', 3, 1]],
+    ['Xanh táo', ['SP023004', 3, 2], ['SP023003', 3, 1]],
+    ['Hoàng phỉ', ['SP020230', 5, 4], ['SP025298', 0, 1]],
+    ['Xuân tài', ['SP022969', 1, 3], ['SP026846', 0, 3]],
+    ['Tím tử la lan', ['SP024866', 1, 0], ['SP024865', 0, 1]],
+    ['Monet', ['SP019736', 2, -1], ['SP026814', 0, 3]]
   ];
-  var DO = /([\d.,]+)\s*[-x×]\s*([\d.,]+)\s*[-x×]\s*([\d.,]+)\s*$/, kho = conHang('vong').filter(function (x) { return DO.test(x.ten) && !/đũa|cặp|[\d,]+\s*[-x×]\s*[\d,]+\s*[-x×]\s*[\d,]+\s*[-x×]\s*[\d,]+/i.test(x.ten) && x.anh && x.anh[0]; });
-  function ngan(t) { t = t.replace(DO, '').replace(/^(vòng\s+)?(nk|nguyên khối|khối)\s*(phỉ thuý|pt)?\s*(bản hẹ|lá hẹ)?\s*/i, '').trim() || 'Phỉ thuý'; return t.charAt(0).toUpperCase() + t.slice(1); }
-  function lam(x, v) { var d = x.ten.match(DO), n = x.anh; v = v || {}; return {x: x, ten: v.ten || ngan(x.ten), ni: d[1].replace('.', ','), ban: d[2].replace('.', ','), day: d[3].replace('.', ','), a: n[v.a || 0] || n[0], b: v.b >= 0 ? n[v.b] || '' : ''}; }
-  var L = [], co = {};
-  VB.forEach(function (v) { var x = kho.filter(function (y) { return y.ma === v.ma; })[0]; if (x && L.length < SO) { co[x.ma] = 1; L.push(lam(x, v)); } });
-  kho.forEach(function (x) { if (L.length < SO && !co[x.ma]) L.push(lam(x)); });
+  var DO = /([\d.,]+)\s*[-x×]\s*([\d.,]+)(?:\s*[-x×]\s*([\d.,]+))?\s*$/, kho = conHang('vong'), L = [];
+  function pb(s) { return (s || '').replace('.', ','); }
+  MAU.forEach(function (c) {
+    c.slice(1).some(function (v) {
+      var x = kho.filter(function (y) { return y.ma === v[0]; })[0]; if (!x || !x.anh || !x.anh[0]) return false;
+      var d = x.ten.match(DO) || []; L.push({x: x, ten: c[0], ni: pb(d[1]), ban: pb(d[2]), day: pb(d[3]), a: x.anh[v[1]] || x.anh[0], b: x.anh[v[2]] || ''}); return true;
+    });
+  });
   if (L.length < 3) { muc.hidden = true; return; }
 
   var ds = $('.vb-ds', muc), khung = $('.vb-anh', muc), nho = $('.vb-tay', muc), dang = -1, lop = 1, A = [], B = [], theo = false;
@@ -26,7 +32,7 @@
   function so(t, v) { return '<div><dt>' + t + '</dt><dd>' + v + '<small> mm</small></dd></div>'; }
   ds.innerHTML = L.map(function (m, i) {
     return '<li><button type="button" class="vb-dong" data-i="' + i + '" aria-expanded="false" aria-controls="vb' + i + '"><b>' + e(m.ten) + '</b><span>' + gia(m.x.gia) + '</span></button>' +
-      '<div class="vb-mo" id="vb' + i + '"><div><dl>' + so('Ni', m.ni) + so('Bản', m.ban) + so('Dày', m.day) + '</dl><div class="vb-gia"><p>' + gia(m.x.gia) + '</p><a class="nut dac" href="' + linkSp(m.x) + '" aria-label="Xem vòng ' + e(m.ten) + '">Xem chiếc này</a></div></div></div></li>';
+      '<div class="vb-mo" id="vb' + i + '"><div>' + (m.ni ? '<dl>' + so('Ni', m.ni) + so('Bản', m.ban) + (m.day ? so('Dày', m.day) : '') + '</dl>' : '') + '<div class="vb-gia"><p>' + gia(m.x.gia) + '</p><a class="nut dac" href="' + linkSp(m.x) + '" aria-label="Xem vòng ' + e(m.ten) + '">Xem chiếc này</a></div></div></div></li>';
   }).join('');
   var li = [].slice.call(ds.children);
   /* 25/12: mỗi chiếc một lớp riêng có nền: bản nhẹ hiện trước, bản nét tải xong thì đè lên. Mạng chậm cũng không bao giờ còn ảnh chiếc khác nằm dưới tên chiếc này */
