@@ -346,7 +346,7 @@
       var kh = c.id + '|' + co; if (KHO_HINH[kh]) return KHO_HINH[kh];
       var m = X.tao(c.id, { ten: c.ten, co: co }); return m ? (KHO_HINH[kh] = { xo: m.xo, rong: m.rong, cao: m.cao }) : null;
     }
-    var V = window.V3D = { ve: ve, hinh: hinhDo, viTri: viTri, anh: anh, mini: datMini, bien: function (id) { return (X.bien || {})[id] || null; }, khi: {} };
+    var V = window.V3D = { ve: ve, hinh: hinhDo, viTri: viTri, giua: function (g) { var o = DS.get(g); if (o && tt && tt.cheDo !== 'deo') { canNhin = o; lanCham = performance.now(); chay(); } }, anh: anh, mini: datMini, bien: function (id) { return (X.bien || {})[id] || null; }, khi: {} };
     addEventListener('charm3d-moi', function () { yen = 1; chay(); });   /* 17/12: mô hình .glb của charm vừa tải xong → vẽ lại */
     document.querySelector('.tk-san').classList.add('co-3d');
     dispatchEvent(new Event('vong3d'));

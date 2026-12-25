@@ -483,7 +483,7 @@ $('.cong-cu').addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-lam]'); if (!b) return;
   var n = soHat(), ds = cuaVong(vongDang), m = ds.length, lam = b.dataset.lam;
   if (lam === 'deu' && m) { ds.forEach(function (g, i) { g.j = Math.round(n / 2 + i * n / m) % n; }); dangChon = null; ve(); }
-  if (lam === 'gom' && m) { if (!gomForm(vongDang)) { ds.forEach(function (g) { g.j = -1; }); ds.forEach(function (g) { g.j = viTriTrong(vongDang); }); } dangChon = null; ve(); }
+  if (lam === 'gom' && m) { if (!gomForm(vongDang)) { ds.forEach(function (g) { g.j = -1; }); ds.forEach(function (g) { g.j = viTriTrong(vongDang); }); } dangChon = null; ve(); var gi = cuaVong(vongDang).slice().sort(function (a, b) { return a.j - b.j; }); if (window.V3D && V3D.giua) V3D.giua(gi[(gi.length - 1) >> 1]); }
   if (lam === 'xoa') { chon.gan = chon.gan.filter(function (g) { return chon.vong > 1 && g.k !== vongDang; }); dangChon = null; danhDauDa(); ve(); }
   if (lam === 'mix') tuMix(b);
   if (lam === 'link') { if (navigator.clipboard) navigator.clipboard.writeText(location.href).catch(function () {}); baoTin('Đã chép link thiết kế — gửi cho bạn bè xem nhé'); }
