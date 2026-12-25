@@ -9,7 +9,7 @@ var LOAI = {
   chuoi:  {ten: 'Chuỗi mix charm', ngan: 'Chuỗi mix'},
   chuoitram: {ten: 'Chuỗi trầm',   ngan: 'Chuỗi trầm'},  // 12/12: kho Chuỗi trầm
   lac:    {ten: 'Lắc tay',         ngan: 'Lắc'},         // 12/12: kho Trang sức, chỉ món tên "lắc…"
-  charm:  {ten: 'Charm vàng',      ngan: 'Charm'},
+  charm:  {ten: 'Charm',           ngan: 'Charm'},
   nhan:   {ten: 'Nhẫn',            ngan: 'Nhẫn'},
   khuyen: {ten: 'Khuyên tai',      ngan: 'Khuyên'},
   matday: {ten: 'Mặt dây',         ngan: 'Mặt dây'},
@@ -244,20 +244,20 @@ function dungMenu() {
         '<h3>Xưởng phối chuỗi</h3>' +
         '<p>Chọn dây ngọc, lấy cỡ tay rồi gắn charm vàng — vòng xoay 3D ngay trên màn hình. Ưng mắt thì gửi cho cửa hàng làm thật.</p>' +
         '<div class="mega-tk-mau"><small>Dây ngọc đang có</small><div class="mega-hat" id="megaTkHat"></div></div>' +
-        '<div class="mega-tk-mau"><small>Charm vàng mới về</small><div class="mega-charm" id="megaTkCharm"></div></div>' +
+        '<div class="mega-tk-mau"><small>Charm mới về</small><div class="mega-charm" id="megaTkCharm"></div></div>' +
         '<a class="nut dac" href="thiet-ke.html">Mở xưởng phối chuỗi</a>' +
       '</div>' +
       '<ol class="mega-buoc co-ic">' +   /* 12/12: mỗi bước có hình nét như menu Trầm, cả ô bấm được */
         '<li><a href="thiet-ke.html"><span class="dh"><img src="img/loai/tron.svg" alt="" loading="lazy"></span><b>01</b><span>Chọn dây ngọc<small>Phỉ thuý, hoà điền, ngọc bích…</small></span></a></li>' +
         '<li><a href="chon-size.html"><span class="dh"><img src="img/loai/co-tay.svg" alt="" loading="lazy"></span><b>02</b><span>Cỡ tay &amp; số vòng<small>Đo một lần, nhớ cho lần sau</small></span></a></li>' +
-        '<li><a href="cua-hang.html?loai=charm"><span class="dh"><img src="img/loai/charm.svg" alt="" loading="lazy"></span><b>03</b><span>Gắn charm vàng<small id="megaSoCharm">Charm vàng 14K – 18K</small></span></a></li>' +
+        '<li><a href="cua-hang.html?loai=charm"><span class="dh"><img src="img/loai/charm.svg" alt="" loading="lazy"></span><b>03</b><span>Gắn charm<small id="megaSoCharm">Charm vàng, bạc và ngọc</small></span></a></li>' +
       '</ol>' +
       '<a class="mega-the" id="megaTheTk" href="thiet-ke.html"><span class="h"></span>' +
         '<span class="nho">Gợi ý</span><b>Xem vòng mẫu xoay 360°</b>' +
         '<span class="di">Thử ngay<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>' +
     '</div>' +
     '<div class="mega-chan"><div class="mega-chan-trong">' +
-      '<a href="thiet-ke.html"><b>Mở xưởng phối chuỗi →</b></a><a href="chon-size.html">Hướng dẫn đo cỡ tay</a><a href="cua-hang.html?loai=charm">Tất cả charm vàng</a><a href="cua-hang.html?loai=chuoi">Chuỗi mix charm có sẵn</a>' +
+      '<a href="thiet-ke.html"><b>Mở xưởng phối chuỗi →</b></a><a href="chon-size.html">Hướng dẫn đo cỡ tay</a><a href="cua-hang.html?loai=charm">Tất cả charm</a><a href="cua-hang.html?loai=chuoi">Chuỗi mix charm có sẵn</a>' +
       '<span class="ghi">Ghép thử dây và charm, xem giá ước tính.</span>' +
     '</div></div></div>';
 
@@ -354,7 +354,7 @@ function dungMenu() {
       }, 3200);
     })();
     /* 14/12: 2 thẻ menu Ngọc Trầm dùng ảnh cửa hàng anh gửi (cố định trong mã), không lấy ảnh món nữa */
-    if (dem.charm) $('#megaSoCharm').textContent = dem.charm + ' charm vàng 14K – 18K';
+    if (dem.charm) $('#megaSoCharm').textContent = dem.charm + ' charm vàng, bạc và ngọc';
   }).catch(function () {});
   Promise.resolve().then(function () { return taiTramDot; }).then(function () {   // taiTramDot khai báo phía dưới file → đợi hết lượt chạy đầu
     var dong = (TD.loai || []).filter(function (l) { return l.sp && l.sp.length; });

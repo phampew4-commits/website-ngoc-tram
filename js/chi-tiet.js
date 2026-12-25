@@ -597,7 +597,7 @@ function dungPhoiCharm(x) {
   var ngoc = ngocCua(x).filter(function (t) { return t !== 'Phỉ thuý'; })[0];
   o.className = 'phoi-charm'; o.setAttribute('data-hien', '');
   o.innerHTML = '<div class="pc-dau"><b>Phối thêm charm</b><a href="cua-hang.html?loai=charm' + (ngoc ? '&ngoc=' + slug(ngoc) : '') + '">Xem thêm' + MUI_CT + '</a></div>' +
-    '<p>Gắn thêm charm vàng hợp tông, cửa hàng xâu sẵn trước khi gửi.</p>' +
+    '<p>Gắn thêm charm hợp tông, cửa hàng xâu sẵn trước khi gửi.</p>' +
     '<div class="pc-ds">' + ch.map(function (c) {
       return '<div class="pc-mon"><a class="h" href="' + linkSp(c) + '">' + hinh(c.anh[0], c.ten, 240) + '</a>' +
         '<a class="ten" href="' + linkSp(c) + '">' + e(c.ten.replace(/^charm\s*/i, '').replace(/^./, function (k) { return k.toUpperCase(); })) + '</a><span class="g">' + gia(c.gia) + '</span>' +

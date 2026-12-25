@@ -236,7 +236,7 @@
     'cam-nang': function () { return [dongNgoc(), ['Giữ ngọc', 'Giữ trầm', 'Charm vàng', 'Đo cỡ tay', 'Xem ảnh thật']]; },
     'lien-he': function () { return [['Ghé cửa hàng', 'Xem ngọc tận tay', 'Ánh sáng tự nhiên', 'Đo size tại cửa hàng'], ['Zalo', 'Messenger', 'Facebook', 'Instagram', 'TikTok']]; },
     've-ngoc-tram': function () { return [['Phỉ thuý', 'Trầm hương', 'Charm vàng', 'Mỗi món một mã', 'Ảnh thật'], ['Chọn ngọc', 'Phối charm vàng', 'Đóng hộp & gửi đi']]; },
-    'qua-tang': function () { return [['Chọn quà theo ngân sách', 'Charm vàng làm quà kèm', 'Đóng hộp cẩn thận'], ['Phỉ thuý', 'Trầm hương', 'Charm vàng', 'Thiết kế chuỗi riêng']]; },
+    'qua-tang': function () { return [['Chọn quà theo ngân sách', 'Charm làm quà kèm', 'Đóng hộp cẩn thận'], ['Phỉ thuý', 'Trầm hương', 'Charm vàng', 'Thiết kế chuỗi riêng']]; },
     'chon-size': function () { return [['Chuỗi & vòng tay', 'Chuỗi quấn nhiều vòng', 'Nhẫn', 'Khuyên tai & mặt dây'], ['Thước dây', 'Cỡ tay', 'Chu vi ngón', 'Đường kính nhẫn', 'Số hạt']]; }
   };
 

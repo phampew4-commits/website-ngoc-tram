@@ -23,7 +23,7 @@
     soCharm = (d.charm || []).length;
     var a = sec.querySelector('[data-dem="day"]'), b = sec.querySelector('[data-dem="charm"]');
     if (a && d.day) a.textContent = d.day.length + ' loại dây';
-    if (b && soCharm) b.textContent = soCharm + ' mẫu charm vàng';
+    if (b && soCharm) b.textContent = soCharm + ' mẫu charm';
   }).catch(function () {});
 
   // ---------- trạng thái chung (dùng cả khi không có 3D) ----------
