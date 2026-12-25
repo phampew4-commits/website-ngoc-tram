@@ -22,9 +22,9 @@ var HERO_LOAI = {
     mon: [['CT10UXL2', 1], ['CT10UWET', 1], ['SP026963', 1], ['CT10UXWC', 1], ['CT10URWT', 2], ['CT10URDJ', 0]]},
   khuyen: {tieu: 'Duyên ngọc\nbên tai,\n*sáng một gương mặt*', moTa: 'Từ nụ áp tai kín đáo đến dáng rơi uyển chuyển, tôn nét Á Đông.', nut: 'Xem khuyên tai',
     mon: [['CT0ZJY8C', 2], ['SP026785', 0], ['SP026784', 0], ['24582', 2], ['SP026786', 0], ['SP026782', 0]]},
-  lac: {tieu: 'Dây mảnh, hạt ngọc\n*ôm cổ tay bạn*', moTa: 'Lắc phỉ thuý tạc hồ lô, hạt đậu, tỳ hưu, dây vàng 14K hoặc bạc 925.', nut: 'Xem lắc tay',
+  lac: {tieu: 'Sợi duyên\ngiữ lộc,\n*ôm trọn cổ tay*', moTa: 'Vẻ thanh thoát hằng ngày đi cùng biểu tượng cát tường truyền thống.', nut: 'Xem lắc tay',
     mon: [['SP026905', 1], ['SP026902', 2], ['SP026895', 2], ['SP026904', 2], ['SP026903', 2], ['SP026789', 2]]},
-  matday: {tieu: 'Mặt ngọc, viền vàng\n*nơi cổ áo bạn*', moTa: 'Vô sự bài, đồng điếu, hồ lô phỉ thuý và hoa sen lam ngọc.', nut: 'Xem mặt dây',
+  matday: {tieu: 'Tín vật\ngiữ tâm,\n*an yên trước ngực*', moTa: 'Vô sự bài, hồ lô, đồng điếu và hoa sen\u00a0— mỗi mặt dây là một lời chúc riêng.', nut: 'Xem mặt dây',
     mon: [['SP026962', 1], ['SP026958', 2], ['CT10ZO01', 0], ['SP026960', 2], ['SP026961', 0], ['CT10LI4Z', 0]]}
 };
 var THOI_GIAN = 6000;
