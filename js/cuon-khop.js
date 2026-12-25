@@ -5,8 +5,9 @@
    · Chuột / bàn di: sắp chạm tới mép mục thì trang tự trượt nốt vào khung. Điện thoại: thả tay gần khung thì chỉnh nhẹ cho khớp.
    ===================================================================== */
 (function cuonKhop() {
-  var DAI = 720, GAN = .6, KE = 1.15;   /* thời gian trượt; khoảng bắt (số lần chiều cao màn hình) khi đang cuộn, và khi đang đứng khớp khung */
+  var DAI = 620, GAN = .6, KE = 1.15;   /* thời gian trượt; khoảng bắt (số lần chiều cao màn hình) khi đang cuộn, và khi đang đứng khớp khung */
   var NHIP = 650, gLuc = -1e4, gDon = 0, gBuoc = 0;   /* nhịp đổi dòng trong mục giữ lại (ms); mục nào muốn nhanh hơn thì đặt --nhip trong css (Charm 380) */
+  var MEP = 300, day = 0, lucMoi = -1e4, nho = false, lucTruot = -1e4;   /* 25/12 anh báo kéo mãi mới sang mục khác: MEP = đứng ở dòng đầu / cuối bao lâu; day = đáy của cú vuốt trước (đà đã tắt tới đâu); nho = cú vuốt mới tới lúc trang đang đứng nhịp, để dành chứ không nuốt */
   var chot = -1e4, ghim = [];   /* mục giữ lại khi cuộn (data-khop="ghim"): [đầu, cuối]; bên trong cuộn tự do, chỉ khớp ở hai đầu */
   var moc = [], dang = false, xong = -1e4, dinh = 0, cuoi = 0, lucCuoi = 0, don = 0, nghe = false, raf = 0, cham = false, troi = 0;
   function cao() { return innerHeight; }
@@ -33,7 +34,7 @@
   }
   function khop() { return moc.some(function (t) { return Math.abs(t - scrollY) <= 3; }); }
   function truot(den, dai) {
-    cancelAnimationFrame(raf);
+    cancelAnimationFrame(raf); lucTruot = performance.now(); nho = false;
     if (GIAM) { scrollTo({top: den, behavior: 'instant'}); dang = false; return; }
     var tu = scrollY, t0 = 0; dang = true;
     raf = requestAnimationFrame(function b(t) {
@@ -51,10 +52,14 @@
   function lan(ev) {
     if (ev.ctrlKey || ev.defaultPrevented || Math.abs(ev.deltaX) > Math.abs(ev.deltaY) || !ev.deltaY) return;
     var nay = ev.timeStamp, dy = ev.deltaY * (ev.deltaMode === 1 ? 32 : ev.deltaMode === 2 ? cao() : 1), lon = Math.abs(dy), cach = nay - lucCuoi;
-    var moi = (cach > 160 && !(nay - xong < 700 && lon < dinh * .5)) || (lon > cuoi * 1.6 + 12 && lon > dinh * .5);   // cú vuốt mới, không phải đà còn lại của cú trước
+    /* cú vuốt mới: nghỉ tay một lúc, hoặc đà cú trước đã tắt dần mà lực lại tăng lên. Đà bàn di chỉ nhỏ dần nên không bị tính nhầm */
+    if (day && lon < day) day = lon; else if (!day && lon < dinh * .6) day = lon;
+    var moi = cach > 160 || (day && lon > day * 1.8 + 14 && nay - lucMoi > 200);
+    if (moi) { day = 0; lucMoi = nay; }
     clearTimeout(hen); hen = setTimeout(function () { chinh(.05); }, 220);   /* lệch vài chục px thì về lại khung */
     dinh = moi ? lon : Math.max(dinh, lon); cuoi = lon; lucCuoi = nay;
-    if (dang || nay - chot < nhip()) { ev.preventDefault(); if (!dang) xong = nay; return; }   /* vừa tới đầu / cuối mục giữ lại: đứng lại một nhịp */
+    if (dang || nay - chot < MEP) { ev.preventDefault(); if (moi && (!dang || nay - lucTruot > 280)) nho = true; return; }   /* đang trượt, hoặc vừa tới đầu / cuối mục giữ lại */
+    if (nho) { moi = true; nho = false; }
     if (moi) xong = -1e4;
     /* đà còn lại của cú vuốt bàn di (nhỏ dần) thì nuốt hết; bánh xe chuột (đều nhau) chỉ nuốt một nhịp ngắn */
     if (!moi && nay - xong < (lon < dinh * .85 ? 1600 : 420)) { ev.preventDefault(); return; }
@@ -66,7 +71,7 @@
       if (nay - gLuc < nhip() || (gBuoc ? lon < dinh * .6 || Math.abs(gDon) < 140 : Math.abs(gDon) < 12)) return;
       var y = scrollY, m = nac(dy > 0 ? 1 : -1), g = oDay(y);
       gLuc = nay; gDon = 0; gBuoc++;
-      scrollTo({top: m, behavior: 'instant'}); if (m === g[0] || m === g[1]) { xong = chot = nay; dinh = Math.max(dinh, lon * 1.2); } return;
+      scrollTo({top: m, behavior: 'instant'}); if (m === g[0] || m === g[1]) { xong = chot = nay; } return;
     }
     var h = cao(), dung = khop() || (dy > 0 && quaGhim()), t = ke(dy > 0 ? 1 : -1);
     if (t === null) return;

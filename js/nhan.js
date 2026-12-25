@@ -11,9 +11,9 @@
     {ma: 'SP023207', x: .54, y: .5, to: 1.18}, {ma: 'CT10UWET', x: .55, y: .43, to: 1.12}, {ma: 'CT10UXWC', x: .58, y: .42, to: 1.05},
     {ma: 'CT10UZ5O', x: .48, y: .44, to: 1.18}, {ma: 'SP023240', x: .52, y: .48, to: 1.2}, {ma: 'SP023191', x: .52, y: .42, to: 1.05}, {ma: 'CT10UX2V', x: .53, y: .5, to: 1.2}
   ];
-  var G = 'img/nhan/', EM = 'cubic-bezier(.16,1,.3,1)', NGHI = 6500;
+  var G = 'img/nhan/', EM = 'cubic-bezier(.16,1,.3,1)', NGHI = 3200, NGHI_BAM = 7000;   /* 25/12 anh xin tự cuộn: mỗi chiếc đứng chừng 4 giây rưỡi (tính cả lúc chuyển); khách vừa tự bấm / kéo thì đợi lâu hơn rồi chạy tiếp */
   var san = $('.nh-anh', muc), mon = $('.nh-mon', muc), xem = $('.nh-xem', muc), tay = $('.nh-tay div', muc), dem = $('.nh-dem', muc);
-  var L = [], i = 0, luot = 0, tuChay = !GIAM, thay = false, hen = 0;
+  var L = [], i = 0, luot = 0, tuChay = !GIAM, bam = false, re = false, thay = false, hen = 0;
   function so2(n) { return (n < 10 ? '0' : '') + n; }
   function chay(el, k, dai, tuy) {
     if (GIAM || !el || !el.animate) return Promise.resolve();
@@ -54,8 +54,15 @@
       nap(L[(i + huong + L.length) % L.length]);
     });
   }
-  function henChay() { clearTimeout(hen); if (tuChay && thay && !document.hidden) hen = setTimeout(function () { sang(1); }, NGHI); }
-  function tuBam(h) { tuChay = false; sang(h); }   // khách đã tự bấm thì thôi không tự đổi nữa
+  function henChay() { clearTimeout(hen); if (tuChay && thay && !re && !document.hidden) hen = setTimeout(function () { bam = false; sang(1); }, bam ? NGHI_BAM : NGHI); }
+  function tuBam(h) { bam = true; sang(h); }
+  /* đang rê chuột / đứng phím ở nút Xem chiếc này thì đứng yên, kẻo bấm nhầm sang chiếc khác */
+  (function (o) {
+    o.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') { re = true; clearTimeout(hen); } });
+    o.addEventListener('pointerleave', function () { if (re) { re = false; henChay(); } });
+    o.addEventListener('focusin', function (ev) { if (ev.target.matches(':focus-visible')) { re = true; clearTimeout(hen); } });
+    o.addEventListener('focusout', function () { if (re) { re = false; henChay(); } });
+  })($('.nh-nut', muc));
   $('.nh-lui', muc).onclick = function () { tuBam(-1); }; $('.nh-toi', muc).onclick = function () { tuBam(1); };
   $('.nh-doi', muc).addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft') tuBam(-1); else if (ev.key === 'ArrowRight') tuBam(1); });
   var g = null;
