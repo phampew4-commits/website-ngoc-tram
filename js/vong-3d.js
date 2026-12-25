@@ -127,16 +127,18 @@
         HAT.forEach(function (h) { h.dat = false; }); BKm = {}; canNhin = null;
         var chua = t.cheDo === 'deo' ? deoG : quay; chua.add(hat); DS.forEach(function (o) { chua.add(o.giu); });
         nghieng.visible = t.cheDo !== 'deo'; deoG.visible = t.cheDo === 'deo'; dayChun.visible = bong.visible = t.cheDo !== 'deo';
-        if (t.cheDo === 'deo') { tuSpin = true; spin = 0; } else { xoay = 0; vX = 0; }
+        if (t.cheDo === 'deo') { tuSpin = true; spin = -.95; lanCham = performance.now() - 1500; } else { xoay = 0; vX = 0; }
       }
       DS.forEach(function (o) { if (thay.indexOf(o.g) < 0 && !o.ra) o.ra = true; });
+      var moiDat = [];
       thay.forEach(function (g) {
         var o = DS.get(g);
         if (o && o.mau !== g.mau) { boCharm(o); o = null; }   // đổi màu charm (charm có nhiều màu)
         if (o && o.ra) o.ra = false;
         if (!o) { o = taoCharm(g); if (doiCanh) { o.e = 1; o.moi = false; } DS.set(g, o); (t.cheDo === 'deo' ? deoG : quay).add(o.giu); }
-        if (g.moi && t.cheDo !== 'deo') canNhin = o;
+        if (g.moi && t.cheDo !== 'deo') moiDat.push(o);
       });
+      if (moiDat.length) { canNhin = moiDat[moiDat.length >> 1]; if (moiDat.length > 1) lanCham = performance.now(); }   /* vừa mix cả cụm: đưa giữa cụm ra trước, đứng yên một lúc cho khách ngắm */
       chonO = t.chon ? DS.get(t.chon) || null : null;
       yen = 1; chay();   // có thay đổi → vẽ tiếp cho tới khi hạt xếp xong (không dừng giữa chừng để lại vòng hở)
     }
@@ -192,7 +194,7 @@
     }
 
     /* ---------- đặt hướng từng charm: xuyên/ống theo chiều dây; treo = con lắc ---------- */
-    var mB = new THREE.Matrix4(), xA = new V3(), yA = new V3(), zA = new V3(), Pw = new V3(), Tw = new V3(), vt = new V3(), r3 = new V3(), qCha = new THREE.Quaternion(), qQ = new THREE.Quaternion(), qL = new THREE.Quaternion();
+    var mB = new THREE.Matrix4(), xA = new V3(), yA = new V3(), zA = new V3(), Pw = new V3(), Tw = new V3(), Fw = new V3(), vt = new V3(), r3 = new V3(), qCha = new THREE.Quaternion(), qQ = new THREE.Quaternion(), qL = new THREE.Quaternion();
     function datCharm(dt) {
       var deo = tt.cheDo === 'deo', chua = deo ? deoG : quay;
       chua.updateMatrixWorld(true); chua.getWorldQuaternion(qCha).invert();
@@ -211,9 +213,13 @@
         /* charm treo: con lắc thật — rủ theo trọng lực, khoá trượt quanh dây, đung đưa khi vòng xoay rồi tắt dần */
         Pw.copy(o.giu.position); chua.localToWorld(Pw); Tw.copy(o.T).transformDirection(chua.matrixWorld);
         if (!o.b) { o.b = Pw.clone().add(new V3((Math.random() - .5) * .8, -.3, .9)); o.bT = o.b.clone(); }
-        vt.copy(o.b).sub(o.bT).multiplyScalar(Math.exp(-dt * 2.4)); o.bT.copy(o.b); o.b.add(vt); o.b.y -= 46 * dt * dt;
+        vt.copy(o.b).sub(o.bT).multiplyScalar(Math.exp(-dt * 2.4)); o.bT.copy(o.b); o.b.add(vt);
+        if (deo) {   /* 25/12: trên cổ tay charm rơi nằm ngả ra phía ngoài vòng, áp lên mặt tay như đeo thật (trước chìm sau hạt); xuống dưới cổ tay thì thõng hẳn */
+          Fw.copy(o.F).transformDirection(chua.matrixWorld); var ngang = Math.max(0, Math.min(1, (Fw.y + 1) / .8));
+          o.b.x += (tt.L > 1 && o.g.k === 0 ? 1 : -1) * ngang * 46 * dt * dt; o.b.addScaledVector(Fw, Math.max(.16, -Fw.y) * 46 * dt * dt);
+        } else o.b.y -= 46 * dt * dt;
         r3.copy(o.b).sub(Pw); r3.addScaledVector(Tw, -r3.dot(Tw)); if (r3.lengthSq() < 1e-6) r3.set(0, -1, 0); r3.normalize(); o.b.copy(Pw).add(r3);
-        yA.copy(r3).negate(); zA.set(0, .25, 1).addScaledVector(yA, -yA.y * .25 - yA.z).normalize(); xA.crossVectors(yA, zA).normalize(); zA.crossVectors(xA, yA);
+        yA.copy(r3).negate(); if (deo) zA.copy(Fw); else zA.set(0, .25, 1); zA.addScaledVector(yA, -yA.dot(zA)).normalize(); xA.crossVectors(yA, zA).normalize(); zA.crossVectors(xA, yA);
         mB.makeBasis(xA, yA, zA); o.giu.quaternion.setFromRotationMatrix(mB).premultiply(qCha);
         var kh = o.m.g.userData.khoa; if (kh) kh.rotation.y = Math.atan2(-Tw.dot(zA), Tw.dot(xA));
       });
@@ -288,9 +294,9 @@
     function buoc(dt) {   // 1 bước mô phỏng: xoay, xếp hạt, đặt charm, máy ảnh (không vẽ)
       var deo = tt.cheDo === 'deo';
       if (!keo) {
-        if (deo) { if (tuSpin) spin += dt * .35; }
+        if (deo) { if (tuSpin && performance.now() - lanCham > 4000) spin += dt * .35; }
         else if (canNhin && DS.get(canNhin.g) === canNhin && canNhin.dat) {   // đưa charm vừa gắn ra trước mặt
-          var d = -(canNhin.a - PI / 2) - xoay; d = Math.atan2(Math.sin(d), Math.cos(d)); xoay += d * Math.min(1, dt * 3.2); vX = 0; if (Math.abs(d) < .01) canNhin = null; }
+          var d = canNhin.a - PI / 2 - xoay; d = Math.atan2(Math.sin(d), Math.cos(d)); xoay += d * Math.min(1, dt * 3.2); vX = 0; if (Math.abs(d) < .01) canNhin = null; }
         else { vX *= Math.pow(.02, dt); xoay += vX; if (tuQuay()) xoay += dt * .3; }
         ngThem *= Math.pow(.4, dt);
       }
@@ -335,7 +341,12 @@
       if (mini) { for (var i = 0; i < 80 && !dangChay; i++) buoc(.05); R.render(canh, cam); veMini(); chay(); }
     }
 
-    var V = window.V3D = { ve: ve, viTri: viTri, anh: anh, mini: datMini, bien: function (id) { return (X.bien || {})[id] || null; }, khi: {} };
+    var KHO_HINH = {};
+    function hinhDo(c, co) {   /* 25/12: kiểu xỏ + bề ngang, bề cao thật (ly) của charm, cho nút Tự mix */
+      var kh = c.id + '|' + co; if (KHO_HINH[kh]) return KHO_HINH[kh];
+      var m = X.tao(c.id, { ten: c.ten, co: co }); return m ? (KHO_HINH[kh] = { xo: m.xo, rong: m.rong, cao: m.cao }) : null;
+    }
+    var V = window.V3D = { ve: ve, hinh: hinhDo, viTri: viTri, anh: anh, mini: datMini, bien: function (id) { return (X.bien || {})[id] || null; }, khi: {} };
     addEventListener('charm3d-moi', function () { yen = 1; chay(); });   /* 17/12: mô hình .glb của charm vừa tải xong → vẽ lại */
     document.querySelector('.tk-san').classList.add('co-3d');
     dispatchEvent(new Event('vong3d'));

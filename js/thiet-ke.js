@@ -483,57 +483,102 @@ $('.cong-cu').addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-lam]'); if (!b) return;
   var n = soHat(), ds = cuaVong(vongDang), m = ds.length, lam = b.dataset.lam;
   if (lam === 'deu' && m) { ds.forEach(function (g, i) { g.j = Math.round(n / 2 + i * n / m) % n; }); dangChon = null; ve(); }
-  if (lam === 'gom' && m) { ds.forEach(function (g) { g.j = -1; }); ds.forEach(function (g) { g.j = viTriTrong(vongDang); }); dangChon = null; ve(); }
+  if (lam === 'gom' && m) { if (!gomForm(vongDang)) { ds.forEach(function (g) { g.j = -1; }); ds.forEach(function (g) { g.j = viTriTrong(vongDang); }); } dangChon = null; ve(); }
   if (lam === 'xoa') { chon.gan = chon.gan.filter(function (g) { return chon.vong > 1 && g.k !== vongDang; }); dangChon = null; danhDauDa(); ve(); }
   if (lam === 'mix') tuMix(b);
   if (lam === 'link') { if (navigator.clipboard) navigator.clipboard.writeText(location.href).catch(function () {}); baoTin('Đã chép link thiết kế — gửi cho bạn bè xem nhé'); }
 });
 
-/* 21/12 anh: nút "Tự mix" — ngẫu nhiên nhưng theo kiểu chuỗi cửa hàng hay mix. TK.mix = các khuôn học từ chuỗi mix thật (xuat_du_lieu.py):
-   mỗi khuôn là danh sách vai trò [vai, nhóm]: chinh = charm treo làm điểm nhấn (giữ đúng nhóm: hồ lô, hoa, hồ điệp…), xuyen = charm xỏ xuyên / lu,
-   chan = bi chặn đi theo cặp. Bố cục như chuỗi thật: điểm nhấn ở giữa phía trước, các charm khác xen cách 1 hạt hai bên,
-   bi chặn ôm sát hai đầu cụm charm, cùng một kiểu bi cho mỗi cặp. Bấm nữa là ra một cách mix khác; chưa chọn dây thì bốc ngẫu nhiên một dây. */
-var mixCu = -1;
+/* 25/12 anh chê Tự mix cũ dồn charm một cụm, không giống form cửa hàng. Xem lại ảnh chuỗi thật + 311 chuỗi trong kho rồi viết lại:
+   - Mỗi vòng một cụm nhỏ, đối xứng: bi – 1 hạt ngọc – charm – 1 hạt ngọc – bi. Không dồn các charm vào một vòng.
+   - Vòng sát bàn tay: 1 charm xuyên. Vòng ngoài cùng: 1 charm rơi (đôi khi 2 charm rơi cách nhau bằng hạt – bi – hạt). Vòng giữa để trơn hoặc 1 lu nhỏ.
+   - Vàng đi với vàng, 925 đi với 925 (chỉ 2 / 311 chuỗi trộn). Đá trên charm cùng tông với hạt, cả chuỗi chỉ một màu đá. */
+function hinhCharm(c) {   /* kiểu xỏ + bề ngang (ly) đo từ mô hình 3D; chưa có 3D thì theo bản vẽ */
+  var h = window.V3D && V3D.hinh ? V3D.hinh(c, chon.day ? chon.day.co : 6) : null;
+  return h || {xo: window.kieuXo ? kieuXo(c) : c.xo, rong: 8, cao: 8};
+}
+function laBi(c) { return /chặn|^bi\b/i.test(c.ten) && !/\b([6-9]|\d\d)([.,]\d+)?\s*ly\b/i.test(c.ten); }
+function chatCharm(c) { return /925|bạc/i.test(c.ten) ? '925' : /1[048]\s*k/i.test(c.ten) ? 'vang' : ''; }
+function daCharm(c) { if (/phỉ(\s|$)/i.test(c.ten) && !/lam|trắng|băng/i.test(c.ten)) return 'lucde'; return c.da || (/lam/i.test(c.ten) ? 'lambang' : ''); }
+/* xếp một dãy lên vòng k, giữa dãy nằm ở phía trước (lệch đi `lech` hạt). 'h' = hạt ngọc; charm rơi treo ngay sau hạt đứng trước nó nên không chiếm hạt */
+function xepDay(day, k, lech) {
+  var n = soHat(), o = 0, ds = [];
+  day.forEach(function (x) { if (x === 'h') o++; else if (x.treo) ds.push([x, Math.max(0, o - 1)]); else ds.push([x, o++]); });
+  var dau = Math.round(n / 2 - (o - 1) / 2) + (lech || 0);
+  return ds.map(function (d) { return {c: d[0].c, g: d[0].g, k: k, j: ((dau + d[1]) % n + n) % n}; });
+}
+function gomForm(k) {   /* nút Gom phía trước: charm chính ở giữa cách nhau 1 hạt, bi chia đều hai đầu */
+  var ds = cuaVong(k), giua = [], bi = [], day = [];
+  ds.forEach(function (g) { (laBi(g.c) ? bi : giua).push({g: g, c: g.c, treo: hinhCharm(g.c).xo === 'treo'}); });
+  if (!giua.length) giua = bi.splice(0, 1);
+  bi.sort(function (a, b) { return a.c.id < b.c.id ? -1 : 1; });   /* bi cùng loại vào một cặp */
+  day.push('h'); giua.forEach(function (x) { day.push(x, 'h'); });
+  bi.forEach(function (x, i) { if (i % 2) day.push(x, 'h'); else day.unshift('h', x); });
+  if (day.length > soHat()) return false;
+  xepDay(day, k, 0).forEach(function (x) { x.g.j = x.j; });
+  return true;
+}
+var mixTruoc = {};
 function tuMix(nut) {
-  var KH = TK.mix || [], C = TK.charm || [];
-  if (!KH.length || !C.length) { baoTin('Chưa có mẫu mix, bạn gắn charm thủ công nhé'); return; }
+  var C = TK.charm || [];
+  if (!C.length) { baoTin('Chưa có charm để mix, bạn quay lại sau nhé'); return; }
   if (!chon.day && TK.day.length) { chon.day = TK.day[Math.floor(Math.random() * TK.day.length)]; dungDay(); dungVong(); }
   if (!chon.day) return;
   if (cheDo === 'deo') cheDo = 'sua';
-  function bat(ds) { return ds.length ? ds[Math.floor(Math.random() * ds.length)] : null; }
-  var laChan = function (c) {   /* bi / chặn ghi cỡ to hơn hạt dây quá 1 ly (vd bi 10 ly trên dây 6 ly) thì không dùng làm chặn */
-    var m = /(\d+(?:[.,]\d+)?)\s*(ly|li|mm)\b/i.exec(c.ten);
-    return /chặn|\bbi\b/i.test(c.ten) && c.xo !== 'treo' && (!m || parseFloat(m[1].replace(',', '.')) <= chon.day.co + 1);
-  };
-  var CHAN = C.filter(laChan), TREO = C.filter(function (c) { return c.xo === 'treo'; }), XUYEN = C.filter(function (c) { return c.xo !== 'treo' && !laChan(c); });
-  var k, i = 0;
-  do { k = Math.floor(Math.random() * KH.length); } while (k === mixCu && KH.length > 1 && ++i < 5);
-  mixCu = k;
-  var n = soHat(), toiDa = Math.min(TOI_DA, n - 2), giua = [], chan = 0, dung = {};
-  KH[k].forEach(function (x) {
-    if (x[0] === 'chan') { chan++; return; }
-    var nguon = x[0] === 'xuyen' ? XUYEN : TREO, cung = nguon.filter(function (c) { return c.nhom === x[1] && !dung[c.id]; });
-    var c = bat(x[1] && x[1] !== 'Khác' && cung.length ? cung : nguon.filter(function (c) { return !dung[c.id]; })) || bat(nguon);
-    if (c) { dung[c.id] = 1; giua.push({c: c, chinh: x[0] === 'chinh'}); }
-  });
-  if (!giua.length) { var c0 = bat(TREO); if (c0) giua.push({c: c0, chinh: true}); }
-  giua.sort(function (a, b) { return (b.chinh ? 1 : 0) - (a.chinh ? 1 : 0); });   // điểm nhấn đứng giữa
-  chan = Math.min(chan - chan % 2, 4);
-  while (giua.length + chan > toiDa) { if (chan >= 2) chan -= 2; else giua.pop(); }
-  var j0 = Math.round(n / 2), dsJ = [], vk = vongDang;
-  giua.forEach(function (g, t) { dsJ.push(t === 0 ? 0 : (t % 2 ? -1 : 1) * Math.ceil(t / 2) * 2); });
-  var trai = Math.min.apply(null, dsJ), phai = Math.max.apply(null, dsJ);
-  var gan = giua.map(function (g, t) { return {c: g.c, k: vk, j: (j0 + dsJ[t] + n * 4) % n, moi: true}; });
-  var bi = null;
-  for (var p = 1; p <= chan / 2; p++) {
-    if (p === 1 || Math.random() < .5) bi = bat(CHAN) || bi;
-    if (!bi) break;
-    gan.push({c: bi, k: vk, j: (j0 + trai - p + n * 4) % n, moi: true}, {c: bi, k: vk, j: (j0 + phai + p + n * 4) % n, moi: true});
+  var R0 = Math.random, dung = {}, daChinh = '', tong = loaiDay(chon.day), chat;
+  var DUOC = /lam/.test(tong) ? ['lambang', 'trang', 'kimcuong', 'trai'] : /xanh/.test(tong) ? ['lucde', 'bich', 'trang', 'tour', 'trai'] :
+    /hoa bay|Hoà Điền|Phỉ thuý|mặt trăng/.test(tong) ? ['lucde', 'lambang', 'trang', 'trai', 'tour'] : ['trang', 'tour', 'kimcuong', 'trai'];
+  function xao(ds) { ds = ds.slice(); for (var i = ds.length - 1; i > 0; i--) { var j = Math.floor(R0() * (i + 1)), t = ds[i]; ds[i] = ds[j]; ds[j] = t; } return ds; }
+  function hopTong(c) {   /* cùng chất, cùng tông; bỏ đá nâu / tóc trên hạt ngọc và bạc trắng (không có bi trắng đi cùng) */
+    var d = daCharm(c), ch = chatCharm(c);
+    if (c.kl === 'bac' || (ch && ch !== chat) || /mắt hổ|tóc|cẩm|úp đá|mạ\b/i.test(c.ten)) return false;
+    return !d || (DUOC.indexOf(d) >= 0 && (!daChinh || d === daChinh || d === 'trang' || d === 'kimcuong'));
   }
-  chon.gan = chon.gan.filter(function (g) { return g.k !== vk; }).concat(gan);
+  function lay(loai) {
+    var ds = xao(C.filter(function (c) { return !dung[c.id] && !laBi(c) && hopTong(c); }));
+    ds.sort(function (a, b) { return (mixTruoc[a.id] ? 1 : 0) - (mixTruoc[b.id] ? 1 : 0); });   /* ưu tiên charm chưa hiện ở lần bấm trước */
+    for (var i = 0; i < ds.length; i++) {
+      var c = ds[i], lu = /\blu\b|chặn/i.test(c.ten); if ((loai === 'lu') !== lu) continue;
+      var h = hinhCharm(c), ok = loai === 'treo' ? h.xo === 'treo' : h.xo !== 'treo' && h.rong >= 4 && h.rong <= (loai === 'lu' ? 8 : 12);
+      if (!ok) continue;
+      dung[c.id] = 1; var d = daCharm(c); if (d && d !== 'trang' && d !== 'kimcuong') daChinh = daChinh || d;
+      return {c: c, treo: loai === 'treo'};
+    }
+    return null;
+  }
+  function dsBi(ch) {   /* bi tròn / vuông trơn cỡ gần hạt dây; miếng mỏng (dưới 2 ly) bỏ vì để hở dây */
+    return xao(C.filter(function (c) { if (!laBi(c) || chatCharm(c) !== ch || c.kl === 'bac' || c.da) return false; var h = hinhCharm(c), co = chon.day.co; return h.xo !== 'treo' && h.rong >= 2 && h.rong < co * .85 && h.cao < co; }));
+  }
+  var BV = dsBi('vang'), BB = dsBi('925'), BI = BB.length && (!BV.length || R0() < .2) ? BB : BV;   /* loại nào có bi thì mix theo loại đó (chuỗi thật: 8 phần vàng, 2 phần 925) */
+  chat = BI === BB && BB.length ? '925' : 'vang';
+  function bi(i) { return BI.length ? {c: BI[i % BI.length]} : 'h'; }
+  function cum(giua, i) { return [bi(i), 'h'].concat(giua, ['h', bi(i)]); }   /* bi – hạt – … – hạt – bi */
+  function dayCua(loai, i) {
+    var a = lay(loai === 'doi' ? 'treo' : loai), b;
+    if (!a) return null;
+    if (loai === 'doi' && (b = lay('treo'))) return ['h', a, 'h', bi(i), 'h', b, 'h'];   /* 2 charm rơi, giữa là hạt – bi – hạt */
+    if (loai === 'lu') return ['h', a, 'h'];
+    return cum([a], i);
+  }
+  var L = chon.vong, vk = vongDang, tatCa = !chon.gan.some(function (g) { return g.k !== vk && !g.tm; }), gan = [];
+  function them(k, day, lech) { if (day) gan = gan.concat(xepDay(day, k, lech)); }
+  function lech() { return Math.floor(R0() * 4); }   /* các vòng lệch nhau một chút như chuỗi thật, không thẳng hàng cứng */
+  if (tatCa && L > 1) {
+    them(0, dayCua('xuyen', 0), lech());
+    them(L - 1, dayCua(R0() < .18 ? 'doi' : 'treo', 0), lech());
+    if (L > 2 && R0() < .45) them(1, dayCua('lu', 0), lech() * 2 - 2);
+  } else {
+    var x = R0(), t, c;
+    if (x < .55 && (c = lay('xuyen')) && (t = lay('treo'))) them(vk, cum([c, 'h', t], 0), 0);   /* 1 vòng: charm xuyên và charm rơi cạnh nhau, cách 1 hạt */
+    else them(vk, dayCua(x < .8 ? 'treo' : 'xuyen', 0), 0);
+  }
+  if (!gan.length) { baoTin('Chưa có charm hợp với dây này, bạn gắn charm thủ công nhé'); return; }
+  mixTruoc = dung;
+  gan.forEach(function (g) { delete g.g; g.moi = true; g.tm = true; });
+  chon.gan = chon.gan.filter(function (g) { return !tatCa && g.k !== vk; }).concat(gan).slice(0, TOI_DA);
   chuanHoa(); dangChon = null; danhDauDa(); ve(true);
   if (nut) { nut.classList.remove('vua'); void nut.offsetWidth; nut.classList.add('vua'); }
-  baoTin('Đã mix ' + gan.length + ' charm theo kiểu chuỗi của Ngọc Trầm, bấm lần nữa để đổi kiểu khác');
+  baoTin((tatCa && L > 1 ? 'Đã mix cả ' + L + ' vòng' : 'Đã mix') + ' theo kiểu chuỗi của Ngọc Trầm, bấm lần nữa để đổi kiểu khác');
 }
 
 /* ---------- tóm tắt + gửi ---------- */
