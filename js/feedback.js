@@ -15,7 +15,7 @@
      Cả danh sách đều là lời của tiệm thì đổi tiêu đề; có lời khách thật (có tên) thì tiêu đề cũ trở lại. */
   if (!L.some(function (x) { return x.ten; })) {
     muc.querySelector('h2').innerHTML = 'Ngọc Trầm<br><em>trên tay khách</em>'; muc.setAttribute('aria-label', 'Ngọc Trầm trên tay khách');
-    muc.querySelector('p').textContent = 'Ảnh chụp tại quầy, xen vài bình luận của người xem trên TikTok.';
+    muc.querySelector('p').textContent = 'Ảnh chụp tại quầy kèm đôi lời của tiệm, xen vài bình luận của người xem trên TikTok.';
   }
   var bc = muc.querySelector('.fb-cot'), rong = 0;
   function the(x, i) {
