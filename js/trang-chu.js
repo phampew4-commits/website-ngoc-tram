@@ -392,6 +392,44 @@ function dungNoiBat() {
 /* ---------- bộ sưu tập: chữ lớn + ảnh theo chuột ---------- */
 function demLoai() { var d = {}; ds.forEach(function (x) { d[x.loai] = (d[x.loai] || 0) + 1; }); return d; }
 
+/* 25/12 anh xin: ảnh đẹp từng loại nổi ở hai bên chữ, tương tác với chuột (máy tính; điện thoại không đủ chỗ nên giữ ảnh nhỏ cạnh tên).
+   · Đổi ảnh: sửa danh sách TAM — [mã món, ảnh thứ mấy (đếm từ 0)]; món bán rồi thì sang mã kế, hết mã thì lấy món còn hàng của loại đó.
+   · Mỗi ảnh một độ sâu (SAU, px): càng lớn càng trôi xa theo chuột. Vị trí từng ảnh ở css/bo-suu-tap.css (.bst-o1 … .bst-o8). */
+function noiBst(ls, mon) {
+  var o = $('#bstBen'), muc = $('#bo-suu-tap'), ds2 = $('#dsBst'), SAU = [34, 20, 20, 30, 50, 46, 24, 28];
+  if (!o || !matchMedia('(min-width:1024px)').matches) return;
+  var TAM = {vong: [['SP024866', 1], ['SP022970', 3]], chuoi: [['25362-4', 0], ['23680', 0]], charm: [['25811', 0]], nhan: [['SP023192', 0], ['CT10BOH2', 0]],
+             lac: [['SP026905', 1], ['SP026789', 0]], khuyen: [['CT0ZJY8C', 0], ['SP025901', 0]], matday: [['SP026961', 0], ['SP026960', 0]]};
+  o.innerHTML = ls.slice(0, 8).map(function (l, i) {
+    var con = conHang(l), x = null, k = 0;
+    (TAM[l] || []).some(function (t) { var y = con.filter(function (z) { return z.ma === t[0]; })[0]; if (y && y.anh[t[1]]) { x = y; k = t[1]; } return x; });
+    x = x || con.filter(function (y) { return y !== mon[i] && y.anh && y.anh[0]; })[0] || mon[i]; if (!x) return '';
+    return '<a class="bst-noi bst-o' + (i + 1) + '" href="' + linkSp(x) + '" data-i="' + i + '" aria-label="' + e(LOAI[l].ten + ': ' + x.ten) + '"><span><img src="' + anh(x.anh[k], 640) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></a>';
+  }).join('');
+  var noi = $$('.bst-noi', o), ten = $$('a', ds2), mx = 0, my = 0, x = 0, y = 0, chay = false;
+  noi.forEach(function (a) { a.querySelector('img').onerror = function () { a.style.display = 'none'; }; });
+  function sang(i) {   /* i = -1: bỏ chọn */
+    muc.classList.toggle('bst-chon', i >= 0);
+    noi.forEach(function (a) { a.classList.toggle('on', +a.dataset.i === i); }); ten.forEach(function (a) { a.classList.toggle('on', +a.dataset.i === i); });
+  }
+  [ds2, o].forEach(function (h) {
+    h.addEventListener('mouseover', function (ev) { var a = ev.target.closest('a'); if (a) sang(+a.dataset.i); });
+    h.addEventListener('mouseout', function (ev) { if (!ev.relatedTarget || !h.contains(ev.relatedTarget)) sang(-1); });
+    h.addEventListener('focusin', function (ev) { var a = ev.target.closest('a'); if (a && a.matches(':focus-visible')) sang(+a.dataset.i); });
+    h.addEventListener('focusout', function () { sang(-1); });
+  });
+  new IntersectionObserver(function (es) { muc.classList.toggle('bst-hien', es[es.length - 1].isIntersecting); }, {threshold: .25}).observe(muc);
+  if (GIAM || !matchMedia('(hover:hover)').matches) return;
+  function buoc() {   /* chỉ chạy khi chuột vừa di, êm lại thì dừng hẳn */
+    x += (mx - x) * .07; y += (my - y) * .07;
+    noi.forEach(function (a) { var s = SAU[a.dataset.i]; a.style.transform = 'translate3d(' + (-x * s).toFixed(1) + 'px,' + (-y * s).toFixed(1) + 'px,0) rotateY(' + (x * 7).toFixed(2) + 'deg) rotateX(' + (-y * 7).toFixed(2) + 'deg)'; });
+    if (Math.abs(mx - x) + Math.abs(my - y) > .002) requestAnimationFrame(buoc); else chay = false;
+  }
+  function di(nx, ny) { mx = nx; my = ny; if (!chay) { chay = true; requestAnimationFrame(buoc); } }
+  muc.addEventListener('mousemove', function (ev) { var r = muc.getBoundingClientRect(); di((ev.clientX / r.width - .5) * 2, ((ev.clientY - r.top) / r.height - .5) * 2); }, {passive: true});
+  muc.addEventListener('mouseleave', function () { di(0, 0); });
+}
+
 function dungBst() {
   var dem = demLoai(), ls = THU_TU.filter(function (l) { return dem[l]; });
   /* 13/12: anh chọn ảnh từng dòng trong app (Nội dung trang › Bộ sưu tập → van['bst.anh<loai>']); trống / đã bán → tự chọn */
@@ -408,10 +446,10 @@ function dungBst() {
       (a ? '<img class="tc-bst-nho" src="' + anh(a.anh[0], 160) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
       LOAI[l].ten + '<sup>' + dem[l] + '</sup></a></li>';
   }).join('');
-  theoDoi($('#dsBst'));
+  theoDoi($('#dsBst')); noiBst(ls, mon);
   var xem = $('#xemChuot'), mx = 0, my = 0, x = 0, y = 0, chay = false, dai = null;
   $('#dsBst').addEventListener('click', function (ev) { var a = ev.target.closest('a'); if (a) chonLoai(a.dataset.loai); });
-  if (!matchMedia('(hover:hover)').matches) return;
+  if (!matchMedia('(hover:hover)').matches || $('.bst-noi')) return;   /* đã có ảnh nổi hai bên: ảnh theo chuột che mất tên đang rê */
   $('#dsBst').addEventListener('mouseover', function (ev) {
     var a = ev.target.closest('a'); if (!a) return;
     mx = ev.clientX; my = ev.clientY;
