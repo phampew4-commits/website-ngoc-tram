@@ -20,6 +20,8 @@
 .fb-the blockquote{margin:0;padding:calc(22px*var(--z)) calc(22px*var(--z)) calc(8px*var(--z));font:400 calc(20px*var(--z))/1.45 var(--serif);color:var(--muc);overflow-wrap:anywhere}
 .fb-the figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:0 calc(22px*var(--z)) calc(18px*var(--z));font-size:calc(14px*var(--z));line-height:1.6;color:#5f717a}
 .fb-the figcaption:empty{padding-bottom:calc(14px*var(--z))}
+.fb-the blockquote,.fb-loi blockquote{text-wrap:balance}
+.fb-tt blockquote{padding-top:calc(30px*var(--z));font-size:calc(24px*var(--z))}
 .fb-the a{color:var(--muc);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(29,58,70,.35);padding:4px 0;margin:-4px 0}
 @media (min-width:901px){.fb-it .fb-cot{justify-content:center;grid-template-columns:repeat(var(--cot,1),minmax(0,calc(370px*var(--z))));gap:calc(26px*var(--z))}}
 .fb-yen{height:auto}.fb-yen .fb-cot{height:auto;-webkit-mask-image:none;mask-image:none;align-items:start;padding:calc(70px*var(--z)) 14px}.fb-yen .fb-chay{animation:none}

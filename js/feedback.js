@@ -5,19 +5,24 @@
    ===================================================================== */
 (function feedback() {
   var muc = $('#cam-nhan'), L = (ND.camNhan || []).filter(function (x) { return x && x.noi; }); if (!muc || !L.length) return;
+  /* 25/12: bình luận THẬT trên các video TikTok của tiệm, chép nguyên văn (không ghi tên người viết), mỗi câu dẫn về đúng video. Không tự thêm câu nào không có thật.
+     Xen một câu sau mỗi hai ảnh. */
+  var TT = [['Ui chúng mình cùng tên. Charm nhà bạn xinh quá 🥰', '7656261676538318101'], ['Chuỗi này xinh quá😭😭', '7585026633090731284'], ['mê charm nhà c quá kkk', '7680798495531486484'],
+    ['Mê quá ạ🥰', '7585026633090731284'], ['trời ơi quá đẹp lun', '7680798495531486484'], ['xinh quá ạ 🥰', '7585026633090731284']];
+  TT.forEach(function (b, i) { L.splice(Math.min(L.length, 2 + i * 3), 0, {noi: '“' + b[0] + '”', tu: 'Bình luận trên TikTok', video: 'https://www.tiktok.com/@ngc.trm.store2025/video/' + b[1]}); });
   /* 25/12 anh gửi ảnh khách, lời do tiệm viết: mục KHÔNG có tên khách là lời bình của Ngọc Trầm → không ghi như lời khách nói.
      Cả danh sách đều là lời của tiệm thì đổi tiêu đề; có lời khách thật (có tên) thì tiêu đề cũ trở lại. */
   if (!L.some(function (x) { return x.ten; })) {
     muc.querySelector('h2').innerHTML = 'Ngọc Trầm<br><em>trên tay khách</em>'; muc.setAttribute('aria-label', 'Ngọc Trầm trên tay khách');
-    muc.querySelector('p').textContent = 'Ảnh chụp ngay tại quầy, lúc khách ghé chọn món.';
+    muc.querySelector('p').textContent = 'Ảnh chụp tại quầy, xen vài bình luận của người xem trên TikTok.';
   }
   var bc = muc.querySelector('.fb-cot'), rong = 0;
   function the(x, i) {
     var m = x.ma ? ds.filter(function (y) { return String(y.ma) === String(x.ma); })[0] : null;
     var a = x.anh ? 'img/cam-nhan/' + encodeURIComponent(x.anh) : m && m.anh && m.anh[0] ? anh(m.anh[0], 700) : '';
-    return '<figure class="fb-the" data-i="' + i + '" role="button" tabindex="0" aria-label="' + e(x.ten ? 'Xem lớn lời nhắn của ' + x.ten : 'Xem lớn ảnh: ' + x.noi) + '">' + (a ? '<img src="' + a + '" alt="' + e(x.anh ? (x.ten ? 'Ảnh khách gửi' : 'Ảnh chụp tại quầy Ngọc Trầm') : m.ten) + '" decoding="async" referrerpolicy="no-referrer">' : '') +
-      (x.ten ? '<blockquote>' : '<blockquote role="none">') + e(x.noi) + '</blockquote><figcaption>' + e([x.ten, x.tu].filter(Boolean).join(' · ')) +
-      (m ? '<a href="' + linkSp(m) + '" aria-label="Xem ' + e(m.ten) + '">Xem món</a>' : '') + '</figcaption></figure>';
+    return '<figure class="fb-the' + (x.video ? ' fb-tt' : '') + '" data-i="' + i + '" role="button" tabindex="0" aria-label="' + e(x.ten ? 'Xem lớn lời nhắn của ' + x.ten : (x.video ? 'Xem lớn bình luận: ' : 'Xem lớn ảnh: ') + x.noi) + '">' + (a ? '<img src="' + a + '" alt="' + e(x.anh ? (x.ten ? 'Ảnh khách gửi' : 'Ảnh chụp tại quầy Ngọc Trầm') : m.ten) + '" decoding="async" referrerpolicy="no-referrer">' : '') +
+      (x.ten || x.video ? '<blockquote>' : '<blockquote role="none">') + e(x.noi) + '</blockquote><figcaption>' + e([x.ten, x.tu].filter(Boolean).join(' · ')) +
+      (m ? '<a href="' + linkSp(m) + '" aria-label="Xem ' + e(m.ten) + '">Xem món</a>' : '') + (x.video ? '<a href="' + x.video + '" target="_blank" rel="noopener">Xem video</a>' : '') + '</figcaption></figure>';
   }
   function xep() {
     if (innerWidth === rong) return; rong = innerWidth; if (mo) dong(true);   /* thanh địa chỉ điện thoại co giãn chỉ đổi chiều cao: khỏi xếp lại */
@@ -49,9 +54,9 @@
   }
   function moRa(c) {
     if (mo && mo.c === c) return; dong(); var x = L[+c.dataset.i], p = document.createElement('div'), im = c.querySelector('img'), a = c.querySelector('figcaption a');
-    p.className = 'fb-to' + (x.noi.length > 170 ? ' dai' : '') + (im ? '' : ' khong-anh'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', x.ten ? 'Lời nhắn của ' + x.ten : 'Ảnh chụp tại quầy Ngọc Trầm');
+    p.className = 'fb-to' + (x.noi.length > 170 ? ' dai' : '') + (im ? '' : ' khong-anh'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', x.ten ? 'Lời nhắn của ' + x.ten : x.video ? 'Bình luận trên TikTok' : 'Ảnh chụp tại quầy Ngọc Trầm');
     p.innerHTML = (im ? '<div class="fb-anh"><img src="' + im.src + '" alt="' + e(im.alt) + '" referrerpolicy="no-referrer"></div>' : '') +
-      '<div class="fb-loi"><blockquote' + (x.ten ? '' : ' role="none"') + '>' + e(x.noi) + '</blockquote>' + (x.ten || x.tu ? '<p>' + (x.ten ? '<b>' + e(x.ten) + '</b>' : '') + e(x.tu || '') + '</p>' : '') + (a ? '<a class="nut dac" href="' + a.getAttribute('href') + '">Xem món này</a>' : '') + '</div>' +
+      '<div class="fb-loi"><blockquote' + (x.ten || x.video ? '' : ' role="none"') + '>' + e(x.noi) + '</blockquote>' + (x.ten || x.tu ? '<p>' + (x.ten ? '<b>' + e(x.ten) + '</b>' : '') + e(x.tu || '') + '</p>' : '') + (a ? '<a class="nut dac" href="' + a.getAttribute('href') + (x.video ? '" target="_blank" rel="noopener">Xem video trên TikTok' : '">Xem món này') + '</a>' : '') + '</div>' +
       '<button type="button" class="fb-dong" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
     /* dùng ngay ảnh nhỏ đã có, ảnh nét tải xong mới thay: không chớp, mạng lỗi vẫn còn ảnh */
     if (im && /=w700$/.test(im.src)) { var net = new Image(); net.referrerPolicy = 'no-referrer'; net.onload = function () { p.querySelector('.fb-anh img').src = net.src; }; net.src = im.src.replace(/=w700$/, '=w1200'); }
