@@ -531,7 +531,7 @@ function tuMix(nut) {
   function xao(ds) { ds = ds.slice(); for (var i = ds.length - 1; i > 0; i--) { var j = Math.floor(R0() * (i + 1)), t = ds[i]; ds[i] = ds[j]; ds[j] = t; } return ds; }
   function hopTong(c) {   /* cùng chất, cùng tông; bỏ đá nâu / tóc trên hạt ngọc và bạc trắng (không có bi trắng đi cùng) */
     var d = daCharm(c), ch = chatCharm(c);
-    if (c.kl === 'bac' || (ch && ch !== chat) || /mắt hổ|tóc|cẩm|úp đá|mạ\b/i.test(c.ten)) return false;
+    if (c.kl === 'bac' || (ch && ch !== chat) || /mắt hổ|tóc|cẩm|úp đá|\smạ(\s|$)/i.test(c.ten)) return false;
     return !d || (DUOC.indexOf(d) >= 0 && (!daChinh || d === daChinh || d === 'trang' || d === 'kimcuong'));
   }
   function lay(loai) {
