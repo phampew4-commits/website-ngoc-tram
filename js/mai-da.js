@@ -6,7 +6,7 @@
   var muc = $('#cau-chuyen'), o = muc && muc.querySelector('.ccm-da'); if (!o || GIAM) return;
   var cv = document.createElement('canvas'), x = cv.getContext('2d'), M = document.createElement('canvas'), m = M.getContext('2d', {willReadFrequently: true}), T = document.createElement('canvas'), tx = T.getContext('2d');
   var goi = muc.querySelector('.ccm-goi'), em = muc.querySelector('.tieu-de em'), tho = new Image(), xong = new Image();
-  var W = 0, H = 0, K = .25, t = 0, tu = -9, px = 0, py = 0, bui = [], ro = 0, dich = 0, dem = 0, cu = -1, raf = 0, truoc = 0, thay = false, san = false, CK = 9;
+  var W = 0, H = 0, K = .25, t = 0, tu = -9, px = 0, py = 0, bui = [], ro = 0, dich = 0, dem = 0, cu = -1, raf = 0, truoc = 0, thay = false, san = false, CK = 9, daCham = false;
   function co() {
     var d = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(o.clientWidth * d), h = Math.round(o.clientHeight * d); if (w === W && h === H || !w) return;
     W = cv.width = T.width = w; H = cv.height = T.height = h; M.width = Math.ceil(w * K); M.height = Math.ceil(h * K);
@@ -36,13 +36,14 @@
     bui.forEach(function (h) { h.v += H * .9 * dt; h.x += h.u * dt; h.y += h.v * dt; x.globalAlpha = h.l * .8; x.beginPath(); x.arc(h.x, h.y, h.r * W / 900, 0, 7); x.fill(); }); x.globalAlpha = 1;
     if (!(dem++ % 6)) { var d = m.getImageData(M.width >> 2, M.height * .3 | 0, M.width >> 1, M.height * .4 | 0).data, s = 0, n = 0, i; for (i = 3; i < d.length; i += 332) { s += d[i]; n++; } dich = Math.min(1, s / n / 200); }
     ro += (dich - ro) * Math.min(1, dt * 6); if (dich === 1 && ro > .985) ro = 1;
+    goi.classList.toggle('an', daCham || ro > .45);   /* gợi ý chỉ hiện lúc còn là đá, khỏi đè lên vòng */
     if (em && Math.abs(ro - cu) > .004) { cu = ro; em.style.opacity = .18 + .82 * ro; em.style.filter = ro > .99 ? 'none' : 'blur(' + ((1 - ro) * 5).toFixed(2) + 'px)'; }
   }
   function khung(n) { raf = 0; if (!thay || document.hidden) return; buoc(Math.min(.05, Math.max(0, (n - truoc) / 1000))); truoc = n; raf = requestAnimationFrame(khung); }
   function chay() { if (san && thay && !raf) { co(); truoc = performance.now(); raf = requestAnimationFrame(khung); } }
   function tay(ev) {
     if (!san) return; var r = cv.getBoundingClientRect(), a = (ev.clientX - r.left) / r.width * W, b = (ev.clientY - r.top) / r.height * H;
-    if (t - tu > .25 || ev.type === 'pointerdown') { px = a; py = b; } tu = t; goi.classList.add('an'); net(a, b);
+    if (t - tu > .25 || ev.type === 'pointerdown') { px = a; py = b; } tu = t; daCham = true; net(a, b);
   }
   goi.textContent = matchMedia('(hover:hover)').matches ? 'Rê chuột lên đá để mài' : 'Vuốt ngang lên đá để mài';
   o.addEventListener('pointermove', tay); o.addEventListener('pointerdown', tay);
