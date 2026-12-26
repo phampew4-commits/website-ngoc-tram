@@ -4,7 +4,12 @@
 (function () {
   var GIAM = matchMedia('(prefers-reduced-motion: reduce)').matches, CHUOT = matchMedia('(hover:hover) and (pointer:fine)').matches;
   var EM = 'cubic-bezier(.2,.8,.2,1)', LX = 'cubic-bezier(.34,1.45,.64,1)', html = document.documentElement;
-  var vaoThang = /(^|[#&])d=/.test(location.hash), coLuu = false;
+  /* mới vào hay tải lại trang → luôn hiện kệ dây trước; chỉ vào thẳng bàn phối khi mở link người khác gửi hoặc bấm từ trang khác trong web (thiết kế đã lưu, chọn size) */
+  var vaoThang = /(^|&)d=/.test(LUC_VAO.link), coLuu = false;
+  if (vaoThang) try {
+    var kieu = (performance.getEntriesByType('navigation')[0] || {}).type, tuWeb = document.referrer.indexOf(location.origin + '/') === 0;
+    if (kieu === 'reload' || kieu === 'back_forward' || (!tuWeb && LUC_VAO.link === LUC_VAO.luu)) vaoThang = false;
+  } catch (er) {}
   try { coLuu = /&c=./.test(localStorage.getItem('nt-thiet-ke') || ''); } catch (er) {}
   if (!GIAM) html.classList.add('js-tk2');
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';

@@ -6,6 +6,8 @@
    - Chỉ TỔNG giá là ước tính (≈, làm tròn); giá dây và giá charm giữ nguyên.
    Lưu vào link (#d=…&t=…&v=…&c=id@k.j,…) và máy khách (localStorage).
    ========================================================= */
+/* link và bản lưu đúng lúc vừa mở trang, trước khi luu() ghi đè: tk2.js dựa vào đây để biết nên hiện kệ dây hay vào thẳng bàn phối */
+var LUC_VAO = {link: location.hash.slice(1), luu: ''}; try { LUC_VAO.luu = localStorage.getItem('nt-thiet-ke') || ''; } catch (er) {}
 var TK = {day: [], charm: []}, chon = {day: null, tay: 15, vong: 1, gan: []};   // gan: [{c, k: vòng, j: hạt}]
 var dangChon = null, vongDang = 0, cheDo = 'sua';   // dangChon = charm đang chọn (object trong chon.gan)
 var nhomLoc = 'tat', tuCharm = '', xepC = 're', soCharmHien = 0, MOI = 24, TOI_DA = +((CH.thietKe || {}).toiDaCharm) || 12;
