@@ -1792,3 +1792,13 @@ addEventListener('load', function () {
     (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(function () { taiTruocTrang(); }, {timeout: 4000});
   }, 1500);
 });
+
+/* 26/12/2026: đếm lượt khách vào web (Cloudflare Web Analytics, không cookie). Chỉ chạy trên web thật, không đếm bản xem trước trong app;
+   link đặt lại mật khẩu (tai-khoan.html?…) bỏ qua để mã trong link không gửi ra ngoài. Tải sau khi trang xong nên không làm chậm web. */
+addEventListener('load', function () {
+  if (!/^(www\.)?ngoctramjewelry\.com$/.test(location.hostname) || /[?&](xemtruoc|oobCode|code|state|token)=/.test(location.search) || (/tai-khoan/.test(location.pathname) && location.search)) return;
+  var s = document.createElement('script');
+  s.type = 'module'; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', '{"token": "19b891f94f7d499cae622be94d617a36"}');
+  document.body.appendChild(s);
+});
