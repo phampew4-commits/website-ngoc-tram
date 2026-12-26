@@ -5,7 +5,7 @@
    · Chuột / bàn di: sắp chạm tới mép mục thì trang tự trượt nốt vào khung. Điện thoại: thả tay gần khung thì chỉnh nhẹ cho khớp.
    ===================================================================== */
 (function cuonKhop() {
-  var DAI = 620, GAN = .6, KE = 1.15;   /* thời gian trượt; khoảng bắt (số lần chiều cao màn hình) khi đang cuộn, và khi đang đứng khớp khung */
+  var DAI = window.DI ? 1000 : 620   /* trang chủ có món đi xuyên trang (js/di-xuyen.js): trượt chậm hơn cho kịp nhìn */, GAN = .6, KE = 1.15;   /* thời gian trượt; khoảng bắt (số lần chiều cao màn hình) khi đang cuộn, và khi đang đứng khớp khung */
   var NHIP = 650, gLuc = -1e4, gDon = 0, gBuoc = 0;   /* nhịp đổi dòng trong mục giữ lại (ms); mục nào muốn nhanh hơn thì đặt --nhip trong css (Charm 380) */
   var MEP = 300, day = 0, lucMoi = -1e4, nho = false, lucTruot = -1e4;   /* 25/12 anh báo kéo mãi mới sang mục khác: MEP = đứng ở dòng đầu / cuối bao lâu; day = đáy của cú vuốt trước (đà đã tắt tới đâu); nho = cú vuốt mới tới lúc trang đang đứng nhịp, để dành chứ không nuốt */
   var chot = -1e4, ghim = [];   /* mục giữ lại khi cuộn (data-khop="ghim"): [đầu, cuối]; bên trong cuộn tự do, chỉ khớp ở hai đầu */
@@ -38,7 +38,7 @@
     if (GIAM) { scrollTo({top: den, behavior: 'instant'}); dang = false; return; }
     var tu = scrollY, t0 = 0; dang = true;
     raf = requestAnimationFrame(function b(t) {
-      t0 = t0 || t; var p = Math.min(1, (t - t0) / dai), k = 1 - Math.pow(1 - p, 4);   // vào nhanh, đáp êm
+      t0 = t0 || t; var p = Math.min(1, (t - t0) / dai), k = window.DI ? 1 - Math.pow(1 - Math.pow(p, 1.6), 3) : 1 - Math.pow(1 - p, 4);   // vào nhanh, đáp êm
       scrollTo({top: tu + (den - tu) * k, behavior: 'instant'});
       if (p < 1) raf = requestAnimationFrame(b); else { dang = false; xong = performance.now(); }
     });

@@ -60,7 +60,7 @@
   function dat() {
     if (!L.length) return;
     [].forEach.call(noiCham.children, function (b, n) { var p = px(L[i].diem[n]); b.style.left = p.x + 'px'; b.style.top = p.y + 'px'; });
-    var t = tamKinh(); kinh.style.left = t.x + 'px'; kinh.style.top = t.y + 'px';
+    if (!L[i].diem.length) return; var t = tamKinh(); kinh.style.left = t.x + 'px'; kinh.style.top = t.y + 'px';
     veNet(false);
   }
   function veNet(dong) {
@@ -77,6 +77,7 @@
     return (im.decode ? im.decode() : Promise.resolve()).then(function () { return im; }, function () { return im; });
   }
   function moKinh() {
+    if (!L[i].diem.length) return Promise.resolve();
     var l = luot;
     return napKinh().then(function (im) {
       if (l !== luot) return;
@@ -106,17 +107,19 @@
   function danhDau() {
     [].forEach.call(noiCham.children, function (b, n) { b.classList.toggle('on', n === j); b.setAttribute('aria-pressed', n === j); });
     [].forEach.call(dsO.children, function (b, n) { b.firstChild.classList.toggle('on', n === j); b.firstChild.setAttribute('aria-pressed', n === j); });
-    var d = L[i].diem[j]; ten.innerHTML = '<b>' + e(d.ten) + '</b><small>' + e(d.phu) + '</small>';
+    var d = L[i].diem[j]; if (!d) { ten.innerHTML = ''; return; } ten.innerHTML = '<b>' + e(d.ten) + '</b><small>' + e(d.phu) + '</small>';
     chay(ten, [{opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}], 600);
   }
-  function chon(n) { if (n === j || !L.length) return; luot++; j = n; danhDau(); if (mo) doiKinh(); else moKinh(); }
+  function chon(n) { if (n === j || !L.length) return; if (L[i].tam) { j = n; danhDau(); doiAnh(n); return; } luot++; j = n; danhDau(); if (mo) doiKinh(); else moKinh(); }
   function veChu(dong) {
     var k = L[i], x = k.x;
     dsO.innerHTML = k.diem.map(function (d) {
       return '<li><button type="button"><img src="' + G + k.ma + '-' + d.k + '-nho.webp' + BAN + '" alt="" width="72" height="72" decoding="async"><span><b>' + e(d.ten) + '</b><small>' + e(d.phu) + '</small></span></button></li>';
     }).join('');
+    if (k.tam) dsO.innerHTML = k.anhs.length < 2 ? '' : k.anhs.map(function (id, n) { return '<li><button type="button"><img src="' + anh(id, 200) + '" alt="" width="72" height="72" decoding="async" referrerpolicy="no-referrer"><span><b>Góc chụp ' + (n + 1) + '</b></span></button></li>'; }).join('');
+    if (window.DI && DI.chuLb) DI.chuLb(k);
     noiCham.innerHTML = k.diem.map(function (d) { return '<button type="button" class="lb-cham" aria-label="Soi gần: ' + e(d.ten) + '"><i></i></button>'; }).join('');
-    mon.innerHTML = '<b>' + e(x.ten.replace(/ mix charm.*/i, '')) + '</b><span>' + gia(x.gia) + '</span>';
+    mon.innerHTML = '<b>' + e(x.ten.replace(/ mix charm.*/i, '').replace(/ v(\d+)k\d*f\d*$/i, ' vàng $1K').replace(/(\d) (ly|li|mm|cm)\b/gi, '$1\u00a0$2')) + '</b><span>' + gia(x.gia) + '</span>';
     nut.href = linkSp(x);
     dem.innerHTML = '<b>' + so2(i + 1) + '</b> / ' + so2(L.length);
     danhDau(); dat();
@@ -131,7 +134,7 @@
   function anhLon(k) {
     if (k.im) return k.im;
     var im = k.im = new Image(); im.alt = k.x.ten; im.decoding = 'async'; im.draggable = false;
-    im.sizes = '(max-width:900px) 100vw, 61vw'; im.srcset = G + k.ma + '-800.webp 800w, ' + G + k.ma + '-1600.webp 1600w'; im.src = G + k.ma + '-800.webp';
+    if (k.tam) { im.referrerPolicy = 'no-referrer'; im.src = k.lon; k.xong = im.decode ? im.decode().catch(function () {}) : Promise.resolve(); return im; } im.sizes = '(max-width:900px) 100vw, 61vw'; im.srcset = G + k.ma + '-800.webp 800w, ' + G + k.ma + '-1600.webp 1600w'; im.src = G + k.ma + '-800.webp';
     k.xong = im.decode ? im.decode().catch(function () {}) : Promise.resolve();
     return im;
   }
@@ -154,6 +157,11 @@
       setTimeout(function () { if (l === luot) moKinh(); }, GIAM ? 0 : 640);
       anhLon(L[(i + huong + L.length) % L.length]);   // tải sẵn chuỗi kế
     });
+  }
+
+  function doiAnh(n) {   /* món chưa có ảnh soi cận: bấm góc chụp nào thì ảnh lớn đổi sang góc đó */
+    var k = L[i], l = ++luot, im = new Image(); im.alt = k.x.ten; im.draggable = false; im.referrerPolicy = 'no-referrer'; im.src = anh(k.anhs[n], 1600); k.doi = n > 0;
+    im.decode().catch(function () {}).then(function () { if (l !== luot) return; k.im = im; khung.appendChild(im); chay(im, [{clipPath: 'inset(0 0 0 100%)', transform: 'scale(1.12)'}, {clipPath: 'inset(0 0 0 0)', transform: 'none'}], 950, {easing: 'cubic-bezier(.7,0,.15,1)'}).finished.then(function () { while (khung.lastChild === im && khung.children.length > 1) khung.removeChild(khung.firstChild); }, function () {}); });
   }
 
   /* ---------- chạm, rê, vuốt, phím ---------- */
@@ -192,15 +200,13 @@
     muc.hidden = false; muc.classList.toggle('lb-mot', L.length < 2);
     var gan = new IntersectionObserver(function (es) {   // còn cách khoảng một màn hình mới tải ảnh
       if (!es[0].isIntersecting) return; gan.disconnect();
-      khung.appendChild(anhLon(L[0])); veChu(false);
+      khung.appendChild(anhLon(L[i])); veChu(false);
       if (window.ResizeObserver) new ResizeObserver(dat).observe(khung); else addEventListener('resize', dat);
       if (!GIAM) muc.classList.add('lb-cho');
-      var vao = new IntersectionObserver(function (es) {
+      var vao = new (window.DI && DI.Doi || IntersectionObserver)(function (es) {
         if (!es[0].isIntersecting) return; vao.disconnect();
-        L[0].xong.then(function () {
+        L[i].xong.then(function () {
           muc.classList.remove('lb-cho'); var l = luot;
-          chay(khung, [{clipPath: 'inset(100% 0 0 0)'}, {clipPath: 'inset(0 0 0 0)'}], 1200, {easing: 'cubic-bezier(.7,0,.15,1)'});
-          chay(L[0].im, [{transform: 'scale(1.18)'}, {transform: 'none'}], 1700);
           veChu(true);
           setTimeout(function () { if (l === luot) moKinh(); }, GIAM ? 0 : 950);
           if (L[1]) setTimeout(function () { anhLon(L[1]); }, 1800);
@@ -209,6 +215,20 @@
       vao.observe(hopAnh);
     }, {rootMargin: '900px 0px'});
     gan.observe(muc);
+    /* món khách đang xem ở đầu trang: có sẵn trong lookbook thì mở đúng chuỗi đó, chưa có thì thêm một trang tạm bằng ảnh thật của món */
+    if (window.DI && DI.Doi) {
+      DI.lbDat = function (m) {
+        var k = L.filter(function (y) { return !y.tam && y.x === m.x; })[0];
+        if (L[i] && !L[i].doi && (k ? L[i] === k : L[i].tam && L[i].lon === m.lon)) return;
+        L = L.filter(function (y) { return !y.tam; });
+        if (!k) { k = {ma: m.x.ma, x: m.x, tam: true, lon: m.lon, diem: [], anhs: [m.id].concat(DI.sach(m.x).filter(function (a) { return a !== m.id; })).slice(0, 4)}; L.unshift(k); }
+        i = L.indexOf(k); j = 0; luot++; mo = false; kinh.getAnimations().forEach(function (a) { a.cancel(); }); kinh.classList.remove('mo'); muc.classList.remove('lb-mo');
+        if (khung.firstChild) { khung.replaceChildren(anhLon(k)); k.im.style.transform = ''; veChu(false); }
+      };
+      DI.lbToi = function () { var l = luot; if (!mo && !muc.classList.contains('lb-cho')) setTimeout(function () { if (l === luot && !mo) moKinh(); }, 350); };
+      DI.lbCo = function () { return L[i]; };
+      if (DI.cur) DI.lbDat(DI.cur);
+    }
     /* điện thoại: kính lúp trôi tới góc dưới thì nút lên đầu trang lánh đi, kính qua khỏi thì nút hiện lại */
     new IntersectionObserver(function (es) { document.documentElement.classList.toggle('lb-ne-nut', es[es.length - 1].isIntersecting); }, {rootMargin: '-80% 0px 0px 0px'}).observe(kinh);
   });

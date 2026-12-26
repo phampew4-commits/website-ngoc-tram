@@ -2372,7 +2372,7 @@ img.mo-dan.nap{animation:ro-net .75s var(--muot)}
 .luoi>*,.sp{min-width:0}
 .sp h3{overflow-wrap:anywhere}
 @media (max-width:660px){.luoi{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:400px){.sp .g{display:flex;flex-wrap:wrap;align-items:baseline;row-gap:calc(4px*var(--z))}.sp .ma{margin-left:0;flex-basis:100%}}
+@media (max-width:480px){.sp .g{display:flex;flex-wrap:wrap;align-items:baseline;row-gap:calc(4px*var(--z))}.sp .ma{margin-left:0;flex-basis:100%}}
 .sz-hai{overflow-x:clip}   /* nét trang trí quanh vòng ở trang chọn size không đẩy trang tràn ngang (màn 1024) */
 /* 12/12 · cỡ chữ điện thoại: nhãn chữ in hoa / chú thích nhỏ tối thiểu 11px cho dễ đọc */
 @media (max-width:820px){
