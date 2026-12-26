@@ -1,0 +1,30 @@
+/* MỤC CHARM trang chủ, kiểu "khay charm" (26/12). JS: js/charm-khay.js */
+.kh[hidden]{display:none}
+.kh{position:relative;z-index:2;height:100svh;min-height:560px;overflow:hidden;background:var(--giay);color:var(--muc)}
+.kh h2{margin:0;font:400 min(calc(68px*var(--z)),4.7vw,8.6svh)/1.15 var(--serif);letter-spacing:-.01em}
+.kh-phu{margin:min(calc(12px*var(--z)),1.4svh) 0 0;max-width:23em;font-size:calc(17.5px*var(--z));line-height:1.55;color:#48606a;text-wrap:balance}
+.kh img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-select:none}
+.kh .nut{text-transform:none;letter-spacing:0;font-size:calc(15px*var(--z));min-height:46px;white-space:nowrap;background:var(--muc);border-color:var(--muc);color:#fff}
+
+.kh{display:grid;grid-template-columns:36% 1fr}
+.kh-chu{display:flex;flex-direction:column;justify-content:center;padding:0 clamp(32px,4.45vw,calc(88px*var(--z)))}
+.kh-mon{margin-top:min(calc(56px*var(--z)),7svh);display:grid;gap:calc(8px*var(--z))}
+.kh-mon b{font:400 min(calc(36px*var(--z)),5svh)/1.25 var(--serif)}
+.kh-mon span{font-size:calc(21px*var(--z));color:#8a6420}
+.kh-nut{display:flex;align-items:center;flex-wrap:wrap;gap:14px calc(26px*var(--z));margin-top:min(calc(26px*var(--z)),3svh)}
+.kh-het{font-size:calc(15.5px*var(--z));color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;padding:8px 0}
+.kh-khay{position:relative;overflow:hidden;min-height:0;min-width:0}
+.kh-khay button{position:absolute;left:0;top:0;padding:0;border:0;background:#a9adae;overflow:hidden;cursor:pointer;transform-origin:0 0}
+.kh-khay.chay button{transition:transform 1.05s cubic-bezier(.6,0,.1,1)}
+.kh-khay img{position:absolute;max-width:none;transition:filter .4s}
+@media (hover:hover){.kh-khay button:not(.on):hover img{filter:brightness(1.12)}}
+.kh-khay button:focus-visible{outline:3px solid #9a7430;outline-offset:-3px}
+@media (max-width:900px) and (orientation:portrait){
+  .kh h2{font-size:min(38px,5.6svh)}.kh-phu{font-size:15px;margin-top:4px}
+  .kh{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.kh-khay{order:-1}
+  .kh-chu{padding:min(18px,2.2svh) 20px min(20px,2.4svh)}.kh-mon{margin-top:min(14px,1.8svh);gap:2px}.kh-mon b{font-size:min(26px,3.8svh)}.kh-mon span{font-size:18px}.kh-nut{margin-top:min(12px,1.6svh)}.kh-het{font-size:15px}
+}
+@media (max-height:480px) and (orientation:landscape){
+  .kh{min-height:0}.kh h2{font-size:28px}.kh-phu{font-size:14px;line-height:1.45;margin-top:2px}.kh-chu{padding:0 20px}.kh-mon{margin-top:10px;gap:0}.kh-mon b{font-size:20px}.kh-mon span{font-size:16px}.kh-nut{margin-top:8px;gap:2px 18px}.kh .nut{min-height:42px}.kh-het{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.kh-khay.chay button{transition:none}}
