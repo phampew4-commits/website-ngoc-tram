@@ -56,7 +56,7 @@
     if (Math.abs(p - pCu) > 1e-4) {
       pCu = p;
       var het = p > .84;
-      ke.classList.toggle('het', het); ke.classList.toggle('dang-mo', p > .3);
+      ke.classList.toggle('het', het); ke.classList.toggle('dang-mo', p > .3); ke.classList.toggle('ven', p > .002);
       if (!het) {
         if (GIAM) ke.style.opacity = 1 - kep(p / .7);
         else {

@@ -45,21 +45,25 @@
 .m-mau h2{color:var(--muc)}
 .m-mau h2 em{color:var(--vang-chu)}
 .m-mau header p{max-width:40ch;padding-bottom:calc(12*var(--u))}
-.mm-tuong{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(22*var(--u));align-items:start;margin-bottom:calc(96*var(--u));text-align:left}
-.mm-cot{display:grid;gap:calc(34*var(--u));will-change:transform}
-.mm-cot:nth-child(2){margin-top:calc(110*var(--u))}.mm-cot:nth-child(3){margin-top:calc(36*var(--u))}.mm-cot:nth-child(4){margin-top:calc(160*var(--u))}
+.mm-tuong{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:calc(22*var(--u));height:max(560px,94svh);margin-bottom:calc(84*var(--u));text-align:left}
+.mm-cot{overflow:hidden;min-width:0;contain:strict;height:100%}
+.js-tk2 .mm-cot{clip-path:inset(100% 0 0 0);transition:clip-path 1.3s var(--em)}
+.js-tk2 .mm-cot:nth-child(even){clip-path:inset(0 0 100% 0)}
+.js-tk2 .mm-cot:nth-child(2){transition-delay:.09s}.js-tk2 .mm-cot:nth-child(3){transition-delay:.18s}.js-tk2 .mm-cot:nth-child(4){transition-delay:.27s}
+.js-tk2 .mm-tuong.hien .mm-cot{clip-path:inset(0)}
+.mm-day{will-change:transform}
+.mm-nua{display:grid;gap:calc(34*var(--u));padding-bottom:calc(34*var(--u))}
+/* hai mép tan vào nền trang */
+.mm-tuong::before,.mm-tuong::after{content:"";position:absolute;left:0;right:0;top:-1px;height:calc(110*var(--u));z-index:1;pointer-events:none;background:linear-gradient(var(--giay),transparent)}
+.mm-tuong::after{top:auto;bottom:-1px;transform:scaleY(-1)}
 .mm{display:block;color:inherit;text-decoration:none}
-.mm-hinh{display:block;position:relative;overflow:hidden;border-radius:calc(6*var(--u));aspect-ratio:var(--tl,1);background:#dfd5c3;clip-path:inset(0)}
+.mm-hinh{display:block;position:relative;overflow:hidden;border-radius:calc(6*var(--u));aspect-ratio:var(--tl,1);background:#dfd5c3}
 .mm-hinh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none;transition:transform 1.4s var(--em),opacity .55s}
 .mm-hinh img+img{opacity:0}
-.js-tk2 .mm-hinh{clip-path:inset(100% 0 0 0);transition:clip-path 1.2s var(--em)}
-.js-tk2 .mm-hinh img{transform:scale(1.22)}
-.js-tk2 .mm.hien .mm-hinh{clip-path:inset(0)}
-.js-tk2 .mm.hien img{transform:none}
 .mm strong{display:block;margin-top:calc(14*var(--u));font:400 calc(18*var(--u))/1.35 var(--serif);color:var(--muc);text-wrap:balance}
 .mm small{display:block;margin-top:calc(5*var(--u));font-size:calc(14.5*var(--u));color:var(--vang-chu);font-variant-numeric:tabular-nums}
-@media (hover:hover){.mm:hover img+img{opacity:1}.js-tk2 .mm.hien:hover img{transform:scale(1.045)}}
-.mm:focus-visible{outline:2px solid var(--vang);outline-offset:5px}
+@media (hover:hover){.mm:hover img+img.xong{opacity:1}.mm:hover img{transform:scale(1.045)}}
+.mm:focus-visible{outline:2px solid var(--vang);outline-offset:-3px}
 
 /* ---------- C ---------- */
 .m-xau{display:grid;grid-template-columns:56% 44%;background:#e9dfcd;color:var(--chu)}
@@ -118,9 +122,9 @@
   .mc-anh svg{stroke-width:5}
   .m-mau{padding:88px 18px 92px}
   .m-mau header{grid-template-columns:1fr;gap:18px;margin-bottom:44px;padding:0 4px}
-  .mm-tuong{grid-template-columns:1fr 1fr;gap:26px 12px;margin-bottom:56px}
-  .mm-cot{gap:26px}
-  .mm-cot:nth-child(2){margin-top:44px}.mm-cot:nth-child(3),.mm-cot:nth-child(4){margin-top:0}
+  .mm-tuong{gap:12px;grid-template-columns:1fr 1fr;height:84svh;margin-bottom:48px}
+  .mm-nua{gap:26px;padding-bottom:26px}
+  .mm-tuong::before,.mm-tuong::after{height:70px}
   .mm strong{font-size:16px}
   .m-xau{grid-template-columns:1fr}
   .mx-phim{order:-1;position:relative;height:auto;aspect-ratio:1/1.08}
@@ -134,7 +138,7 @@
 }
 .lh h2 em{white-space:nowrap}@media (max-width:900px){.lh h2{font-size:min(9vw,60px)}}
 @media (max-width:900px) and (max-height:720px){.mc-chu h2 br{display:none}.mc-chu h2{font-size:24px}.mc-chu .m-nut{display:none}}
-@media (prefers-reduced-motion:reduce){.them-muc *{transition-duration:.001ms!important;transition-delay:0s!important}.mm-cot{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.them-muc *{transition-duration:.001ms!important;transition-delay:0s!important}.mm-tuong{height:auto}.mm-cot{contain:none;height:auto;clip-path:none!important}.mm-tuong::before,.mm-tuong::after{display:none}}
 
 /* nét bút dưới chữ vàng ở mục liên hệ: vẽ dần bằng khung cắt, không dùng nét đứt nên chữ to cũng không bị ngắt đoạn */
 .lh .gach-net path{stroke-dasharray:none!important;stroke-dashoffset:0!important}

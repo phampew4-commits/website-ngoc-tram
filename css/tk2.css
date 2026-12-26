@@ -26,6 +26,8 @@ html.trong-xuong .dau{transform:translateY(calc(-100% - 6px));pointer-events:non
 @media (hover:hover){.ke-vao:hover{background:#e2c280;transform:translateY(-2px)}}
 @keyframes tk2nhun{0%,100%{translate:0 -2px}50%{translate:0 4px}}
 .ke-dai{display:flex;min-width:0}
+/* chưa vén rèm thì nền đặc: lúc ảnh dây chưa tải kịp không lộ chữ và nút của bàn phối nằm dưới */
+.ke:not(.ven) .ke-dai{background:var(--dem)}
 .dai{position:relative;flex:1 1 0;min-width:0;min-height:0;border:0;padding:0;overflow:hidden;background:var(--mau,#24444f);color:#fff;text-align:left;contain:strict;will-change:transform;transition:flex-grow .6s cubic-bezier(.3,1,.3,1)}
 .dai+.dai{box-shadow:inset 1px 0 0 rgba(16,33,42,.55)}
 .dai.on{flex-grow:5}
