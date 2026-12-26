@@ -28,3 +28,11 @@
 @media (max-width:900px){.lb-tam .lb-ten{display:none}}
 .di-khay{transition:opacity .35s}
 .di-khay.di-khuat{opacity:0}
+/* món chưa có ảnh soi cận: bốn ảnh thật xếp ô vuông 2×2, không chữ (26/12 anh chê "Góc chụp 1-2-3-4") */
+@media (min-width:901px){
+  .lb-tam .lb-ds{--o:calc((4*var(--nho) + 3*var(--cach) - 12px)/2);grid-template-columns:repeat(2,minmax(0,var(--o)));gap:12px;width:100%}
+  .lb-tam .lb-ds button{display:block;width:100%;aspect-ratio:1;overflow:hidden;border-radius:10px;opacity:.72;transition:opacity .45s,box-shadow .45s}
+  .lb-tam .lb-ds img,.lb-tam .lb-ds .on img{width:100%;height:100%;border-radius:0;box-shadow:none}
+  .lb-tam .lb-ds .on,.lb-tam .lb-ds button:hover,.lb-tam .lb-ds button:focus-visible{opacity:1}
+  .lb-tam .lb-ds .on{box-shadow:0 0 0 2px var(--dem),0 0 0 4px var(--vang2)}
+}

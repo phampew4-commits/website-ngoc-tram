@@ -116,7 +116,7 @@
     dsO.innerHTML = k.diem.map(function (d) {
       return '<li><button type="button"><img src="' + G + k.ma + '-' + d.k + '-nho.webp' + BAN + '" alt="" width="72" height="72" decoding="async"><span><b>' + e(d.ten) + '</b><small>' + e(d.phu) + '</small></span></button></li>';
     }).join('');
-    if (k.tam) dsO.innerHTML = k.anhs.length < 2 ? '' : k.anhs.map(function (id, n) { return '<li><button type="button"><img src="' + anh(id, 200) + '" alt="" width="72" height="72" decoding="async" referrerpolicy="no-referrer"><span><b>Góc chụp ' + (n + 1) + '</b></span></button></li>'; }).join('');
+    if (k.tam) dsO.innerHTML = k.anhs.length < 2 ? '' : k.anhs.map(function (id, n) { return '<li><button type="button" aria-label="Xem ảnh ' + (n + 1) + ' của món này"><img src="' + anh(id, innerWidth > 900 ? 480 : 200) + '" alt="" width="200" height="200" decoding="async" referrerpolicy="no-referrer"></button></li>'; }).join('');
     if (window.DI && DI.chuLb) DI.chuLb(k);
     noiCham.innerHTML = k.diem.map(function (d) { return '<button type="button" class="lb-cham" aria-label="Soi gần: ' + e(d.ten) + '"><i></i></button>'; }).join('');
     mon.innerHTML = '<b>' + e(x.ten.replace(/ mix charm.*/i, '').replace(/ v(\d+)k\d*f\d*$/i, ' vàng $1K').replace(/(\d) (ly|li|mm|cm)\b/gi, '$1\u00a0$2')) + '</b><span>' + gia(x.gia) + '</span>';

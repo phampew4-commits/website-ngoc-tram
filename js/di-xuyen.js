@@ -47,7 +47,7 @@
   DI.chuLb = function (k) {   /* chữ lookbook theo đúng loại món */
     var t = lb.querySelectorAll('.tieu-de .dong-chu>span'), mo = $1('.lb-mota'), n = $1('.lb-xem'), nc = n.querySelectorAll('nt-chu'); if (t.length < 2) return;
     chuGoc = chuGoc || [t[1].textContent, mo.textContent];
-    t[1].textContent = k.tam && NOI[k.x.loai] || chuGoc[0]; mo.textContent = k.tam ? 'Xem thật gần món bạn đang chọn.' : chuGoc[1]; var cn = k.x.loai === 'chuoi' ? 'Xem chuỗi này' : 'Xem món này'; if (nc.length) nc.forEach(function (q) { q.textContent = cn; if (q.dataset.chu) q.dataset.chu = cn; }); else n.firstChild.nodeValue = cn;
+    t[1].textContent = k.tam && NOI[k.x.loai] || chuGoc[0]; mo.textContent = k.tam ? 'Bấm từng ảnh bên dưới để xem kỹ món này.' : chuGoc[1]; var cn = k.x.loai === 'chuoi' ? 'Xem chuỗi này' : 'Xem món này'; if (nc.length) nc.forEach(function (q) { q.textContent = cn; if (q.dataset.chu) q.dataset.chu = cn; }); else n.firstChild.nodeValue = cn;
     lb.classList.toggle('lb-tam', !!k.tam);
   };
 
