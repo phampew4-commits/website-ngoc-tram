@@ -91,7 +91,7 @@
 .ch-luoi.ds{grid-template-columns:minmax(0,1fr);gap:0}
 .ch-luoi.ds .sp{display:grid;grid-template-columns:calc(170px*var(--z)) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:calc(26px*var(--z));align-content:start;
   padding:calc(18px*var(--z)) 0;border-bottom:1px solid var(--vien);height:auto}
-.ch-luoi.ds .sp .h{grid-row:1/4}
+.ch-luoi.ds .sp .h{grid-row:1/4;align-self:start}
 .ch-luoi.ds .sp h3{margin:calc(6px*var(--z)) 0 calc(8px*var(--z));min-height:0;font:400 clamp(calc(17px*var(--z)),calc(16.333px*var(--z)) + 0.185vw,calc(19px*var(--z)))/1.35 var(--serif);color:var(--muc)}
 .ch-luoi.ds .ch-mt{display:block;min-width:0;margin:calc(12px*var(--z)) 0 0}
 .ch-luoi.ds .ch-mt p{margin:0;color:var(--mo);font-size:clamp(calc(13.25px*var(--z)),calc(13px*var(--z)) + 0.069vw,calc(14px*var(--z)));line-height:1.6;
@@ -103,9 +103,8 @@
   .ch-luoi.ds .sp h3{margin-top:0;font-size:clamp(calc(14.75px*var(--z)),calc(14.333px*var(--z)) + 0.116vw,calc(16px*var(--z)))}
   .ch-luoi.ds .ch-mt{margin-top:calc(8px*var(--z))}.ch-luoi.ds .ch-mt p{-webkit-line-clamp:2}
   .ch-luoi.ds .ch-mt span{letter-spacing:.12em}
-  .ch-luoi.ds .sp .viec{gap:calc(5px*var(--z));bottom:calc(6px*var(--z))}
-  .ch-luoi.ds .sp .viec .tron{width:calc(30px*var(--z));height:calc(30px*var(--z))}
-  .ch-luoi.ds .sp .viec .tron svg{width:calc(13px*var(--z));height:calc(13px*var(--z))}
+  .ch-luoi.ds .sp .viec{right:5px;top:5px}
+  .ch-luoi.ds .sp .viec .tron{width:36px;height:36px}
 }
 
 /* ---------- #043 "Xem thêm": vạch tiến độ ---------- */

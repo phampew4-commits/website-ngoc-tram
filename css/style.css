@@ -2546,3 +2546,11 @@ html{-webkit-tap-highlight-color:transparent}
 .ngan-mon.vua-them::after{content:"";position:absolute;inset:0 calc(-8px*var(--z));border-radius:calc(6px*var(--z));background:rgba(209,173,102,.16);opacity:0;pointer-events:none;animation:mon-vua-them 1.4s ease .45s}
 @keyframes mon-vua-them{20%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ngan-mon.dang-bo,.ngan-mon.vua-them::after{animation:none}}
+
+/* 26/12 anh duyệt: ô sản phẩm trên điện thoại để ảnh thoáng, chỉ một nút tim ở góc. Bấm ảnh là mở món. Trang sỉ giữ thẻ riêng */
+@media (max-width:660px),(hover:none){
+  .sp:where(:not(.si-sp)) .h>:is(.nhan,.nhan-o),.sp:where(:not(.si-sp)) .viec :is([data-gio],[data-xem]){display:none}
+  .sp:where(:not(.si-sp)) .tt{right:auto;left:8px;top:12px}
+  .sp:where(:not(.si-sp)) .viec{left:auto;right:8px;top:8px;bottom:auto;opacity:1;translate:none}
+  .sp:where(:not(.si-sp)) .viec .tron{width:38px;height:38px;background:rgba(251,248,242,.86)}
+}
