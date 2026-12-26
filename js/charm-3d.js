@@ -4942,14 +4942,18 @@ window.taoCharm3D = function (THREE) {
    '23139 23908 23880 21669 9438 16396 16395 16391 25781 25779 25794 25808 25862 25389 25390 23835 23816 23772 25873 25843 23790 23757 7714 20308 20245 21636 19033 14681 12872 24022 23919 23954 ' +   /* lô 6: lục đế, chày kim cang, ngọc trai, bàn tính */
    '24195 24205 23855 23918 23929 B0529 BS128 A5320 23965 24042 24031 24010 23960 23826 24069 23949 23879 24077 24030 24093 24071 24035 24005 23988 23859 24038 24208 24045 24145 24142 24206 23915 ' +   /* lô 7: charm treo nhỏ, chuông, lạc, ngựa bập bênh */
    '23145 CT10HXMY CT10BZ9V 23970 B1240 BS26 A5805 9715 22312 26417 26417~v2EopT 26417~EGvjyq 26417~F3BZ8- 26417~YXLixy 26416 371 9675 16079 3641 22654 4064 26101 9680 9680~p1kr3L 5200 26475 26465 26464 26482 26489 26470 24001'   /* lô 8: tỳ hưu, túi tiền, phỉ thuý khung vàng, kim luân */
-  ).split(' ').forEach(function (m) { GLB[m] = 'mo-hinh/' + m + '.glb'; });
+  ).split(' ').forEach(function (m) { GLB[m] = 'mo-hinh/' + m + '.glb?v=2'; });
   function glbTai(tep) {
     if (!glbNap) glbNap = import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-    return glbKho[tep] || (glbKho[tep] = glbNap.then(function (M) { return new Promise(function (ok, loi) { new M.GLTFLoader().load(tep, function (k) { ok(k.scene); }, undefined, loi); }); }));
+    return glbKho[tep] || (glbKho[tep] = glbNap.then(function (M) { return new Promise(function (ok, loi) { new M.GLTFLoader().load(tep, function (k) {
+      /* charm mới chưa tính độ khuất (_AO) thì coi như không khuất, kẻo ra đen */
+      k.scene.traverse(function (x) { var g = x.geometry; if (g && !g.attributes._ao) g.setAttribute('_ao', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1)); });
+      ok(k.scene); }, undefined, loi); }); }));
   }
   var glbDoi = { '16291': { xanh: '2f9e4a', hong: 'd8447e' }, '26446': { hong: 'e98ca0', xanh: '56751f', vang: 'c9c24a' }, 'CT10BO2Q': { xanh: '3fcf6c', vang: 'e3cf7c', tim: 'c9bdee' } };   /* đá đổi theo màu khách chọn (vật liệu có đuôi -doi) */
   var glbToc = {}; '3641 22654 4064 26101 22312 9680 9680~p1kr3L 5200 9715 22313 3031 15102 24980~X51SyH'.split(' ').forEach(function (m) { glbToc[m] = 1; });
   function glbChat(ten, ma, chon) {
+    if (window.NT_CHAT) { var nt = window.NT_CHAT(ten, (glbDoi[ma] || {})[chon], !!glbToc[ma]); if (nt) return nt; }
     var n = /^(ngoc|bang|tour)-([0-9a-f]{6})(-doi)?/.exec(ten);   /* ngọc đặc · ngọc băng · đá màu trong, mã màu nằm trong tên */
     if (n && n[1] === 'bang' && glbToc[ma]) { var kt = 'toc' + n[2]; return glbNgoc[kt] = glbNgoc[kt] || daTrong(parseInt(n[2], 16), null, .05, .14, .72, 2); }   /* đá tóc: trong hơn ngọc băng để thấy sợi bên trong */
     if (n) { var hx = (n[3] && (glbDoi[ma] || {})[chon]) || n[2], kh = n[1] + hx, c = parseInt(hx, 16); glbNgoc[kh] = glbNgoc[kh] || (n[1] === 'ngoc' ? da(c, null, .12, .4) : n[1] === 'bang' ? daTrong(c, null, .1, .28, .4) : daTrong(c, null, .12, .4, .4)); return glbNgoc[kh]; }
@@ -4966,7 +4970,7 @@ window.taoCharm3D = function (THREE) {
     DSg[ma] = function (o) {
       var m = cu(o), g = m.g, hop = new THREE.Box3().setFromObject(g, true), goc = g.children.slice();
       goc.forEach(function (c) { c.visible = false; });
-      var kh = (glbKhac[ma] || {})[o && o.mau]; glbTai(kh ? 'mo-hinh/' + kh + '.glb' : GLB[ma]).then(function (mau) {
+      var kh = (glbKhac[ma] || {})[o && o.mau]; glbTai(kh ? 'mo-hinh/' + kh + '.glb?v=2' : GLB[ma]).then(function (mau) {
         var k = mau.clone(true), h2 = new THREE.Box3().setFromObject(k, true), treo = m.xo === 'treo',
           ti = treo ? (hop.max.y - hop.min.y) / (h2.max.y - h2.min.y) : (hop.max.x - hop.min.x) / (h2.max.x - h2.min.x);
         k.scale.setScalar(ti); if (treo) k.position.y = hop.max.y - h2.max.y * ti;   /* charm xuyên: gốc toạ độ = trục lỗ, khít bề dài theo dây */

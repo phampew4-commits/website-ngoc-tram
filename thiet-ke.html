@@ -21,6 +21,8 @@
 <link rel="stylesheet" href="css/style.css?v=d04f375573">
 <link rel="stylesheet" href="css/phu-dong.css?v=f8ea3e10dc">
 <link rel="stylesheet" href="css/tk-dong.css?v=212a27f187">
+<link rel="stylesheet" href="css/tk2.css?v=a28f60c577">
+<link rel="stylesheet" href="css/tk3.css?v=db4deb2564">
 </head>
 
 <body class="trang-trong">
@@ -35,50 +37,59 @@
   </div>
 </header>
 
-<main class="tk" id="tk">
-  <div class="khung">
-    <div class="tk-dau">
-      <span class="nho" data-hien>Xưởng phối chuỗi</span>
-      <h1 class="tieu-de"><span class="dong-chu"><span>Tự thiết kế <em>chuỗi của bạn</em></span></span></h1>
+<main class="tk2" id="tk">
+  <div class="xuong" id="xuong">
+
+    <!-- KỆ DÂY: năm dây ngọc thật, cuộn xuống thì vén ra như rèm -->
+    <section class="ke" id="ke" aria-label="Chọn dây ngọc để bắt đầu">
+      <div class="ke-ghim">
+        <div class="ke-chu">
+          <h1 class="tieu-de"><span class="dong-chu"><span>Tự thiết kế</span></span><span class="dong-chu"><span><em>chuỗi của bạn</em></span></span></h1>
+          <p>Chọn một dây ngọc, gắn charm vào đúng hạt bạn thích, rồi đeo thử ngay trên màn hình.</p>
+          <button class="ke-vao" id="keVao"><span>Vào bàn phối</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+        </div>
+        <div class="ke-dai" id="keDai" role="group" aria-label="Các dây ngọc đang có"></div>
+      </div>
+    </section>
+
+    <!-- BÀN PHỐI: vòng luôn nằm trong tầm mắt -->
+    <div class="tk-san">
+      <div class="san-sang" aria-hidden="true"><i></i><i></i></div>
+      <a class="san-nha" href="index.html" aria-label="Về trang chủ Ngọc Trầm"><img src="img/hoa.png" alt=""></a>
+      <div class="tab-vong" id="tabVong"></div>
+      <div class="san-trong">
+        <svg id="vong" viewBox="0 0 400 400" aria-label="Hình chuỗi đang thiết kế"></svg>
+        <div class="bong-charm" id="bongCharm" hidden></div>
+      </div>
+      <button class="anh-that" id="anhThat" aria-label="Xem ảnh thật của dây ngọc"><span class="at-hinh"></span><span class="at-chu"><small>Ảnh thật của dây</small><strong></strong></span></button>
+      <div class="nhan-giua" id="nhanGiua"></div>
+      <div class="cong-cu" role="toolbar" aria-label="Công cụ phối chuỗi"><button data-lam="mix" class=nut-mix><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4M4 20 20 4M20 16v4h-4M15 15l5 5M4 4l5 5"/></svg></i><span class="nh">Tự mix</span></button><button data-lam="deu"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/><circle cx="19" cy="15.5" r="1.6" fill="currentColor"/><circle cx="5" cy="15.5" r="1.6" fill="currentColor"/></svg></i><span class="nh">Xếp đều</span></button><button data-lam="gom"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="20" r="1.6" fill="currentColor"/><circle cx="8.2" cy="19" r="1.6" fill="currentColor"/><circle cx="15.8" cy="19" r="1.6" fill="currentColor"/></svg></i><span class="nh">Gom lại</span></button><button data-lam="xoa"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></i><span class="nh">Giữ để bỏ</span></button><button data-lam="link"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></i><span class="nh">Chép link</span></button></div>
+      <p class="goi-y goi-sua">Bấm vào charm trên vòng để chọn, kéo để đổi chỗ</p>
+      <p class="goi-y goi-deo">Kéo ngang để xoay cổ tay</p>
     </div>
 
-    <div class="tk-luoi">
-      <!-- SÂN KHẤU -->
-      <div class="tk-san">
-        <div class="tab-vong" id="tabVong"></div>
-        <div class="san-trong">
-          <svg id="vong" viewBox="0 0 400 400" aria-label="Hình chuỗi đang thiết kế"></svg>
-          <div class="nhan-giua" id="nhanGiua"></div>
-          <div class="bong-charm" id="bongCharm" hidden></div>
-        </div>
-        <div class="cong-cu">
-          <button data-lam="mix" class="nut-mix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4M4 20 20 4M20 16v4h-4M15 15l5 5M4 4l5 5"/></svg>Tự mix</button>
-          <button data-lam="deu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/><circle cx="19" cy="15.5" r="1.6" fill="currentColor"/><circle cx="5" cy="15.5" r="1.6" fill="currentColor"/></svg>Xếp đều</button>
-          <button data-lam="gom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="20" r="1.6" fill="currentColor"/><circle cx="8.2" cy="19" r="1.6" fill="currentColor"/><circle cx="15.8" cy="19" r="1.6" fill="currentColor"/></svg>Gom phía trước</button>
-          <button data-lam="xoa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>Bỏ hết charm</button>
-          <button data-lam="link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>Chép link</button>
-        </div>
-        <p class="goi-y goi-sua">Mẹo: bấm vào charm trên vòng để chọn, kéo để đổi vị trí. Chuỗi nhiều vòng: thiết kế từng vòng ở các tab phía trên.</p>
-        <p class="goi-y goi-deo">Kéo ngang trên hình để xoay tay, xem charm ở mọi phía.</p>
-      </div>
-
-      <!-- BẢNG CHỌN -->
-      <div class="tk-bang">
-        <section class="buoc-tk">
-          <header><span class="so-buoc">01</span><h2>Chọn dây ngọc</h2></header>
+    <!-- BẢNG CHỌN: mỗi lúc một bước -->
+    <div class="tk-bang" id="bang">
+      <nav class="ray" id="ray" role="tablist" aria-label="Các bước thiết kế">
+        <button role="tab" data-b="0"><span>01</span>Dây ngọc</button><button role="tab" data-b="1"><span>02</span>Cỡ tay</button><button role="tab" data-b="2"><span>03</span>Charm</button><button role="tab" data-b="3"><span>04</span>Hoàn tất</button>
+      </nav>
+      <div class="cac-buoc" id="cacBuoc">
+        <section class="buoc-tk" data-b="0">
+          <header><h2>Chọn dây ngọc</h2><p>Ảnh chụp thật tại cửa hàng. Giá tính theo số vòng bạn đang chọn.</p></header>
           <div class="loc-day" id="locDay"><div class="chip-nhom" id="locLoai"></div><div class="chip-nhom chip-co" id="locCo"></div></div>
           <div class="ds-day" id="dsDay"></div>
         </section>
-
-        <section class="buoc-tk">
-          <header><span class="so-buoc">02</span><h2>Số vòng &amp; cỡ tay</h2><b class="gt" id="gtTay">15 cm</b></header>
+        <section class="buoc-tk" data-b="1">
+          <header><h2>Số vòng và cỡ tay</h2><p>Đo sát cổ tay, cửa hàng cộng thêm độ rộng khi xâu.</p></header>
           <div class="so-vong" id="soVong"></div>
+          <div class="co-lon"><b class="gt" id="gtTay">15 cm</b><span>cổ tay của bạn</span></div>
           <input type="range" id="coTay" min="12" max="20" step="0.5" value="15" aria-label="Cỡ cổ tay (cm)">
-          <div class="vach"><span>12 cm</span><span>Đo sát cổ tay, cửa hàng cộng thêm độ rộng khi xâu</span><span>20 cm</span></div>
+          <div class="thuoc" id="thuoc" aria-hidden="true"></div>
+          <dl class="so-do" id="soDo"><div><dt>Hạt mỗi vòng</dt><dd data-k="hat">27</dd></div><div><dt>Tổng số hạt</dt><dd data-k="tong">27</dd></div><div><dt>Dây mỗi vòng</dt><dd data-k="dai">16,4 cm</dd></div></dl>
         </section>
-
-        <section class="buoc-tk">
-          <header><span class="so-buoc">03</span><h2>Gắn charm</h2><b class="gt" id="demCharm">0 charm</b></header>
+        <section class="buoc-tk" data-b="2">
+          <header><h2>Gắn charm</h2><b class="gt" id="demCharm">0 / 12 charm</b></header>
+          <div class="khay" id="khay" aria-label="Charm đang có trên chuỗi"></div>
           <div class="loc-charm">
             <div class="chip-nhom" id="chipNhom"></div>
             <div class="tim"><input id="timCharm" type="search" placeholder="Tìm charm…" aria-label="Tìm charm">
@@ -87,13 +98,75 @@
           <div class="ds-charm" id="dsCharm"></div>
           <div class="them"><button class="nut" id="themCharm">Xem thêm charm</button></div>
         </section>
-
-        <section class="tom-tat" id="tomTat"></section>
+        <section class="buoc-tk" data-b="3">
+          <header><h2>Thiết kế của bạn</h2></header>
+          <div class="tom-tat" id="tomTat"></div>
+        </section>
       </div>
     </div>
   </div>
 </main>
 <div class="thanh-mua tk-thanh" id="thanhTk"></div>
+<div class="xem-that" id="xemThat" role="dialog" aria-modal="true" aria-label="Ảnh thật của dây ngọc" hidden><img alt=""><button aria-label="Đóng">×</button></div>
+<div class="them-muc" id="themMuc">
+
+  <!-- A. Ba cách gắn charm: một tấm ảnh thật đứng yên, cuộn tới đâu vệt sáng rọi vào vòng đó -->
+  <section class="m-cach" id="mCach" aria-label="Ba cách gắn charm">
+    <div class="mc-ghim">
+      <figure class="mc-anh"><img src="img/tk3-ba-vong.jpg" alt="Chuỗi ngọc Hòa Điền quấn ba vòng: hoa vàng xuyên, lu vàng giữa hai bi vàng, charm ngọc thả rơi" loading="lazy">
+        <i class="mc-toi" aria-hidden="true"></i>
+        <svg viewBox="0 0 1500 1500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g data-k="0"><circle cx="582" cy="390" r="104" pathLength="1"/></g>
+          <g data-k="1"><circle cx="380" cy="694" r="62" pathLength="1"/><ellipse cx="622" cy="611" rx="96" ry="126" pathLength="1"/><circle cx="862" cy="526" r="62" pathLength="1"/></g>
+          <g data-k="2"><ellipse cx="680" cy="1090" rx="126" ry="300" pathLength="1"/></g>
+        </svg>
+      </figure>
+      <div class="mc-chu">
+        <h2>Ba vòng, <br><em>ba cách gắn charm</em></h2>
+        <ol class="mc-ds">
+          <li><button type="button"><b>01</b><span>Charm xuyên</span></button><div><p>Nằm thẳng hàng với hạt ngọc. Một bông hoa vàng là đủ nổi bật.</p></div></li>
+          <li><button type="button"><b>02</b><span>Lu và bi vàng</span></button><div><p>Lu ở giữa, mỗi bên một hạt ngọc rồi tới viên bi. Nhìn cân, không bị dồn cục.</p></div></li>
+          <li><button type="button"><b>03</b><span>Charm rơi</span></button><div><p>Thả dưới hạt, đung đưa theo tay. Cửa hàng hay để ở vòng ngoài cùng.</p></div></li>
+        </ol>
+        <button type="button" class="m-nut" data-ve-buoc="2">Gắn charm cho chuỗi của bạn</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- B. Chuỗi đã phối: tường ảnh thật, bốn cột trôi lệch nhịp -->
+  <section class="m-mau" id="mMau" aria-label="Chuỗi đã phối tại cửa hàng">
+    <header><h2>Chuỗi Ngọc Trầm<br><em>đã phối sẵn</em></h2><p>Chưa biết bắt đầu từ đâu thì xem mấy chiếc này trước. Ảnh chụp thật, ưng chiếc nào lấy luôn chiếc đó.</p></header>
+    <div class="mm-tuong" id="mmTuong"></div>
+    <a class="m-nut toi" href="cua-hang.html?loai=chuoi">Xem tất cả chuỗi</a>
+  </section>
+
+  <!-- C. Từ bản phối tới cổ tay -->
+  <section class="m-xau" id="mXau" aria-label="Từ bản phối tới cổ tay bạn">
+    <div class="mx-chu">
+      <h2>Từ bản phối<br><em>tới cổ tay bạn</em></h2>
+      <ol class="mx-ds"><i class="mx-chi" aria-hidden="true"><i></i></i>
+        <li><b>01</b><div><h3>Xem lại bản phối</h3><p>Cửa hàng kiểm tra số đo và cách xếp charm trước khi xâu.</p></div></li>
+        <li><b>02</b><div><h3>Xâu theo cỡ tay</h3><p>Cộng thêm khoảng 1,5 cm để đeo thoải mái. Số hạt có thể chênh 1–2 hạt so với bản vẽ.</p></div></li>
+        <li><b>03</b><div><h3>Quay video cho bạn xem</h3><p>Trước khi gửi, cửa hàng quay lại món hàng để bạn xem lần nữa.</p></div></li>
+        <li><b>04</b><div><h3>Đóng hộp, giao tận nơi</h3><p>Chèn chống sốc cẩn thận. Miền Bắc 2–3 ngày, miền Trung và miền Nam 3–5 ngày.</p></div></li>
+      </ol>
+    </div>
+    <div class="mx-phim"><video muted loop playsinline preload="none" poster="img/tk3-xau.jpg" aria-label="Xếp từng hạt ngọc lên khay trước khi xâu"></video></div>
+  </section>
+
+  <!-- D. Hỏi trước khi chọn -->
+  <section class="m-hoi" id="mHoi" aria-label="Câu hỏi thường gặp">
+    <h2>Hỏi trước<br><em>khi chọn</em></h2>
+    <div class="mh-ds">
+      <div class="mh"><button type="button" aria-expanded="false"><span>Đo cổ tay thế nào cho đúng?</span><i></i></button><div class="mh-ra"><div><p>Quấn thước dây quanh cổ tay, ngay dưới xương cổ tay, sát da nhưng không siết. Không có thước thì dùng sợi chỉ rồi đo lại bằng thước kẻ. Bạn báo đúng số đo đó, cửa hàng tự cộng thêm khi xâu.</p><a href="chon-size.html">Xem hướng dẫn chọn size</a></div></div></div>
+      <div class="mh"><button type="button" aria-expanded="false"><span>Dây bị giãn hoặc đứt thì sao?</span><i></i></button><div class="mh-ra"><div><p>Ngọc Trầm xâu lại dây miễn phí trong 12 tháng khi dây bị giãn hoặc đứt. Charm vàng được đánh bóng, làm sạch miễn phí 1 lần mỗi năm.</p></div></div></div>
+      <div class="mh"><button type="button" aria-expanded="false"><span>Charm vàng có bán lại được không?</span><i></i></button><div class="mh-ra"><div><p>Charm vàng là charm trang sức, không phải vàng tích sản. Khi bán lại (hồi vàng) sẽ mất giá nhiều so với giá mua, bạn cân nhắc trước khi chọn nhé.</p></div></div></div>
+      <div class="mh"><button type="button" aria-expanded="false"><span>Nhận hàng rồi có đổi trả được không?</span><i></i></button><div class="mh-ra"><div><p>Bạn quay video khi bóc hàng. Nếu món có lỗi, nhắn cửa hàng kèm video để được hỗ trợ đổi trả. Ngoài trường hợp đó, sản phẩm không áp dụng đổi trả.</p><a href="chinh-sach.html">Đọc chính sách đầy đủ</a></div></div></div>
+      <div class="mh"><button type="button" aria-expanded="false"><span>Có được kiểm tra hàng trước khi trả tiền?</span><i></i></button><div class="mh-ra"><div><p>Được. Bạn kiểm tra hàng trước khi thanh toán (COD). Với đơn giá trị cao, cửa hàng xin bạn cọc trước.</p></div></div></div>
+    </div>
+  </section>
+</div>
+
 
 
 <footer class="lh" id="lien-he">
@@ -120,9 +193,12 @@
 <script src="js/charm-v3.js?v=5e7f595434"></script>
 <script src="js/charm-ve.js?v=8b5e559fca"></script>
 <script src="js/thiet-ke.js?v=5a6f5c0139"></script>
+<script src="js/tk2.js?v=790789bdd8"></script>
+<script src="js/tk3.js?v=463cbde61a"></script>
 <script src="js/phu-dong.js?v=fd60e2e491"></script>
 <script src="js/tk-dong.js?v=d8f2f79f74"></script>
-<script defer src="js/charm-3d.min.js?v=95f9d8ab5d"></script>
-<script defer src="js/vong-3d.js?v=890e0a9734"></script>
+<script defer src="js/ngoc-3d.js?v=f1b3f2b156"></script>
+<script defer src="js/charm-3d.min.js?v=9111d6336a"></script>
+<script defer src="js/vong-3d.js?v=b0fe250808"></script>
 </body>
 </html>

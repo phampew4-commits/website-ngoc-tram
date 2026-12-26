@@ -15,26 +15,18 @@
   import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').then(function (T) { try { dung(T); } catch (er) { console.warn('vong-3d', er); loi(); } }).catch(function (er) { console.warn('vong-3d', er); loi(); });
 
   function dung(THREE) {
-    var X = window.taoCharm3D(THREE), PI = Math.PI, V3 = THREE.Vector3;
+    var NG = window.NGOC3D(THREE), X = NG.boc(window.taoCharm3D(THREE)), PI = Math.PI, V3 = THREE.Vector3;
     var cv = document.createElement('canvas'); cv.className = 'vong-3d';
     cv.setAttribute('aria-label', 'Chuỗi đang thiết kế (3D): kéo để xoay, bấm charm để chọn');
     san.insertBefore(cv, san.firstChild);
     var R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputColorSpace = THREE.SRGBColorSpace;
-    R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
+    R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
     var canh = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 200); cam.position.set(0, 0, 20);
 
-    /* phòng chụp tự dựng: softbox ấm → vàng và ngọc bóng thật (giống bản thử charm 3D) */
-    (function () {
-      var env = new THREE.Scene();
-      env.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0x7a6f5c, side: THREE.BackSide })));
-      function den(w, h, mau, x, y, z) { var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: mau, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); }
-      den(14, 6, 0xfff1d6, -6, 10, 6); den(8, 10, 0xffffff, 12, 2, 4); den(20, 3, 0xffd9a0, 0, -8, -10); den(6, 6, 0xcfeaff, -12, -2, -4);
-      den(10, 10, 0xfff6e6, 0, 14, -2); den(6, 14, 0xffe2b0, -14, 4, 8); den(9, 5, 0xffffff, 3, 5, 14); den(16, 4, 0xfff0d0, 0, -12, 6); den(26, 16, 0xd9bd86, 0, -1, 19);
-      canh.environment = new THREE.PMREMGenerator(R).fromScene(env, .03).texture;
-    })();
-    var d1 = new THREE.DirectionalLight(0xfff8ee, 1.4); d1.position.set(-4, 6, 8); canh.add(d1);
-    var d2 = new THREE.DirectionalLight(0x9fd0ff, .45); d2.position.set(6, -3, -4); canh.add(d2);
+    /* phòng chụp dựng trong Blender: vàng và đá phản chiếu cửa sổ, đèn, mặt bàn */
+    NG.phong(R, canh, function () { yen = 1; chay(); });
+    var d1 = new THREE.DirectionalLight(0xfff4e4, .9); d1.position.set(-4, 6, 8); canh.add(d1);
 
     /* khung cảnh: thiết kế = nghiêng > quay > vòng nằm ngang (đơn vị 1 = 1 cm) · đeo thử = cánh tay nằm ngang, bàn tay bên phải */
     var nghieng = new THREE.Group(), quay = new THREE.Group(); nghieng.add(quay); canh.add(nghieng);
@@ -42,26 +34,14 @@
 
     /* ---------- hạt ngọc: 1 InstancedMesh cho mọi vòng ---------- */
     var TOI_DA_HAT = 360;
-    var c2 = document.createElement('canvas'); c2.width = 512; c2.height = 256;
-    (function (g) { g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 256);
-      for (var i = 0; i < 70; i++) { var x = Math.random() * 512, y = Math.random() * 256, r = 14 + Math.random() * 70, a = .04 + Math.random() * .1, gr = g.createRadialGradient(x, y, 0, x, y, r);
-        gr.addColorStop(0, Math.random() < .25 ? 'rgba(240,255,250,' + a * 2.4 + ')' : 'rgba(20,50,55,' + a * .8 + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } })(c2.getContext('2d'));
-    var van = new THREE.CanvasTexture(c2); van.colorSpace = THREE.SRGBColorSpace; van.wrapS = THREE.RepeatWrapping;
-    var hatMat = new THREE.MeshPhysicalMaterial({ map: van, roughness: .1, clearcoat: 1, clearcoatRoughness: .04, sheen: .25, sheenRoughness: .4, sheenColor: new THREE.Color(0xe4fbff), ior: 1.66 });
-    hatMat.onBeforeCompile = function (s) { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat tamHat = pow(clamp(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 1.6);\ntotalEmissiveRadiance += diffuseColor.rgb * (0.1 + 0.32 * tamHat);'); };
-    var hat = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 40, 28), hatMat, TOI_DA_HAT); hat.count = 0; hat.frustumCulled = false; quay.add(hat);
+    var hat = NG.hat(TOI_DA_HAT); quay.add(hat);
     var HAT = [];   // trạng thái từng hạt theo khoá k*64+j: vị trí đang lướt tới + góc xoay ngẫu nhiên (vân đá mỗi hạt một khác)
     for (var i = 0; i < 5 * 64; i++) HAT.push({ p: new V3(), dat: false, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6)), r: Math.random() });
     var mauDay = '';
-    function toMau(mau) {
-      var k = mau.join(); if (k === mauDay) return; mauDay = k;
-      var mT = new THREE.Color(mau[0]), mD = new THREE.Color(mau[1]);
-      for (var i = 0; i < TOI_DA_HAT; i++) { var r = HAT[i % HAT.length].r; hat.setColorAt(i, mT.clone().lerp(mD, .2 + r * .5).offsetHSL((r - .5) * .02, .04, 0)); }
-      hat.instanceColor.needsUpdate = true;
-    }
+    function toMau(mau) { var k = mau.join(); if (k === mauDay) return; mauDay = k; NG.mau(mau); }
 
     /* dây chun trong lòng hạt + bóng mềm dưới vòng (chế độ thiết kế) */
-    var dayChun = new THREE.Mesh(new THREE.TorusGeometry(1, .022, 8, 200), new THREE.MeshStandardMaterial({ color: 0x3a342c, roughness: .6 })); dayChun.rotation.x = PI / 2; quay.add(dayChun);
+    var dayChun = new THREE.Mesh(new THREE.TorusGeometry(1, .013, 8, 200), new THREE.MeshStandardMaterial({ color: 0x3a342c, roughness: .6 })); dayChun.rotation.x = PI / 2; quay.add(dayChun);
     var bc = document.createElement('canvas'); bc.width = bc.height = 128;
     (function (g) { var gr = g.createRadialGradient(64, 64, 20, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.36, 'rgba(0,0,0,.05)'); gr.addColorStop(.47, 'rgba(0,0,0,.42)'); gr.addColorStop(.6, 'rgba(0,0,0,.06)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); })(bc.getContext('2d'));
     var bong = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, opacity: .5, depthWrite: false })); bong.rotation.x = -PI / 2; bong.position.y = -.62; quay.add(bong);
@@ -73,7 +53,7 @@
     vongChon.renderOrder = 9; vongChon.visible = false; canh.add(vongChon);
 
     /* ---------- cánh tay (đeo thử): tiện tròn theo trục x, cổ tay dẹt, bàn tay hình bao tay mềm ---------- */
-    var da = new THREE.MeshPhysicalMaterial({ color: 0xeac3a4, roughness: .62, sheen: .5, sheenRoughness: .6, sheenColor: new THREE.Color(0xffd9c4), clearcoat: .15, clearcoatRoughness: .6 });
+    var da = new THREE.MeshPhysicalMaterial({ envMapIntensity: .62, color: 0xdcab88, roughness: .62, sheen: .5, sheenRoughness: .6, sheenColor: new THREE.Color(0xffd9c4), clearcoat: .15, clearcoatRoughness: .6 });
     var tay = null, tayKhoa = '';
     function dungTay(b, a, xw) {   // b: nửa bề dày cổ tay (y), a: nửa bề ngang (z), xw: toạ độ cổ tay
       var k = b.toFixed(2) + a.toFixed(2) + xw.toFixed(2); if (k === tayKhoa) return; tayKhoa = k;
@@ -100,9 +80,9 @@
       tam.position.y = xo === 'treo' ? -4.8 : 0; gr.add(tam);
       return { g: gr, xo: xo === 'treo' ? 'treo' : 'xuyen', rong: xo === 'treo' ? 1.6 : 7, cao: 10, dung: true, kt: { x: 10, y: 10, z: .1 } };
     }
-    /* thu nhỏ charm trên vòng cho cân với hạt (khách thấy charm to quá): xuyên/ống ×0,8 · treo ×0,72 · chặn đã theo cỡ hạt nên giữ nguyên */
-    var CO_XUYEN = .8, CO_TREO = .72;
-    function heSoCo(g, m) { return /chặn/i.test(g.c.ten || '') ? 1 : m.xo === 'treo' ? CO_TREO : CO_XUYEN; }
+    /* cỡ charm giữ đúng tỷ lệ thật so với hạt: số đo nằm trong ngoc-3d.js */
+    
+    function heSoCo() { return 1; }
     function taoCharm(g) {
       var m = taoMoHinh(g), giu = new THREE.Group(); giu.add(m.g);
       var hop = new THREE.Box3().setFromObject(m.g), tam = hop.getCenter(new V3()), kt = hop.getSize(new V3());
@@ -153,7 +133,7 @@
         for (var j = 0; j < t.n; j++) {
           var o = o3[k + '.' + j];
           if (o && !o.treo) { muc.push({ o: o, w: o.m.rong * .1 * o.k * Math.max(.05, o.e), j: j }); continue; }
-          muc.push({ hat: k * 64 + j, w: 2 * rH * 1.015, j: j });
+          muc.push({ hat: k * 64 + j, w: 2 * rH * 1.002, j: j });
           if (o) muc.push({ o: o, w: Math.max(.05, o.m.rong * .1 * o.k * o.e), j: j + .5 });
         }
         var L = 0; muc.forEach(function (m) { L += m.w; });
@@ -180,7 +160,7 @@
             P = new V3(x0, cy + BK * Math.cos(th), BK * Math.sin(th));
             T = new V3(0, Math.sin(th), -Math.cos(th)); F = new V3(0, Math.cos(th), Math.sin(th)); }
           else { P = new V3(Math.cos(a) * BK, 0, Math.sin(a) * BK); T = new V3(Math.sin(a), 0, -Math.cos(a)); F = new V3(Math.cos(a), 0, Math.sin(a)); }
-          if (m.hat !== undefined) { var h = HAT[m.hat]; if (!h.dat) { h.p.copy(P); h.dat = true; } else { if (h.p.distanceToSquared(P) > 1e-8) hatDong = true; h.p.lerp(P, mu); } h.F = F; gj[m.j] = a; ds.push(h); soHat++; return; }
+          if (m.hat !== undefined) { var h = HAT[m.hat]; if (!h.dat) { h.p.copy(P); h.dat = true; } else { if (h.p.distanceToSquared(P) > 1e-8) hatDong = true; h.p.lerp(P, mu); } h.F = F; h.T = T; h.i = m.hat; gj[m.j] = a; ds.push(h); soHat++; return; }
           var o = m.o; if (!m.o.treo) gj[m.j] = a;
           if (!o.dat) { o.p.copy(P); o.dat = true; } else o.p.lerp(P, mu);
           o.T.copy(T); o.F.copy(F); o.a = a;
@@ -189,8 +169,8 @@
       });
       var m4 = new THREE.Matrix4(), sc = new V3(rH, rH, rH);
       hat.count = Math.min(TOI_DA_HAT, soHat);
-      for (var i = 0; i < hat.count; i++) { m4.compose(ds[i].p, ds[i].q, sc); hat.setMatrixAt(i, m4); }
-      hat.instanceMatrix.needsUpdate = true;
+      for (var i = 0; i < hat.count; i++) { m4.compose(ds[i].p, ds[i].q, sc); hat.setMatrixAt(i, m4); NG.dat(i, ds[i]); }
+      hat.instanceMatrix.needsUpdate = true; NG.xong();
       return { rH: rH, BKmax: BKmax, xw: xw, buoc: buoc };
     }
 
@@ -216,8 +196,8 @@
         if (!o.b) { o.b = Pw.clone().add(new V3((Math.random() - .5) * .8, -.3, .9)); o.bT = o.b.clone(); }
         vt.copy(o.b).sub(o.bT).multiplyScalar(Math.exp(-dt * 2.4)); o.bT.copy(o.b); o.b.add(vt);
         if (deo) {   /* 25/12: trên cổ tay charm rơi nằm ngả ra phía ngoài vòng, áp lên mặt tay như đeo thật (trước chìm sau hạt); xuống dưới cổ tay thì thõng hẳn */
-          Fw.copy(o.F).transformDirection(chua.matrixWorld); var ngang = Math.max(0, Math.min(1, (Fw.y + 1) / .8));
-          o.b.x += (tt.L > 1 && o.g.k === 0 ? 1 : -1) * ngang * 46 * dt * dt; o.b.addScaledVector(Fw, Math.max(.16, -Fw.y) * 46 * dt * dt);
+          Fw.copy(o.F).transformDirection(chua.matrixWorld); if (!o.nang) o.nang = .16 + Math.max(.04, o.m.kt.z * .5 - 1) * .11 + Math.min(.16, o.m.cao * .007);   /* charm to, dày thì ngả cao hơn để không chìm vào da */ var ngang = Math.max(0, Math.min(1, (Fw.y + 1) / .8));
+          o.b.x += (tt.L > 1 && o.g.k === 0 ? 1 : -1) * ngang * 46 * dt * dt; o.b.addScaledVector(Fw, Math.max(o.nang, -Fw.y) * 46 * dt * dt);
         } else o.b.y -= 46 * dt * dt;
         r3.copy(o.b).sub(Pw); r3.addScaledVector(Tw, -r3.dot(Tw)); if (r3.lengthSq() < 1e-6) r3.set(0, -1, 0); r3.normalize(); o.b.copy(Pw).add(r3);
         yA.copy(r3).negate(); if (deo) zA.copy(Fw); else zA.set(0, .25, 1); zA.addScaledVector(yA, -yA.dot(zA)).normalize(); xA.crossVectors(yA, zA).normalize(); zA.crossVectors(xA, yA);
@@ -311,7 +291,8 @@
       } else {
         quay.rotation.y = xoay; nghieng.rotation.x = .9 + ngThem;
         // máy ảnh đứng yên theo cỡ tay lớn (~19 cm) → đổi cỡ tay thấy vòng to / nhỏ thật; vòng to hơn thế mới lùi ra
-        var bk = BKm[tt.vongDang] || 3; nhinT.set(0, -.55, 0); cT.set(0, 0, 7 + Math.max(bk, 3.1) * 3.3);
+        var bk = BKm[tt.vongDang] || 3; var dai = 0; DS.forEach(function (o) { if (o.treo && !o.ra) dai = Math.max(dai, o.m.cao * .1); }); dai = Math.max(0, Math.min(1.6, dai - 1.1));   /* charm rơi dài: lùi máy và nâng vòng lên cho thấy trọn */
+        nhinT.set(0, -.55 - dai * .75, 0); cT.set(0, 0, 7 + Math.max(bk, 3.1) * 3.3 + dai * 2.2);
       }
       var mc = Math.min(1, dt * 5); cam.position.lerp(cT, camDat ? mc : 1); nhin.lerp(nhinT, camDat ? mc : 1); cam.lookAt(nhin); camDat = true;
       nghieng.updateMatrixWorld(true); deoG.updateMatrixWorld(true);
