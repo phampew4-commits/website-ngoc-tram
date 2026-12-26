@@ -242,13 +242,6 @@ html:not(.tc-cho) .hero:not(.ha-bay) .chieu::before{animation:ha-cho 1.4s 1s eas
 
 /* ---------- #247 video "Cách Ngọc Trầm chọn từng món" nở rộng khi cuộn tới ---------- */
 
-/* ---------- #310 video chạy trong chữ (dòng nhấn của tiêu đề Liên hệ) ---------- */
-.lh .tren h2{position:relative}
-.tc-chu-video{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
-.tc-chu-video.on{opacity:1}
-.lh h2 em.tc-trong{transition:color 1.4s ease}
-.lh h2 em.tc-trong.on{color:transparent}
-.tc-nguon{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 
 /* ---------- giảm chuyển động ---------- */
 @media (prefers-reduced-motion:reduce){

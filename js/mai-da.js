@@ -1,6 +1,6 @@
 /* =====================================================================
    MỤC NGỌC BẤT TRÁC (trang chủ) — 25/12 anh duyệt bản A: nền là đá thô ngoài chợ, rê chuột / vuốt ngang tới đâu chiếc vòng lộ ra tới đó, dòng chữ vàng rõ dần theo.
-   · Không ai chạm thì tự mài một vòng rồi phủ đá lại. Chỉ chạy khi mục đang trên màn hình; khách tắt chuyển động hoặc ảnh lỗi thì đứng yên ở ảnh chiếc vòng (nền css).
+   · Không ai chạm thì tự mài một vòng rồi phủ đá lại. Ảnh đá (26/12): tảng ngọc thô ở chợ có vẽ sẵn vòng tròn chỗ sẽ cắt vòng, lấy từ clip "sạp đá thô (7)" trên Drive. Chỉ chạy khi mục đang trên màn hình; khách tắt chuyển động hoặc ảnh lỗi thì đứng yên ở ảnh chiếc vòng (nền css).
    ===================================================================== */
 (function maiDa() {
   var muc = $('#cau-chuyen'), o = muc && muc.querySelector('.ccm-da'); if (!o || GIAM) return;
@@ -30,7 +30,7 @@
     }
     if (tuDong ? c > 7.5 : t - tu > 1.2) { m.globalCompositeOperation = 'destination-out'; m.fillStyle = 'rgba(0,0,0,' + Math.min(1, dt * (tuDong ? 2.6 : .5)) + ')'; m.fillRect(0, 0, M.width, M.height); m.globalCompositeOperation = 'source-over'; }
     var z = 1 + .05 * Math.sin(t * .35);
-    phu(x, tho, .5, .86, z); x.fillStyle = 'rgba(16,26,30,.34)'; x.fillRect(0, 0, W, H);
+    phu(x, tho, .3, .55, z); x.fillStyle = 'rgba(16,26,30,.16)'; x.fillRect(0, 0, W, H);
     tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, W, H); tx.drawImage(M, 0, 0, W, H); tx.globalCompositeOperation = 'source-in'; phu(tx, xong, .62, .5, z * 1.02); x.drawImage(T, 0, 0);
     bui = bui.filter(function (h) { return (h.l -= dt * 1.1) > 0; }); x.fillStyle = '#fff6dc';
     bui.forEach(function (h) { h.v += H * .9 * dt; h.x += h.u * dt; h.y += h.v * dt; x.globalAlpha = h.l * .8; x.beginPath(); x.arc(h.x, h.y, h.r * W / 900, 0, 7); x.fill(); }); x.globalAlpha = 1;
@@ -51,7 +51,7 @@
   /* tới gần mục mới tải ảnh */
   var gan = new IntersectionObserver(function (es) {
     if (!es.some(function (q) { return q.isIntersecting; })) return; gan.disconnect();
-    tho.src = 'img/cach-chon/chon-bang-mat.jpg'; xong.src = 'img/cua-hang/mai-ra-vong.jpg';
+    tho.src = 'img/cua-hang/da-tho.jpg'; xong.src = 'img/cua-hang/mai-ra-vong.jpg';
     Promise.all([tho.decode(), xong.decode()]).then(function () { san = true; co(); buoc(0); o.appendChild(cv); goi.hidden = false; chay(); }, function () {});
   }, {rootMargin: '1200px 0px'}); gan.observe(o);
   new IntersectionObserver(function (es) { var v = es[es.length - 1].intersectionRatio >= .6; if (v === thay) return; thay = v;
