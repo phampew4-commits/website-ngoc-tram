@@ -7,25 +7,28 @@
   var muc = $('#vong-ban'); if (!muc) return;
   /* 25/12 anh dặn: mỗi MÀU một chiếc ĐẮT NHẤT làm biểu tượng, xếp giá từ cao xuống. Mỗi màu: [mã, ảnh lớn, ảnh nhỏ (-1 = không có)], chiếc đầu bán thì sang chiếc kế cùng màu, hết thì ẩn màu đó.
      Có chiếc mới đắt hơn cùng màu thì chèn lên đầu dòng. Chỉ chọn ảnh không lộ tem / mã. */
-  var MAU = [
+  /* 26/12 anh dặn rút gọn: chỉ 4 màu khác hẳn nhau (bốn dòng đầu), dòng sau là dự bị khi màu nào hết hàng */
+  var SO = 4, MAU = [
     ['Hoa bay', ['SP022912', 3, 0], ['SP026878', 0, 2]],
-    ['Trắng', ['SP022917', 2, 0], ['SP024740', 3, 1]],
     ['Xanh cay', ['SP022970', 3, 1]],
-    ['Xanh táo', ['SP023004', 3, 2], ['SP023003', 3, 1]],
     ['Hoàng phỉ', ['SP020230', 5, 4], ['SP025298', 0, 1]],
-    ['Xuân tài', ['SP022969', 1, 3], ['SP026846', 0, 3]],
     ['Tím tử la lan', ['SP024866', 1, 0], ['SP024865', 0, 1]],
+    /* dự bị */
+    ['Trắng', ['SP022917', 2, 0], ['SP024740', 3, 1]],
+    ['Xanh táo', ['SP023004', 3, 2], ['SP023003', 3, 1]],
+    ['Xuân tài', ['SP022969', 1, 3], ['SP026846', 0, 3]],
     ['Monet', ['SP019736', 2, -1], ['SP026814', 0, 3]]
   ];
   var DO = /([\d.,]+)\s*[-x×]\s*([\d.,]+)(?:\s*[-x×]\s*([\d.,]+))?\s*$/, kho = conHang('vong'), L = [];
   function pb(s) { return (s || '').replace('.', ','); }
   MAU.forEach(function (c) {
-    c.slice(1).some(function (v) {
+    if (L.length < SO) c.slice(1).some(function (v) {
       var x = kho.filter(function (y) { return y.ma === v[0]; })[0]; if (!x || !x.anh || !x.anh[0]) return false;
       var d = x.ten.match(DO) || []; L.push({x: x, ten: c[0], ni: pb(d[1]), ban: pb(d[2]), day: pb(d[3]), a: x.anh[v[1]] || x.anh[0], b: x.anh[v[2]] || ''}); return true;
     });
   });
   if (L.length < 3) { muc.hidden = true; return; }
+  L.sort(function (a, b) { return b.x.gia - a.x.gia; });
 
   var ds = $('.vb-ds', muc), khung = $('.vb-anh', muc), nho = $('.vb-tay', muc), dang = -1, lop = 1, A = [], B = [], theo = false;
   muc.style.setProperty('--n', L.length);
@@ -34,6 +37,7 @@
     return '<li><button type="button" class="vb-dong" data-i="' + i + '" aria-expanded="false" aria-controls="vb' + i + '"><b>' + e(m.ten) + '</b><span>' + gia(m.x.gia) + '</span></button>' +
       '<div class="vb-mo" id="vb' + i + '"><div>' + (m.ni ? '<dl>' + so('Ni', m.ni) + so('Bản', m.ban) + (m.day ? so('Dày', m.day) : '') + '</dl>' : '') + '<div class="vb-gia"><p>' + gia(m.x.gia) + '</p><a class="nut dac" href="' + linkSp(m.x) + '" aria-label="Xem vòng ' + e(m.ten) + '">Xem chiếc này</a></div></div></div></li>';
   }).join('');
+  $('.vb-het', muc).textContent = 'Xem tất cả ' + kho.length + ' vòng ngọc';
   var li = [].slice.call(ds.children);
   /* 25/12: mỗi chiếc một lớp riêng có nền: bản nhẹ hiện trước, bản nét tải xong thì đè lên. Mạng chậm cũng không bao giờ còn ảnh chiếc khác nằm dưới tên chiếc này */
   function hinhVb(o, id, w, thu) {

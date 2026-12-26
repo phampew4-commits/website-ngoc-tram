@@ -555,7 +555,17 @@ function danhSach() {
     if (sx === 'giam') return b.gia - a.gia;
     return (loc === 'tat' ? uu(a) - uu(b) : 0) || ngaySo(b.ngay) - ngaySo(a.ngay) || b.gia - a.gia;
   });
+  if (loc === 'tat' && !tu && sx === 'moi') r = dangDang(r);
   return r;
+}
+/* 26/12 anh dặn: lượt đầu của lưới, mỗi mẫu chỉ hiện một chiếc và không loại nào quá 5 chiếc; các chiếc giống nhau dồn xuống sau "Xem thêm" */
+function dangDang(r) {
+  var co = {}, dem = {}, dau = [], sau = [];
+  r.forEach(function (x) {
+    var k = boDau(x.ten).replace(/\bli\b/g, 'ly').split(/[\s,]+/).slice(0, 3).join(' ');
+    if (dau.length < MOI_LAN && !co[k] && (dem[x.loai] || 0) < 5) { co[k] = 1; dem[x.loai] = (dem[x.loai] || 0) + 1; dau.push(x); } else sau.push(x);
+  });
+  return dau.concat(sau);
 }
 function hienLuoi(lai) {
   var r = danhSach(), l = $('#luoi');

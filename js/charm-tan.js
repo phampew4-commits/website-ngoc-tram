@@ -6,10 +6,9 @@
    ===================================================================== */
 (function charmTan() {
   var muc = $('#charm'); if (!muc) return;
-  var SO = 7, C = [
-    {ma: '23786', ten: 'Hoa phỉ thuý'}, {ma: '25375', ten: 'Bướm phỉ thuý'}, {ma: '25793', ten: 'Bướm trắng'}, {ma: '26418', ten: 'Hồ lô băng'},
-    {ma: '25798', ten: 'Nho phỉ thuý'}, {ma: '23776', ten: 'Cỏ bốn lá'}, {ma: '25811', ten: 'Hoa ngọc trai'},
-    /* dự bị */ {ma: '25789', ten: 'Hồ lô treo ngọc trai'}, {ma: '25800', ten: 'Hạt đậu lam băng'}, {ma: '23788', ten: 'Hoa phỉ thuý lục'}, {ma: '26267', ten: 'Hoa mai lam ngọc'}, {ma: '23984', ten: 'Cá ngựa lam ngọc'}
+  var SO = 4, C = [   /* 26/12 anh dặn rút gọn còn 4 chiếc */
+    {ma: '26418', ten: 'Hồ lô băng'}, {ma: '25793', ten: 'Bướm trắng'}, {ma: '25798', ten: 'Nho phỉ thuý'}, {ma: '23776', ten: 'Cỏ bốn lá'},
+    /* dự bị */ {ma: '25811', ten: 'Hoa ngọc trai'}, {ma: '25375', ten: 'Bướm phỉ thuý'}, {ma: '23786', ten: 'Hoa phỉ thuý'}, {ma: '25789', ten: 'Hồ lô treo ngọc trai'}, {ma: '25800', ten: 'Hạt đậu lam băng'}, {ma: '23788', ten: 'Hoa phỉ thuý lục'}, {ma: '26267', ten: 'Hoa mai lam ngọc'}, {ma: '23984', ten: 'Cá ngựa lam ngọc'}
   ];
   var kho = conHang('charm'), L = [];
   C.forEach(function (c) { var x = kho.filter(function (y) { return y.ma === c.ma; })[0]; if (x && L.length < SO) L.push({c: c, x: x}); });

@@ -130,10 +130,11 @@ function dungChanTrang() {
     .map(function (x) { return '<a href="' + e(x[1]) + '" target="_blank" rel="noopener" aria-label="' + x[2] + '" title="' + x[2] + '">' + bieuTuong(x[0]) + '</a>'; }).join('');
   var cot = function (tieu, ds) { return '<div class="cot-lk"><h4>' + tieu + '</h4><ul>' + ds.map(function (x) { return '<li><a href="' + x[1] + '"' + (x[2] ? ' target="_blank" rel="noopener"' : '') + '>' + e(x[0]) + '</a></li>'; }).join('') + '</ul></div>'; };
   o.outerHTML =
+    ($('#san-pham') ? '' :   /* 26/12: trang chủ đã có lưới món mới ngay phía trên, khỏi lặp lại */
     '<div class="moi-ve"><div class="khung">' +
       '<div class="dau-mv"><span class="nho">Mới về tại cửa hàng</span><a href="cua-hang.html">Xem tất cả <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>' +
       '<div class="luoi-mv" id="luoiMv"></div>' +
-    '</div></div>' +
+    '</div></div>') +
     '<div class="duoi"><div class="khung ct-luoi">' +
       '<div class="cot-tt">' +
         '<a class="hieu-ct" href="' + (veTrang || '#') + '"><img src="img/hoa.png" alt=""><b>Ngọc Trầm</b></a>' +
