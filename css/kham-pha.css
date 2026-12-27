@@ -1,0 +1,40 @@
+/* BANNER CHUYỂN ĐOẠN trang chủ (27/12, ý anh): hết đường đi của món khách chọn → "Khám phá thêm" → vòng bản, nhẫn, tự thiết kế. JS: js/kham-pha.js
+   Anh dặn: trọn màn hình, viền giữa các mục tan mờ, không cắt ngang; giữ cân đối hai chị Trang. Ảnh ghép nền bằng ghep-hai-trang.py */
+.kp{--g:244,238,227;position:relative;z-index:2;height:100svh;min-height:500px;background:var(--giay);color:var(--muc);overflow:hidden}
+.kp-anh,.kp-anh::before,.kp-anh::after{position:absolute;inset:0}
+.kp-anh{overflow:hidden}
+.kp-anh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 35%;transform-origin:78% 45%;will-change:transform}
+.kp-anh::before,.kp-anh::after{content:"";z-index:1;pointer-events:none}
+/* nền kem tan dần sang ảnh ở bên trái, chỗ đặt chữ */
+.kp-anh::before{background:linear-gradient(90deg,rgba(var(--g),.97) 0,rgba(var(--g),.93) 22%,rgba(var(--g),.8) 33%,rgba(var(--g),.5) 42%,rgba(var(--g),.18) 50%,rgba(var(--g),0) 57%)}
+/* trên + dưới tan vào nền kem của mục trước và mục sau */
+.kp-anh::after{background:linear-gradient(180deg,rgb(var(--g)) 0,rgba(var(--g),.99) 4.2%,rgba(var(--g),.72) 6.2%,rgba(var(--g),.36) 8.6%,rgba(var(--g),.12) 11.6%,rgba(var(--g),0) 15%),linear-gradient(0deg,rgb(var(--g)) 0,rgba(var(--g),.86) 3.5%,rgba(var(--g),.5) 8%,rgba(var(--g),.16) 13%,rgba(var(--g),0) 18%)}
+.kp-chu{position:relative;z-index:2;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;width:47%;padding:0 0 0 clamp(32px,5.55vw,calc(110px*var(--z)))}
+.kp h2{margin:0;font:400 min(calc(62px*var(--z)),4.15vw)/1.16 var(--serif);letter-spacing:-.01em;white-space:nowrap}
+.kp h2 em{display:block;color:#8a6420;font-style:italic}
+.kp-loi{margin:calc(18px*var(--z)) 0 0;max-width:min(25em,33vw);font-size:calc(17.5px*var(--z));line-height:1.6;color:#33505b;text-wrap:pretty}
+.kp-loi b{font-weight:500;color:var(--muc)}
+.kp-di{display:flex;flex-wrap:wrap;gap:calc(10px*var(--z));margin-top:calc(30px*var(--z));max-width:36vw}
+.kp-di a{display:inline-flex;align-items:center;gap:10px;min-height:46px;box-sizing:border-box;padding:0 calc(20px*var(--z));border-radius:999px;font-size:calc(15px*var(--z));white-space:nowrap;color:var(--muc);box-shadow:inset 0 0 0 1px rgba(29,58,70,.5);transition:background .3s,color .3s}
+.kp-di svg{width:16px;height:16px;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+@media (hover:hover){.kp-di a:hover{background:var(--muc);color:var(--giay)}.kp-di a:hover svg{transform:translateY(3px)}}
+.kp-di a:focus-visible{outline:2px solid #9a7430;outline-offset:3px}
+/* chữ trượt lên rõ dần khi banner vào màn */
+.kp.kp-cho .kp-chu>*{opacity:0;transform:translateY(26px)}
+.kp-chu>*{transition:opacity .8s,transform 1.1s cubic-bezier(.16,1,.3,1)}.kp-chu>:nth-child(2){transition-delay:.1s}.kp-chu>:nth-child(3){transition-delay:.2s}
+@media (max-aspect-ratio:3/2){.kp-loi{max-width:30vw}.kp-di{max-width:32vw}}
+@media (max-width:900px) and (orientation:portrait),(max-aspect-ratio:1/1){
+  .kp{min-height:560px}
+  .kp-anh{bottom:auto;height:min(143.7vw,100svh - 200px)}.kp-anh img{object-position:50% 0;transform-origin:50% 35%}
+  .kp-anh::before{display:none}
+  .kp-anh::after{background:linear-gradient(180deg,rgb(var(--g)) 0,rgba(var(--g),.99) 3.6%,rgba(var(--g),.62) 5.6%,rgba(var(--g),.24) 8%,rgba(var(--g),0) 11.5%),linear-gradient(0deg,rgb(var(--g)) 0,rgb(var(--g)) 6%,rgba(var(--g),.92) 14%,rgba(var(--g),.6) 25%,rgba(var(--g),.2) 35%,rgba(var(--g),0) 42%)}
+  .kp-chu{width:auto;justify-content:flex-end;padding:0 20px max(34px,4svh)}
+  .kp h2{font-size:clamp(29px,8.8vw,60px)}.kp-loi{max-width:34em;margin-top:8px;font-size:clamp(15.5px,2.2vw,19px)}.kp-di{max-width:none;margin-top:18px;gap:8px}.kp-di a{padding:0 14px;font-size:14.5px;gap:7px}
+}
+@media (max-height:500px) and (orientation:landscape){.kp{min-height:340px}.kp h2{font-size:30px}.kp-loi{margin-top:8px;font-size:14.5px;max-width:36vw}.kp-di{margin-top:14px;max-width:44vw;gap:6px}.kp-di a{padding:0 12px;font-size:14px;gap:6px}}
+@media (prefers-reduced-motion:reduce){.kp-chu>*{transition:none}}
+@media (max-width:900px){html.kp-ne .len-dau{opacity:0;visibility:hidden;translate:0 12px;pointer-events:none}}   /* nút lên đầu trang tránh nút Tự thiết kế */
+/* mép trên mục Vòng bản cũng tan ra từ nền kem, cuộn tiếp thì trôi đi */
+.vb::before{content:"";position:absolute;z-index:3;left:0;right:0;top:0;height:20svh;pointer-events:none;background:linear-gradient(180deg,rgb(244,238,227) 0,rgba(244,238,227,.86) 18%,rgba(244,238,227,.5) 45%,rgba(244,238,227,.16) 75%,rgba(244,238,227,0) 100%)}
+/* ba nút của banner: các mục trọn màn thì rơi đúng khung, không chừa chỗ thanh menu (thanh tự ẩn khi đi xuống) */
+#kham-pha,#vong-ban,#nhan,#tuThietKe{scroll-margin-top:0}

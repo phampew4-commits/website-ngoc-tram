@@ -1404,6 +1404,7 @@ function sangTrang(href, ten) {
   function eo(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }   // nhanh dần rồi chậm dần
   function viTri(el) {
     if (getComputedStyle(el).position === 'sticky') el = el.parentElement;   // mục dính: lấy theo khối chứa
+    if (el.matches('main [data-khop], .kp, #tuThietKe')) return el.getBoundingClientRect().top + scrollY;   // mục trọn màn ở trang chủ: rơi đúng khung
     return el.getBoundingClientRect().top + scrollY - (($('#dau') || {}).offsetHeight || 68);   // trừ chiều cao đầu trang (màn hình to: đầu trang cao hơn)
   }
   window.cuonToi = function (el) {
