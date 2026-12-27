@@ -571,7 +571,7 @@ function dungHd(x) {
   k.innerHTML = '<div class="khung"><div class="trai"><span class="nho" data-hien>Cần biết</span>' +
     '<h2 class="tieu-de"><span class="dong-chu"><span>Hỏi <em>&amp;</em> đáp</span></span></h2>' +
     '<p data-hien>Chưa thấy câu bạn cần? <a href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Nhắn Ngọc Trầm</a> kèm mã ' + e(x.ma) + '.</p>' + goi + '</div>' +
-    '<div data-hien>' + hd.map(function (q, i) { return '<details' + (i ? '' : ' open') + '><summary>' + e(q.hoi) + '</summary><div class="tl"><div><p>' + e(q.dap) + '</p></div></div></details>'; }).join('') + '</div></div>';
+    '<div data-hien>' + hd.map(function (q, i) { return '<details' + (i ? '' : ' open') + '><summary>' + e(q.hoi) + '</summary><div class="tl"><div><p>' + hdDap(q) + '</p></div></div></details>'; }).join('') + '</div></div>';
   k.hidden = false; theoDoi(k);
 }
 

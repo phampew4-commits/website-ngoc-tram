@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" href="data/san-pham.json?v=f8ea497d86" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/thiet-ke.json?v=cc3f6f032e" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <script>/* 23/12: danh sách video đầu trang tải ngay từ đầu, không đợi js */window.dsVideoSom = fetch('video/sp/ds.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });</script>
-<link rel="stylesheet" href="css/style.css?v=23978d7b30">
+<link rel="stylesheet" href="css/style.css?v=77296f422f">
 <link rel="stylesheet" href="css/trang-chu-hu.css?v=eafe909aed">
 <link rel="stylesheet" href="css/lookbook.css?v=11f4968e02">
 <link rel="stylesheet" href="css/vong-ban.css?v=9938dc9cbc">
@@ -237,8 +237,7 @@
       <div id="hdChung"></div>
       <details id="hd-giao"><summary>Giao hàng thế nào, phí ship bao nhiêu?</summary><div class="tl"><div><ul data-cs="giao"></ul></div></div></details>
       <details id="hd-doi"><summary>Chính sách đổi trả?</summary><div class="tl"><div><ul data-cs="doi"></ul></div></div></details>
-      <details id="hd-bh"><summary>Bảo hành ra sao?</summary><div class="tl"><div><ul data-cs="bh"></ul></div></div></details>
-      <details id="hd-luuy"><summary>Charm vàng có bán lại được giá không?</summary><div class="tl"><div><ul data-cs="luuY"></ul></div></div></details>
+      <a class="hd-them" href="chinh-sach.html#hoi-dap">Xem thêm câu hỏi khác<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </div>
 </section>
@@ -277,7 +276,7 @@
 
 <script src="js/di-xuyen.js?v=d011a74de6"></script>
 <script src="js/cau-hinh.js?v=e7337cf258"></script>
-<script src="js/chung.js?v=62dad3f57f"></script>
+<script src="js/chung.js?v=001e506da6"></script>
 <script src="js/khach.js?v=4b23764062"></script>
 <script src="js/trang-chu.js?v=57af6a71e7"></script>
 <script src="js/lookbook.js?v=b8a74ae294"></script>

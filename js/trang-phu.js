@@ -371,7 +371,7 @@ if (TRANG === 'chinh-sach') (function () {
     (HD.length ? '<section class="cs-phan" id="hoi-dap" data-hien><span class="so-phan">' + ('0' + dsMuc.length).slice(-2) + '</span><h2>Hỏi nhanh</h2><div class="hg">' +
       HD.map(function (x, i) {
         return '<div class="hg-muc"><h3><button type="button" class="hg-hoi" id="hgh' + i + '" aria-expanded="false" aria-controls="hgd' + i + '"><span>' + e(x.hoi) + '</span><i class="hg-cong" aria-hidden="true"></i></button></h3>' +
-          '<div class="hg-dap" id="hgd' + i + '" role="region" aria-labelledby="hgh' + i + '"><div><p>' + e(x.dap).replace(/\n/g, '<br>') + '</p></div></div></div>';
+          '<div class="hg-dap" id="hgd' + i + '" role="region" aria-labelledby="hgh' + i + '"><div><p>' + hdDap(x) + '</p></div></div></div>';
       }).join('') + '</div></section>' : '') +
     '<p class="cs-cap">Chính sách áp dụng cho mọi đơn mua tại cửa hàng và trên website Ngọc Trầm Store.</p>';
   $$('.hg-hoi').forEach(function (b) {
