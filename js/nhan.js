@@ -1,99 +1,64 @@
 /* =====================================================================
-   MỤC NHẪN (trang chủ) — 24/12 anh duyệt: ảnh cận tràn nền đen, nhiều chiếc đổi lần lượt, không có hàng chọn theo giá hay kiểu dáng.
-   · Tên, giá, còn hàng lấy từ kho lúc mở trang: chiếc bán rồi tự ẩn.
-   · Thêm chiếc: cắt ảnh vào img/nhan/ (<mã>-1600.webp, <mã>-900.webp vuông, nền tối; <mã>-tay.webp dọc 3:4) rồi thêm một dòng dưới đây.
-     x, y = tâm mặt nhẫn trên ảnh vuông (0…1); to = phóng ảnh cho mặt nhẫn các chiếc to ngang nhau.
+   MỤC NHẪN (trang chủ) — 27/12/2026 anh duyệt "mảng ảnh kín màn": ba ô ảnh gốc, lần lượt đổi chiếc.
+   · Tên, giá, còn hàng lấy từ kho lúc mở trang: chiếc bán rồi tự bỏ qua. Không tách nền, không ghép ảnh.
+   · Thêm chiếc: ảnh vuông cỡ 700/1200/2400 vào img/nhan-that/<mã>-<số>-<cỡ>.webp rồi thêm một mục vào O dưới đây: [ảnh, tâm ảnh].
    ===================================================================== */
 (function nhan() {
   var muc = $('#nhan'); if (!muc) return;
-  var NHAN = [
-    {ma: 'SP026921', x: .57, y: .42, to: 1.12}, {ma: 'CT10UXL2', x: .61, y: .47, to: 1.12}, {ma: 'SP024455', x: .5, y: .53, to: 1.1},
-    {ma: 'SP023207', x: .54, y: .5, to: 1.18}, {ma: 'CT10UWET', x: .55, y: .43, to: 1.12}, {ma: 'CT10UXWC', x: .58, y: .42, to: 1.05},
-    {ma: 'CT10UZ5O', x: .48, y: .44, to: 1.18}, {ma: 'SP023240', x: .52, y: .48, to: 1.2}, {ma: 'SP023191', x: .52, y: .42, to: 1.05}, {ma: 'CT10UX2V', x: .53, y: .5, to: 1.2}
+  /* $ và $$ của web tìm trên cả trang, không nhận phạm vi */
+  function Q(s, c) { return c.querySelector(s); }
+  function QQ(s, c) { return [].slice.call(c.querySelectorAll(s)); }
+  var G = 'img/nhan-that/', gan = false, hen = 0, den = 0, giu = -1;
+  var O = [
+    {lop: 'a', cho: 'max(45vw, 100vh)', anh: [['CT10UXWC-1', '56% 40%'], ['CT10UXL2-1', '52% 48%'], ['CT10UWET-3', '52% 45%']]},   // ô lớn: nhẫn cầm trên tay
+    {lop: 'c', cho: 'max(28vw, 50vh)', anh: [['CT10UX2V-2', '50% 46%'], ['SP023207-1', '52% 46%'], ['CT10UWET-1', '51% 46%']]},
+    {lop: 'd', cho: '56vw', anh: [['SP024455-0', '50% 52%'], ['CT10UZ5O-2', '50% 45%'], ['SP026921-3', '50% 55%']]}
   ];
-  var G = 'img/nhan/', EM = 'cubic-bezier(.16,1,.3,1)', NGHI = 3200, NGHI_BAM = 7000;   /* 25/12 anh xin tự cuộn: mỗi chiếc đứng chừng 4 giây rưỡi (tính cả lúc chuyển); khách vừa tự bấm / kéo thì đợi lâu hơn rồi chạy tiếp */
-  var san = $('.nh-anh', muc), mon = $('.nh-mon', muc), xem = $('.nh-xem', muc), tay = $('.nh-tay div', muc), dem = $('.nh-dem', muc);
-  var L = [], i = 0, luot = 0, tuChay = !GIAM, bam = false, re = false, thay = false, hen = 0;
-  function so2(n) { return (n < 10 ? '0' : '') + n; }
-  function chay(el, k, dai, tuy) {
-    if (GIAM || !el || !el.animate) return Promise.resolve();
-    var a = el.animate(k, Object.assign({duration: dai, easing: EM, fill: 'backwards'}, tuy || {})); return a.finished.catch(function () {});
+  function ma(a) { return a.split('-')[0]; }
+  function mon(m) { return ds.filter(function (y) { return String(y.ma) === m && (!y.tt || y.tt === 'Còn hàng'); })[0]; }
+  function dich(k) { return k.ten.replace(/ovoan/gi, 'ovan').replace(/\s*vàng \d+K\s*$/i, ''); }
+  function ten(k) { return '<span class="nh-ten"><b>' + e(dich(k)) + '</b><i>' + gia(k.gia) + '</i></span>'; }
+  function hinh(o, x, dau) {
+    return '<img' + (dau ? ' class="nh-san" loading="lazy"' : '') + ' style="--p:' + x[1] + '" sizes="(max-aspect-ratio:1/1) 100vw, ' + o.cho + '" srcset="' + [700, 1200, 2400].map(function (c) { return G + x[0] + '-' + c + '.webp ' + c + 'w'; }).join(', ') + '" src="' + G + x[0] + '-700.webp" alt="" decoding="async" draggable="false">';
   }
-  function dat(k) {   // đặt ảnh sao cho mặt nhẫn rơi đúng chỗ, dù màn hình ngang hay dọc
-    if (!k || !k.im) return;
-    var w = muc.clientWidth, h = muc.clientHeight, doc = w <= 900, c = (doc ? Math.max(w * 1.3, h * .72) : Math.max(h * 1.12, w * .7)) * k.to;
-    k.im.style.width = k.im.style.height = c + 'px'; k.im.style.left = w * (doc ? .54 : .69) - c * k.x + 'px'; k.im.style.top = h * (doc ? .43 : .49) - c * k.y + 'px';
+  function gan_(o, k) { o.el.href = linkSp(k); o.el.setAttribute('aria-label', dich(k) + ', ' + gia(k.gia)); }
+
+  function doi() {
+    var o = O[[1, 0, 2][den++ % 3]], i = -1, n, t;
+    if (O.indexOf(o) !== giu) for (n = 1; n < o.con.length; n++) {   // bỏ qua chiếc đang hiện ở ô khác
+      t = (o.i + n) % o.con.length; if (!O.some(function (q) { return q !== o && ma(q.con[q.i][0]) === ma(o.con[t][0]); })) { i = t; break; }
+    }
+    if (i < 0) return henGio();
+    var k = mon(ma(o.con[i][0])), d = document.createElement('div'); d.innerHTML = hinh(o, o.con[i]); var g = d.firstChild; o.i = i;
+    g.decode().then(function () {
+      var cu = Q('.nh-ten', o.el); o.el.insertBefore(g, cu); gan_(o, k);
+      cu.animate([{opacity: 1}, {opacity: 0}], {duration: 350}).finished.then(function () { cu.outerHTML = ten(k); Q('.nh-ten', o.el).animate([{opacity: 0}, {opacity: 1}], {duration: 500}); });
+      setTimeout(function () { var I = QQ('img', o.el); while (I.length > 1) I.shift().remove(); }, 1250); henGio();
+    }, henGio);   // ảnh không tải được thì giữ nguyên chiếc đang hiện
   }
-  function nap(k) {
-    if (k.xong) return k.xong;
-    var a = k.im = new Image(), b = k.tay = new Image(); a.alt = b.alt = ''; a.decoding = b.decoding = 'async'; a.draggable = b.draggable = false;
-    a.sizes = '(max-width:900px) 130vw, 80vw'; a.srcset = G + k.ma + '-900.webp 900w, ' + G + k.ma + '-1600.webp 1600w'; a.src = G + k.ma + '-900.webp'; b.src = G + k.ma + '-tay.webp';
-    return k.xong = Promise.all([a, b].map(function (m) { return m.decode ? m.decode().catch(function () {}) : 0; }));
-  }
-  function chu(dong) {
-    var k = L[i], t = k.x_.ten.replace(/ovoan/gi, 'ovan'), v = (t.match(/vàng \d+K/i) || (k.x_.mo_ta || '').match(/vàng \d+K/i) || [''])[0];
-    t = t.replace(/\s*vàng \d+K\s*$/i, ''); v = v && v.charAt(0).toUpperCase() + v.slice(1);
-    mon.innerHTML = '<b><span>' + e(t) + '</span></b>' + '<i><span>' + gia(k.x_.gia) + '</span></i>' + (v ? '<small><span>' + e(v) + '</span></small>' : '');
-    xem.href = linkSp(k.x_); dem.innerHTML = '<b>' + so2(i + 1) + '</b> / ' + so2(L.length);
-    if (dong) [].forEach.call(mon.children, function (o, n) { chay(o.firstChild, [{transform: 'translateY(110%)'}, {transform: 'none'}], 900, {delay: n * 70}); });
-  }
-  function sang(huong) {
-    if (L.length < 2) return;
-    var l = ++luot, cu = L[i], sau = (i + huong + L.length) % L.length, k = L[sau]; clearTimeout(hen);
-    [].forEach.call(mon.children, function (o, n) { chay(o.firstChild, [{transform: 'none'}, {transform: 'translateY(-110%)'}], 320, {delay: n * 30, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards'}); });
-    Promise.all([nap(k), new Promise(function (r) { setTimeout(r, GIAM ? 0 : 300); })]).then(function () {
-      if (l !== luot) return;
-      i = sau;
-      /* 24/12 anh báo nền đen trơ: ảnh rời đi còn giữ độ mờ 0, vòng sau quay lại đúng chiếc đó là mất hình → huỷ lượt rời đi cũ (giữ sẵn ở k.di; ảnh đã gỡ khỏi trang thì getAnimations không thấy) */
-      if (k.di) { k.di.cancel(); k.di = null; }
-      dat(k); k.im.style.transform = ''; san.appendChild(k.im); chu(true);
-      chay(k.im, [{opacity: 0, transform: 'translateX(' + huong * 9 + '%) scale(1.06)'}, {opacity: 1, transform: 'none'}], 1100);
-      if (!GIAM && cu.im.animate) cu.di = cu.im.animate([{opacity: 1, transform: cu.im.style.transform || 'none'}, {opacity: 0, transform: 'translateX(' + -huong * 9 + '%)'}], {duration: 620, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards'});
-      tay.appendChild(k.tay); chay(k.tay, [{clipPath: 'inset(100% 0 0 0)', transform: 'scale(1.18)'}, {clipPath: 'inset(0 0 0 0)', transform: 'none'}], 1000);
-      setTimeout(function () { [san, tay].forEach(function (o) { while (o.children.length > 1) o.removeChild(o.firstChild); }); if (l === luot) henChay(); }, GIAM ? 0 : 1120);
-      nap(L[(i + huong + L.length) % L.length]);
-    });
-  }
-  function henChay() { clearTimeout(hen); if (tuChay && thay && !re && !document.hidden) hen = setTimeout(function () { bam = false; sang(1); }, bam ? NGHI_BAM : NGHI); }
-  function tuBam(h) { bam = true; sang(h); }
-  /* đang rê chuột / đứng phím ở nút Xem chiếc này thì đứng yên, kẻo bấm nhầm sang chiếc khác */
-  (function (o) {
-    o.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') { re = true; clearTimeout(hen); } });
-    o.addEventListener('pointerleave', function () { if (re) { re = false; henChay(); } });
-    o.addEventListener('focusin', function (ev) { if (ev.target.matches(':focus-visible')) { re = true; clearTimeout(hen); } });
-    o.addEventListener('focusout', function () { if (re) { re = false; henChay(); } });
-  })($('.nh-nut', muc));
-  $('.nh-lui', muc).onclick = function () { tuBam(-1); }; $('.nh-toi', muc).onclick = function () { tuBam(1); };
-  $('.nh-doi', muc).addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft') tuBam(-1); else if (ev.key === 'ArrowRight') tuBam(1); });
-  var g = null;
-  muc.addEventListener('pointerdown', function (ev) { if (ev.button || ev.target.closest('a,button')) return; g = {x: ev.clientX, y: ev.clientY, id: ev.pointerId, keo: false, dx: 0}; });
-  muc.addEventListener('pointermove', function (ev) {
-    if (!g || ev.pointerId !== g.id) return; g.dx = ev.clientX - g.x;
-    if (!g.keo && Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(ev.clientY - g.y)) { g.keo = true; clearTimeout(hen); try { muc.setPointerCapture(g.id); } catch (er) {} }
-    if (g.keo && L[i].im) L[i].im.style.transform = 'translateX(' + g.dx * .3 + 'px)';
-  });
-  function tha(ev) {
-    if (!g || ev.pointerId !== g.id) return; var h = g; g = null; if (!h.keo) return;
-    if (ev.type === 'pointerup' && Math.abs(h.dx) > 46) { tuBam(h.dx < 0 ? 1 : -1); return; }
-    var m = L[i].im; chay(m, [{transform: m.style.transform}, {transform: 'none'}], 600); m.style.transform = ''; henChay();
-  }
-  muc.addEventListener('pointerup', tha); muc.addEventListener('pointercancel', tha);
+  function henGio() { clearTimeout(hen); if (gan && !GIAM && !document.hidden) hen = setTimeout(doi, 2300); }
 
   taiDuLieu.then(function () {
-    NHAN.forEach(function (k) { var x = ds.filter(function (y) { return String(y.ma) === k.ma; })[0]; if (x && (!x.tt || x.tt === 'Còn hàng')) { k.x_ = x; L.push(k); } });
-    if (!L.length) return;
-    muc.hidden = false; muc.classList.toggle('nh-mot', L.length < 2); chu(false);
-    var gan = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return; gan.disconnect();
-      nap(L[0]); dat(L[0]); san.appendChild(L[0].im); tay.appendChild(L[0].tay);
-      var d = function () { dat(L[i]); }; if (window.ResizeObserver) new ResizeObserver(d).observe(muc); else addEventListener('resize', d);
-      var dau = true;
-      new IntersectionObserver(function (es) {
-        thay = es[es.length - 1].isIntersecting;
-        if (thay && dau) { dau = false; L[0].xong.then(function () { chay(san, [{opacity: 0, transform: 'scale(1.08)'}, {opacity: 1, transform: 'none'}], 1500); chu(true); if (L[1]) nap(L[1]); }); }
-        henChay();
-      }, {threshold: .5}).observe(muc);
-    }, {rootMargin: '900px 0px'});
-    gan.observe(muc); document.addEventListener('visibilitychange', henChay);
+    var het = [], dung = {}; O.forEach(function (o) { het = het.concat(o.anh); });
+    O.forEach(function (o) {
+      o.con = o.anh.filter(function (x) { return mon(ma(x[0])); });
+      if (!o.con.length) o.con = het.filter(function (x) { return mon(ma(x[0])); });   // ô hết hàng thì mượn chiếc của ô khác
+      o.i = 0; o.con.some(function (x, n) { if (dung[ma(x[0])]) return false; o.i = n; return true; });
+      if (o.con.length) dung[ma(o.con[o.i][0])] = 1;
+    });
+    if (O.some(function (o) { return !o.con.length; })) return;   // bán hết cả thì ẩn mục
+    var h = O.map(function (o) { return '<a class="nh-o nh-' + o.lop + '">' + hinh(o, o.con[o.i], true) + ten(mon(ma(o.con[o.i][0]))) + '</a>'; });
+    muc.innerHTML = h[0] + '<div class="nh-chu"><h2>Dáng ngọc <em>giữ phúc khí</em></h2><a class="nh-het" href="cua-hang.html?loai=nhan">Xem tất cả nhẫn</a></div>' + h[1] + h[2] + '<div class="nh-chan" aria-hidden="true"></div>';
+    O.forEach(function (o, j) {
+      o.el = Q('.nh-' + o.lop, muc); gan_(o, mon(ma(o.con[o.i][0])));
+      o.el.onpointerenter = function (ev) { if (ev.pointerType === 'mouse') giu = j; }; o.el.onpointerleave = function () { giu = -1; };
+    });
+    /* lớp tan ở chân: cao dần theo đoạn đã cuộn quá đáy mục, đứng yên thì bằng 0 */
+    var chan = Q('.nh-chan', muc), raf = 0, cu = -1;
+    function ve() { raf = 0; var d = innerHeight - muc.getBoundingClientRect().bottom + Math.max(0, Math.min(60, muc.offsetHeight - innerHeight)), s = Math.max(0, Math.min(1, (d - 2) * 1.5 / (innerHeight * .26))); if (s !== cu) chan.style.transform = 'scaleY(' + (cu = s).toFixed(4) + ')'; }
+    function cuon() { if (!raf) raf = requestAnimationFrame(ve); }
+    new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { addEventListener('scroll', cuon, {passive: true}); cuon(); } else removeEventListener('scroll', cuon); }).observe(muc); addEventListener('resize', cuon);
+    muc.hidden = false; document.addEventListener('visibilitychange', henGio);
+    new IntersectionObserver(function (es) { gan = es[es.length - 1].isIntersecting; document.documentElement.classList.toggle('nh-ne', gan); henGio(); }, {rootMargin: '-45% 0px -45% 0px'}).observe(muc);
   });
 })();

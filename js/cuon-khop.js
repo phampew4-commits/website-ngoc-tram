@@ -13,7 +13,7 @@
   function cao() { return innerHeight; }
   function do_() {
     var h = document.documentElement.clientHeight || cao();
-    moc = [].filter.call(document.querySelectorAll('main section'), function (s) { var c = s.offsetHeight / h; return c >= .97 && c <= 1.04; })
+    moc = [].filter.call(document.querySelectorAll('main section'), function (s) { var c = s.offsetHeight / h; return (c >= .97 && c <= 1.04) || s.getAttribute('data-khop') === 'khung'; })   /* 'khung': mục cao hơn màn một chút trên điện thoại vẫn khớp ở đầu mục (Nhẫn) */
       .map(function (s) { return Math.round(s.getBoundingClientRect().top + scrollY); });
     ghim = [].map.call(document.querySelectorAll('[data-khop="ghim"]'), function (s) { var t = Math.round(s.getBoundingClientRect().top + scrollY); return [t, t + s.offsetHeight - h, +getComputedStyle(s).getPropertyValue('--n') || 8, +getComputedStyle(s).getPropertyValue('--nhip') || NHIP]; }).filter(function (g) { return g[1] - g[0] > 40; });
     ghim.forEach(function (g) { moc.push(g[0], g[1]); });
