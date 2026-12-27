@@ -17,8 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" href="data/san-pham.json?v=f8ea497d86" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/thiet-ke.json?v=cc3f6f032e" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <script>/* 23/12: danh sách video đầu trang tải ngay từ đầu, không đợi js */window.dsVideoSom = fetch('video/sp/ds.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });</script>
-<link rel="stylesheet" href="css/style.css?v=be97a81f5d">
-<link rel="stylesheet" href="css/trang-chu-hu.css?v=065f6574fe">
+<link rel="stylesheet" href="css/style.css?v=23978d7b30">
+<link rel="stylesheet" href="css/trang-chu-hu.css?v=eafe909aed">
 <link rel="stylesheet" href="css/lookbook.css?v=b7d50dd4dd">
 <link rel="stylesheet" href="css/vong-ban.css?v=9938dc9cbc">
 <link rel="stylesheet" href="css/kham-pha.css?v=bfe876ddec">
@@ -28,22 +28,17 @@
 <link rel="stylesheet" href="css/feedback.css?v=b2fa672b65">
 <link rel="stylesheet" href="css/di-xuyen.css?v=7efc1054a8">
 <link rel="stylesheet" href="css/bui-vang.css?v=c7b816501b">
+<script src="js/man-load.js?v=a1e8b20c40"></script>
 </head>
 <body>
 
-<!-- màn chờ đếm % — chỉ lần đầu mỗi phiên khi máy chưa có sẵn dữ liệu (js/trang-chu.js điều khiển) -->
-<div class="tc-nap" id="tcNap" aria-hidden="true" hidden>
-  <i class="tc-nap-a"></i><i class="tc-nap-b"></i>
-  <div class="tc-nap-ten"><img src="img/hoa.png" alt="">Ngọc Trầm</div>
-  <div class="tc-nap-so"><small>Đang bày ngọc ra khay</small><b><span>0</span><i>%</i></b><span class="tc-nap-vach"><i></i></span></div>
-</div>
+<!-- đầu trang đứng chờ ở vị trí xuất phát, màn load (js/man-load.js) kéo lên thì mới chạy; bỏ qua khi link có #mục hoặc máy bật giảm chuyển động -->
 <script>(function () {
   try {
     var g = document.documentElement;
-    /* 13/12 tối (anh): hiện MỌI lần vào trang chủ (cả tải lại, cả bấm từ trang khác về). Bỏ qua khi link có #mục hoặc máy bật giảm chuyển động */
     if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    g.classList.add('tc-cho'); document.getElementById('tcNap').hidden = false;
-    setTimeout(function () { if (g.classList.contains('tc-cho')) { g.classList.remove('tc-cho'); g.classList.add('tc-mo'); } }, 4000);   // lưới an toàn (13/12 tối: 2,6 → 4 giây vì màn chờ giờ đợi tối đa 3 giây)
+    g.classList.add('tc-cho');
+    setTimeout(function () { g.classList.remove('tc-cho'); }, 4500);   // lưới an toàn
   } catch (er) {}
 })();</script>
 
@@ -282,9 +277,9 @@
 
 <script src="js/di-xuyen.js?v=d011a74de6"></script>
 <script src="js/cau-hinh.js?v=e7337cf258"></script>
-<script src="js/chung.js?v=9914bcb245"></script>
+<script src="js/chung.js?v=62dad3f57f"></script>
 <script src="js/khach.js?v=4b23764062"></script>
-<script src="js/trang-chu.js?v=ac1f7e5cd5"></script>
+<script src="js/trang-chu.js?v=57af6a71e7"></script>
 <script src="js/lookbook.js?v=0bf51ed7d9"></script>
 <script src="js/nhan.js?v=f5bc8f251a"></script>
 <script src="js/feedback.js?v=536a28aee6"></script>

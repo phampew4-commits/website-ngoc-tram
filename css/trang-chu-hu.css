@@ -3,33 +3,6 @@
    Chỉ dùng ở index.html, nạp sau style.css. Mọi lớp mới bắt đầu bằng tc-.
    ========================================================= */
 
-/* ---------- #256 màn chờ đếm % (lần đầu mỗi phiên, chưa có dữ liệu trong máy) ---------- */
-.tc-nap{position:fixed;inset:0;z-index:1000;pointer-events:none;color:var(--muc)}
-.tc-nap[hidden]{display:none}
-html.tc-cho .tc-nap{pointer-events:auto}
-.tc-nap>i{position:absolute;left:0;right:0;height:50.5%;background:var(--giay)}
-.tc-nap .tc-nap-a{top:0}
-.tc-nap .tc-nap-b{bottom:0}
-/* 23/12: đầu trang giờ cùng nền giấy với màn chờ → màn chờ không kéo rèm nữa mà nhường chỗ ngay: số % trượt lên, vạch vàng bay về đúng chỗ vạch "01", biểu tượng đứng yên thành biểu tượng của trang */
-html.tc-mo .tc-nap>i{display:none}
-.tc-nap-ten{position:absolute;left:calc(32px*var(--z));top:calc(17px*var(--z));letter-spacing:.01em;display:flex;align-items:center;gap:calc(10px*var(--z));font:400 clamp(calc(17.75px*var(--z)),calc(17px*var(--z)) + 0.208vw,calc(20px*var(--z)))/1 var(--serif);transition:opacity .3s}
-.tc-nap-ten img{width:calc(34px*var(--z));height:calc(34px*var(--z))}
-.tc-nap-so{position:absolute;left:calc(32px*var(--z));right:calc(32px*var(--z));bottom:calc(34px*var(--z));transition:opacity .3s}
-.tc-nap-so small{display:block;font-size:calc(12px*var(--z));letter-spacing:.28em;text-transform:uppercase;color:var(--mo)}
-.tc-nap-so b{display:block;font:300 clamp(calc(72px*var(--z)),11vw,calc(150px*var(--z)))/.9 var(--serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums;margin-top:calc(8px*var(--z))}
-.tc-nap-so b i{font-style:italic;font-size:.32em;color:var(--vang);margin-left:.08em;vertical-align:top}
-.tc-nap-vach{display:block;height:1px;margin-top:calc(16px*var(--z));background:var(--vien)}
-.tc-nap-vach i{display:block;height:100%;width:100%;background:var(--vang);transform-origin:left;transform:scaleX(var(--p,0))}
-.tc-nap-so small,.tc-nap-so b>span,.tc-nap-so b i{transition:opacity .4s,translate .6s cubic-bezier(.6,0,.2,1)}
-.tc-nap-so b{overflow:hidden;padding:.06em 0}
-.tc-nap-so b>span{display:inline-block}
-html.tc-mo .tc-nap-so small{opacity:0}
-html.tc-mo .tc-nap-so b>span,html.tc-mo .tc-nap-so b i{translate:0 -110%;opacity:0}
-html.tc-mo .tc-nap-ten{opacity:0;transition:opacity .35s 1s}
-html.tc-mo .tc-nap-vach{background:none}
-@media (max-width:900px){html.tc-mo .tc-nap-ten{transition:opacity .3s}html.tc-mo .dau{animation:man-hien .7s .35s var(--muot) backwards}}   /* điện thoại: biểu tượng nằm giữa nên tan rồi hiện */
-.tc-nap-vach i.bay{transition:transform 1.05s cubic-bezier(.7,0,.15,1),opacity .35s 1s;opacity:0}
-@media (max-width:620px){.tc-nap-ten{left:calc(18px*var(--z))}.tc-nap-so{left:calc(18px*var(--z));right:calc(18px*var(--z));bottom:calc(26px*var(--z))}}
 /* đang chờ: giữ đầu trang + chữ hero ở vị trí xuất phát, màn mở ra rồi mới chạy lần lượt */
 html.tc-cho .dau{animation:none;opacity:0}
 .dau{animation:none}
@@ -189,8 +162,6 @@ html:not(.tc-cho) .hero:not(.ha-bay) .chieu::before{animation:ha-cho 1.4s 1s eas
 @media (min-width:901px) and (min-aspect-ratio:1/1){
   .hero{--le:clamp(calc(32px*var(--z)),5.55vw,calc(80px*var(--z)));--cot:44.6vw}
   .dau .khung,.mega-trong{padding-left:clamp(calc(32px*var(--z)),5.55vw,calc(80px*var(--z)));padding-right:clamp(calc(32px*var(--z)),5.55vw,calc(80px*var(--z)))}
-  .tc-nap-ten,.tc-nap-so{left:clamp(calc(32px*var(--z)),5.55vw,calc(80px*var(--z)))}
-  .tc-nap-so{right:clamp(calc(32px*var(--z)),5.55vw,calc(80px*var(--z)))}
   .hero .noi{position:absolute;z-index:2;left:var(--le);width:calc(var(--cot) - var(--le) - 56px*var(--z));top:calc(84px*var(--z));bottom:calc(96px*var(--z));display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
   .hero .nho{margin-bottom:calc(16px*var(--z))}
   .hero h1{width:100%;font-size:min(5.83vw,10.6svh,calc(92px*var(--z)))}
@@ -245,7 +216,6 @@ html:not(.tc-cho) .hero:not(.ha-bay) .chieu::before{animation:ha-cho 1.4s 1s eas
 
 /* ---------- giảm chuyển động ---------- */
 @media (prefers-reduced-motion:reduce){
-  .tc-nap{display:none!important}
   .dau .menu-ds>li,.dau .phai>*{animation:none!important}
   .hero .tieu-de .tc-tu{translate:none!important;transition:none!important}
   .hero .tieu-de em .tc-tu,.moi-tk h2 em,.chuyen .phong h2 em{animation:none!important}

@@ -812,48 +812,27 @@ function dungLap() {
   document.addEventListener('visibilitychange', function () { clearTimeout(hen); hen = 0; hen0(); });
 }
 
-/* ---------- #256 màn chờ đếm % — số chạy theo việc nạp thật (chữ, dữ liệu, ảnh đầu trang, tải sẵn các trang khác), tối đa ~1,8 giây ---------- */
+/* ---------- màn load lúc mở trang chủ (js/man-load.js): đủ phông chữ, dữ liệu, ảnh bìa + video món đầu thì bật html.tc-du cho màn kéo lên; quá 3 giây cũng mở ---------- */
 (function manCho() {
-  var nap = $('#tcNap'), g = document.documentElement;
-  if (!nap) return;
-  if (nap.hidden || !g.classList.contains('tc-cho')) { nap.remove(); return; }
-  var so = nap.querySelector('.tc-nap-so b span'), vach = nap.querySelector('.tc-nap-vach i'), xong = {dom: 10}, hien = 0, HAN = 3000, ket = false;   /* 13/12 tối: 1,5 → 3 giây để kịp chờ video đầu trang chạy được */
-  function dich() { if (performance.now() > HAN) return 100; var t = 0; for (var k in xong) t += xong[k]; return Math.min(100, t); }
-  var chuXong = function () { xong.chu = 18; };
-  xong.trang = 20;   /* 13/12 tối: KHÔNG tải sẵn các trang khác lúc màn chờ nữa (giành băng thông với video / ảnh đầu trang) — chung.js tự tải sẵn sau khi trang hiện + lúc rảnh */
+  var g = document.documentElement, xong = {}, HAN = 3000;
+  if (!g.classList.contains('tc-cho')) return;
+  var chuXong = function () { xong.chu = 1; };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(chuXong, chuXong); else chuXong();
-  taiDuLieu.then(function () { xong.dl = 32; }, function () { xong.dl = 32; });
+  taiDuLieu.then(function () { xong.dl = 1; }, function () { xong.dl = 1; });
   Promise.resolve(dsVideo).then(function () { return taiDuLieu; }).then(function () {
     setTimeout(function () {
       /* 23/12: chờ ảnh bìa món đầu nét + video món đầu chạy được (không quá HAN) rồi mới mở */
-      var o = $('#chieu .ha-the'), v = o && o.querySelector('video'); if (!o) { xong.anh = 20; return; }
+      var o = $('#chieu .ha-the'), v = o && o.querySelector('video'); if (!o) { xong.anh = 1; return; }
       biaDau.then(function () {
-        if (!v) { xong.anh = 20; return; }
-        xong.anh = 8; var du = function () { xong.anh = 20; };
+        if (!v) { xong.anh = 1; return; }
+        var du = function () { xong.anh = 1; };
         if (v.readyState >= 3) return du();
         v.addEventListener('canplay', du, {once: true}); v.addEventListener('error', du, {once: true});
         var s0 = v.querySelector('source'); if (s0) s0.addEventListener('error', du, {once: true});
       });
     }, 0);
-  }).catch(function () { xong.anh = 20; });
-  var truoc = performance.now();
-  (function buoc() {
-    if (ket) return;
-    var bay = performance.now(), dt = Math.min(.1, (bay - truoc) / 1000), d = dich(), nhanh = bay > HAN; truoc = bay;
-    if (hien < d) hien = Math.min(d, hien + (d - hien) * (1 - Math.exp(-dt * (nhanh ? 16 : 7))) + dt * (nhanh ? 70 : 18));   // theo thời gian thật, không theo số khung hình
-    so.textContent = Math.floor(hien); vach.style.setProperty('--p', (hien / 100).toFixed(3));
-    if (hien >= 99.5) { so.textContent = '100'; vach.style.setProperty('--p', 1); setTimeout(mo, 120); return; }
-    requestAnimationFrame(buoc);
-  })();
-  function mo() {
-    if (ket) return; ket = true;
-    /* 23/12: vạch vàng của màn chờ bay về đúng vạch đếm giờ "01" (điện thoại không có vạch đó → thu về mép trái) */
-    var l = nap.querySelector('.tc-nap-vach i'), r = l.getBoundingClientRect(), t = $('#tienTrinh button.on i'), q = t && t.getBoundingClientRect();
-    void l.offsetWidth; l.classList.add('bay');
-    l.style.transform = q && t.offsetParent && r.width ? 'translate(' + (q.left - r.left).toFixed(1) + 'px,' + (q.top - r.top).toFixed(1) + 'px) scaleX(' + (t.offsetWidth / r.width).toFixed(4) + ')' : 'scaleX(0)';
-    g.classList.add('tc-mo'); g.classList.remove('tc-cho');
-    setTimeout(function () { nap.remove(); }, 1600);
-  }
+  }).catch(function () { xong.anh = 1; });
+  (function buoc() { if ((xong.chu && xong.dl && xong.anh) || performance.now() > HAN) g.classList.add('tc-du'); else requestAnimationFrame(buoc); })();
 })();
 
 /* 13/12: tiêu đề đầu trang — mỗi dòng giữ trọn một dòng (CSS nowrap); máy hẹp mà dòng dài hơn khung thì thu nhỏ chữ vừa đủ */

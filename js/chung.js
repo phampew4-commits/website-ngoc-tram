@@ -1323,33 +1323,19 @@ document.addEventListener('click', function (ev) {
   baoTin('Đã chép mã ' + c.dataset.chep + ' — dán vào tin nhắn nhé');
 });
 
-/* ---------- rời trang (#321): tờ giấy dâng từ dưới lên che trang, hiện hoa sen + tên trang đích, rồi mới sang trang.
-   Trang mới mở ra với body::before cùng màu giấy + hoa sen tan dần → hai lớp nối nhau, không chớp.
+/* ---------- sang trang khác (#321 → 27/12 màn load kiểu 1, js/man-load.js): màn xanh dâng lên che kín, sen vàng tự vẽ + tên trang đích, trang mới mở ra từ đúng tấm màn đó.
    Bỏ qua: link mở tab mới, link # trong trang, link đã bị chặn (nút giỏ mở ngăn…), phím Ctrl/⌘. ---------- */
-addEventListener('load', function () { setTimeout(function () { document.documentElement.classList.add('da-nap'); }, 320); });
 var TEN_TRANG = {'index': 'Trang chủ', 'cua-hang': 'Cửa hàng', 'san-pham': 'Chi tiết món', 'gio-hang': 'Giỏ hàng', 'lien-he': 'Liên hệ & cửa hàng', 'tram-huong': 'Trầm đốt nhà làm', 'tram-dot': 'Trầm đốt',
   'qua-tang': 'Quà tặng', 'thiet-ke': 'Tự thiết kế chuỗi', 'chon-size': 'Chọn size', 'chinh-sach': 'Chính sách', 'bao-mat': 'Chính sách bảo mật', 'dieu-khoan': 'Điều khoản sử dụng', 'chinh-sach-si': 'Chính sách sỉ & CTV', 'cam-nang': 'Cẩm nang ngọc', 've-ngoc-tram': 'Câu chuyện Ngọc Trầm', 'cach-chon': 'Cách chọn từng món', 'tai-khoan': 'Tài khoản', 'si': 'Bảng giá sỉ'};
-var manChe = null;
-function taoMan() {
-  if (manChe) return manChe;
-  manChe = document.createElement('div'); manChe.className = 'man-che'; manChe.setAttribute('aria-hidden', 'true');
-  manChe.innerHTML = '<div class="rem"></div><div class="noi"><img src="img/hoa.png" alt=""><b></b></div>';
-  document.body.appendChild(manChe); void manChe.offsetWidth;
-  return manChe;
-}
 function sangTrang(href, ten) {
   var u; try { u = new URL(href, document.baseURI); } catch (er) { location.href = href; return; }   // baseURI: trang sp/ có <base href="../">
-  if (GIAM) { location.href = u.href; return; }
+  if (!window.MAN || MAN.dang) { location.href = u.href; return; }   // giảm chuyển động, hoặc màn còn đang kéo dở: đi thẳng
   if (ten == null) {
     var tg = (/([\w-]+)\.html?$/.exec(u.pathname) || [])[1] || 'index', ma = maTuLink(u);
     var mon = ma && ds.filter(function (x) { return String(khoa(x)) === ma || String(x.ma) === ma; })[0];
-    ten = mon ? mon.ten : (TEN_TRANG[tg] || '');
+    ten = mon ? mon.ten : tg === 'index' ? '' : TEN_TRANG[tg];
   }
-  taoMan().classList.remove('mo-man');
-  manChe.querySelector('b').textContent = ten;
-  manChe.classList.add('dang-che'); document.documentElement.classList.add('roi-trang');
-  setTimeout(function () { location.href = u.href; }, 470);
-  setTimeout(function () { manChe.classList.remove('dang-che'); document.documentElement.classList.remove('roi-trang'); }, 6000);   // lỡ trang không chuyển (tải file…) thì mở màn lại
+  MAN.di(ten || 'Ngọc Trầm', u.href);
 }
 (function () {
   if (GIAM) return;
@@ -1361,11 +1347,6 @@ function sangTrang(href, ten) {
     if (u.origin !== location.origin || u.pathname === location.pathname || !/\.html?$/.test(u.pathname)) return;
     ev.preventDefault();
     sangTrang(u.href);
-  });
-  addEventListener('pageshow', function (ev) {
-    if (!ev.persisted) return;
-    document.documentElement.classList.remove('roi-trang');
-    if (manChe) manChe.classList.remove('dang-che');
   });
 })();
 
@@ -1424,27 +1405,19 @@ function sangTrang(href, ten) {
   };
   /* 27/12 anh dặn: trang chủ về đầu thì kéo màn che, không cho thấy ảnh món bay ngược qua các mục (js/di-xuyen.js).
      Màn dâng lên che kín → nhảy về đầu ở phía sau → màn kéo tiếp lên trên, mở ra đầu trang. Trang khác vẫn cuộn mượt. */
-  var keo = false;
-  function chan(ev) { if (ev.cancelable) ev.preventDefault(); }
   window.lenDau = function () {
-    if (keo) return;
-    if (!window.DI || GIAM) { cuonToi(document.body); return; }
-    keo = true; dang++;
-    var m = taoMan(); m.querySelector('b').textContent = ''; m.classList.remove('mo-man'); m.classList.add('dang-che');
-    addEventListener('wheel', chan, {passive: false, capture: true}); addEventListener('touchmove', chan, {passive: false, capture: true});   // đà bàn di còn dư không kéo trang đi khi màn đang che
-    setTimeout(function () {
+    if (window.MAN && MAN.dang) return;
+    if (!window.DI || !window.MAN) { cuonToi(document.body); return; }
+    dang++;
+    MAN.vao('Ngọc Trầm', 620, function () {
       var bd = performance.now(), yen = 0;
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-      (function giu() {   // giữ ở đầu trang tới khi đứng yên hẳn rồi mới mở màn
+      (function giu() {   // giữ ở đầu trang tới khi đứng yên hẳn + sen vẽ xong rồi mới mở màn
         if (scrollY > 0) { scrollTo({top: 0, behavior: 'instant'}); yen = 0; } else yen++;
-        if (performance.now() - bd < 1500 && (yen < 4 || performance.now() - bd < 260)) { requestAnimationFrame(giu); return; }
-        m.classList.add('mo-man');
-        setTimeout(function () {
-          m.classList.remove('dang-che', 'mo-man'); keo = false;
-          removeEventListener('wheel', chan, {capture: true}); removeEventListener('touchmove', chan, {capture: true});
-        }, 720);
+        var t = performance.now() - bd;
+        if (t < 1500 && (yen < 4 || t < 360)) requestAnimationFrame(giu); else MAN.mo(true);   // true: đà bàn di còn dư không kéo trang đi khi màn đang mở
       })();
-    }, 520);
+    });
   };
   addEventListener('wheel', function () { dang++; }, {passive: true});       // khách tự cuộn thì dừng hiệu ứng
   addEventListener('touchstart', function () { dang++; }, {passive: true});

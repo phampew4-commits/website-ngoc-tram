@@ -101,9 +101,8 @@
 .man-no{position:fixed;inset:0;z-index:905;background:var(--giay);pointer-events:none;opacity:0}
 .bay-noi{position:fixed;z-index:950;overflow:hidden;pointer-events:none}
 .bay-noi img{width:100%;height:100%;max-width:none;object-fit:cover}
-html.tu-the body::before{animation:none!important;opacity:1!important;visibility:visible!important;transition:opacity .5s var(--muot)}
-html.tu-the body::after{display:none!important}
-html.tu-the.tu-the-mo body::before{opacity:0!important}
+html.tu-the body::before{content:"";position:fixed;inset:0;z-index:900;background:var(--giay);pointer-events:none;transition:opacity .5s var(--muot)}
+html.tu-the.tu-the-mo body::before{opacity:0}
 html.tu-the #khungAnh,html.tu-the #khungAnh img{transition:none!important}
 
 @media (prefers-reduced-motion:reduce){
