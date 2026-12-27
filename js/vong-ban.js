@@ -7,13 +7,12 @@
   var muc = $('#vong-ban'); if (!muc) return;
   /* 25/12 anh dặn: mỗi MÀU một chiếc ĐẮT NHẤT làm biểu tượng, xếp giá từ cao xuống. Mỗi màu: [mã, ảnh lớn, ảnh nhỏ (-1 = không có)], chiếc đầu bán thì sang chiếc kế cùng màu, hết thì ẩn màu đó.
      Có chiếc mới đắt hơn cùng màu thì chèn lên đầu dòng. Chỉ chọn ảnh không lộ tem / mã. */
-  /* 26/12 anh dặn rút gọn: chỉ 4 màu khác hẳn nhau (bốn dòng đầu), dòng sau là dự bị khi màu nào hết hàng */
-  var SO = 4, MAU = [
+  /* 27/12 anh dặn đưa về như trước: đủ 8 màu (26/12 từng rút còn 4), vẫn giữ nút Xem tất cả vòng ngọc */
+  var SO = 8, MAU = [
     ['Hoa bay', ['SP022912', 3, 0], ['SP026878', 0, 2]],
     ['Xanh cay', ['SP022970', 3, 1]],
     ['Hoàng phỉ', ['SP020230', 5, 4], ['SP025298', 0, 1]],
     ['Tím tử la lan', ['SP024866', 1, 0], ['SP024865', 0, 1]],
-    /* dự bị */
     ['Trắng', ['SP022917', 2, 0], ['SP024740', 3, 1]],
     ['Xanh táo', ['SP023004', 3, 2], ['SP023003', 3, 1]],
     ['Xuân tài', ['SP022969', 1, 3], ['SP026846', 0, 3]],
