@@ -1952,7 +1952,7 @@ html.dau-an .tp-muc-luc,html.dau-an .cs-muc,html.dau-an .th-dieu{top:0}
 
 /* #321 màn che chuyển trang: tờ giấy dâng từ dưới lên, hoa sen + tên trang đích, rồi trang mới tan màn (body::before cùng màu giấy) */
 .man-che{position:fixed;inset:0;z-index:905;pointer-events:none;visibility:hidden}
-.man-che .rem{position:absolute;inset:-14vh 0 0;background:var(--giay);border-radius:50% 50% 0 0/14vh 14vh 0 0;translate:0 100%}
+.man-che .rem{position:absolute;inset:-14vh 0 -80px;background:var(--giay);border-radius:50% 50% 0 0/14vh 14vh 0 0;translate:0 100%}
 .man-che .noi{position:absolute;left:0;right:0;top:50%;display:grid;justify-items:center;gap:calc(14px*var(--z));margin-top:calc(-26px*var(--z));opacity:0;translate:0 calc(10px*var(--z))}
 .man-che img{width:calc(52px*var(--z));height:calc(52px*var(--z))}
 .man-che b{font:400 clamp(calc(16.25px*var(--z)),calc(15.667px*var(--z)) + 0.162vw,calc(18px*var(--z)))/1.3 var(--serif);color:var(--muc);letter-spacing:.01em;max-width:80vw;text-align:center;
@@ -1961,6 +1961,10 @@ html.dau-an .tp-muc-luc,html.dau-an .cs-muc,html.dau-an .th-dieu{top:0}
 .man-che.dang-che{visibility:visible;pointer-events:auto}
 .man-che.dang-che .rem{translate:0 0;border-radius:0;transition:translate .5s cubic-bezier(.7,0,.25,1),border-radius .5s cubic-bezier(.7,0,.25,1)}
 .man-che.dang-che .noi{opacity:1;translate:0 0;transition:opacity .3s .26s,translate .5s .26s var(--muot)}
+/* 27/12 về đầu trang chủ: màn che xong thì kéo tiếp lên trên để mở ra (js/chung.js lenDau) */
+.man-che.dang-che.mo-man{pointer-events:none}
+.man-che.dang-che.mo-man .rem{translate:0 -100%;border-radius:0 0 50% 50%/0 0 14vh 14vh;transition:translate .7s cubic-bezier(.7,0,.25,1),border-radius .7s cubic-bezier(.7,0,.25,1)}
+.man-che.dang-che.mo-man .noi{opacity:0;translate:0 calc(-26px*var(--z));transition:opacity .22s,translate .4s cubic-bezier(.7,0,.8,.4)}
 
 /* #236 chân trang lộ ra như kéo rèm: nội dung trượt ra từ dưới mép trang, sáng dần */
 .lh-rem{transform:translate3d(0,var(--rem-y,0px),0) scale(var(--rem-s,1));transform-origin:50% 0}
