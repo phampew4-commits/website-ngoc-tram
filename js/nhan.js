@@ -58,6 +58,15 @@
     function ve() { raf = 0; var d = innerHeight - muc.getBoundingClientRect().bottom + Math.max(0, Math.min(60, muc.offsetHeight - innerHeight)), s = Math.max(0, Math.min(1, (d - 2) * 1.5 / (innerHeight * .26))); if (s !== cu) chan.style.transform = 'scaleY(' + (cu = s).toFixed(4) + ')'; }
     function cuon() { if (!raf) raf = requestAnimationFrame(ve); }
     new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { addEventListener('scroll', cuon, {passive: true}); cuon(); } else removeEventListener('scroll', cuon); }).observe(muc); addEventListener('resize', cuon);
+    /* còn cách ba màn hình là tải ảnh: bản nhẹ 700 làm nền hiện ngay, bản nét đè lên khi xong, khách không gặp ô trống */
+    var som = new IntersectionObserver(function (es) {
+      if (!es[es.length - 1].isIntersecting) return; som.disconnect();
+      O.forEach(function (o) {
+        var x = o.con[o.i], g = Q('img', o.el); if (g.complete && g.naturalWidth) return;
+        o.el.style.background = '#cfc7ba url(' + G + x[0] + '-700.webp) ' + getComputedStyle(g).objectPosition + '/cover no-repeat'; g.loading = 'eager';
+        g.addEventListener('load', function () { o.el.style.background = ''; }, {once: true});
+      });
+    }, {rootMargin: '300% 0px'}); som.observe(muc);
     muc.hidden = false; document.addEventListener('visibilitychange', henGio);
     new IntersectionObserver(function (es) { gan = es[es.length - 1].isIntersecting; document.documentElement.classList.toggle('nh-ne', gan); henGio(); }, {rootMargin: '-45% 0px -45% 0px'}).observe(muc);
   });
