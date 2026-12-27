@@ -36,5 +36,6 @@
 @media (max-width:900px){html.kp-ne .len-dau{opacity:0;visibility:hidden;translate:0 12px;pointer-events:none}}   /* nút lên đầu trang tránh nút Tự thiết kế */
 /* mép trên mục Vòng bản cũng tan ra từ nền kem, cuộn tiếp thì trôi đi */
 .vb::before{content:"";position:absolute;z-index:3;left:0;right:0;top:0;height:20svh;pointer-events:none;background:linear-gradient(180deg,rgb(244,238,227) 0,rgba(244,238,227,.86) 18%,rgba(244,238,227,.5) 45%,rgba(244,238,227,.16) 75%,rgba(244,238,227,0) 100%)}
+@media (min-width:901px),(orientation:landscape){.vb::before{left:45%}}   /* máy tính: chỉ phủ cột ảnh, không phủ lên tiêu đề */
 /* ba nút của banner: các mục trọn màn thì rơi đúng khung, không chừa chỗ thanh menu (thanh tự ẩn khi đi xuống) */
 #kham-pha,#vong-ban,#nhan,#tuThietKe{scroll-margin-top:0}
