@@ -58,18 +58,23 @@
   }
   function dong(x) {
     var r = [], m = x.moTaWeb || '', v = x.ten.match(/vàng (\d+)\s*K/i) || x.ten.match(/ v(\d+)k\d*f\d*$/i) || m.match(/vàng (\d+)K\./i) || m.match(/vàng (\d+)K/i), s = m.match(/có sẵn (\d+) chiếc/i);
-    if (x.loai === 'chuoi') {
-      r = charm(x);   /* 27/12 anh: hiện ĐỦ các charm, không cắt còn 2 */
-    } else if (v) r.push('Vàng ' + v[1] + 'K');
+    if (x.loai !== 'chuoi' && v) r.push('Vàng ' + v[1] + 'K');
     if (/chưa kèm dây chuyền/i.test(m)) r.push('Giá chưa kèm dây chuyền');
     if (/chỉ có một chiếc/i.test(m)) r.push('Chỉ có một chiếc'); else if (s && +s[1] > 1 && +s[1] < 20) r.push('Có sẵn ' + s[1] + ' chiếc cùng mẫu');
     return r;
   }
 
+  /* ---- dropdown charm (chỉ điện thoại): khối thông tin bám đáy nên mở ra thì cao dần lên, phủ nhẹ lên chân ảnh ---- */
+  var duoi = $('.lb-duoi', muc);
+  function dongMo(mo) { duoi.classList.toggle('mo', mo); var b = phu.querySelector('.lb-mo'); if (b) b.setAttribute('aria-expanded', mo); }
+  phu.addEventListener('click', function (ev) { if (ev.target.closest('.lb-mo')) dongMo(!duoi.classList.contains('mo')); });
+  muc.addEventListener('click', function (ev) { if (!duoi.contains(ev.target)) dongMo(false); });
+  muc.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && duoi.classList.contains('mo')) { dongMo(false); phu.querySelector('.lb-mo').focus(); } });
+
   /* ---- khung ảnh: O = chỗ ảnh nhỏ nằm giữa dòng chữ (nơi món bay tới), A = khung ảnh lớn ---- */
   function do_() {
     var W = ghim.clientWidth, H = ghim.clientHeight, doc = W <= 900, s, a, kh = Math.min(44, W * .03); if (!W) return;
-    if (doc) { s = Math.min(W * .72, H * .5); var chu = $('.lb-duoi', muc).offsetHeight; a = [0, 0, W, Math.max(H * .42, Math.min(W * 1.32, H - chu - Math.min(24, H * .026) - 28))]; }
+    if (doc) { s = Math.min(W * .72, H * .5); var hop = phu.querySelector('.lb-cuon'), le = Math.min(24, H * .026), chu = duoi.offsetHeight - (hop ? hop.offsetHeight : 0); a = [0, 0, W, Math.max(H * .42, Math.min(W * 1.32, H - chu - le - 28))]; ghim.style.setProperty('--day', H - a[3] - le - chu + 'px'); }
     else { s = Math.min(H * .56, W * .3); var q = Math.min(H, W * (W < 1200 ? .46 : .56)); a = [(W - q) / 2, (H - q) / 2, q, q]; }
     A = a; O = {x: (W - s) / 2, y: (H - s) / 2, w: s, h: s, r: 6};
     var z = s / a[2], cat = (a[3] - s / z) / 2;   /* ảnh nhỏ là ảnh lớn thu lại rồi xén cho vuông: chỉ dùng transform + clip-path cho nhẹ máy */
@@ -120,7 +125,9 @@
     };
     tuT.textContent = x.loai === 'chuoi' && TIEU[0] || 'Tinh hoa'; tuP.textContent = NOI[x.loai] || TIEU[1] || 'nơi cổ tay';
     mon.innerHTML = '<b>' + e(ten(x)) + '</b><span>' + gia(x.gia) + '</span>';
-    var dg = dong(x); phu.classList.toggle('nhieu', dg.length > 3); phu.innerHTML = dg.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('');
+    var li = function (t) { return '<li>' + e(t) + '</li>'; }, cr = x.loai === 'chuoi' ? charm(x) : [], dg = dong(x);   /* 27/12 anh: hiện ĐỦ các charm; máy tính liệt kê hết, điện thoại gom vào một dòng bấm mở */
+    phu.classList.toggle('nhieu', cr.length + dg.length > 3); dongMo(false);
+    phu.innerHTML = (cr.length > 1 ? '<li class="lb-hop"><button type="button" class="lb-mo" aria-expanded="false" aria-controls="lbCharm">' + cr.length + ' charm đi kèm<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="lb-cuon" id="lbCharm"><ul>' + cr.map(li).join('') + '</ul></div></li>' : cr.map(li).join('')) + dg.map(li).join('');
     var nc = nut.querySelectorAll('nt-chu'), c = NUT[x.loai] || 'Xem món này'; nut.href = linkSp(x);
     if (nc.length) nc.forEach(function (q) { q.textContent = c; if (q.dataset.chu) q.dataset.chu = c; }); else nut.firstChild.nodeValue = c;
     muc.style.setProperty('--n', k.so + 2); buoc = -1; do_(); xem(); if (gan) k.nap();
@@ -130,7 +137,7 @@
   function xem() {
     if (!k) return;
     var r = muc.getBoundingClientRect(), n = k.so + 1, b = Math.max(0, Math.min(n, Math.round(-r.top / Math.max(1, r.height - ghim.clientHeight) * n)));
-    if (b === buoc) return; buoc = b; muc.dataset.b = b;
+    if (b === buoc) return; buoc = b; muc.dataset.b = b; dongMo(false);
     [].forEach.call(khung.children, function (im, i) { im.classList.toggle('ra', i > 0 && b > i); });
     var d = b > 1 && k.diem[b - 2]; chi.classList.toggle('ra', !!d); if (d) chi.innerHTML = '<b>' + e(d.ten) + '</b><small>' + e(d.phu) + '</small>';
   }
