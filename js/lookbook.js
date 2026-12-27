@@ -43,12 +43,23 @@
 
   /* ---- thông tin món: chỉ lấy điều có sẵn trong kho ---- */
   function ten(x) { return x.ten.replace(/ mix charm.*/i, '').replace(/(\d)viên/i, '$1 viên').replace(/ovoan/gi, 'ovan').replace(/ v(\d+)k\d*f\d*$/i, '').replace(/\s*vàng \d+K\s*$/i, '').replace(/(\d) (ly|li|mm|cm)\b/gi, '$1\u00a0$2'); }
-  function dong(x, diem) {
+  /* mọi charm của chuỗi, đúng thứ tự trong kho; bỏ thứ không phải charm: bi vàng, công, đá / hạt thêm, phần vàng làm móc. Món có trong LOOK thì dùng tên đã viết gọn ở đó */
+  function charm(x) {
+    var look = LOOK.filter(function (y) { return y.ma === String(x.ma); })[0], r = [];
+    (x.tp || []).forEach(function (t) {
+      t = String(t); var sl = (t.match(/\(×(\d+)\)\s*$/) || [])[1], g = t.replace(/\s*\(×\d+\)\s*$/, '').trim();
+      if (/^((các loại )?bi|phay|công|vàng charm)(\s|$)/i.test(g) || /(^đá| )thêm$/i.test(g)) return;
+      var d = look && look.diem.filter(function (q) { return q.tp === g && /^Vàng/.test(q.phu); })[0];
+      if (d) g = d.ten + ', ' + d.phu.charAt(0).toLowerCase() + d.phu.slice(1);
+      else g = g.replace(/ · kho .*$/i, '').replace(/ – charm .*?(vàng \d+K)?$/i, function (m, v) { return v ? ', ' + v : ''; }).replace(/\s*\(\d+v\)$/i, '').replace(/ v(\d+)k[\dfli. ]*(ly)?$/i, ' vàng $1K').replace(/vàng vàng (\d+K)/i, 'vàng, vàng $1').replace(/^Chamr/, 'Charm').replace(/(\d) (ly|li|mm|cm)\b/gi, '$1\u00a0$2');
+      r.push(g + (sl > 1 ? '\u00a0(×' + sl + ')' : ''));
+    });
+    return r;
+  }
+  function dong(x) {
     var r = [], m = x.moTaWeb || '', v = x.ten.match(/vàng (\d+)\s*K/i) || x.ten.match(/ v(\d+)k\d*f\d*$/i) || m.match(/vàng (\d+)K\./i) || m.match(/vàng (\d+)K/i), s = m.match(/có sẵn (\d+) chiếc/i);
     if (x.loai === 'chuoi') {
-      var c = diem.filter(function (d) { return d.tp; }).map(function (d) { return d.ten + ', ' + d.phu.charAt(0).toLowerCase() + d.phu.slice(1); });
-      if (!c.length) c = (x.tp || []).filter(function (t) { return /charm|rơi|treo|xuyên|hồ lô/i.test(t) && !/^(các loại )?bi /i.test(t); }).map(function (t) { return String(t).replace(/\s*\(×\d+\)\s*$/, ''); });
-      r = c.slice(0, 2);
+      r = charm(x);   /* 27/12 anh: hiện ĐỦ các charm, không cắt còn 2 */
     } else if (v) r.push('Vàng ' + v[1] + 'K');
     if (/chưa kèm dây chuyền/i.test(m)) r.push('Giá chưa kèm dây chuyền');
     if (/chỉ có một chiếc/i.test(m)) r.push('Chỉ có một chiếc'); else if (s && +s[1] > 1 && +s[1] < 20) r.push('Có sẵn ' + s[1] + ' chiếc cùng mẫu');
@@ -109,7 +120,7 @@
     };
     tuT.textContent = x.loai === 'chuoi' && TIEU[0] || 'Tinh hoa'; tuP.textContent = NOI[x.loai] || TIEU[1] || 'nơi cổ tay';
     mon.innerHTML = '<b>' + e(ten(x)) + '</b><span>' + gia(x.gia) + '</span>';
-    phu.innerHTML = dong(x, diem).map(function (t) { return '<li>' + e(t) + '</li>'; }).join('');
+    var dg = dong(x); phu.classList.toggle('nhieu', dg.length > 3); phu.innerHTML = dg.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('');
     var nc = nut.querySelectorAll('nt-chu'), c = NUT[x.loai] || 'Xem món này'; nut.href = linkSp(x);
     if (nc.length) nc.forEach(function (q) { q.textContent = c; if (q.dataset.chu) q.dataset.chu = c; }); else nut.firstChild.nodeValue = c;
     muc.style.setProperty('--n', k.so + 2); buoc = -1; do_(); xem(); if (gan) k.nap();

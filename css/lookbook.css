@@ -19,6 +19,8 @@
 .lb-mon span{font:400 clamp(calc(20px*var(--z)),1.7vw,calc(26px*var(--z)))/1.2 var(--serif);color:var(--vang-chu)}
 .lb-phu{list-style:none;margin:0;padding:0;width:100%;font-size:calc(15.5px*var(--z));line-height:1.5;color:var(--mo)}
 .lb-phu li{padding:calc(11px*var(--z)) 0;border-top:1px solid var(--vien)}.lb-phu li:last-child{border-bottom:1px solid var(--vien)}
+/* từ 4 dòng trở lên (chuỗi nhiều charm): dòng thấp hơn cho vừa cột */
+.lb-phu.nhieu{font-size:min(calc(15px*var(--z)),2svh);line-height:1.42}.lb-phu.nhieu li{padding:min(calc(8px*var(--z)),1svh) 0}
 .lb .lb-xem{margin-top:calc(8px*var(--z));background:var(--muc);border-color:var(--muc);color:#fff;text-transform:none;letter-spacing:0;font-size:calc(15px*var(--z))}
 .lb-xem svg{width:calc(17px*var(--z));height:calc(17px*var(--z))}
 .lb-chi{position:absolute;right:calc(32px*var(--z));top:min(calc(64px*var(--z)),8svh);width:calc(var(--ax) - calc(64px*var(--z)));display:grid;gap:3px;opacity:0;transition:opacity .4s}
@@ -37,6 +39,8 @@
   .lb-trai,.lb-phai{position:static;width:auto;gap:min(12px,1.4svh)}
   .lb-mon{gap:4px}.lb-mon b{font-size:clamp(20px,3.4svh,26px)}.lb-mon span{font-size:clamp(19px,2.9svh,22px)}
   .lb-phu{font-size:15px}.lb-phu li,.lb-phu li:last-child{padding:0;border:0;line-height:1.6}
+  /* điện thoại: nhiều charm thì viết nối dòng, cách nhau dấu chấm giữa, để ảnh vẫn lớn */
+  .lb-phu.nhieu{font-size:14.5px;line-height:1.5}.lb-phu.nhieu li,.lb-phu.nhieu li:last-child{display:inline;padding:0}.lb-phu.nhieu li+li::before{content:" · ";color:var(--vang)}
   .lb .lb-xem{margin-top:2px;min-height:46px;padding-block:0}
   .lb-chi{left:0;right:0;width:auto;top:auto;bottom:calc(100% - var(--ah));padding:70px 20px 16px;color:#fff;background:linear-gradient(transparent,rgba(12,20,24,.6));pointer-events:none}
   .lb-chi b{font-size:20px}.lb-chi small{color:rgba(255,255,255,.86)}
