@@ -50,6 +50,8 @@
   .lb-duoi.mo .lb-cuon{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
   .lb-cuon ul{min-height:0;max-height:44svh;overflow:hidden auto;overscroll-behavior:contain}
   .lb-phu .lb-cuon li{padding:7px 2px;font-size:14.5px;line-height:1.45}.lb-phu .lb-cuon li+li{border-top:1px solid var(--vien)}
+  /* từ 8 món trở lên: dòng sát hơn, khung cao hơn để hiện đủ, không phải cuộn trong khung */
+  .lb-cuon ul:has(li:nth-child(8)){max-height:54svh}.lb-phu .lb-cuon ul:has(li:nth-child(8)) li{padding-block:4.5px;font-size:14px}
   .lb-duoi::before{content:"";position:absolute;z-index:-1;inset:-18px -20px -60px;background:var(--giay);opacity:0;transition:opacity .3s .15s}.lb-duoi.mo::before{opacity:1;transition-delay:0s}
   .lb .lb-xem{margin-top:2px;min-height:46px;padding-block:0}
   .lb-chi{left:0;right:0;width:auto;top:auto;bottom:calc(100% - var(--ah));padding:70px 20px 16px;color:#fff;background:linear-gradient(transparent,rgba(12,20,24,.6));pointer-events:none}

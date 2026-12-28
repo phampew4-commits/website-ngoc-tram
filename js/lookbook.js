@@ -43,18 +43,21 @@
 
   /* ---- thông tin món: chỉ lấy điều có sẵn trong kho ---- */
   function ten(x) { return x.ten.replace(/ mix charm.*/i, '').replace(/(\d)viên/i, '$1 viên').replace(/ovoan/gi, 'ovan').replace(/ v(\d+)k\d*f\d*$/i, '').replace(/\s*vàng \d+K\s*$/i, '').replace(/(\d) (ly|li|mm|cm)\b/gi, '$1\u00a0$2'); }
-  /* mọi charm của chuỗi, đúng thứ tự trong kho; bỏ thứ không phải charm: bi vàng, công, đá / hạt thêm, phần vàng làm móc. Món có trong LOOK thì dùng tên đã viết gọn ở đó */
+  /* mọi charm rồi tới mọi loại bi của chuỗi (28/12 anh: bi vàng cũng phải hiện); chỉ bỏ công, đá / hạt thêm, phần vàng làm móc. .bi = số loại bi. Món có trong LOOK thì dùng tên đã viết gọn ở đó */
   function charm(x) {
-    var look = LOOK.filter(function (y) { return y.ma === String(x.ma); })[0], r = [];
+    var look = LOOK.filter(function (y) { return y.ma === String(x.ma); })[0], r = [], bi = [];
     (x.tp || []).forEach(function (t) {
       t = String(t); var sl = (t.match(/\(×(\d+)\)\s*$/) || [])[1], g = t.replace(/\s*\(×\d+\)\s*$/, '').trim();
-      if (/^((các loại )?bi|phay|công|vàng charm)(\s|$)/i.test(g) || /(^đá| )thêm$/i.test(g)) return;
+      if (/^(bi$|công(\s|$)|vàng charm(\s|$))/i.test(g) || /(^đá| )thêm$/i.test(g)) return;
       var d = look && look.diem.filter(function (q) { return q.tp === g && /^Vàng/.test(q.phu); })[0];
       if (d) g = d.ten + ', ' + d.phu.charAt(0).toLowerCase() + d.phu.slice(1);
       else g = g.replace(/ · kho .*$/i, '').replace(/ – charm .*?(vàng \d+K)?$/i, function (m, v) { return v ? ', ' + v : ''; }).replace(/\s*\(\d+v\)$/i, '').replace(/ v(\d+)k[\dfli. ]*(ly)?$/i, ' vàng $1K').replace(/vàng vàng (\d+K)/i, 'vàng, vàng $1').replace(/^Chamr/, 'Charm').replace(/(\d) (ly|li|mm|cm)\b/gi, '$1\u00a0$2');
-      r.push(g + (sl > 1 ? '\u00a0(×' + sl + ')' : ''));
+      g = g.replace(/^các loại bi /i, 'Bi ').replace(/^phay /i, 'Bi phay ');
+      var cho = /^bi /i.test(g) ? bi : r, cu = cho.filter(function (q) { return q.g === g; })[0];
+      if (cu) cu.n += +(sl || 1); else cho.push({g: g, n: +(sl || 1)});
     });
-    return r;
+    var kq = r.concat(bi).map(function (q) { return q.g + (q.n > 1 ? '\u00a0(×' + q.n + ')' : ''); }); kq.bi = bi.length;
+    return kq;
   }
   function dong(x) {
     var r = [], m = x.moTaWeb || '', v = x.ten.match(/vàng (\d+)\s*K/i) || x.ten.match(/ v(\d+)k\d*f\d*$/i) || m.match(/vàng (\d+)K\./i) || m.match(/vàng (\d+)K/i), s = m.match(/có sẵn (\d+) chiếc/i);
@@ -127,7 +130,7 @@
     mon.innerHTML = '<b>' + e(ten(x)) + '</b><span>' + gia(x.gia) + '</span>';
     var li = function (t) { return '<li>' + e(t) + '</li>'; }, cr = x.loai === 'chuoi' ? charm(x) : [], dg = dong(x);   /* 27/12 anh: hiện ĐỦ các charm; máy tính liệt kê hết, điện thoại gom vào một dòng bấm mở */
     phu.classList.toggle('nhieu', cr.length + dg.length > 3); dongMo(false);
-    phu.innerHTML = (cr.length > 1 ? '<li class="lb-hop"><button type="button" class="lb-mo" aria-expanded="false" aria-controls="lbCharm">' + cr.length + ' charm đi kèm<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="lb-cuon" id="lbCharm"><ul>' + cr.map(li).join('') + '</ul></div></li>' : cr.map(li).join('')) + dg.map(li).join('');
+    phu.innerHTML = (cr.length > 1 ? '<li class="lb-hop"><button type="button" class="lb-mo" aria-expanded="false" aria-controls="lbCharm">' + [cr.length - cr.bi ? cr.length - cr.bi + ' charm' : '', cr.bi ? cr.bi + ' loại bi' : ''].filter(Boolean).join(', ') + ' đi kèm<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="lb-cuon" id="lbCharm"><ul>' + cr.map(li).join('') + '</ul></div></li>' : cr.map(li).join('')) + dg.map(li).join('');
     var nc = nut.querySelectorAll('nt-chu'), c = NUT[x.loai] || 'Xem món này'; nut.href = linkSp(x);
     if (nc.length) nc.forEach(function (q) { q.textContent = c; if (q.dataset.chu) q.dataset.chu = c; }); else nut.firstChild.nodeValue = c;
     muc.style.setProperty('--n', k.so + 2); buoc = -1; do_(); xem(); if (gan) k.nap();
