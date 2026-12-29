@@ -2,6 +2,9 @@
 var sau = new URLSearchParams(location.search).get('sau') || '';
 if (!/^[a-z0-9-]+\.html(?:[?#][^\s]*)?$/i.test(sau) || /\/\/|\\/.test(sau)) sau = '';   // 12/12: chỉ quay về trang của chính web (chặn chuyển hướng sang web lạ)
 var o = $('#tkNoi');
+/* 29/12: khách sỉ sang đây từ si.html — chỉ nhận Zalo / Google (mật khẩu tự đặt thì đưa cho nhau được); ?vao=zl|gg: mở luôn cách đó */
+var choSi = /^si\.html/.test(sau), vaoLuon = (new URLSearchParams(location.search).get('vao') || '').replace(/^(?!(zl|gg)$).*$/, '');
+if (vaoLuon) try { history.replaceState(null, '', 'tai-khoan.html?sau=' + encodeURIComponent(sau)); } catch (er) {}
 /* 13/12: link trong email (đặt lại mật khẩu, xác minh, khôi phục email) trỏ về đây thay cho trang mặc định của Firebase:
    tai-khoan.html?mode=resetPassword&oobCode=… */
 /* Firebase không cho đổi link mặc định trong mẫu email (EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED) → mỗi lần gửi tự kèm địa chỉ trang này:
@@ -25,7 +28,7 @@ var ZL = (function () {
   try { luu = JSON.parse(localStorage.getItem('zalo-vao') || 'null'); } catch (er) {}
   try { localStorage.removeItem('zalo-vao'); } catch (er) {}
   if (!luu || luu.s !== st || Date.now() - luu.t > 15 * 60e3) return {loi: 'Phiên đăng nhập Zalo đã hết hạn. Bạn bấm lại nút Zalo nhé.'};
-  if (luu.sau && !sau) sau = luu.sau;
+  if (luu.sau && !sau) { sau = luu.sau; choSi = /^si\.html/.test(sau); }
   return {code: c, v: luu.v};
 })();
 var HD = (function () { var q = new URLSearchParams(location.search); return q.get('oobCode') && q.get('mode') ? {mode: q.get('mode'), code: q.get('oobCode')} : null; })();
@@ -101,6 +104,7 @@ function chayCanh() {
   });
 }
 function veDangNhap(che) {
+  if (choSi) che = 'vao';
   var dk = che === 'dk', qm = che === 'qm';
   o.innerHTML = '<div class="tk-hop tk-vao">' +
     '<span class="nho">' + (dk ? 'Tạo tài khoản' : qm ? 'Quên mật khẩu' : 'Chào mừng trở lại') + '</span>' +
@@ -124,6 +128,12 @@ function veDangNhap(che) {
        : qm ? '<a href="#" data-che="vao">← Quay lại đăng nhập</a>'
        : '<a href="#" data-che="qm">Quên mật khẩu?</a> · Chưa có tài khoản? <a href="#" data-che="dk">Đăng ký</a>') +
     '</div>' + (dk || qm ? '' : '<p class="tk-luuy">Đăng nhập lần đầu bằng Google' + (FB_BAT ? ', Facebook' : '') + ' hoặc Zalo là bạn tạo tài khoản và đồng ý với <a href="bao-mat.html" target="_blank">Chính sách bảo mật</a> và <a href="dieu-khoan.html" target="_blank">Điều khoản</a>.</p>') + '</div>' + canhTk(dk, qm) + '</div></div>';
+  if (choSi) {
+    o.querySelector('.tk-vao > .nho').textContent = 'Dành cho khách sỉ & cộng tác viên';
+    o.querySelector('.tk-vao > h1').innerHTML = 'Đăng nhập <em>khách sỉ</em>';
+    o.querySelector('.tk-vao > .dan').textContent = 'Vào bằng Zalo hoặc Google của bạn, xong là về lại trang giá sỉ.';
+    $$('.hoac, .tk-doi, #fTk label, #fTk button').forEach(function (x) { x.hidden = true; x.style.display = 'none'; });
+  }
   chayCanh();
   o.querySelectorAll('[data-che]').forEach(function (a) { a.onclick = function (ev) { ev.preventDefault(); veDangNhap(a.dataset.che); }; });
   var loi = function (s) { var p = $('#loiTk'); p.hidden = !s; p.textContent = s || ''; };
@@ -147,6 +157,7 @@ function veDangNhap(che) {
   };
   napGsi().catch(function () {});   // nạp sẵn thư viện Google để bấm là khung One Tap hiện ngay
   [['#nutGg', 'gg'], ['#nutFb', 'fb'], ['#nutZl', 'zl']].forEach(function (x) { var n = $(x[0]); if (n) n.onclick = function () { vaoMxh(x[1]); }; });
+  if (vaoLuon) { var vl = vaoLuon; vaoLuon = ''; setTimeout(function () { vaoMxh(vl); }, 0); }
   $('#fTk').onsubmit = function (ev) {
     ev.preventDefault(); loi('');
     var f = ev.target, b = f.querySelector('button'), email = f.email.value.trim();
@@ -501,7 +512,7 @@ function veHoSo() {
   $('#xoaTk').onclick = function () {   // xoá hồ sơ Firestore rồi xoá tài khoản đăng nhập; Firebase đòi đăng nhập lại nếu phiên đã lâu
     if (!confirm('Xoá hẳn tài khoản ' + (u.email || '') + '?\nHồ sơ, thiết kế và món yêu thích sẽ mất, không lấy lại được.')) return;
     var b = this; b.disabled = true;
-    KHACH.doc().delete().then(function () { return KHACH.user.delete(); })
+    KHACH.db.collection('siXin').doc(u.uid).delete().catch(function () {}).then(function () { return KHACH.doc().delete(); }).then(function () { return KHACH.user.delete(); })
       .then(function () { baoTin('Đã xoá tài khoản'); })
       .catch(function (er) {
         b.disabled = false;

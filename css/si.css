@@ -142,3 +142,18 @@ html.dau-an .si-thanh{top:0}
 /* 02/12: link chính sách sỉ & CTV dưới câu dẫn */
 .si-cs{margin-top:14px;font-size:14px}.si-cs a{color:var(--vang-chu);text-decoration:underline;text-underline-offset:3px}
 .che-si main .hang-mua .nut{text-transform:none;letter-spacing:0;white-space:nowrap;font-size:calc(14.5px*var(--z));padding-inline:calc(18px*var(--z))}
+
+/* 29/12: vào bằng Zalo / Google, chờ cửa hàng duyệt */
+.si-cach{display:grid;gap:calc(10px*var(--z))}
+.si-hop .si-rong{width:100%}
+.si-hop > .dan b{color:var(--muc);font-weight:500}
+.si-nhac{margin:calc(14px*var(--z)) 0 0;text-align:center;color:var(--mo);font-size:clamp(calc(13px*var(--z)),calc(12.8px*var(--z)) + 0.06vw,calc(14px*var(--z)))}
+.si-la{overflow-wrap:anywhere}
+.si-la b{font-weight:500;color:var(--muc)}
+.si-la button{color:var(--muc);text-decoration:underline;text-underline-offset:calc(3px*var(--z));padding:calc(8px*var(--z)) 0;font:inherit}
+.si-cu{max-width:calc(420px*var(--z));margin:calc(22px*var(--z)) auto 0;text-align:center}
+.si-cu summary{display:inline-block;cursor:pointer;list-style:none;padding:calc(10px*var(--z));color:var(--mo);text-decoration:underline;text-underline-offset:calc(4px*var(--z));
+  font-size:clamp(calc(13px*var(--z)),calc(12.8px*var(--z)) + 0.06vw,calc(14px*var(--z)))}
+.si-cu summary::-webkit-details-marker{display:none}
+.si-cu summary:hover{color:var(--muc)}
+.si-cu form{display:grid;gap:calc(14px*var(--z));text-align:left;margin-top:calc(12px*var(--z))}

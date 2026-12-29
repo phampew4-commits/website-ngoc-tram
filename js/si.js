@@ -1,4 +1,5 @@
-/* Khách sỉ: đăng nhập bằng tài khoản Ngọc Trầm cấp → giải mã data/si.json (giá sỉ) ngay trên máy khách.
+/* Khách sỉ. 29/12: vào bằng Zalo / Google của chính khách, cửa hàng duyệt trong app thì Firestore mới cho đọc siGia/bang (SI.xem).
+   Tên + mật khẩu cấp trước đây vẫn dùng được cho tới khi khách chuyển hết: giải mã data/si.json ngay trên máy khách.
    File trên web chỉ là bản mã hoá (noi-bo/xuat_si.py). Đăng nhập xong máy nhớ khoá chung để lần sau vào thẳng;
    anh khoá / đổi mật khẩu một tài khoản thì khoá chung đổi theo → máy cũ phải đăng nhập lại.
    Danh sách hỏi sỉ: khách gom nhiều mã (localStorage 'dsSi') rồi chép một lần gửi qua Zalo. */
@@ -25,16 +26,57 @@ var SI = (function () {
     /* Promise → {g: {khoá món: giá sỉ}, luc, ten} khi máy này đã đăng nhập & còn hiệu lực; null nếu chưa */
     san: function () {
       if (san) return san;
+      return (san = SI.sanCu().then(function (d) { return d || SI.xem().then(function (t) { return t.buoc === 'duyet' ? t.du : null; }); })
+        .then(function (d) { if (!d) san = null; return d; }));
+    },
+    /* cách mới: ai đang đăng nhập web → {buoc, ten, sdt, du}
+       buoc: 'chua' chưa đăng nhập · 'mail' vào bằng email + mật khẩu (không nhận) · 'xin' chưa gửi yêu cầu · 'cho' đang chờ duyệt
+             'tuChoi' / 'khoa' cửa hàng không mở · 'duyet' được xem (du = bảng giá) · 'loi' mạng lỗi */
+    xem: function () {
+      if (typeof KHACH === 'undefined') return Promise.resolve({buoc: 'loi'});
+      return KHACH.san.then(function () {
+        if (!KHACH.bat) return {buoc: 'loi'};
+        var u = KHACH.user; if (!u) return {buoc: 'chua'};
+        var h = KHACH.ho || {}, t = {ten: h.ten || u.displayName || '', sdt: h.sdt || ''};
+        return u.getIdTokenResult().then(function (v) {
+          t.cach = v.signInProvider === 'custom' ? 'Zalo' : 'Google';
+          if (v.signInProvider !== 'google.com' && !(v.signInProvider === 'custom' && /^zalo_/.test(u.uid))) { t.buoc = 'mail'; return t; }
+          return KHACH.db.collection('siDuyet').doc(u.uid).get().then(function (q) {
+            var tt = q.exists ? q.data().tt : '';
+            if (tt === 'duyet') return SI.gia(t).then(function (d) { t.du = d; t.buoc = 'duyet'; return t; });
+            if (tt) { t.buoc = tt === 'khoa' ? 'khoa' : 'tuChoi'; return t; }
+            return KHACH.db.collection('siXin').doc(u.uid).get().then(function (x) {
+              t.buoc = x.exists ? 'cho' : 'xin'; if (x.exists) { t.ten = x.data().ten; t.sdt = x.data().sdt; } return t;
+            });
+          });
+        });
+      }).catch(function () { return {buoc: 'loi'}; });
+    },
+    gia: function (t) {
+      return KHACH.db.collection('siGia').doc('bang').get().then(function (b) {
+        if (!b.exists) throw new Error('chua-co-gia');
+        var d = {g: JSON.parse(b.data().j), luc: b.data().luc || '', ten: t.ten || 'bạn', tk: true};
+        SI.du = d; san = Promise.resolve(d); return d;
+      });
+    },
+    xin: function (ten2, sdt) {
+      return KHACH.db.collection('siXin').doc(KHACH.user.uid).set({ten: ten2, sdt: sdt, cho: true, luc: firebase.firestore.FieldValue.serverTimestamp()});
+    },
+    /* đang chờ: cửa hàng vừa bấm trong app là trang tự đổi, khách không phải tải lại */
+    ngong: function (f) {
+      return KHACH.db.collection('siDuyet').doc(KHACH.user.uid).onSnapshot(function (q) { if (q.exists) f(q.data().tt); }, function () {});
+    },
+    /* cách cũ: tên + mật khẩu cửa hàng cấp */
+    sanCu: function () {
       var n = doc();
       if (!n || !n.k || !coTheMaHoa()) return Promise.resolve(null);
-      san = taiTep().then(function (f) { return moRuot(ub(n.k), f); })
+      return taiTep().then(function (f) { return moRuot(ub(n.k), f); })
         .then(function (d) { d.ten = n.ten; SI.du = d; return d; })
         .catch(function (er) {
-          if (er && er.message === 'khong-tep') { san = null; return null; }   // mạng lỗi: giữ đăng nhập, thử lại sau
-          try { localStorage.removeItem(NHO); } catch (e2) {}                   // khoá chung đã đổi → đăng nhập lại
-          san = null; return null;
+          if (er && er.message === 'khong-tep') return null;   // mạng lỗi: giữ đăng nhập, thử lại sau
+          try { localStorage.removeItem(NHO); } catch (e2) {}   // khoá chung đã đổi → đăng nhập lại
+          return null;
         });
-      return san;
     },
     /* Promise → dữ liệu như san(); sai tên / mật khẩu → reject('sai') */
     dangNhap: function (tenDn, mk) {
@@ -57,7 +99,10 @@ var SI = (function () {
         });
     },
     du: null,
-    thoat: function () { try { localStorage.removeItem(NHO); } catch (er) {} san = null; SI.du = null; },
+    thoat: function () {
+      var tk = SI.du && SI.du.tk; try { localStorage.removeItem(NHO); } catch (er) {} san = null; SI.du = null;
+      return tk && KHACH.auth ? KHACH.auth.signOut().catch(function () {}) : Promise.resolve();
+    },
     /* 25/12: trầm đốt nằm ở data/tram-dot.json (TD), không có trong ds → đổi sang dạng món thường để trang sỉ dùng chung; gọi sau khi taiTramDot xong */
     tram: function () {
       if (tramDs) return tramDs;
