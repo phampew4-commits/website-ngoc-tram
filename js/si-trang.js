@@ -39,7 +39,7 @@
       theCua('tk', 'Xin xem <em>giá sỉ</em>', 'Bạn điền tên và số điện thoại đang nhắn với Ngọc Trầm, để cửa hàng nhận ra bạn.',
         '<form id="fXin" novalidate><label>Tên của bạn hoặc tên shop<input name="ten" autocomplete="name" maxlength="80" value="' + e(t.ten || '') + '"></label>' +
         '<label>Số điện thoại<input name="sdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" value="' + e(t.sdt || '') + '"></label>' +
-        '<p class="loi-tk" id="xinLoi" role="alert" hidden></p><button class="nut dac" type="submit">Xin xem giá sỉ</button></form>' + dangLa(t));
+        '<p class="loi-tk" id="xinLoi" role="alert" hidden></p><button class="nut dac" type="submit">Xin quyền</button></form>' + dangLa(t));
       $('#fXin').onsubmit = function (ev) {
         ev.preventDefault();
         var f = ev.target, ten = f.ten.value.trim(), sdt = f.sdt.value.replace(/[^0-9+]/g, ''), nut = f.querySelector('[type=submit]'), loi = $('#xinLoi');
@@ -48,7 +48,7 @@
         if (sai) { loi.textContent = sai[1]; f[sai[0]].focus(); return; }
         nut.disabled = true; nut.textContent = 'Đang gửi…';
         SI.xin(ten, sdt.replace(/^\+?84/, '0')).then(function () { return SI.xem(); }).then(moCua)
-          .catch(function () { nut.disabled = false; nut.textContent = 'Xin xem giá sỉ'; loi.hidden = false; loi.textContent = 'Chưa gửi được, bạn thử lại giúp cửa hàng nhé.'; });
+          .catch(function () { nut.disabled = false; nut.textContent = 'Xin quyền'; loi.hidden = false; loi.textContent = 'Chưa gửi được, bạn thử lại giúp cửa hàng nhé.'; });
       };
     } else if (t.buoc === 'cho') {
       theCua('cho', 'Đang chờ <em>xác nhận</em>', 'Cửa hàng đã nhận yêu cầu của <b>' + e(t.ten) + '</b>, số ' + e(t.sdt) + '. Xác nhận xong là trang này tự mở giá sỉ.',
