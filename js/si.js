@@ -37,20 +37,26 @@ var SI = (function () {
       return KHACH.san.then(function () {
         if (!KHACH.bat) return {buoc: 'loi'};
         var u = KHACH.user; if (!u) return {buoc: 'chua'};
-        var h = KHACH.ho || {}, t = {ten: h.ten || u.displayName || '', sdt: h.sdt || ''}; t.tenTk = u.displayName || t.ten;
+        var h = KHACH.ho || {}, t = {ten: h.ten || u.displayName || '', sdt: h.sdt || ''}; t.tenTk = u.displayName || t.ten; t.email = u.email || h.email || '';
         return u.getIdTokenResult().then(function (v) {
           t.cach = v.signInProvider === 'custom' ? 'Zalo' : 'Google';
           if (v.signInProvider !== 'google.com' && !(v.signInProvider === 'custom' && /^zalo_/.test(u.uid))) { t.buoc = 'mail'; return t; }
           return KHACH.db.collection('siDuyet').doc(u.uid).get().then(function (q) {
             var tt = q.exists ? q.data().tt : '';
+            SI.nhoCho(tt ? '' : null);
             if (tt === 'duyet') return SI.gia(t).then(function (d) { t.du = d; t.buoc = 'duyet'; return t; });
             if (tt) { t.buoc = tt === 'khoa' ? 'khoa' : 'tuChoi'; return t; }
             return KHACH.db.collection('siXin').doc(u.uid).get().then(function (x) {
-              t.buoc = x.exists ? 'cho' : 'xin'; if (x.exists) { t.ten = x.data().ten; t.sdt = x.data().sdt; } return t;
+              t.buoc = x.exists ? 'cho' : 'xin'; SI.nhoCho(x.exists ? u.uid : ''); if (x.exists) { t.ten = x.data().ten; t.sdt = x.data().sdt; } return t;
             });
           });
         });
       }).catch(function () { return {buoc: 'loi'}; });
+    },
+    /* 29/12: máy này đang chờ duyệt → khách sang trang khác thì js/khach.js xem giúp, duyệt rồi là báo. '' = thôi chờ, null = giữ nguyên */
+    nhoCho: function (uid) {
+      if (uid === null) return;
+      try { if (uid) localStorage.setItem('si-cho', uid); else localStorage.removeItem('si-cho'); } catch (er) {}
     },
     gia: function (t) {
       return KHACH.db.collection('siGia').doc('bang').get().then(function (b) {

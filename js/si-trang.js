@@ -41,19 +41,25 @@
       theCua('tk', 'Xin xem <em>giá sỉ</em>', 'Bạn điền tên và số điện thoại đang nhắn với Ngọc Trầm, để cửa hàng nhận ra bạn.',
         '<form id="fXin" novalidate><label>Tên của bạn hoặc tên shop<input name="ten" autocomplete="name" maxlength="80" value="' + e(t.ten || '') + '"></label>' +
         '<label>Số điện thoại<input name="sdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" value="' + e(t.sdt || '') + '"></label>' +
+        /* 29/12: vào bằng Zalo thì cửa hàng không có email của khách → hỏi thêm (bỏ trống được) để duyệt xong gửi thư báo */
+        (KHACH.user.email ? '' : '<label>Email nhận tin báo <small>(nếu có)</small><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" value="' + e(t.email || '') + '"></label>') +
         '<p class="loi-tk" id="xinLoi" role="alert" hidden></p><button class="nut dac" type="submit">Xin quyền</button></form>' + dangLa(t));
       $('#fXin').onsubmit = function (ev) {
         ev.preventDefault();
         var f = ev.target, ten = f.ten.value.trim(), sdt = f.sdt.value.replace(/[^0-9+]/g, ''), nut = f.querySelector('[type=submit]'), loi = $('#xinLoi');
         var sai = !ten ? ['ten', 'Bạn điền tên giúp cửa hàng nhé.'] : !/^(0|\+?84)\d{9}$/.test(sdt) ? ['sdt', 'Số điện thoại chưa đúng, bạn xem lại nhé.'] : null;
+        var email = f.email ? f.email.value.trim() : '';
+        if (!sai && email && !/^[^@\s<>"',;]+@[^@\s<>"',;]+\.[a-z]{2,}$/i.test(email)) sai = ['email', 'Email chưa đúng, bạn xem lại hoặc bỏ trống nhé.'];
         loi.hidden = !sai;
         if (sai) { loi.textContent = sai[1]; f[sai[0]].focus(); return; }
         nut.disabled = true; nut.textContent = 'Đang gửi…';
-        SI.xin(ten, sdt.replace(/^\+?84/, '0')).then(function () { return SI.xem(); }).then(moCua)
+        (f.email && email !== (t.email || '') ? KHACH.ghi({email: email}).catch(function () {}) : Promise.resolve())
+          .then(function () { return SI.xin(ten, sdt.replace(/^\+?84/, '0')); }).then(function () { return SI.xem(); }).then(moCua)
           .catch(function () { nut.disabled = false; nut.textContent = 'Xin quyền'; loi.hidden = false; loi.textContent = 'Chưa gửi được, bạn thử lại giúp cửa hàng nhé.'; });
       };
     } else if (t.buoc === 'cho') {
-      theCua('cho', 'Đang chờ <em>xác nhận</em>', 'Cửa hàng đã nhận yêu cầu của <b>' + e(t.ten) + '</b>, số ' + e(t.sdt) + '. Xác nhận xong là trang này tự mở giá sỉ.',
+      theCua('cho', 'Đang chờ <em>xác nhận</em>', 'Cửa hàng đã nhận yêu cầu của <b>' + e(t.ten) + '</b>, số ' + e(t.sdt) + '. ' +
+        (t.email ? 'Duyệt xong, cửa hàng gửi email tới <b class="si-mail">' + e(t.email) + '</b>. Nếu bạn đang mở trang này thì giá sỉ tự hiện.' : 'Xác nhận xong là trang này tự mở giá sỉ.'),
         zalo + '<p class="si-nhac">Cần xem gấp thì bạn nhắn cửa hàng một câu nhé.</p>' + dangLa(t));
       ngungNgong = SI.ngong(function () { SI.xem().then(moCua); });
     } else if (t.buoc === 'loi') theCua('khoa', 'Chưa mở được <em>trang giá</em>', 'Mạng đang chập chờn. Bạn tải lại trang giúp cửa hàng nhé.',

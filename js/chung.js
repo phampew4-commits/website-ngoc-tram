@@ -1301,7 +1301,7 @@ function cachTraNgan() {
 /* #070 / #435 thông báo: trồi lên từ dưới, dấu tích tự vẽ, thanh mảnh chạy hết thì tự tắt; nhiều cái liên tiếp thì xếp chồng (tối đa 3).
    Máy tính: rê chuột vào thì xoè ra thành danh sách và dừng đếm. baoTin(chữ, 'loi') → biểu tượng chấm than (tự đoán khi chữ có "không được", "chưa … được"…) */
 var tbXep = null;
-function baoTin(s, kieu) {
+function baoTin(s, kieu, nut) {   // nut = {chu, link}: thêm một link, đứng lâu hơn cho khách kịp bấm
   if (!tbXep) {
     tbXep = document.createElement('div'); tbXep.className = 'tb-xep';
     tbXep.setAttribute('role', 'status'); tbXep.setAttribute('aria-live', 'polite');
@@ -1310,17 +1310,18 @@ function baoTin(s, kieu) {
   s = String(s == null ? '' : s);
   var loi = kieu === 'loi' || (kieu == null && /không được|chưa đúng|chưa điền|chưa [^.,]{0,12}được|lỗi|thất bại|bị chặn|chặn chép/i.test(s));
   var t = document.createElement('div'); t.className = 'tb' + (loi ? ' loi' : '');
-  t.style.setProperty('--tg', Math.min(5200, 2400 + s.length * 28) + 'ms');
+  var lau = nut ? 12000 : Math.min(5200, 2400 + s.length * 28);
+  t.style.setProperty('--tg', lau + 'ms');
   t.innerHTML = (loi ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" pathLength="1"/><path d="M12 7.5v5.5M12 16.4v.1" pathLength="1"/></svg>'
                      : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" pathLength="1"/><path d="M7.8 12.3l2.9 2.9 5.6-6" pathLength="1"/></svg>') +
-    '<span>' + e(s) + '</span><i class="tb-tg" aria-hidden="true"></i>';
+    '<span>' + e(s) + '</span>' + (nut ? '<a class="tb-link" href="' + e(nut.link) + '">' + e(nut.chu) + '</a>' : '') + '<i class="tb-tg" aria-hidden="true"></i>';
   var tat = function () {
     if (t.classList.contains('ra')) return;
     t.classList.add('ra'); xepTb();
     setTimeout(function () { t.remove(); }, 460);
   };
   t.querySelector('.tb-tg').addEventListener('animationend', tat);
-  if (GIAM) setTimeout(tat, Math.min(5200, 2400 + s.length * 28));
+  if (GIAM) setTimeout(tat, lau);
   var tm = $$('.thanh-mua.hien, .lw-bb.hien').reduce(function (h, x) { return Math.max(h, x.offsetHeight); }, 0);   // đứng trên thanh mua dính đáy
   tbXep.style.setProperty('--nang-tb', tm + 'px');
   tbXep.appendChild(t);

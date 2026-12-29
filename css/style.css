@@ -2026,6 +2026,7 @@ html.roi-trang .con-tro{opacity:0}
 .tb svg :nth-child(2){animation-delay:.45s;animation-duration:.4s}
 @keyframes tb-ve{to{stroke-dashoffset:0}}
 .tb.loi svg{stroke:#e8a593}
+.tb .tb-link{flex:none;margin:calc(-10px*var(--z)) 0;padding:calc(12px*var(--z)) calc(4px*var(--z));color:var(--vang2);font-weight:500;white-space:nowrap;text-decoration:underline;text-underline-offset:calc(4px*var(--z))}
 .tb .tb-tg{position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--vang),var(--vang2));opacity:.75;transform-origin:0 50%;animation:tb-chay var(--tg,2.6s) linear forwards}
 @keyframes tb-chay{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (hover:hover){

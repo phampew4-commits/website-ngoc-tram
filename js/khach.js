@@ -91,4 +91,16 @@ var KHACH = {bat: false, user: null, ho: null, nghe: [function () { if (window.v
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1-3.8 4-5.8 7.5-5.8s6.5 2 7.5 5.8"/></svg>';
   }
   if (KHACH.bat) veNutTk();
+
+  /* 29/12: khách đã xin xem giá sỉ rồi đi trang khác / hôm sau quay lại: được duyệt thì báo một lần, bấm vào là tới trang giá.
+     Chỉ hỏi máy chủ khi máy này còn đang chờ (localStorage 'si-cho', js/si.js ghi) */
+  if (KHACH.bat && !/\/si(\.html|$)/.test(location.pathname)) KHACH.san.then(function (u) {
+    var cho = ''; try { cho = localStorage.getItem('si-cho') || ''; } catch (er) {}
+    if (!u || !cho || cho !== u.uid) return;
+    return KHACH.db.collection('siDuyet').doc(u.uid).get().then(function (q) {
+      if (!q.exists) return;
+      try { localStorage.removeItem('si-cho'); } catch (er) {}
+      if (q.data().tt === 'duyet') baoTin('Cửa hàng đã mở giá sỉ cho bạn', 'tot', {chu: 'Xem giá sỉ', link: 'si.html'});
+    });
+  }).catch(function () {});
 })();
