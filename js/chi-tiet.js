@@ -565,7 +565,7 @@ function dungHd(x) {
   var hd = (CH.noiDung || {}).hoiDap || [], k = $('#spHd');
   /* 29/12: khách sỉ có bộ câu riêng (bán lẻ nói "thêm vào giỏ", giấy kiểm định khác chính sách sỉ). Lời lấy từ chinh-sach-si.html */
   if (CHE_SI) hd = [{hoi: 'Đặt hàng sỉ thế nào?', dap: 'Bạn gom mã vào danh sách hỏi sỉ, bấm "Chép danh sách & mở Zalo" rồi dán gửi cửa hàng. Cửa hàng báo hàng còn và chốt đơn với bạn.'},
-    {hoi: 'Có giấy kiểm định không?', dap: 'Phần lớn món không kèm sẵn giấy. Bạn cần giấy, cửa hàng gửi đi kiểm định, phụ phí 150.000đ một phiếu.'},
+    {hoi: 'Có giấy kiểm định không?', dap: 'Các món giá tầm trung tới cao cấp có sẵn giấy. Hàng về số lượng lớn thì không kiểm định từng món. Món chưa có giấy mà bạn cần, cửa hàng gửi đi kiểm định, phụ phí 150.000đ một phiếu.'},
     {hoi: 'Giao hàng thế nào?', dap: 'Ship COD toàn quốc qua Vietnam Post. Phí ship do đơn vị vận chuyển tính. Bạn được kiểm tra hàng trước khi thanh toán.'}];
   if (!hd.length) return;
   var goi = x.loai === 'chuoi' || x.loai === 'tron' || x.loai === 'charm' ? '<a class="goi-tk" href="thiet-ke.html" data-hien><span class="nho">Xưởng phối chuỗi · 3D</span>' +
