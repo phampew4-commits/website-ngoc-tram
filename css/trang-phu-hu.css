@@ -1112,3 +1112,4 @@ canvas.ls2-bay{width:100%;height:100%;overflow:visible}
 
 /* 29/12: điện thoại đã có vạch tiến độ trên đầu, bỏ viên "còn khoảng N phút" vì đè lên nút */
 @media (max-width:900px){.doc-con{display:none}}
+.vnt-vd-o.giua{text-align:left}

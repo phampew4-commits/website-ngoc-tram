@@ -75,7 +75,7 @@ function canhMucLuc(sel) {
     }
     if (ngay) nen.style.transition = 'none';
     nen.style.transform = 'translate3d(' + a.offsetLeft + 'px,' + a.offsetTop + 'px,0)';
-    nen.style.width = ngang ? a.offsetWidth + 'px' : '';
+    nen.style.width = ngang || matchMedia('(max-width:860px)').matches ? a.offsetWidth + 'px' : '';
     nen.style.height = a.offsetHeight + 'px';
     if (ngay) { void nen.offsetWidth; nen.style.transition = ''; }
     if (ngang) {
@@ -193,7 +193,7 @@ function soTay(hop, ds) {
 /* ================= CHỌN SIZE ================= */
 if (TRANG === 'chon-size') (function () {
   var CO_HAT = [6, 8, 10, 12];   // ly ≈ mm
-  var soHatVong = function (tay, ly) { return Math.round((tay + 1.5) * 10 / ly); };   // 29/12: bỏ mức tối thiểu 16 (hạt 12 ly tay 13–17 cm đều ra 16, sai)
+  var soHatVong = function (tay, ly) { return Math.round((tay + .2 + .2 * ly) * 10 / ly); };   // cùng công thức với trang Tự thiết kế (soHat)   // 29/12: bỏ mức tối thiểu 16 (hạt 12 ly tay 13–17 cm đều ra 16, sai)
   function tinh() {
     var t = +$('#szTay').value;
     $('#szGt').textContent = soVn(t) + ' cm';

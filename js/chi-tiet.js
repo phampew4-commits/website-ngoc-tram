@@ -95,7 +95,7 @@ function thongSo(x) {
   var ngoc = nhanSp(x).replace(/ · \d\dK$/, '');   // bỏ phần vàng; món 2 màu: "Lục đế · Lam băng"
   if (/ · /.test(ngoc)) r.push(['Màu ngọc', ngoc.split(' · ').join(', ')]);
   else if (ngoc && !x.lu && ngoc !== LOAI[x.loai].ngan) r.push([x.loai === 'tramdot' ? 'Chất liệu' : x.tram ? 'Loại hạt' : 'Chất ngọc', ngoc]);
-  var co = /(\d+(?:[.,]\d+)?) ly/.exec(x.ten); if (co && x.loai !== 'charm') r.push(['Cỡ hạt', co[1].replace('.', ',') + ' ly']);
+  var co = /(\d+(?:[.,]\d+)?) ly/.exec(x.ten); if (co && !/^(charm|nhan|khuyen|matday)$/.test(x.loai)) r.push(['Cỡ hạt', co[1].replace('.', ',') + ' ly']);
   var v = /vàng (\d\dK)/i.exec(t); if (v) r.push([x.loai === 'chuoi' ? 'Charm' : 'Chất liệu vàng', 'Vàng ' + v[1].toUpperCase()]);
   else if (/bạc|925/i.test(t)) r.push([x.loai === 'chuoi' ? 'Chất liệu charm' : 'Chất liệu', /phủ vàng/i.test(t) ? 'Bạc 925 phủ vàng' : 'Bạc 925']);
   if (x.nn) r.push([x.loai === 'chuoi' ? 'Chế tác charm' : 'Chế tác', 'Hàng nước ngoài']);   // 13/12: món mã sẵn có vàng (xuat_du_lieu nuoc_ngoai)

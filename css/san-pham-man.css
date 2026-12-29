@@ -16,10 +16,10 @@ body.trang-trong:has(.sp-man) .dau{position:fixed}
 .sp-man .mui-ten.phai{right:22%}.sp-man .mui-ten.trai{left:calc(24px*var(--z))}
 .sp-man .dem-anh{display:none}
 .sp-man .goi-soi{z-index:3;left:var(--canh);right:auto;bottom:calc(62px*var(--z))}
-.sp-man .sp-tt{position:absolute;z-index:4;left:59%;right:var(--canh);top:calc(74px*var(--z));bottom:calc(20px*var(--z));display:grid;align-items:center;overflow-y:auto;scrollbar-width:none;pointer-events:none}
+.sp-man .sp-tt{position:absolute;z-index:4;left:59%;right:var(--canh);top:calc(74px*var(--z));bottom:calc(20px*var(--z));display:grid;grid-template-columns:minmax(0,1fr);align-items:center;overflow-y:auto;scrollbar-width:none;pointer-events:none}
 .sp-man .sp-tt::-webkit-scrollbar{display:none}
 .sp-man .dinh [data-hien]{opacity:1;translate:none;transform:none}
-.sp-man .dinh{position:static;display:flex;flex-direction:column;align-items:flex-start;pointer-events:auto;padding:4px}
+.sp-man .dinh{position:static;min-width:0;display:flex;flex-direction:column;align-items:flex-start;pointer-events:auto;padding:4px}
 .sp-man .sp-tt h1{margin:0;color:#fff;font-size:clamp(calc(36px*var(--z)),min(calc(66vw/var(--dai)),10svh),calc(78px*var(--z)));line-height:1.14;letter-spacing:-.005em;text-wrap:balance}
 .sp-man .sp-tt h1 em{color:#e6c98d;font-style:italic}
 .sp-man .sp-dong{margin:calc(18px*var(--z)) 0 0;max-width:calc(440px*var(--z));font-size:calc(17px*var(--z));line-height:1.6;color:#dfe6e2}

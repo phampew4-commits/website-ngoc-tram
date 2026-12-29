@@ -766,7 +766,7 @@ details.dang-dong > summary::after{rotate:90deg!important}
 .sp,.the-charm{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;align-self:start;height:100%}
 .sp h3{min-height:calc(1.5em * 2)}
 .the-charm b{min-height:calc(1.4em * 2)}
-@media (max-width:1000px) and (min-width:661px){#noiBat,#luoiLq{grid-template-columns:repeat(2,1fr);max-width:calc(680px*var(--z));margin-left:auto;margin-right:auto}}
+@media (max-width:1000px) and (min-width:661px){#noiBat{grid-template-columns:repeat(2,1fr);max-width:calc(680px*var(--z));margin-left:auto;margin-right:auto}}
 
 .cham-soc{gap:calc(10px*var(--z))}
 .cham-soc b{font-weight:500;color:var(--muc)}
@@ -1352,8 +1352,8 @@ body.khoa-cuon{overflow:hidden}
    ========================================================= */
 .mega{position:absolute;left:0;right:0;top:100%;background:var(--giay);color:var(--chu);border-top:1px solid var(--vien);
   box-shadow:0 calc(34px*var(--z)) calc(60px*var(--z)) calc(-34px*var(--z)) rgba(14,28,34,.45);opacity:0;visibility:hidden;translate:0 calc(-10px*var(--z));
-  transition:opacity .3s var(--muot),translate .45s var(--muot),visibility .3s}
-.co-mega.mo .mega{opacity:1;visibility:visible;translate:0 0}
+  transition:opacity .16s,translate .45s var(--muot),visibility .16s}
+.co-mega.mo .mega{z-index:2;opacity:1;visibility:visible;translate:0 0}
 .mega-trong{display:grid;grid-template-columns:1fr 1fr 1.3fr .9fr;gap:calc(44px*var(--z));padding:calc(36px*var(--z)) calc(32px*var(--z)) calc(34px*var(--z));align-items:start}
 .mega-trong.tk{grid-template-columns:1.15fr 1.25fr .9fr}
 .mega-trong.ht{grid-template-columns:1fr 1fr 1.1fr}
@@ -2610,3 +2610,8 @@ html{-webkit-tap-highlight-color:transparent}
   .sz-bang :is(th,td):first-child{padding-left:14px}.sz-bang .dt-an{display:none}
 }
 .dong-y.sai{outline:1.5px solid var(--do);outline-offset:6px;border-radius:6px}
+/* 29/12 máy tính bảng, máy tính nhỏ */
+@media (min-width:901px) and (max-width:1000px){.dau .khung{padding-inline:22px!important;gap:12px}.menu-ds{gap:12px}}
+@media (min-width:901px) and (max-width:1279px){.bst .ds-bst a{font-size:clamp(30px,4.3vw,54px)}.bst .bst-o2{left:18%;width:9.5vw}.bst .bst-o4,.bst .bst-o6{right:18%}}
+.khung>.dan,.dau-tt .dan,.gio-trong .dan{text-wrap:balance}
+#gioDat .hang,.rong .hang{gap:12px}

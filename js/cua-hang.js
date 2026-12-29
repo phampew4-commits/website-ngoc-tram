@@ -16,9 +16,9 @@ var MUC_GIA = [
   {k: '7-12', ten: '7 – 12 triệu', tu: 7e6, den: 12e6},
   {k: 'tren-12', ten: 'Trên 12 triệu', tu: 12e6, den: Infinity}
 ];
-var VANG = ['14K', '18K', '24K'];
+var VANG = ['10K', '14K', '18K', '24K'];
 function vangCua(x) { var m = /vàng\s*(\d\dK)/i.exec(x.ten + ' ' + (x.mo_ta || '')); return m ? m[1].toUpperCase() : ''; }
-function giaKhop(x, k) { var g = MUC_GIA.filter(function (m) { return m.k === k; })[0]; return g && x.gia >= g.tu && x.gia < g.den; }
+function giaKhop(x, k) { var g = MUC_GIA.filter(function (m) { return m.k === k; })[0]; return g && x.gia > 0 && x.gia >= g.tu && x.gia < g.den; }
 var conTrenWeb = function () { return ds.filter(function (x) { return x.tt !== 'Đã bán'; }); };
 
 /* ---------- đồ dùng chung cho hiệu ứng ---------- */
@@ -114,7 +114,7 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
     var s = p.toString();
     history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
   }
-  function trongKhoang(x, kh) { return x.gia >= kh[0] && x.gia <= kh[1]; }
+  function trongKhoang(x, kh) { return x.gia > 0 && x.gia >= kh[0] && x.gia <= kh[1]; }
   function qua(x, boQua) {   // món có khớp mọi nhóm (trừ nhóm boQua — để đếm số món cho từng ô lọc)
     for (var k in chon) {
       if (k === boQua || !chon[k].length) continue;
@@ -551,8 +551,11 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
           var m = ev.target.closest('.mo');
           if (m) { var b = goc.querySelector('.bang'), mo = b.hidden; b.hidden = !mo; m.setAttribute('aria-expanded', mo); goc.classList.toggle('mo-bang', mo); return; }
           var x = ev.target.closest('[data-goi-k]'); if (!x) return;
-          chon[x.dataset.goiK] = [x.dataset.goiV]; doi();
+          chon[x.dataset.goiK] = [x.dataset.goiV]; doi(); dongBang();
         });
+        var dongBang = function () { var b = goc.querySelector('.bang'); if (b.hidden) return; b.hidden = true; goc.querySelector('.mo').setAttribute('aria-expanded', 'false'); goc.classList.remove('mo-bang'); };
+        document.addEventListener('click', function (ev) { if (!goc.contains(ev.target)) dongBang(); });
+        document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') dongBang(); });
         goc.addEventListener('pointerenter', function () { dung = true; }); goc.addEventListener('pointerleave', function () { dung = false; });
         goc.addEventListener('focusin', function () { dung = true; }); goc.addEventListener('focusout', function () { dung = false; });
         if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { trongMan = es[0].isIntersecting; }).observe(goc);
@@ -591,7 +594,7 @@ if (document.body.dataset.trang === 'qua-tang') (function () {
     $('#qtLuoi').innerHTML = theXuong(4);
   }
   function monCua(n) {
-    return conTrenWeb().filter(function (x) { return LOAI_QUA.indexOf(x.loai) >= 0 && x.gia >= n.tu && x.gia < n.den; })
+    return conTrenWeb().filter(function (x) { return LOAI_QUA.indexOf(x.loai) >= 0 && x.gia > 0 && x.gia >= n.tu && x.gia < n.den; })
       .sort(function (a, b) { return ngaySo(b.ngay) - ngaySo(a.ngay) || b.gia - a.gia; });
   }
   function chonNgan(k, hieu) {

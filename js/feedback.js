@@ -27,7 +27,7 @@
   }
   function xep() {
     if (innerWidth === rong) return; rong = innerWidth; if (mo) dong(true);   /* thanh địa chỉ điện thoại co giãn chỉ đổi chiều cao: khỏi xếp lại */
-    var n = Math.min(innerWidth > 900 ? 3 : 2, L.length), cot, cao = bc.clientHeight;
+    var n = Math.min(innerWidth > 1279 ? 3 : 2, L.length), cot, cao = bc.clientHeight;
     for (; n > 0; n--) {
       bc.innerHTML = new Array(n + 1).join('<div class="fb-k"><div class="fb-chay"><div class="fb-l"></div></div></div>'); bc.style.setProperty('--cot', n); muc.classList.toggle('fb-it', n < 3);
       cot = [].slice.call(bc.querySelectorAll('.fb-l')); L.forEach(function (x, i) { var c = [].slice.call(cot).sort(function (a, b) { return a.offsetHeight - b.offsetHeight; })[0]; c.insertAdjacentHTML('beforeend', the(x, i)); });

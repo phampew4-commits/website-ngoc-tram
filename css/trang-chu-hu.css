@@ -276,3 +276,7 @@ html:not(.tc-cho) .hero:not(.ha-bay) .chieu::before{animation:ha-cho 1.4s 1s eas
   .tc-tt-luoi{max-width:var(--tt-rong);margin-inline:auto}   /* 3 video 9:16 cao vừa màn */
   .tc-tt-dau{margin-left:max(0px,calc((100% - var(--tt-rong))/2))}   /* tiêu đề thẳng mép trái với video, không bóp ngang để khỏi xuống dòng */
 }
+
+/* 29/12: 901–1279px cột chữ hẹp, hàng chọn loại chui xuống dưới ảnh → chữ nhỏ và khít lại */
+@media (min-width:901px) and (max-width:1279px){.hl{gap:0 18px;font-size:14px}.hl span{display:none}}
+@media (min-width:901px) and (max-width:1020px){.hl{gap:12px;font-size:13px}.tien-trinh{font-size:12px;gap:6px}}
