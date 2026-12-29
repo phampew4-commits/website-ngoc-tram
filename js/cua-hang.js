@@ -19,7 +19,7 @@ var MUC_GIA = [
 var VANG = ['10K', '14K', '18K', '24K'];
 function vangCua(x) { var m = /vàng\s*(\d\dK)/i.exec(x.ten + ' ' + (x.mo_ta || '')); return m ? m[1].toUpperCase() : ''; }
 function giaKhop(x, k) { var g = MUC_GIA.filter(function (m) { return m.k === k; })[0]; return g && x.gia > 0 && x.gia >= g.tu && x.gia < g.den; }
-var conTrenWeb = function () { return ds.filter(function (x) { return x.tt !== 'Đã bán'; }); };
+var conTrenWeb = function () { return ds.filter(trongCuaHang); };
 
 /* ---------- đồ dùng chung cho hiệu ứng ---------- */
 var CH_EASE = 'cubic-bezier(.16,1,.3,1)';

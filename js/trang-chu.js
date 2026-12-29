@@ -392,7 +392,7 @@ function dungNoiBat() {
 }
 
 /* ---------- bộ sưu tập: chữ lớn + ảnh theo chuột ---------- */
-function demLoai() { var d = {}; ds.filter(function (x) { return x.tt !== 'Đã bán'; }).forEach(function (x) { d[x.loai] = (d[x.loai] || 0) + 1; }); return d; }
+function demLoai() { var d = {}; ds.filter(trongCuaHang).forEach(function (x) { d[x.loai] = (d[x.loai] || 0) + 1; }); return d; }
 
 /* 25/12 anh xin: ảnh đẹp nổi ở hai bên chữ (mỗi bên 3), trôi theo chuột; rê vào loại nào thì cả 6 ảnh đổi thành món của loại đó. Chỉ máy tính; điện thoại giữ ảnh nhỏ cạnh tên.
    · Đổi ảnh: sửa TAM — 'mã món/ảnh thứ mấy' (đếm từ 0), 6 món đầu còn hàng được dùng, thiếu thì lấy thêm món còn hàng của loại đó. Lúc chưa rê: mỗi ảnh một loại (DAU).

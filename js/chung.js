@@ -325,12 +325,12 @@ function dungMenu() {
   /* phần chạy theo dữ liệu: số món từng loại, dòng ngọc, món mới về, ảnh thẻ */
   taiDuLieu.then(function () {
     var dem = {};
-    ds.forEach(function (x) { if (x.tt !== 'Đã bán') dem[x.loai] = (dem[x.loai] || 0) + 1; });   // 29/12: khớp số ở trang Cửa hàng
+    ds.forEach(function (x) { if (trongCuaHang(x)) dem[x.loai] = (dem[x.loai] || 0) + 1; });   // 29/12: khớp số ở trang Cửa hàng
     $('#megaLoai').innerHTML = THU_TU.filter(function (l) { return dem[l]; }).map(function (l) {
       return '<li><a href="cua-hang.html?loai=' + l + '"><span class="dh"><img src="img/loai/' + l + '.svg" alt="" loading="lazy"></span>' + LOAI[l].ten + '<i>' + dem[l] + '</i></a></li>';   // 12/12: biểu tượng nét như menu Trầm
     }).join('');
     $('#megaNgoc').innerHTML = NGOC_TIM.map(function (t) {
-      var n = ds.filter(function (x) { return x.tt !== 'Đã bán' && ngocCua(x).indexOf(t) >= 0; }).length;
+      var n = ds.filter(function (x) { return trongCuaHang(x) && ngocCua(x).indexOf(t) >= 0; }).length;
       return n ? '<li><a href="cua-hang.html?ngoc=' + slug(t) + '"><span class="dh bi" style="--m:' + (MAU_NGOC[t] || '#9aa') + '"></span>' + e(t) + '<i>' + n + '</i></a></li>' : '';
     }).join('');
     var moi = ds.slice().sort(function (a, b) { return (a.loai === 'charm') - (b.loai === 'charm') || ngaySo(b.ngay) - ngaySo(a.ngay); }).slice(0, 3);
@@ -589,10 +589,11 @@ function linkSp(x) {
 dungChanTrang();
 
 /* 29/12 anh dặn: món đã hết thì nút "Thêm vào giỏ" thành "Order".
-   'Hết hàng' = món bán theo số lượng, tồn app về 0 → vẫn nằm trong Cửa hàng; 'Đã bán' = món độc bản → chỉ còn ở trang riêng / tìm kiếm. Cả hai đều order được nếu có giá.
+   'Hết hàng' = món bán theo số lượng, tồn app về 0 → 'Đã bán' = món độc bản. Cả hai đều nằm trong Cửa hàng (xếp cuối) và order được nếu có giá.
    Món order đi chung giỏ, đơn ghi "(order)" + order: true để cửa hàng nhận ra. */
 function laHet(x) { return !!x && (x.tt === 'Hết hàng' || x.tt === 'Đã bán'); }
 function laOrder(x) { return laHet(x) && !!x.gia; }
+function trongCuaHang(x) { return x.tt !== 'Đã bán' || laOrder(x); }   // 29/12 anh: món độc bản đã bán cũng hiện lại trong Cửa hàng để khách order
 function chuMua(x) { return laOrder(x) ? 'Order món này' : 'Thêm vào giỏ'; }
 function moOrder(x) { return laOrder(x) ? ' data-order' : ''; }   // gắn vào nút [data-gio] để veNutThem biết ghi chữ nào
 function ttHien(x) { return laOrder(x) ? 'Đang hết · nhận order' : x.tt || 'Còn hàng'; }
@@ -1196,7 +1197,7 @@ function theTim(x) {
 }
 function chipTim() {
   var dem = {};
-  ds.forEach(function (x) { if (x.tt !== 'Đã bán') dem[x.loai] = (dem[x.loai] || 0) + 1; });
+  ds.forEach(function (x) { if (trongCuaHang(x)) dem[x.loai] = (dem[x.loai] || 0) + 1; });
   return '<div class="chip-tim"><button type="button" data-loai-tim=""' + (timLoai ? '' : ' class="on"') + '>Tất cả</button>' +
     THU_TU.filter(function (l) { return dem[l]; }).map(function (l) {
       return '<button type="button" data-loai-tim="' + l + '"' + (timLoai === l ? ' class="on"' : '') + '>' + LOAI[l].ngan + '<i>' + dem[l] + '</i></button>';
@@ -1260,7 +1261,7 @@ function veTim(v) {
     o.innerHTML = chipTim() + '<div class="so-tim">' + r.length + ' món' + (q ? ' khớp “' + e(String(v).trim()) + '”' : '') + '</div>' +
       r.slice(0, 14).map(function (g) { return theTim(g.x); }).join('') +
       (r.length > 14 && r[0].x.td ? '<a class="tim-them" href="tram-dot.html">Xem trang Trầm đốt</a>' : '') +
-      (r.length > 14 && r.some(function (g) { return !g.x.td && g.x.tt !== 'Đã bán'; }) ? '<a class="tim-them" href="cua-hang.html?q=' + encodeURIComponent(String(v).trim()) + '">Xem tất cả trong cửa hàng' +
+      (r.length > 14 && r.some(function (g) { return !g.x.td && trongCuaHang(g.x); }) ? '<a class="tim-them" href="cua-hang.html?q=' + encodeURIComponent(String(v).trim()) + '">Xem tất cả trong cửa hàng' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' : '');
   });
 }
