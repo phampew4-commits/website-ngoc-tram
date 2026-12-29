@@ -1241,6 +1241,7 @@ body.khoa-cuon{overflow:hidden}
 .ngan-gio footer{padding:calc(18px*var(--z)) calc(24px*var(--z)) calc(24px*var(--z));border-top:1px solid var(--vien);background:var(--giay)}
 .ngan-gio footer:empty{display:none}
 .dong-tong{display:flex;justify-content:space-between;align-items:baseline;gap:calc(12px*var(--z))}
+.ngan-gio .dong-tong+.nut{margin-top:calc(16px*var(--z))}
 .dong-tong span{font-size:clamp(calc(11.375px*var(--z)),calc(11.333px*var(--z)) + 0.012vw,calc(11.5px*var(--z)));letter-spacing:.16em;text-transform:uppercase;color:var(--mo)}
 .dong-tong b{font:500 clamp(calc(22.25px*var(--z)),calc(21px*var(--z)) + 0.347vw,calc(26px*var(--z)))/1 var(--serif);color:var(--muc);font-variant-numeric:lining-nums}
 .ngan-gio footer .nhe{margin:calc(8px*var(--z)) 0 calc(16px*var(--z));font-size:clamp(calc(12.125px*var(--z)),calc(12px*var(--z)) + 0.035vw,calc(12.5px*var(--z)));color:var(--mo)}
