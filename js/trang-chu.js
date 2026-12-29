@@ -3,7 +3,7 @@
 var dsVideo = window.dsVideoSom || fetch('video/sp/ds.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
 
 taiDuLieu.then(function () {
-  if ($('#tongSp')) $('#tongSp').textContent = ds.filter(function (x) { return x.tt !== 'Đã bán'; }).length;   // 12/12: chỉ đếm món còn hàng (khớp trang Về Ngọc Trầm)
+  if ($('#tongSp')) $('#tongSp').textContent = ds.filter(function (x) { return !laHet(x); }).length;   // 12/12: chỉ đếm món còn hàng (khớp trang Về Ngọc Trầm)
   dungHero(); dungNoiBat(); dungBst(); dungChay(); dungTab(); hienLuoi(true); dungLap();
   moTheoHash();
   var h = location.hash.slice(1), lo = /^loai-(\w+)$/.exec(h), dh = /^hd-/.test(h) && document.getElementById(h);
@@ -392,7 +392,7 @@ function dungNoiBat() {
 }
 
 /* ---------- bộ sưu tập: chữ lớn + ảnh theo chuột ---------- */
-function demLoai() { var d = {}; conHang().forEach(function (x) { d[x.loai] = (d[x.loai] || 0) + 1; }); return d; }
+function demLoai() { var d = {}; ds.filter(function (x) { return x.tt !== 'Đã bán'; }).forEach(function (x) { d[x.loai] = (d[x.loai] || 0) + 1; }); return d; }
 
 /* 25/12 anh xin: ảnh đẹp nổi ở hai bên chữ (mỗi bên 3), trôi theo chuột; rê vào loại nào thì cả 6 ảnh đổi thành món của loại đó. Chỉ máy tính; điện thoại giữ ảnh nhỏ cạnh tên.
    · Đổi ảnh: sửa TAM — 'mã món/ảnh thứ mấy' (đếm từ 0), 6 món đầu còn hàng được dùng, thiếu thì lấy thêm món còn hàng của loại đó. Lúc chưa rê: mỗi ảnh một loại (DAU).
@@ -591,15 +591,14 @@ function moCt(x) {
   $('#bang').scrollLeft = 0;
   $('#chamCt').innerHTML = x.anh.length > 1 ? x.anh.map(function (_, i) { return '<button' + (i ? '' : ' class="on"') + ' aria-label="Ảnh ' + (i + 1) + '"></button>'; }).join('') : '';
   $$('.ct .lat').forEach(function (b) { b.hidden = x.anh.length < 2; });   // một ảnh thì khỏi mũi tên
-  var tt = x.tt || 'Còn hàng';
   $('#ttCt').innerHTML =
     '<span class="nho">' + LOAI[x.loai].ten + ' · ' + e(nhanSp(x)) + '</span>' +
     '<h3>' + e(x.ten) + '</h3>' +
-    '<div class="ma-ct"><span>Mã ' + e(x.ma) + '</span><span class="chip' + (/bán/i.test(tt) ? ' ban' : '') + '">' + e(tt) + '</span></div>' +
+    '<div class="ma-ct"><span>Mã ' + e(x.ma) + '</span><span class="chip' + (laHet(x) ? ' ban' : '') + '">' + e(ttHien(x)) + '</span></div>' +
     '<div class="gia-ct">' + gia(x.gia) + '</div><small>' + (!x.gia ? 'Nhắn shop để được báo giá' : x.toiDa > 1 ? 'Giá bán lẻ · có sẵn nhiều chiếc' : 'Giá bán lẻ') + '</small>' +
-    (/bán/i.test(tt) || !x.gia ? '' : htmlChon(x).replace(' data-hien', '')) +   /* 13/12: chọn màu + số lượng ngay trong khung xem nhanh */
+    (!x.gia ? '' : htmlChon(x).replace(' data-hien', '')) +   /* 13/12: chọn màu + số lượng ngay trong khung xem nhanh */
     (x.mo_ta ? '<p class="mt">' + e(x.mo_ta) + '</p>' : '') +
-    '<div class="hang">' + (/bán/i.test(tt) ? '' : '<button class="nut dac" data-gio="' + e(khoa(x)) + '">Thêm vào giỏ</button>') +
+    '<div class="hang">' + (!x.gia ? '' : '<button class="nut dac" data-gio="' + e(khoa(x)) + '"' + moOrder(x) + '>' + chuMua(x) + '</button>') +
     '<a class="nut zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Hỏi mua qua Zalo</a>' +
     '<a class="nut" href="' + linkFb() + '" target="_blank" data-chep="' + e(x.ma) + '">Nhắn Messenger</a></div>' +
     '<a class="sang-trang" href="' + linkSp(x) + '">Xem trang chi tiết <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>';

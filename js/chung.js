@@ -587,8 +587,20 @@ function linkSp(x) {
 }   // món trầm → trang chi tiết trầm (28/11)
 dungChanTrang();
 
+/* 29/12 anh dặn: món đã hết thì nút "Thêm vào giỏ" thành "Order".
+   'Hết hàng' = món bán theo số lượng, tồn app về 0 → vẫn nằm trong Cửa hàng; 'Đã bán' = món độc bản → chỉ còn ở trang riêng / tìm kiếm. Cả hai đều order được nếu có giá.
+   Món order đi chung giỏ, đơn ghi "(order)" + order: true để cửa hàng nhận ra. */
+function laHet(x) { return !!x && (x.tt === 'Hết hàng' || x.tt === 'Đã bán'); }
+function laOrder(x) { return laHet(x) && !!x.gia; }
+function chuMua(x) { return laOrder(x) ? 'Order món này' : 'Thêm vào giỏ'; }
+function moOrder(x) { return laOrder(x) ? ' data-order' : ''; }   // gắn vào nút [data-gio] để veNutThem biết ghi chữ nào
+function ttHien(x) { return laOrder(x) ? 'Đang hết · nhận order' : x.tt || 'Còn hàng'; }
+function loiOrder(x) {
+  return 'Món này đang hết, cửa hàng nhận order. Cửa hàng nhắn bạn thời gian có hàng trước, bạn đồng ý rồi mới chốt đơn.' +
+    (/ngọc|phỉ|hoà điền|hòa điền|trầm|lam|băng/i.test(x.ten) && !/ngọc trai/i.test(x.ten) ? ' Chiếc order có thể khác nhẹ về vân và sắc so với ảnh.' : '');
+}
 function conHang(loai) {
-  return ds.filter(function (x) { return (!loai || x.loai === loai) && x.tt !== 'Đã bán'; }).sort(function (a, b) { return b.gia - a.gia; });
+  return ds.filter(function (x) { return (!loai || x.loai === loai) && !laHet(x); }).sort(function (a, b) { return b.gia - a.gia; });
 }
 
 /* ---------- biểu tượng nhỏ trên thẻ sản phẩm & giỏ ---------- */
@@ -707,9 +719,9 @@ function veNutThem() {   // cập nhật mọi nút "Thêm vào giỏ" đang hi�
   $$('[data-gio]').forEach(function (b) {
     var co = GIO.co(b.dataset.gio);
     b.classList.toggle('da', co);
-    if (b.classList.contains('tron')) { b.setAttribute('aria-label', co ? 'Đã có trong giỏ' : 'Thêm vào giỏ'); b.title = b.getAttribute('aria-label'); return; }
+    if (b.classList.contains('tron')) { b.setAttribute('aria-label', co ? 'Đã có trong giỏ' : b.hasAttribute('data-order') ? 'Order món này' : 'Thêm vào giỏ'); b.title = b.getAttribute('aria-label'); return; }
     if (b.classList.contains('pc-them')) { b.textContent = co ? '✓ Trong giỏ' : '+ Thêm'; return; }
-    b.innerHTML = co ? '✓ <span class="gio-dai">Đã trong giỏ · </span>Xem giỏ' : 'Thêm vào giỏ';   // 29/12: điện thoại chỉ còn "✓ Xem giỏ", câu dài đẩy nút tim ra ngoài màn hình
+    b.innerHTML = co ? '✓ <span class="gio-dai">Đã trong giỏ · </span>Xem giỏ' : b.hasAttribute('data-order') ? 'Order món này' : 'Thêm vào giỏ';   // 29/12: điện thoại chỉ còn "✓ Xem giỏ", câu dài đẩy nút tim ra ngoài màn hình
   });
 }
 
@@ -876,7 +888,7 @@ function dungNgan() {
         var m = {}; ds.forEach(function (x) { m[String(khoa(x))] = x; m[String(x.ma)] = x; });
         var d = GIO.ds(), so = 0;
         YT.ds().forEach(function (k) {
-          var x = m[k]; if (!x || x.tt === 'Đã bán' || !x.gia) return;
+          var x = m[k]; if (!x || !x.gia) return;
           var kk = String(khoa(x)); if (d.indexOf(kk) < 0) { d.unshift(kk); so++; }
         });
         GIO.luu(d); baoTin(so ? 'Đã thêm ' + so + ' món vào giỏ' : 'Các món này đã có trong giỏ');
@@ -918,7 +930,7 @@ function veNgan() {
   Promise.all([taiDuLieu, taiTramDot]).then(function () {
     var m = {};
     ds.forEach(function (x) { m[String(khoa(x))] = x; m[String(x.ma)] = x; });
-    var mon = ma.map(function (k) { var x = monNhieu(k, m[k]) || monTd(k); return {k: k, x: x, mua: !!(x && x.tt !== 'Đã bán' && x.gia)}; });
+    var mon = ma.map(function (k) { var x = monNhieu(k, m[k]) || monTd(k); return {k: k, x: x, mua: !!(x && x.gia)}; });
     var mua = mon.filter(function (g) { return g.mua; });
     var tong = mua.reduce(function (s, g) { return s + g.x.gia; }, 0);
     than.innerHTML = mon.map(function (g) {
@@ -928,8 +940,8 @@ function veNgan() {
         '<div class="tt"><h3><a href="' + linkSp(g.x) + '">' + e(g.x.ten) + '</a></h3>' +
         (g.x.td ? '<div class="ma">Trầm nhà làm · <span class="thuong">' + gia(g.x.don) + ' / món</span></div>' + dongSl(g.k, g.x.sl)
           : g.x.nhieu ? '<div class="ma">Mã ' + e(g.x.ma) + ' · <span class="thuong">' + gia(g.x.don) + ' / chiếc</span></div>' + dongMau(g.k, g.x) + dongSl(g.k, g.x.sl, g.x.toiDa)
-          : '<div class="ma">Mã ' + e(g.x.ma) + '</div>' + dongMau(g.k, g.x)) +
-        (g.mua ? '<div class="gia">' + gia(g.x.gia) + '</div>' : '<p class="het">' + (g.x.tt === 'Đã bán' ? 'Món này đã có chủ.' : 'Chưa có giá — nhắn Zalo nhé.') + '</p>') +
+          : '<div class="ma">Mã ' + e(g.x.ma) + (laOrder(g.x) ? ' · <b class="od">Order</b>' : '') + '</div>' + dongMau(g.k, g.x)) +
+        (g.mua ? '<div class="gia">' + gia(g.x.gia) + '</div>' : '<p class="het">' + 'Chưa có giá — nhắn Zalo nhé.' + '</p>') +
         '</div><button class="bo" data-bo-ngan="' + e(g.k) + '">Bỏ</button></div>';
     }).join('') + goiY(ma, tong);
     if (nganMoi) {   /* #240: dòng món vừa thêm ửng vàng nhạt rồi tan */
@@ -985,6 +997,7 @@ function htmlChon(x) {
           '<i style="background:' + (CHAM_MAU[m.ten] || 'var(--muc)') + '"></i>' + e(m.ten) + '</button>';
       }).join('') + '</div></div>';
   }
+  if (laOrder(x)) return '<div class="chon-them order" id="chonThem" data-hien>' + h + '<p class="loi-order">' + loiOrder(x) + '</p></div>';   // món hết: không có ô "Còn … chiếc"
   /* 13/12 (anh): luôn có ô số lượng; món chỉ còn 1 chiếc thì nút + mờ */
   var td = x.toiDa > 1 ? x.toiDa : 1, n = td > 1 && GIO.co(k) ? Math.min(GIO.sl(k), td) : 1;
   h += '<div class="chon-dong"><span class="chon-nhan">Số lượng <small class="con-sl">Còn ' + td + ' chiếc</small></span><div class="sl-chon lon" role="group" aria-label="Số lượng">' +
@@ -1026,16 +1039,16 @@ function veNganYt() {
   taiDuLieu.then(function () {
     var m = {};
     ds.forEach(function (x) { m[String(khoa(x))] = x; m[String(x.ma)] = x; });
-    var mon = ma.map(function (k) { var x = m[k]; return {k: k, x: x, mua: !!(x && x.tt !== 'Đã bán' && x.gia)}; });
+    var mon = ma.map(function (k) { var x = m[k]; return {k: k, x: x, mua: !!(x && x.gia)}; });
     var mua = mon.filter(function (g) { return g.mua; });
     than.innerHTML = mon.map(function (g) {
       if (!g.x) return '<div class="ngan-mon het"><div class="anh"></div><div class="tt"><h3>Món ' + e(g.k) + '</h3>' +
         '<p class="het">Vừa được bán hoặc tạm ẩn.</p></div><button class="bo" data-bo-yt="' + e(g.k) + '">Bỏ</button></div>';
       return '<div class="ngan-mon' + (g.mua ? '' : ' het') + '"><a class="anh" href="' + linkSp(g.x) + '">' + hinh(g.x.anh[0], g.x.ten, 200) + '</a>' +
-        '<div class="tt"><h3><a href="' + linkSp(g.x) + '">' + e(g.x.ten) + '</a></h3><div class="ma">Mã ' + e(g.x.ma) + '</div>' +
-        (g.mua ? '<div class="gia">' + gia(g.x.gia) + '</div>' : '<p class="het">' + (g.x.tt === 'Đã bán' ? 'Món này đã có chủ.' : 'Chưa có giá — nhắn Zalo nhé.') + '</p>') +
+        '<div class="tt"><h3><a href="' + linkSp(g.x) + '">' + e(g.x.ten) + '</a></h3><div class="ma">Mã ' + e(g.x.ma) + (laOrder(g.x) ? ' · <b class="od">Order</b>' : '') + '</div>' +
+        (g.mua ? '<div class="gia">' + gia(g.x.gia) + '</div>' : '<p class="het">' + 'Chưa có giá — nhắn Zalo nhé.' + '</p>') +
         '</div><div class="viec-ngan">' +
-        (g.mua ? '<button class="tron" data-gio="' + e(khoa(g.x)) + '" aria-label="Thêm vào giỏ">' + IC_GIO + '</button>' : '') +
+        (g.mua ? '<button class="tron" data-gio="' + e(khoa(g.x)) + '"' + moOrder(g.x) + ' aria-label="' + chuMua(g.x) + '">' + IC_GIO + '</button>' : '') +
         '<button class="bo" data-bo-yt="' + e(g.k) + '">Bỏ</button></div></div>';
     }).join('');
     chan.innerHTML = '<div class="dong-tong"><span>' + mon.length + ' món để dành</span>' +
@@ -1080,7 +1093,7 @@ function dongGoiY(x, nhan) {
 /* gợi ý trong giỏ: thiếu tiền miễn ship → món vừa đủ bù; có chuỗi → charm hợp chuỗi; còn lại → món ngẫu nhiên */
 function goiY(dangCo, tongGio) {
   var trong = function (x) { return dangCo.indexOf(String(khoa(x))) >= 0 || dangCo.indexOf(String(x.ma)) >= 0; };
-  var gio = ds.filter(trong).filter(function (x) { return x.tt !== 'Đã bán' && x.gia; });
+  var gio = ds.filter(trong).filter(function (x) { return x.gia; });
   var tong = tongGio != null ? tongGio : gio.reduce(function (s, x) { return s + (monNhieu(String(khoa(x)), x) || x).gia; }, 0), thieu = NGUONG_SHIP - tong;   // 12/12: tính cả số lượng + trầm
   var con = conHang('').filter(function (x) { return !trong(x) && x.gia; });
   if (!con.length) return '';
@@ -1177,7 +1190,7 @@ function theTim(x) {
   var ban = x.tt === 'Đã bán', si = typeof SI !== 'undefined' && SI.du && SI.du.g, gs = si && si[khoa(x)];   // 29/12: khách sỉ đang mở giá thì tìm ra giá sỉ, sang trang sỉ
   return '<a class="tim-mon' + (ban ? ' ban' : '') + '" href="' + (si ? SI.ct(khoa(x)) : linkSp(x)) + '">' +
     '<span class="h">' + hinh(x.anh[0], x.ten, 160) + '</span>' +
-    '<span class="tt"><b>' + e(x.ten) + '</b><small>' + e(x.nhan || nhanSp(x)) + ' · Mã ' + e(x.ma) + (ban ? ' · Đã bán' : '') + '</small></span>' +
+    '<span class="tt"><b>' + e(x.ten) + '</b><small>' + e(x.nhan || nhanSp(x)) + ' · Mã ' + e(x.ma) + (laOrder(x) ? ' · Order' : ban ? ' · Đã bán' : '') + '</small></span>' +
     '<span class="g">' + (si ? (gs ? gia(gs) : 'Hỏi giá') : gia(x.gia)) + '</span></a>';
 }
 function chipTim() {
@@ -1234,7 +1247,7 @@ function veTim(v) {
         if (boDau(x.ten).indexOf(q) === 0) d -= 300;
         else if (boDau(x.ten).indexOf(q) > 0) d -= 100;
       }
-      if (x.tt === 'Đã bán') d += 500;
+      if (laHet(x)) d += 500;
       return {x: x, d: d - ngaySo(x.ngay) / 1e11};
     }).filter(Boolean).sort(function (a, b) { return a.d - b.d; });
     if (!r.length) {
@@ -1279,13 +1292,13 @@ var CO_RE = !window.matchMedia || matchMedia('(hover:hover)').matches;
 var MOC_MOI = (function () { var d = new Date(Date.now() - 30 * 864e5); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
 function laMoi(x) { return !!(x && x.nhap && x.nhap >= MOC_MOI); }
 function the(x, i) {
-  var k = e(khoa(x)), ban = x.tt === 'Đã bán';
+  var k = e(khoa(x)), ban = laHet(x) && !laOrder(x);
   return '<div class="sp" data-hien style="--i:' + (i % 4) + '" data-k="' + k + '"><div class="h">' +
-    (x.tt && x.tt !== 'Còn hàng' ? '<span class="nhan">' + e(nhanSp(x)) + '</span><span class="tt">' + e(x.tt) + '</span>'
+    (x.tt && x.tt !== 'Còn hàng' ? '<span class="nhan">' + e(nhanSp(x)) + '</span><span class="tt' + (laOrder(x) ? ' od' : '') + '">' + (laOrder(x) ? 'Order' : e(x.tt)) + '</span>'
       : laMoi(x) ? '<span class="nhan-o"><span class="nhan">' + e(nhanSp(x)) + '</span><span class="moi">Mới</span></span>' : '<span class="nhan">' + e(nhanSp(x)) + '</span>') +
     hinh(x.anh[0], x.ten, CO_RE ? 700 : 500) + (x.anh[1] && CO_RE ? hinh(x.anh[1], x.ten, 700, ' class="sau"') : '') +   /* 13/12: ảnh thứ 2 chỉ hiện khi rê chuột → máy cảm ứng không tải (bớt nửa số ảnh lưới) */
     '<div class="viec">' +
-      (ban || !x.gia ? '' : '<button class="tron" data-gio="' + k + '" aria-label="Thêm vào giỏ">' + IC_GIO + '</button>') +
+      (ban || !x.gia ? '' : '<button class="tron" data-gio="' + k + '"' + moOrder(x) + ' aria-label="' + chuMua(x) + '">' + IC_GIO + '</button>') +
       '<button class="tron" data-yt="' + e(x.ma) + '" aria-label="Lưu vào yêu thích">' + IC_TIM + '</button>' +
       '<button class="tron" data-xem="' + k + '" aria-label="Xem nhanh">' + IC_MAT + '</button>' +
     '</div></div>' +

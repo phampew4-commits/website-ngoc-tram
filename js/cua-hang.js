@@ -127,6 +127,7 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
     var r = conTrenWeb().filter(function (x) { return qua(x); });
     var uu = function (x) { return x.loai === 'charm' && !chon.loai.length ? 1 : 0; };   // xem tất cả: charm xếp sau
     r.sort(function (a, b) {
+      var het = (laHet(a) ? 1 : 0) - (laHet(b) ? 1 : 0); if (het) return het;   // 29/12: món hết (order) xếp cuối
       if (sxCh === 'tang') return (a.gia || 9e15) - (b.gia || 9e15);
       if (sxCh === 'giam') return b.gia - a.gia;
       return uu(a) - uu(b) || ngaySo(b.ngay) - ngaySo(a.ngay) || b.gia - a.gia;
@@ -594,7 +595,7 @@ if (document.body.dataset.trang === 'qua-tang') (function () {
     $('#qtLuoi').innerHTML = theXuong(4);
   }
   function monCua(n) {
-    return conTrenWeb().filter(function (x) { return LOAI_QUA.indexOf(x.loai) >= 0 && x.gia > 0 && x.gia >= n.tu && x.gia < n.den; })
+    return conTrenWeb().filter(function (x) { return !laHet(x) && LOAI_QUA.indexOf(x.loai) >= 0 && x.gia > 0 && x.gia >= n.tu && x.gia < n.den; })
       .sort(function (a, b) { return ngaySo(b.ngay) - ngaySo(a.ngay) || b.gia - a.gia; });
   }
   function chonNgan(k, hieu) {
@@ -631,7 +632,7 @@ if (document.body.dataset.trang === 'qua-tang') (function () {
     addEventListener('hashchange', function () { var k = (/^#(\S+)$/.exec(location.hash) || [])[1]; if (k && NGAN.some(function (n) { return n.k === k; })) chonNgan(k, true); });   // 12/12: bấm tầm giá trong menu khi đang ở trang này
     addEventListener('resize', function () { truotVien($('#qtVien'), $('#qtNgan .qt-the.on'), true); });
     /* charm vàng làm quà kèm: 8 charm mới nhất dưới 3 triệu */
-    var c = conTrenWeb().filter(function (x) { return x.loai === 'charm' && x.gia && x.gia < 3e6; })
+    var c = conTrenWeb().filter(function (x) { return !laHet(x) && x.loai === 'charm' && x.gia && x.gia < 3e6; })
       .sort(function (a, b) { return ngaySo(b.ngay) - ngaySo(a.ngay); }).slice(0, 8);
     if (c.length) {
       $('#qtKem').hidden = false;

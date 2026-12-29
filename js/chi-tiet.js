@@ -70,7 +70,7 @@ function dongTt(x) {
   else if (x.loai === 'charm') c += 'Gắn được vào chuỗi, vòng, lắc.';
   else if (x.loai === 'matday') c += 'Giá chưa kèm dây chuyền.';
   else if (x.ct && x.ct.length) c += 'Đi kèm ' + x.ct.length + ' chi tiết.';
-  return c + (x.toiDa > 1 ? '' : x.loai === 'nhan' ? '' : ' Mỗi món chỉ có một.');
+  return c + (x.toiDa > 1 || laHet(x) ? '' : x.loai === 'nhan' ? '' : ' Mỗi món chỉ có một.');
 }
 /* màu nền theo màu món: [mép trái sau ảnh, mép phải] */
 function mauNen(x) {
@@ -100,7 +100,7 @@ function thongSo(x) {
   else if (/bạc|925/i.test(t)) r.push([x.loai === 'chuoi' ? 'Chất liệu charm' : 'Chất liệu', /phủ vàng/i.test(t) ? 'Bạc 925 phủ vàng' : 'Bạc 925']);
   if (x.nn) r.push([x.loai === 'chuoi' ? 'Chế tác charm' : 'Chế tác', 'Hàng nước ngoài']);   // 13/12: món mã sẵn có vàng (xuat_du_lieu nuoc_ngoai)
   r.push(['Mã sản phẩm', x.ma]);
-  r.push(['Tình trạng', x.tt || 'Còn hàng']);
+  r.push(['Tình trạng', ttHien(x)]);
   return r;
 }
 
@@ -111,7 +111,7 @@ function dungTrang(x) {
     var cn = document.createElement('link'); cn.rel = 'canonical'; cn.href = new URL(linkSp(x), document.baseURI).href; document.head.appendChild(cn);
   }
   var md = document.querySelector('meta[name="description"]'); if (md && !CHE_SI) md.content = x.moTaWeb ? (x.ten + ' – ' + gia(x.gia) + '. ' + x.moTaWeb).slice(0, 300) : x.ten + ' – ' + gia(x.gia) + '. Ảnh thật, mã ' + x.ma + ', hỏi mua qua Zalo.';
-  var gs = CHE_SI ? giaSiCua(x) : 0, ban = /bán/i.test(tt);
+  var gs = CHE_SI ? giaSiCua(x) : 0, od = laOrder(x), ban = laHet(x) && !od;   // 29/12: món hết mà có giá → nút Order
   if (CHE_SI) {
     document.title = x.ten + ' · Giá sỉ · Ngọc Trầm Store';
     $('#duong').innerHTML = '<a href="index.html">Trang chủ</a><span>/</span><a href="si.html">Khách sỉ</a><span>/</span><a href="si.html#loai=' + x.loai + '">' + loai.ten + '</a><span>/</span><b>' + e(x.ma) + '</b>';
@@ -120,7 +120,7 @@ function dungTrang(x) {
 
   var tp = x.tp && x.tp.length ? '<ul class="ds-tp">' + x.tp.map(function (c) { return '<li>' + e(c) + '</li>'; }).join('') + '</ul>' : '';
   var ten = tachTen(x), dai = Math.max(ten[0].length, ten[1].length), T = $('#trangSp');
-  T.style.setProperty('--nen', mauNen(x)); T.dataset.loai = x.loai; T.classList.toggle('mot', !(x.toiDa > 1));
+  T.style.setProperty('--nen', mauNen(x)); T.dataset.loai = x.loai; T.classList.toggle('mot', !(x.toiDa > 1) && !(od && x.mau));
   var phu = x.loai === 'charm' ? ['thiet-ke.html', 'Gắn thử vào chuỗi'] : x.loai === 'nhan' ? ['chon-size.html#nhan', 'Cách đo cỡ nhẫn'] : x.loai === 'vong' ? ['chon-size.html#vong', 'Cách đo ni tay']
     : x.loai === 'chuoi' || x.loai === 'tron' || x.loai === 'lac' ? ['chon-size.html#vong', 'Cách đo cỡ tay'] : null;
   $('#spChinh').innerHTML =
@@ -141,11 +141,11 @@ function dungTrang(x) {
       '<p class="sp-dong">' + e(dongTt(x)) + '</p>' +
       (CHE_SI
         ? '<div class="gia-sp si-gia"><b>' + (gs ? gia(gs) : 'Hỏi giá sỉ') + '</b><small>' + (gs ? 'Giá sỉ · dành cho khách sỉ' : 'Nhắn Zalo để được báo giá sỉ') + '</small></div>'
-        : '<div class="gia-sp"><b>' + (ban ? 'Đã bán' : gia(x.gia)) + '</b>' + (ban ? '<small>' + gia(x.gia) + '</small>' : !x.gia ? '<small>Nhắn shop để được báo giá</small>' : '') + '</div>' + (ban || !x.gia ? '' : htmlChon(x))) +
+        : '<div class="gia-sp"><b>' + (ban ? 'Đã bán' : gia(x.gia)) + '</b>' + (ban ? '<small>' + gia(x.gia) + '</small>' : !x.gia ? '<small>Nhắn shop để được báo giá</small>' : od ? '<small>Đang hết, cửa hàng nhận order</small>' : '') + '</div>' + (ban || !x.gia ? '' : htmlChon(x))) +
       '<div class="hang-mua">' +
         (CHE_SI
           ? '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" rel="noopener" data-chep-si="' + e(khoa(x)) + '">Hỏi sỉ qua Zalo</a>' + (ban ? '' : '<button class="nut" data-si-ds="' + e(khoa(x)) + '" data-chu></button>')
-          : (ban || !x.gia ? '' : '<button class="nut dac" data-gio="' + e(khoa(x)) + '">Thêm vào giỏ</button>') + '<a class="nut zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Hỏi qua Zalo</a>' +
+          : (ban || !x.gia ? '' : '<button class="nut dac" data-gio="' + e(khoa(x)) + '"' + moOrder(x) + '>' + chuMua(x) + '</button>') + '<a class="nut zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Hỏi qua Zalo</a>' +
             '<button class="nut nut-yt" id="nutYt" data-ma="' + e(x.ma) + '" aria-label="Lưu vào yêu thích"><span>♡</span></button>') +
       '</div>' +
       (phu ? '<a class="sp-phu" href="' + phu[0] + '">' + phu[1] + '</a>' : '') +
@@ -155,7 +155,7 @@ function dungTrang(x) {
   $('#spCt').innerHTML =
     '<div class="ct-trai">' +
       '<h2 class="ct-ten">' + e(x.ten) + '</h2>' +
-      '<div class="ma-ct"><span>Mã ' + e(x.ma) + '</span><span class="chip' + (ban ? ' ban' : '') + '">' + e(tt) + '</span></div>' +
+      '<div class="ma-ct"><span>Mã ' + e(x.ma) + '</span><span class="chip' + (laHet(x) ? ' ban' : '') + '">' + e(ttHien(x)) + '</span></div>' +
         '<div class="mo-rong" data-hien>' +
           '<details open><summary>Thông tin sản phẩm</summary><div class="tl"><div>' +
             /* 13/12: mô tả web tự viết theo khuôn anh duyệt (xuat_du_lieu mo_ta_web); món cũ chưa có thì dùng mô tả kho như trước */
@@ -171,7 +171,7 @@ function dungTrang(x) {
     '</div>' +
     '<div class="ct-phai">' +
       (CHE_SI ? '<p class="ghi-ct">Bấm "Hỏi sỉ qua Zalo", mã và giá sỉ được chép sẵn — bạn chỉ cần dán vào tin nhắn. Lấy nhiều món thì gom vào <a class="si-xem-ds" href="si.html#ds">danh sách hỏi sỉ<i data-so-si hidden></i></a> rồi gửi một lần.</p>' :
-        (x.gia && !/bán/i.test(tt) ? '<p class="ship-sp" data-hien><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>' +
+        (od ? '<p class="loi-order" data-hien>' + loiOrder(x) + '</p>' : '') + (x.gia ? '<p class="ship-sp" data-hien><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>' +
           (x.gia >= NGUONG_SHIP ? '<span>Món này được <b>miễn ship</b>.</span>'
                                 : '<span>Mua thêm <b>' + gia(NGUONG_SHIP - x.gia) + '</b> để được <b>miễn ship</b>.</span>') + '</p>' : '')) +
         '<ul class="cam-ket-sp" data-hien>' +
@@ -188,8 +188,8 @@ function dungTrang(x) {
     ? '<div><small>Mã ' + e(x.ma) + ' · giá sỉ</small><b>' + (gs ? gia(gs) : 'Hỏi giá') + '</b></div>' +
       '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" rel="noopener" data-chep-si="' + e(khoa(x)) + '">Hỏi sỉ qua Zalo</a>'
     : '<div><small>Mã ' + e(x.ma) + '</small><b>' + gia(x.gia) + '</b></div>' +
-    (/bán/i.test(tt) ? '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Hỏi mua qua Zalo</a>'
-                     : '<button class="nut dac" data-gio="' + e(khoa(x)) + '">Thêm vào giỏ</button>');
+    (ban || !x.gia ? '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Hỏi mua qua Zalo</a>'
+                     : '<button class="nut dac" data-gio="' + e(khoa(x)) + '"' + moOrder(x) + '>' + chuMua(x) + '</button>');
   veNutThem();
   noiChon(x);
   var hm = $('.hang-mua'), lq = $('#lien-he');
@@ -585,7 +585,7 @@ function dungDaXem(x) {
   try { cu = JSON.parse(localStorage.getItem('daXem') || '[]'); } catch (er) {}
   try { localStorage.setItem('daXem', JSON.stringify([kx].concat(cu.filter(function (m) { return m !== kx; })).slice(0, 12))); } catch (er) {}
   var mon = cu.filter(function (m) { return m !== kx; }).map(function (m) { return ds.filter(function (y) { return khoa(y) === m; })[0]; })
-    .filter(function (y) { return y && y.tt !== 'Đã bán'; }).slice(0, 6);
+    .filter(function (y) { return y && !laHet(y); }).slice(0, 6);
   if (!mon.length) return;
   var k = $('#daXem');
   k.innerHTML = '<div class="khung"><div class="dau-dx"><span class="nho">Bạn vừa xem</span><button type="button" class="xoa-dx">Xoá lịch sử</button></div><div class="hang-dx">' +
@@ -596,7 +596,7 @@ function dungDaXem(x) {
 
 /* ---------- UPSALE: phối thêm charm (trang chuỗi) ---------- */
 function dungPhoiCharm(x) {
-  var o = $('#phoiCharm'); if (!o || (x.loai !== 'chuoi' && x.loai !== 'tron') || x.tt === 'Đã bán') return;
+  var o = $('#phoiCharm'); if (!o || (x.loai !== 'chuoi' && x.loai !== 'tron') || laHet(x)) return;
   var ch = charmHop(x, 6); if (!ch.length) return;
   var ngoc = ngocCua(x).filter(function (t) { return t !== 'Phỉ thuý'; })[0];
   o.className = 'phoi-charm'; o.setAttribute('data-hien', '');
@@ -636,7 +636,7 @@ function dungTronBo(x) {
 var MUI_CT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 function dungLienQuan(x) {
-  var cung = ds.filter(function (y) { return y !== x && y.loai === x.loai && y.tt !== 'Đã bán'; });
+  var cung = ds.filter(function (y) { return y !== x && y.loai === x.loai && !laHet(y); });
   cung.sort(function (a, b) { return Math.abs(a.gia - x.gia) - Math.abs(b.gia - x.gia); });
   var them = cung.slice(0, 10);   // hàng kéo ngang (#339): tối đa 10 món
   if (them.length < 4) them = them.concat(ds.filter(function (y) { return y !== x && them.indexOf(y) < 0 && y.loai !== 'charm'; }).slice(0, 4 - them.length));

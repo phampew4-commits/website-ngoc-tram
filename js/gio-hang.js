@@ -103,7 +103,7 @@ function monTrongGio() {
   ds.forEach(function (x) { m[String(khoa(x))] = x; m[String(x.ma)] = x; });
   return GIO.ds().map(function (k) {
     var x = monNhieu(k, m[k]) || monTd(k);
-    return {k: k, x: x, mua: !!(x && x.tt !== 'Đã bán' && x.gia)};
+    return {k: k, x: x, mua: !!(x && x.gia)};
   });
 }
 
@@ -155,19 +155,19 @@ function dongMon(g) {
     '<div class="gio-tt"><h3><a href="' + linkSp(x) + '">' + e(x.ten) + '</a></h3>' +
       (x.td ? '<div class="gio-ma">Trầm nhà làm · ' + gia(x.don) + ' / món</div>' + dongSl(g.k, x.sl)
             : x.nhieu ? '<div class="gio-ma">Mã ' + e(x.ma) + ' · <span class="thuong">' + gia(x.don) + ' / chiếc</span></div>' + dongMau(g.k, x) + dongSl(g.k, x.sl, x.toiDa)
-            : '<div class="gio-ma">Mã ' + e(x.ma) + ' · ' + LOAI[x.loai].ngan + '</div>' + dongMau(g.k, x)) +
+            : '<div class="gio-ma">Mã ' + e(x.ma) + ' · ' + LOAI[x.loai].ngan + (laOrder(x) ? ' · <b class="od">Order</b>' : '') + '</div>' + dongMau(g.k, x) + (laOrder(x) ? '<p class="gio-order">' + loiOrder(x) + '</p>' : '')) +
       (g.mua ? '<div class="gio-gia">' + gia(x.gia) + '</div>'
-             : '<p class="gio-het">' + (x.tt === 'Đã bán' ? 'Món này đã có chủ mất rồi.' : 'Món này chưa có giá, bạn nhắn Zalo để cửa hàng báo giá.') + '</p>') +
+             : '<p class="gio-het">' + 'Món này chưa có giá, bạn nhắn Zalo để cửa hàng báo giá.' + '</p>') +
     '</div><button class="gio-bo" data-bo="' + e(g.k) + '" aria-label="Bỏ khỏi giỏ">Bỏ</button></div>';
 }
 
 /* ---------- khung đặt mua ---------- */
 function veDat(muaDuoc, tong) {
-  var o = $('#gioDat');
+  var o = $('#gioDat'); coOrder = muaDuoc.some(function (g) { return laOrder(g.x); });
   if (!muaDuoc.length) { o.innerHTML = ''; datBuoc(0, 0); return; }
   if (!KHACH.bat) {
     o.innerHTML = '<p class="gio-luuy">Bạn nhắn Zalo kèm mã món, cửa hàng chốt đơn giúp bạn.</p>' +
-      '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(muaDuoc.map(function (g) { return (g.x.td ? g.x.ten : g.x.ma) + (g.x.mauChon ? ' màu ' + g.x.mauChon : '') + (g.x.sl > 1 ? ' × ' + g.x.sl : ''); }).join(', ')) + '">Nhắn Zalo đặt mua</a>';
+      '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(muaDuoc.map(function (g) { return (g.x.td ? g.x.ten : g.x.ma) + (g.x.mauChon ? ' màu ' + g.x.mauChon : '') + (g.x.sl > 1 ? ' × ' + g.x.sl : '') + (laOrder(g.x) ? ' (order)' : ''); }).join(', ')) + '">Nhắn Zalo đặt mua</a>';
     return;
   }
   if (!KHACH.user) {
@@ -209,7 +209,7 @@ function veCachTra(tong) {
   return '<h3>Cách thanh toán</h3><div class="gio-tra">' + ds.map(function (c, i) {
     var st = tienTra(c.k, tong);
     return '<label class="tra-o"><input type="radio" name="traTien" value="' + c.k + '"' + (i ? '' : ' checked') + '>' +
-      '<span class="tra-tt"><b>' + c.ten + (st ? ' · ' + gia(st) : '') + '</b><small>' + c.mo + '</small></span></label>';
+      '<span class="tra-tt"><b>' + c.ten + (st ? ' · ' + gia(st) : '') + '</b><small>' + (coOrder && c.k !== 'cod' ? CK_ORDER : c.mo) + '</small></span></label>';
   }).join('') + '</div><div class="tra-tk" id="traTk" hidden></div>';
 }
 
@@ -227,8 +227,11 @@ function datKhungTra(truot) {
 noiGio.addEventListener('change', function (ev) { if (ev.target.name === 'traTien') datKhungTra(true); });
 addEventListener('resize', function () { datKhungTra(false); });
 
+var CK_ORDER = 'Cửa hàng nhắn bạn thời gian có hàng và số tài khoản, bạn đồng ý rồi mới chuyển.';   // 29/12: đơn có món order thì chưa đưa số tài khoản, tránh khách chuyển tiền khi chưa biết ngày có hàng
+var coOrder = false;   // giỏ đang có món order (veDat đặt lại mỗi lần vẽ)
 function khungTk(cach, soTien, maDonHang) {
   if (cach === 'cod') return '';
+  if (coOrder) return '<p class="gio-luuy">' + CK_ORDER + '</p>';
   if (!coTk()) return '<p class="gio-luuy">Đặt xong cửa hàng nhắn Zalo gửi bạn số tài khoản và xác nhận đơn.</p>';
   var qr = TRA.qr !== false && maDonHang ? 'https://img.vietqr.io/image/' + encodeURIComponent(TRA.nganHang) + '-' +
       encodeURIComponent(TRA.stk) + '-compact2.png?amount=' + soTien +
@@ -291,6 +294,7 @@ function guiDon(muaDuoc, tong) {
       var m = {ma: String(g.x.ma), k: String(khoa(g.x)), ten: String(g.x.ten).slice(0, 150), gia: g.x.gia, anh: (g.x.anh || [])[0] || ''};
       if (g.x.mauChon) { m.mau = g.x.mauChon; m.ten = (g.x.ten + ' · màu ' + g.x.mauChon).slice(0, 150); }   // món nhiều màu: đơn ghi màu khách chọn
       if (g.x.td || g.x.nhieu) { m.ten = (m.ten + ' × ' + g.x.sl).slice(0, 150); m.sl = g.x.sl; m.don = g.x.don; }   // trầm đốt: giá = đơn giá × số lượng
+      if (laOrder(g.x)) { m.order = true; m.ten = m.ten.slice(0, 141) + ' (order)'; }   // 29/12: món đang hết, khách đặt order
       return m;
     }),
     soMon: muaDuoc.length, tong: tong, traTien: cach, canTra: tienTra(cach, tong),
@@ -316,11 +320,11 @@ function veXong(don) {
     '<div class="dau-tick gh-ve"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path class="gh-ve-vong" d="M32 3a29 29 0 1 1 0 58a29 29 0 1 1 0-58" pathLength="1"/>' +
       '<path class="gh-ve-tick" d="M20 33l8.5 8.5L45 24" pathLength="1"/></svg></div>' +
     '<span class="nho">Đã nhận đơn</span><h1>Cảm ơn <em>' + e(don.ten.split(' ').pop()) + '</em></h1>' +
-    '<p class="dan">Đơn <b>' + e(don.ma) + '</b> · ' + don.soMon + ' món · ' + gia(don.tong) + '<br>Cửa hàng đã nhận được và sẽ nhắn vào số ' + e(don.sdt) + ' để xác nhận, gửi video món thật rồi mới giao.' +
+    '<p class="dan">Đơn <b>' + e(don.ma) + '</b> · ' + don.soMon + ' món · ' + gia(don.tong) + '<br>Cửa hàng đã nhận được và sẽ nhắn vào số ' + e(don.sdt) + ' để xác nhận, gửi video món thật rồi mới giao.' + (coOrder ? '<br>Món order: cửa hàng nhắn bạn thời gian có hàng trước, bạn đồng ý rồi mới chốt đơn.' : '') +
       (don.email ? '<br>Email xác nhận kèm hoá đơn sẽ gửi tới <b>' + e(don.email) + '</b>.' : '') + '</p>' +
     (don.traTien === 'cod' ? '' : '<div class="xong-ck"><h3>' + (don.traTien === 'coc' ? 'Cọc giữ món' : 'Chuyển khoản cho đơn này') + '</h3>' +
       khungTk(don.traTien, don.canTra, don.ma) +
-      '<p class="gio-luuy">Chuyển xong bạn nhắn Zalo giúp cửa hàng, đơn được xác nhận nhanh hơn.</p></div>') +
+      (coOrder ? '' : '<p class="gio-luuy">Chuyển xong bạn nhắn Zalo giúp cửa hàng, đơn được xác nhận nhanh hơn.</p>') + '</div>') +
     '<div class="hang giua-hang"><a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(don.ma) + '">Nhắn Zalo kèm mã đơn</a>' +
     '<a class="nut" href="tai-khoan.html">Xem đơn của tôi</a></div>' +
     '<a class="sang-trang" href="index.html#san-pham">Xem thêm sản phẩm <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>';

@@ -2617,3 +2617,10 @@ html{-webkit-tap-highlight-color:transparent}
 @media (min-width:901px) and (max-width:1279px){.bst .ds-bst a{font-size:clamp(30px,4.3vw,54px)}.bst .bst-o2{left:18%;width:9.5vw}.bst .bst-o4,.bst .bst-o6{right:18%}}
 .khung>.dan,.dau-tt .dan,.gio-trong .dan{text-wrap:balance}
 #gioDat .hang,.rong .hang{gap:12px}
+/* 29/12: món đang hết → nút Order (chung.js laOrder) */
+.sp .tt.od{background:var(--muc);color:#fff}
+.od{font-weight:600;color:var(--vang-chu)}
+.loi-order{margin:0;font-size:calc(14px*var(--z));line-height:1.6;color:var(--chu);text-wrap:pretty}
+.gio-order{margin:calc(6px*var(--z)) 0 0;font-size:calc(13px*var(--z));line-height:1.55;color:var(--mo);text-wrap:pretty}
+.sp-tt .loi-order{display:none}   /* trang chi tiết: câu ngắn cạnh giá, câu đủ ở phần dưới (.ct-phai) */
+.ct-phai .loi-order{margin:0 0 calc(18px*var(--z))}
