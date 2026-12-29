@@ -101,7 +101,7 @@ html.trong-xuong .dau{transform:translateY(calc(-100% - 6px));pointer-events:non
 
 /* ---------- 3. bảng chọn ---------- */
 .tk2 .tk-bang{grid-column:2;margin-top:calc(100svh + 68*var(--u));min-height:100svh;background:var(--giay);color:var(--chu);position:relative;z-index:2;padding-bottom:calc(120*var(--u));border-radius:calc(28*var(--u)) 0 0 0}
-.ray{position:sticky;top:0;z-index:8;display:flex;justify-content:space-between;padding:calc(18*var(--u)) calc(40*var(--u)) 0;background:var(--giay);border-radius:inherit;isolation:isolate;box-shadow:0 1px 0 var(--vien)}
+.ray{position:sticky;top:0;z-index:8;display:flex;justify-content:space-between;padding:calc(18*var(--u)) calc(40*var(--u)) 0;background:var(--giay);border-radius:inherit;isolation:isolate;box-shadow:0 1px 0 var(--vien),0 2px 0 var(--giay)}
 .ray button{position:relative;flex:none;border:0;background:none;padding:calc(12*var(--u)) 0 calc(17*var(--u));font-size:calc(15*var(--u));font-weight:500;color:var(--mo);text-align:left;transition:color .3s;white-space:nowrap}
 .ray button span{font:400 calc(14*var(--u))/1 var(--serif);color:var(--vang-chu);margin-right:calc(8*var(--u))}
 .ray button.on{color:var(--muc)}
