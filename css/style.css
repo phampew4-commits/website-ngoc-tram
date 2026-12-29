@@ -98,6 +98,7 @@ em{font-style:italic}
   .mo-menu i:first-child{top:calc(11px*var(--z))}.mo-menu i:last-child{top:calc(18px*var(--z))}
   .mo-menu.mo i:first-child{top:calc(14px*var(--z));rotate:45deg}.mo-menu.mo i:last-child{top:calc(14px*var(--z));rotate:-45deg}
   .dau .phai a{display:none}
+  body.khoa .dau>.khung{background:var(--dem)}   /* 29/12: menu cuộn thì chữ chui dưới thanh đầu, không đè dấu X, logo */
   body.khoa .dau{color:#fff;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   body.khoa .dau .hieu img{filter:brightness(0) invert(1)}
 }
@@ -249,7 +250,7 @@ section[id]{scroll-margin-top:calc(68px*var(--z))}
 .tim input:focus,.tim select:focus{border-color:var(--muc)}
 @media (max-width:760px){.tim{width:100%}.tim input{flex:1;width:auto}
   .tab{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.tab::-webkit-scrollbar{display:none}.tab button{flex:none}}
-.them{display:flex;justify-content:center;margin-top:calc(56px*var(--z))}
+.them{display:flex;justify-content:center;margin-top:calc(56px*var(--z))}.them[hidden]{display:none}
 .rong{grid-column:1/-1;text-align:center;color:var(--mo);padding:calc(40px*var(--z)) 0}
 
 /* =========================================================
@@ -1425,8 +1426,9 @@ html:not(.anh-menu) .mega :is(.mega-the,.mega-nho) .h img{display:none}
   .mega-ds a,.mega-ds button{color:#e9e3d6;font-size:clamp(calc(14.75px*var(--z)),calc(14.333px*var(--z)) + 0.116vw,calc(16px*var(--z)));padding:calc(9px*var(--z)) 0}
   .mega-ds a:hover,.mega-ds button:hover{color:#fff}
   .mega-ds i{color:rgba(233,227,214,.5)}
-  .mega-nho b{color:#e9e3d6}
-  .mega-nho small{color:var(--vang2)}
+  .menu .mega-nho b{color:#e9e3d6}
+  .menu .mega-nho small{color:var(--vang2)}
+  .menu .mega-the .nho{color:var(--vang2)}
   .mega-nho .h,.mega-the .h{background:rgba(255,255,255,.08)}
   .mega-the{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
   .mega-the .h{aspect-ratio:16/9}
@@ -2582,3 +2584,29 @@ html{-webkit-tap-highlight-color:transparent}
   .sp:where(:not(.si-sp)) .viec{left:auto;right:8px;top:8px;bottom:auto;opacity:1;translate:none}
   .sp:where(:not(.si-sp)) .viec .tron{width:38px;height:38px;background:rgba(251,248,242,.86)}
 }
+/* 29/12: iPhone tự phóng to cả trang khi chạm ô nhập chữ dưới 16px, rồi giữ nguyên cỡ phóng → trên máy cảm ứng mọi ô nhập đều 16px */
+@media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
+/* 29/12: chữ trong ô logo Zalo không giãn theo chữ của nút (Safari iPhone: chữ tràn ra ngoài ô xanh) */
+.nut svg text,.nut-gg svg text{letter-spacing:0}
+/* 29/12: nhãn nhỏ dài trên điện thoại chia đều hai dòng, không rớt một chữ lẻ */
+.nho{text-wrap:balance}
+@media (max-width:900px){.gio-dai{display:none}}
+/* 29/12: vòng chọn cách trả tiền chưa chọn vẫn nhìn rõ */
+.tra-o input[type=radio]:not(:checked){border-color:color-mix(in srgb,var(--muc) 45%,transparent)}
+
+/* 29/12 đệ soát: nút đã ẩn (hidden) mà vẫn hiện vì lớp có display riêng */
+.nut[hidden],.ch-tien[hidden],.xem-them[hidden]{display:none}
+/* điện thoại: lời báo lên đầu màn, không đè và không chặn nút mua ở dưới */
+@media (max-width:900px){.tb-xep{bottom:auto;top:calc(76px + env(safe-area-inset-top))}.tb{pointer-events:none}.tb :is(a,button){pointer-events:auto}}
+/* vùng chạm rộng hơn cho nút nhỏ trong giỏ */
+.gio-bo{position:relative}.gio-bo::after{content:"";position:absolute;inset:-12px -10px}
+.sz-tinh input[type=text]{display:block;width:100%;height:calc(50px*var(--z));padding:0 calc(16px*var(--z));margin-bottom:calc(16px*var(--z));border:1px solid var(--vien);border-radius:calc(12px*var(--z));background:var(--giay);color:var(--muc);font-size:16px}
+#gioDat .gio-luuy+.nut{margin-top:calc(18px*var(--z))}
+@media (max-width:900px){
+  .tk-canh-anh{overflow:hidden}
+  .nut-zl small{display:none}   /* điện thoại mở thẳng app Zalo, không quét QR */
+  .sz-bang{min-width:0;font-size:14px}
+  .sz-bang th{font-size:11px;letter-spacing:.02em;text-transform:none;padding:12px 6px}.sz-bang td{padding:11px 6px}
+  .sz-bang :is(th,td):first-child{padding-left:14px}.sz-bang .dt-an{display:none}
+}
+.dong-y.sai{outline:1.5px solid var(--do);outline-offset:6px;border-radius:6px}

@@ -39,6 +39,12 @@ function anh(id, w) { return /[\/.]/.test(id) ? id : 'https://lh3.googleusercont
 function gia(n) { return n ? n.toLocaleString('vi-VN') + 'đ' : 'Liên hệ'; }
 function khoa(x) { return x.id || x.ma; }
 function boDau(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
+/* 29/12: gõ có dấu thì món khớp đúng dấu lên trước (tìm "hồ lô" không để "mắt hổ lỗ" chen đầu) */
+function dungDauTruoc(mon, chu) {
+  chu = String(chu || '').trim().normalize('NFC').toLowerCase(); if (!chu || boDau(chu) === chu) return mon;
+  var dung = [], con = []; mon.forEach(function (x) { ((x.ten + ' ' + (x.mo_ta || '')).normalize('NFC').toLowerCase().indexOf(chu) >= 0 ? dung : con).push(x); });
+  return dung.concat(con);
+}
 function ngaySo(s) { var m = /(\d+)\/(\d+)\/(\d+)\s*(\d+)?:?(\d+)?/.exec(s || ''); return m ? +new Date(+m[3], m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)) : 0; }
 var ANH_DA_NAP = {};   /* 21/12: ảnh đã tải xong một lần trong trang (#258 chỉ mờ→nét lần đầu) */
 function hinh(id, alt, w, them) {   // #258: ảnh mờ rồi nét dần khi tải xong (lớp mo-dan; ảnh hero ưu tiên tải thì thôi)
@@ -318,7 +324,7 @@ function dungMenu() {
   /* phần chạy theo dữ liệu: số món từng loại, dòng ngọc, món mới về, ảnh thẻ */
   taiDuLieu.then(function () {
     var dem = {};
-    ds.forEach(function (x) { dem[x.loai] = (dem[x.loai] || 0) + 1; });
+    ds.forEach(function (x) { if (x.tt !== 'Đã bán') dem[x.loai] = (dem[x.loai] || 0) + 1; });   // 29/12: khớp số ở trang Cửa hàng
     $('#megaLoai').innerHTML = THU_TU.filter(function (l) { return dem[l]; }).map(function (l) {
       return '<li><a href="cua-hang.html?loai=' + l + '"><span class="dh"><img src="img/loai/' + l + '.svg" alt="" loading="lazy"></span>' + LOAI[l].ten + '<i>' + dem[l] + '</i></a></li>';   // 12/12: biểu tượng nét như menu Trầm
     }).join('');
@@ -537,8 +543,12 @@ function dongMenuDt() {   // đóng màn hình menu trên điện thoại
 var io = new IntersectionObserver(function (es) {
   es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('hien'); io.unobserve(x.target); } });
 }, {threshold: .15, rootMargin: '0px 0px -6% 0px'});
+/* 29/12: thẻ hàng hiện ngay khi vừa ló vào màn hình. Trước phải ló 15% nên khách mới vào thấy cả khoảng trống dưới bộ lọc, tưởng không có món */
+var ioThe = new IntersectionObserver(function (es) {
+  es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('hien'); ioThe.unobserve(x.target); } });
+}, {rootMargin: '0px 0px 60px 0px'});
 function theoDoi(goc) {
-  (goc || document).querySelectorAll('[data-hien]:not(.hien),[data-mo-anh]:not(.hien),.tieu-de:not(.hien)').forEach(function (x) { io.observe(x); });
+  (goc || document).querySelectorAll('[data-hien]:not(.hien),[data-mo-anh]:not(.hien),.tieu-de:not(.hien)').forEach(function (x) { (x.matches('.sp,.si-dm-o') ? ioThe : io).observe(x); });
   veNutThem(); veNutYt();   // thẻ mới dựng xong thì nút giỏ / tim hiện đúng trạng thái
 }
 theoDoi();
@@ -699,7 +709,7 @@ function veNutThem() {   // cập nhật mọi nút "Thêm vào giỏ" đang hi�
     b.classList.toggle('da', co);
     if (b.classList.contains('tron')) { b.setAttribute('aria-label', co ? 'Đã có trong giỏ' : 'Thêm vào giỏ'); b.title = b.getAttribute('aria-label'); return; }
     if (b.classList.contains('pc-them')) { b.textContent = co ? '✓ Trong giỏ' : '+ Thêm'; return; }
-    b.textContent = co ? '✓ Đã trong giỏ · Xem giỏ' : 'Thêm vào giỏ';
+    b.innerHTML = co ? '✓ <span class="gio-dai">Đã trong giỏ · </span>Xem giỏ' : 'Thêm vào giỏ';   // 29/12: điện thoại chỉ còn "✓ Xem giỏ", câu dài đẩy nút tim ra ngoài màn hình
   });
 }
 
@@ -928,7 +938,7 @@ function veNgan() {
       nganMoi = null;
     }
     chan.innerHTML = thanhShip(tong) + '<div class="dong-tong"><span>Tạm tính · ' + mua.reduce(function (s, g) { return s + (g.x.sl || 1); }, 0) + ' món</span><b>' + gia(tong) + '</b></div>' +
-      '<p class="nhe">Chưa tính phí gửi. Cửa hàng báo phí khi xác nhận đơn.</p>' +
+      (tong >= NGUONG_SHIP ? '' : '<p class="nhe">Chưa tính phí gửi. Cửa hàng báo phí khi xác nhận đơn.</p>') +
       '<a class="nut dac" href="gio-hang.html">Đặt mua</a>' +
       '<button class="tiep" data-dong-gio>Tiếp tục xem</button>';
     var o = chan.querySelector('.dong-tong b');   // tổng tiền chạy số từ tổng lần trước tới tổng mới
@@ -1127,7 +1137,9 @@ function dungTim() {
   o.addEventListener('keydown', function (ev) {
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); diTim(ev.key === 'ArrowDown' ? 1 : -1); return; }
     if (ev.key === 'Enter') {
-      var a = hopTim.querySelector('.tim-mon.chon') || hopTim.querySelector('.tim-mon');
+      /* 29/12: Enter ra danh sách món khớp trong Cửa hàng; đã chọn bằng mũi tên, gõ đúng mã hoặc chỉ ra vài món thì mở món */
+      var c = hopTim.querySelector('.tim-mon.chon'), a = c || hopTim.querySelector('.tim-mon'), v = boDau(o.value.trim());
+      if (!c && v && hopTim.querySelector('.tim-them[href*="q="]') && !ds.some(function (x) { return boDau(x.ma) === v; })) { ev.preventDefault(); nhoTim(o.value); location.href = 'cua-hang.html?q=' + encodeURIComponent(o.value.trim()); return; }
       if (a) { ev.preventDefault(); nhoTim(o.value); a.click(); }
     }
   });
@@ -1162,15 +1174,15 @@ function nhoTim(v) {
 }
 
 function theTim(x) {
-  var ban = x.tt === 'Đã bán';
-  return '<a class="tim-mon' + (ban ? ' ban' : '') + '" href="' + linkSp(x) + '">' +
+  var ban = x.tt === 'Đã bán', si = typeof SI !== 'undefined' && SI.du && SI.du.g, gs = si && si[khoa(x)];   // 29/12: khách sỉ đang mở giá thì tìm ra giá sỉ, sang trang sỉ
+  return '<a class="tim-mon' + (ban ? ' ban' : '') + '" href="' + (si ? SI.ct(khoa(x)) : linkSp(x)) + '">' +
     '<span class="h">' + hinh(x.anh[0], x.ten, 160) + '</span>' +
     '<span class="tt"><b>' + e(x.ten) + '</b><small>' + e(x.nhan || nhanSp(x)) + ' · Mã ' + e(x.ma) + (ban ? ' · Đã bán' : '') + '</small></span>' +
-    '<span class="g">' + gia(x.gia) + '</span></a>';
+    '<span class="g">' + (si ? (gs ? gia(gs) : 'Hỏi giá') : gia(x.gia)) + '</span></a>';
 }
 function chipTim() {
   var dem = {};
-  ds.forEach(function (x) { dem[x.loai] = (dem[x.loai] || 0) + 1; });
+  ds.forEach(function (x) { if (x.tt !== 'Đã bán') dem[x.loai] = (dem[x.loai] || 0) + 1; });
   return '<div class="chip-tim"><button type="button" data-loai-tim=""' + (timLoai ? '' : ' class="on"') + '>Tất cả</button>' +
     THU_TU.filter(function (l) { return dem[l]; }).map(function (l) {
       return '<button type="button" data-loai-tim="' + l + '"' + (timLoai === l ? ' class="on"' : '') + '>' + LOAI[l].ngan + '<i>' + dem[l] + '</i></button>';
@@ -1202,17 +1214,20 @@ function monTdTim() {
   if (TD.loai && TD.loai.length) _tdTim = r;
   return r;
 }
+/* 29/12: ô tìm đầu trang và ô tìm trong Cửa hàng dùng chung một cách so: đủ mọi chữ, không cần đúng thứ tự, có cả tên loại */
+function khopTim(x, q) {
+  if (x._kho == null) x._kho = boDau(x.ten + ' ' + x.ma + ' ' + (x.mo_ta || '') + ' ' + LOAI[x.loai].ten);
+  return boDau(String(q || '').trim()).split(/\s+/).every(function (t) { return x._kho.indexOf(t) >= 0; });
+}
 function veTim(v) {
   var o = $('#kqTim'); if (!o) return;
   var q = boDau(String(v || '').trim());
   if (!ds.length) o.innerHTML = '<p class="dang-tai">Đang tải danh sách món…</p>';
   Promise.all([taiDuLieu, taiTramDot]).then(function () {
     if (!q && !timLoai) { o.innerHTML = chipTim() + goiYTim(); return; }
-    var tus = q ? q.split(/\s+/) : [];
     var r = ds.concat(monTdTim()).map(function (x) {
       if (timLoai && x.loai !== timLoai) return null;
-      var kho = boDau(x.ten + ' ' + x.ma + ' ' + (x.mo_ta || '') + ' ' + LOAI[x.loai].ten);
-      for (var i = 0; i < tus.length; i++) if (kho.indexOf(tus[i]) < 0) return null;
+      if (q && !khopTim(x, q)) return null;
       var d = 0, ma = boDau(x.ma);
       if (q) {
         if (ma === q) d -= 1000; else if (ma.indexOf(q) === 0) d -= 600;
@@ -1230,7 +1245,8 @@ function veTim(v) {
     }
     o.innerHTML = chipTim() + '<div class="so-tim">' + r.length + ' món' + (q ? ' khớp “' + e(String(v).trim()) + '”' : '') + '</div>' +
       r.slice(0, 14).map(function (g) { return theTim(g.x); }).join('') +
-      (r.length > 14 ? '<a class="tim-them" href="cua-hang.html?q=' + encodeURIComponent(String(v).trim()) + '">Xem tất cả trong cửa hàng' +
+      (r.length > 14 && r[0].x.td ? '<a class="tim-them" href="tram-dot.html">Xem trang Trầm đốt</a>' : '') +
+      (r.length > 14 && r.some(function (g) { return !g.x.td && g.x.tt !== 'Đã bán'; }) ? '<a class="tim-them" href="cua-hang.html?q=' + encodeURIComponent(String(v).trim()) + '">Xem tất cả trong cửa hàng' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' : '');
   });
 }
@@ -1292,7 +1308,7 @@ function baoTin(s, kieu) {
     document.body.appendChild(tbXep);
   }
   s = String(s == null ? '' : s);
-  var loi = kieu === 'loi' || (kieu == null && /không được|chưa [^.,]{0,12}được|lỗi|thất bại|bị chặn|chặn chép/i.test(s));
+  var loi = kieu === 'loi' || (kieu == null && /không được|chưa đúng|chưa điền|chưa [^.,]{0,12}được|lỗi|thất bại|bị chặn|chặn chép/i.test(s));
   var t = document.createElement('div'); t.className = 'tb' + (loi ? ' loi' : '');
   t.style.setProperty('--tg', Math.min(5200, 2400 + s.length * 28) + 'ms');
   t.innerHTML = (loi ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" pathLength="1"/><path d="M12 7.5v5.5M12 16.4v.1" pathLength="1"/></svg>'
@@ -1309,7 +1325,8 @@ function baoTin(s, kieu) {
   tbXep.style.setProperty('--nang-tb', tm + 'px');
   tbXep.appendChild(t);
   var con = [].filter.call(tbXep.children, function (x) { return !x.classList.contains('ra'); });
-  if (con.length > 3) con.slice(0, con.length - 3).forEach(function (x) { x.querySelector('.tb-tg').dispatchEvent(new Event('animationend')); });
+  var toiDa = innerWidth <= 900 ? 1 : 3;   // 29/12: điện thoại chỉ giữ thông báo mới nhất, chồng ba cái là che mất món
+  if (con.length > toiDa) con.slice(0, con.length - toiDa).forEach(function (x) { x.querySelector('.tb-tg').dispatchEvent(new Event('animationend')); });
   xepTb();
 }
 function xepTb() {

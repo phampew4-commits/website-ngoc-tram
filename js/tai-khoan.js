@@ -27,8 +27,8 @@ var ZL = (function () {
   if (!c || !st) return null;
   try { luu = JSON.parse(localStorage.getItem('zalo-vao') || 'null'); } catch (er) {}
   try { localStorage.removeItem('zalo-vao'); } catch (er) {}
+  if (luu && luu.sau && !sau) { sau = luu.sau; choSi = /^si\.html/.test(sau); }   // phiên hỏng vẫn nhớ khách đang vào trang sỉ
   if (!luu || luu.s !== st || Date.now() - luu.t > 15 * 60e3) return {loi: 'Phiên đăng nhập Zalo đã hết hạn. Bạn bấm lại nút Zalo nhé.'};
-  if (luu.sau && !sau) { sau = luu.sau; choSi = /^si\.html/.test(sau); }
   return {code: c, v: luu.v};
 })();
 var HD = (function () { var q = new URLSearchParams(location.search); return q.get('oobCode') && q.get('mode') ? {mode: q.get('mode'), code: q.get('oobCode')} : null; })();
@@ -140,8 +140,12 @@ function veDangNhap(che) {
   var the = o.querySelector('.tk-the') || o.querySelector('.tk-hop');
   var rung = function () { if (GIAM || !the) return; the.classList.remove('rung'); void the.offsetWidth; the.classList.add('rung'); };   // sai thì thẻ lắc đầu nhẹ
   if (the) the.addEventListener('animationend', function (ev) { if (ev.animationName === 'tkRung') the.classList.remove('rung'); });
+  var chiO = function () {   // đưa ô đồng ý vào giữa màn và khoanh đỏ, khách bấm nút trên cao vẫn thấy vì sao chưa vào được
+    var c = $('#fTk').dongY, l = c.closest('.dong-y'); l.classList.add('sai'); l.scrollIntoView({block: 'center', behavior: GIAM ? 'auto' : 'smooth'});
+    c.addEventListener('change', function () { l.classList.remove('sai'); loi(''); }, {once: true}); rung();
+  };
   var vaoMxh = function (loai) {
-    if (dk && !$('#fTk').dongY.checked) { loi('Bạn tích ô đồng ý bên dưới trước nhé.'); rung(); return; }
+    if (dk && !$('#fTk').dongY.checked) { loi('Bạn tích ô đồng ý trước nhé.'); chiO(); return; }
     loi('');
     if (loai === 'zl') return vaoZalo().catch(function (er) { loi(er && er.tin || 'Chưa mở được Zalo, bạn thử lại nhé.'); rung(); });
     var p = loai === 'fb' ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.GoogleAuthProvider();
@@ -172,7 +176,7 @@ function veDangNhap(che) {
     b.disabled = true; b.classList.add('dang'); b.setAttribute('aria-label', 'Đang xử lý');   // nút co thành vòng xoay
     var xong = function () { b.disabled = false; b.classList.remove('dang'); b.removeAttribute('aria-label'); };
     var sai = function (er) { xong(); loi(loiVn(er)); rung(); };
-    if (dk && !f.dongY.checked) { xong(); loi('Bạn tích ô đồng ý trước khi tạo tài khoản nhé.'); rung(); return; }
+    if (dk && !f.dongY.checked) { xong(); loi('Bạn tích ô đồng ý trước khi tạo tài khoản nhé.'); chiO(); return; }
     if (qm) return guiDatLai(email).then(function () { xong(); baoTin('Đã gửi link — bạn mở hộp thư (cả mục Spam) nhé'); veDangNhap('vao'); })
       .catch(sai);
     if (dk) return KHACH.auth.createUserWithEmailAndPassword(email, f.mk.value)

@@ -94,7 +94,7 @@ function thongSo(x) {
   r.push(['Dòng sản phẩm', LOAI[x.loai].ten]);
   var ngoc = nhanSp(x).replace(/ · \d\dK$/, '');   // bỏ phần vàng; món 2 màu: "Lục đế · Lam băng"
   if (/ · /.test(ngoc)) r.push(['Màu ngọc', ngoc.split(' · ').join(', ')]);
-  else if (ngoc && ngoc !== LOAI[x.loai].ngan) r.push([x.tram ? 'Loại hạt' : 'Chất ngọc', ngoc]);
+  else if (ngoc && !x.lu && ngoc !== LOAI[x.loai].ngan) r.push([x.loai === 'tramdot' ? 'Chất liệu' : x.tram ? 'Loại hạt' : 'Chất ngọc', ngoc]);
   var co = /(\d+(?:[.,]\d+)?) ly/.exec(x.ten); if (co && x.loai !== 'charm') r.push(['Cỡ hạt', co[1].replace('.', ',') + ' ly']);
   var v = /vàng (\d\dK)/i.exec(t); if (v) r.push([x.loai === 'chuoi' ? 'Charm' : 'Chất liệu vàng', 'Vàng ' + v[1].toUpperCase()]);
   else if (/bạc|925/i.test(t)) r.push([x.loai === 'chuoi' ? 'Chất liệu charm' : 'Chất liệu', /phủ vàng/i.test(t) ? 'Bạc 925 phủ vàng' : 'Bạc 925']);
@@ -145,7 +145,7 @@ function dungTrang(x) {
       '<div class="hang-mua">' +
         (CHE_SI
           ? '<a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" rel="noopener" data-chep-si="' + e(khoa(x)) + '">Hỏi sỉ qua Zalo</a>' + (ban ? '' : '<button class="nut" data-si-ds="' + e(khoa(x)) + '" data-chu></button>')
-          : (ban ? '' : '<button class="nut dac" data-gio="' + e(khoa(x)) + '">Thêm vào giỏ</button>') + '<a class="nut zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Hỏi qua Zalo</a>' +
+          : (ban || !x.gia ? '' : '<button class="nut dac" data-gio="' + e(khoa(x)) + '">Thêm vào giỏ</button>') + '<a class="nut zalo" href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">Hỏi qua Zalo</a>' +
             '<button class="nut nut-yt" id="nutYt" data-ma="' + e(x.ma) + '" aria-label="Lưu vào yêu thích"><span>♡</span></button>') +
       '</div>' +
       (phu ? '<a class="sp-phu" href="' + phu[0] + '">' + phu[1] + '</a>' : '') +
@@ -449,7 +449,7 @@ function dungXemKi(x) {   // 24/12: ảnh lát full màn — ảnh lớn bên tr
         (t === thu.length - 1 && con > 0 ? '<span class="xk-con">Xem thêm ' + con + ' ảnh</span>' : '') + '</button>'; }).join('') +
     '<div class="xk-chu"><h2 class="tieu-de"><span class="dong-chu"><span>Xem kỹ</span></span><span class="dong-chu"><span><em>từng góc</em></span></span></h2></div>' +
     '<div class="xk-tt"><dl>' + ts.map(function (r) { return '<div><dt>' + e(r[0]) + '</dt><dd>' + e(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
-      '<p>Ảnh chụp đúng món. Muốn xem rõ màu ngọc hơn, <a href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">nhắn Ngọc Trầm</a> để nhận video quay trực tiếp.</p></div>';
+      '<p>Ảnh chụp đúng món. Muốn xem ' + (x.loai === 'tramdot' ? 'kỹ hơn' : 'rõ màu ngọc hơn') + ', <a href="' + linkZalo() + '" target="_blank" data-chep="' + e(x.ma) + '">nhắn Ngọc Trầm</a> để nhận video quay trực tiếp.</p></div>';
   k.addEventListener('click', function (ev) {
     var f = ev.target.closest('.xk-o'); if (!f) return;
     moDen(x, +f.dataset.i, function (j) { var o = k.querySelector('.xk-o[data-i="' + j + '"]'); return o ? {img: o.querySelector('img'), cat: o} : null; });
@@ -563,6 +563,10 @@ function moDen(x, i, nguon) {
 /* hỏi đáp (app › Nội dung › Hỏi đáp) + gợi ý tự thiết kế với chuỗi / charm */
 function dungHd(x) {
   var hd = (CH.noiDung || {}).hoiDap || [], k = $('#spHd');
+  /* 29/12: khách sỉ có bộ câu riêng (bán lẻ nói "thêm vào giỏ", giấy kiểm định khác chính sách sỉ). Lời lấy từ chinh-sach-si.html */
+  if (CHE_SI) hd = [{hoi: 'Đặt hàng sỉ thế nào?', dap: 'Bạn gom mã vào danh sách hỏi sỉ, bấm "Chép danh sách & mở Zalo" rồi dán gửi cửa hàng. Cửa hàng báo hàng còn và chốt đơn với bạn.'},
+    {hoi: 'Có giấy kiểm định không?', dap: 'Phần lớn món không kèm sẵn giấy. Bạn cần giấy, cửa hàng gửi đi kiểm định, phụ phí 150.000đ một phiếu.'},
+    {hoi: 'Giao hàng thế nào?', dap: 'Ship COD toàn quốc qua Vietnam Post. Phí ship do đơn vị vận chuyển tính. Bạn được kiểm tra hàng trước khi thanh toán.'}];
   if (!hd.length) return;
   var goi = x.loai === 'chuoi' || x.loai === 'tron' || x.loai === 'charm' ? '<a class="goi-tk" href="thiet-ke.html" data-hien><span class="nho">Xưởng phối chuỗi · 3D</span>' +
     '<b>' + (x.loai === 'tron' ? 'Gắn thêm charm vàng <em>cho dây ngọc này</em>' : x.loai === 'chuoi' ? 'Thích dây ngọc này, muốn <em>phối kiểu khác?</em>' : 'Xem charm này <em>trên chuỗi của bạn</em>') + '</b>' +
@@ -851,7 +855,7 @@ function dungTram() {
   var anhS = [s.anh].concat(s.anhThem || []).filter(Boolean);
   if (!anhS.length) anhS = ['img/tram/' + (l.ve || l.id) + '.svg'];
   var giaMin = q.reduce(function (m, x) { return +x.gia > 0 && (!m || +x.gia < m) ? +x.gia : m; }, 0);
-  var x = {ma: s.ma || String(s.id).toUpperCase(), id: s.id, ten: s.ten, anh: anhS, loai: 'tramdot', tram: true, tt: 'Còn hàng', gia: giaMin, mo_ta: s.mo || ''};
+  var x = {ma: s.ma || String(s.id).toUpperCase(), id: s.id, ten: s.ten, anh: anhS, loai: 'tramdot', tram: true, tt: 'Còn hàng', gia: giaMin, mo_ta: s.mo || '', lu: l.id === 'lu-xong'}, LU = x.lu;   // 29/12: lư không ghi "nhà làm", không ghi chất liệu trầm
   var co = q.filter(function (y) { return +y.gia > 0; })[0] || q[0];
   document.title = x.ten + ' · Trầm đốt · Ngọc Trầm Store';
   var md = document.querySelector('meta[name="description"]'); if (md) md.content = x.ten + ' – trầm đốt nhà làm Ngọc Trầm. ' + (s.mo || l.mo || '');
@@ -878,9 +882,9 @@ function dungTram() {
         return '<button class="' + (i ? '' : 'on') + '" data-i="' + i + '" aria-label="Ảnh ' + (i + 1) + '">' + hinh(id, '', 240) + '</button>'; }).join('') + '</div>' : '') +
     '</div>' +
     '<div class="sp-tt"><div class="dinh">' +
-      '<span class="nho" data-hien>Trầm đốt nhà làm · ' + e(l.ten) + '</span>' +
+      '<span class="nho" data-hien>Trầm đốt ' + (LU ? '' : 'nhà làm ') + '· ' + e(l.ten) + '</span>' +
       '<h1 class="tieu-de"><span class="dong-chu"><span>' + e(x.ten) + '</span></span></h1>' +
-      '<div class="ma-ct" data-hien><span>Mã ' + e(x.ma) + '</span><span class="chip">Nhà làm</span></div>' +
+      '<div class="ma-ct" data-hien><span>Mã ' + e(x.ma) + '</span>' + (LU ? '' : '<span class="chip">Nhà làm</span>') + '</div>' +
       (CHE_SI
         ? '<div class="gia-sp si-gia" data-hien><b>' + (gs ? gia(gs) : 'Hỏi giá sỉ') + '</b><small>' + (gs ? 'Giá sỉ cho ' + e(co.ten.toLowerCase()) : 'Nhắn Zalo để được báo giá sỉ') + '</small></div>' +
           '<div class="hang-mua" data-hien><a class="nut dac zalo" href="' + linkZalo() + '" target="_blank" rel="noopener" data-chep-si="' + e(x.ma) + '">Hỏi sỉ qua Zalo</a><button class="nut" data-si-ds="' + e(x.ma) + '" data-chu></button></div>' +
@@ -899,11 +903,11 @@ function dungTram() {
           (s.mo ? '<p class="mo-ta-sp">' + e(s.mo) + '</p>' : '') +
           (l.mo ? '<p class="nhan-tp">Về dòng ' + e(l.ten.toLowerCase()) + '</p><p class="mo-ta-sp">' + e(l.mo) + '</p>' : '') +
           (dd.length ? '<ul class="ds-tp">' + dd.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>' : '') +
-          '<dl class="bang-ts"><div><dt>Dòng sản phẩm</dt><dd>' + e(l.ten) + '</dd></div><div><dt>Quy cách</dt><dd>' + q.map(function (y) { return e(y.ten); }).join(' · ') + '</dd></div><div><dt>Mã sản phẩm</dt><dd>' + e(x.ma) + '</dd></div><div><dt>Làm tại</dt><dd>Ngọc Trầm (nhà làm)</dd></div></dl>' +
+          '<dl class="bang-ts"><div><dt>Dòng sản phẩm</dt><dd>' + e(l.ten) + '</dd></div><div><dt>Quy cách</dt><dd>' + q.map(function (y) { return e(y.ten); }).join(' · ') + '</dd></div><div><dt>Mã sản phẩm</dt><dd>' + e(x.ma) + '</dd></div>' + (LU ? '' : '<div><dt>Làm tại</dt><dd>Ngọc Trầm (nhà làm)</dd></div>') + '</dl>' +
         '</div></div></details>' +
         '<details><summary>Giao hàng</summary><div class="tl"><div>' + dsCs('giao') + '</div></div></details>' +
         '<details><summary>Đổi trả</summary><div class="tl"><div>' + dsCs('doi') + '</div></div></details>' +
-        GIU_TRAM +
+        (LU ? '' : GIU_TRAM) +
       '</div>' +
     '</div></div>';
 

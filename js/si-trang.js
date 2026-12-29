@@ -23,11 +23,13 @@
   }
   function linkVao(cach) { return 'tai-khoan.html?vao=' + cach + '&sau=' + encodeURIComponent('si.html' + (VE ? '?ve=' + VE : '')); }
   function dangLa(t) {
-    return '<p class="tk-doi si-la">Đang vào bằng ' + e(t.cach || 'tài khoản') + (t.ten ? ': <b>' + e(t.ten) + '</b>' : '') + ' · <button type="button" data-si-doi-tk>Đổi tài khoản</button></p>';
+    return '<p class="tk-doi si-la">Đang vào bằng ' + e(t.cach || 'tài khoản') + (t.tenTk || t.ten ? ': <b>' + e(t.tenTk || t.ten) + '</b>' : '') + '<br><button type="button" data-si-doi-tk>Đổi tài khoản</button></p>';
   }
   var ngungNgong = null;
   function veCua(t) {
     if (ngungNgong) { ngungNgong(); ngungNgong = null; }
+    clearTimeout(henMo); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    datTieu('Bảng giá <em>sỉ</em>', ''); $('#noi').classList.remove('si-ben');
     $('#siKhoa').hidden = false; $('#siNoi').hidden = true; $('#siDan').hidden = false;
     $('#siCu').hidden = t.buoc === 'cho' || t.buoc === 'xin';
     var zalo = '<a class="nut dac si-rong" href="' + linkZalo() + '" target="_blank" rel="noopener">Nhắn Zalo cửa hàng</a>';
@@ -57,11 +59,21 @@
     } else if (t.buoc === 'loi') theCua('khoa', 'Chưa mở được <em>trang giá</em>', 'Mạng đang chập chờn. Bạn tải lại trang giúp cửa hàng nhé.',
       '<button type="button" class="nut dac si-rong" onclick="location.reload()">Tải lại trang</button>');
     else theCua('khoa', 'Giá sỉ <em>chưa mở</em>', 'Tài khoản này hiện chưa xem được giá sỉ. Bạn nhắn Zalo để cửa hàng xem lại cho bạn.', zalo + dangLa(t));
+    if (t.buoc === 'khoa' || t.buoc === 'tuChoi') ngungNgong = SI.ngong(function (tt) { if (tt === 'duyet') SI.xem().then(moCua); });   // cửa hàng mở lại là trang tự đổi
     theoDoi($('#siKhoa'));
+    if (t.buoc !== 'chua') thayThe();
+  }
+  /* 29/12: từ Zalo / Google quay về, hoặc vừa gửi yêu cầu: đưa cả thẻ vào màn hình. Trước ô số điện thoại và nút nằm khuất dưới mép, khách tưởng xong rồi */
+  function thayThe() {
+    requestAnimationFrame(function () {
+      var r = $('#siThe').getBoundingClientRect(), n = document.querySelector('header'), tren = (n ? n.offsetHeight : 0) + 14;
+      if (r.top >= tren && r.bottom <= innerHeight) return;
+      scrollTo({top: Math.max(0, r.top + scrollY - tren), behavior: GIAM ? 'auto' : 'smooth'});
+    });
   }
   function moCua(t) {
     if (t.buoc !== 'duyet') return veCua(t);
-    if (ngungNgong) { ngungNgong(); ngungNgong = null; if (!SI.daMo) baoTin('Cửa hàng đã mở giá sỉ cho bạn'); }
+    if (ngungNgong) { ngungNgong(); ngungNgong = null; if (!SI.daMo) { baoTin('Cửa hàng đã mở giá sỉ cho bạn'); scrollTo(0, 0); } }
     SI.daMo = true;
     if (VE) { taiTramDot.then(function () { location.replace(SI.ct(VE)); }); return; }
     vao(t.du);
@@ -100,12 +112,12 @@
     du = d;
     if (d.tk && !ngungNgong) ngungNgong = SI.ngong(function (tt) {   // cửa hàng khoá lúc khách đang xem: đóng bảng giá ngay
       if (tt === 'duyet' || !du) return;
-      du = null; SI.du = null; $('#siDmLuoi').innerHTML = $('#siLuoi').innerHTML = $('#siGomNoi').innerHTML = ''; hienKhoa();
+      du = null; SI.du = null; $('#siDmLuoi').innerHTML = $('#siLuoi').innerHTML = $('#siGomNoi').innerHTML = ''; scrollTo({top: 0, behavior: 'instant'}); baoTin('Cửa hàng đã đóng giá sỉ của tài khoản này', 'loi'); hienKhoa();
     });
     Promise.all([taiDuLieu, taiTramDot]).then(function () {
-      $('#siKhoa').hidden = true; $('#siNoi').hidden = false;
+      clearTimeout(henMo); $('#siKhoa').hidden = true; $('#siNoi').hidden = false;
       $('#siChao').innerHTML = '<span class="si-xc">Xin chào </span><b>' + e(d.ten) + '</b>' + (d.luc ? '<span> · giá sỉ cập nhật ' + e(d.luc.split(' ')[0]) + '</span>' : '');
-      SI.ve(); theo();
+      SI.ve(); var y = traCho(); theo(); if (y) scrollTo({top: y, behavior: 'instant'});
     });
   }
 
@@ -114,15 +126,29 @@
     if (!du) return;
     var h = location.hash.slice(1), m = /^loai=(\w+)/.exec(h);
     $('#siDm').hidden = !!h; $('#siMon').hidden = !m; $('#siGom').hidden = h !== 'ds';
-    $('#siDan').hidden = !!h;
+    $('#siDan').hidden = !!h; $('#noi').classList.toggle('si-ben', !!h);   // vào trong rồi thì phần đầu trang gọn lại
     if (m && LOAI[m[1]]) veMon(m[1]);
     else if (h === 'ds') veGom();
     else { veDm(); datTieu('Bảng giá <em>sỉ</em>', ''); }
   }
-  addEventListener('hashchange', function () { theo(); scrollTo({top: 0, behavior: GIAM ? 'auto' : 'smooth'}); });
+  /* 29/12: nhớ chỗ đang xem của từng màn. Bấm sang màn mới thì về đầu, bấm lùi thì về đúng chỗ cũ */
+  var cho = {}, bam = false;
+  document.addEventListener('click', function (ev) { var a = ev.target.closest('a[href^="#"]'); if (a && !a.classList.contains('si-ve')) { cho[location.hash] = scrollY; bam = true; $$('.tb-xep .tb').forEach(function (x) { x.remove(); }); } }, true);
+  addEventListener('hashchange', function () { var y = bam ? 0 : cho[location.hash] || 0; bam = false; if (!y) scrollTo({top: 0, behavior: 'instant'}); theo(); if (y) scrollTo({top: y, behavior: 'instant'}); });
+  /* mở một món rồi lùi về (máy không giữ được trang cũ): trả lại cách xếp, số món đã mở, chỗ đang xem */
+  addEventListener('pagehide', function () {
+    if (du) try { sessionStorage.setItem('siCho', JSON.stringify({h: location.hash, l: loaiDang, d: dongDang, n: hien, t: $('#siTim').value, x: $('#siXep').value, y: scrollY})); } catch (er) {}
+  });
+  function traCho() {
+    var nv = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type, c = null;
+    if (nv !== 'back_forward') return; try { c = JSON.parse(sessionStorage.getItem('siCho') || 'null'); } catch (er) {}
+    if (!c || c.h !== location.hash) return;
+    if (c.l && c.h === '#loai=' + c.l) { loaiDang = c.l; dongDang = c.d; hien = c.n; $('#siTim').value = c.t; $('#siXep').value = c.x; }
+    return c.y;
+  }   // 29/12: về đầu trước rồi mới thay hàng, khỏi nháy khoảng trống
   document.addEventListener('click', function (ev) {
     var a = ev.target.closest('.si-ve'); if (!a) return;
-    ev.preventDefault(); history.pushState(null, '', 'si.html'); theo(); scrollTo({top: 0, behavior: GIAM ? 'auto' : 'smooth'});
+    ev.preventDefault(); var ve = location.hash === '#ds' && loaiDang ? '#loai=' + loaiDang : ''; history.pushState(null, '', 'si.html' + ve); theo(); scrollTo({top: cho[ve] || 0, behavior: 'instant'});   // từ danh sách quay về đúng danh mục đang xem
   });
 
   function datTieu(html, duong) {
@@ -167,7 +193,12 @@
       if (!ga !== !gb) return ga ? -1 : 1;   // món chưa có giá sỉ xuống cuối
       return xep === 'thap' ? ga - gb : gb - ga;
     });
-    return mon;
+    return dungDauTruoc(mon, $('#siTim').value);
+  }
+  function themMon() {   // nối thêm món mới, món đang xem đứng yên
+    var mon = locMon(), tu = hien; hien += MOI;
+    $('#siLuoi').insertAdjacentHTML('beforeend', mon.slice(tu, hien).map(theSi).join('')); $('#siThem').hidden = mon.length <= hien;
+    SI.ve(); theoDoi($('#siLuoi'));
   }
   function veLuoi() {
     var mon = locMon();
@@ -204,15 +235,16 @@
   var hen;
   $('#siTim').addEventListener('input', function () { clearTimeout(hen); hen = setTimeout(function () { hien = MOI; veLuoi(); }, 160); });
   $('#siXep').addEventListener('change', function () { hien = MOI; veLuoi(); });
-  $('#siNutThem').addEventListener('click', function () { hien += MOI; veLuoi(); });
+  $('#siNutThem').addEventListener('click', themMon);
 
   /* ---------- danh sách hỏi sỉ ---------- */
   function veGom() {
-    datTieu('Danh sách <em>hỏi sỉ</em>', 'Danh sách hỏi sỉ');
+    datTieu('Danh sách <em>hỏi sỉ</em>', 'Danh sách');
     var ma = SI.ds(), mon = ma.map(SI.mon).filter(Boolean);
     var tong = mon.reduce(function (s, x) { return s + (x.tt === 'Đã bán' ? 0 : giaSi(x)); }, 0);
+    var hoi = mon.filter(function (x) { return x.tt !== 'Đã bán' && !giaSi(x); }).length;
     $('#siGomNoi').innerHTML = !mon.length
-      ? '<div class="si-trong-ds"><p>Chưa có món nào. Bấm biểu tượng <span class="si-ic">' + IC_SI_THEM + '</span> trên ảnh món, hoặc nút "Thêm vào danh sách sỉ" ở trang chi tiết.</p><a class="nut" href="si.html">Xem hàng</a></div>'
+      ? '<div class="si-trong-ds"><p>Chưa có món nào. Bấm biểu tượng <span class="si-ic">' + IC_SI_THEM + '</span> trên ảnh món, hoặc nút "Thêm vào danh sách" ở trang chi tiết.</p><a class="nut" href="si.html">Xem hàng</a></div>'
       : '<ul class="si-gom-ds">' + mon.map(function (x) {
           var g = giaSi(x), ban = x.tt === 'Đã bán';
           return '<li' + (ban ? ' class="ban"' : '') + '><a href="' + SI.ct(khoa(x)) + '">' + hinh(x.anh[0], x.ten, 200) + '</a>' +
@@ -220,7 +252,7 @@
             '<span class="si-gom-g">' + (ban ? '—' : g ? gia(g) : 'Hỏi giá') + '</span>' +
             '<button type="button" class="si-bo" data-si-bo="' + e(khoa(x)) + '" aria-label="Bỏ món này">×</button></li>';
         }).join('') + '</ul>' +
-        '<div class="si-gom-chan"><p>' + mon.length + ' món' + (tong ? ' · tạm tính theo giá sỉ <b>' + gia(tong) + '</b>' : '') + '</p>' +
+        '<div class="si-gom-chan"><p>' + mon.length + ' món' + (tong ? ' · tạm tính theo giá sỉ <b>' + gia(tong) + '</b>' + (hoi ? ' (chưa gồm ' + hoi + ' món hỏi giá)' : '') : '') + '</p>' +
         '<div class="hang"><button type="button" class="si-xoa-het">Xoá hết</button>' +
         '<a class="nut dac si-gui" href="' + linkZalo() + '" target="_blank" rel="noopener">' + bieuTuong('zalo') + 'Chép danh sách &amp; mở Zalo</a></div>' +
         '<p class="ghi">Danh sách được chép sẵn kèm mã và giá sỉ — mở Zalo xong bạn chỉ cần dán vào tin nhắn.</p></div>';
@@ -229,7 +261,9 @@
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-si-bo]');
     if (b) { SI.doi(b.dataset.siBo); return veGom(); }
-    if (ev.target.closest('.si-xoa-het')) { SI.xoaHet(); baoTin('Đã xoá danh sách hỏi sỉ'); return veGom(); }
+    var xh = ev.target.closest('.si-xoa-het');
+    if (xh && !xh.dataset.chac) { xh.dataset.chac = 1; xh.textContent = 'Bấm lần nữa để xoá hết'; setTimeout(function () { delete xh.dataset.chac; xh.textContent = 'Xoá hết'; }, 4000); return; }
+    if (xh) { SI.xoaHet(); scrollTo({top: 0, behavior: 'instant'}); baoTin('Đã xoá danh sách hỏi sỉ'); return veGom(); }
     var g = ev.target.closest('.si-gui'); if (!g || !du) return;
     var mon = SI.ds().map(SI.mon).filter(function (x) { return x && x.tt !== 'Đã bán'; });
     if (navigator.clipboard) navigator.clipboard.writeText(SI.chu(mon, du, du.ten)).catch(function () {});
@@ -237,6 +271,7 @@
   });
 
   /* ---------- mở trang ---------- */
+  var henMo = setTimeout(function () { if (!du) { $('#siCu').hidden = true; $('#siKhoa').hidden = false; } }, 600);   // mạng chậm: hiện "Đang mở…" thay vì khoảng trống
   SI.sanCu().then(function (d) {
     if (d && VE) { taiTramDot.then(function () { location.replace(SI.ct(VE)); }); return; }
     if (d) { SI.du = d; vao(d); } else hienKhoa();

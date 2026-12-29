@@ -58,7 +58,7 @@ html:not(.tu-the) .sp-chinh:not(.vao) .khung-anh figure img{scale:1.07}
 .sp-man .dinh>.hang-mua{transition-delay:.42s}.sp-man .dinh>.sp-phu,.sp-man .dinh>.nho-anh{transition-delay:.52s}
 
 /* màn hai: ảnh lát */
-.xk-man{position:relative;display:grid;grid-template:1fr 1fr/2fr 1fr 1fr;height:100svh;min-height:calc(600px*var(--z));background:color-mix(in srgb,var(--nen) 62%,#050b09);color:#fff;overflow:hidden}
+.xk-man{position:relative;display:grid;grid-template:1fr 1fr/2fr 1fr 1fr;height:100svh;min-height:calc(600px*var(--z));background:color-mix(in srgb,var(--nen,#134231) 62%,#050b09);color:#fff;overflow:hidden}   /* 29/12: trang trầm đốt không có --nen → nền mất, chữ trắng trên kem */
 .sp-man .xk-man{scroll-margin-top:0}
 .xk-man[hidden]{display:none}
 .xk-o{position:relative;overflow:hidden;padding:0;cursor:zoom-in;min-width:0;min-height:0}
@@ -106,7 +106,7 @@ body:has(.sp-man) .thanh-mua .nut{flex:none;border-radius:99px;background:var(--
   .sp-man .khung-anh figure.gon{padding:72px 20px 84px}
   .sp-man .mui-ten{display:none}
   .sp-man .goi-soi{display:none}
-  .sp-man .sp-tt{position:relative;inset:auto;margin-top:auto;padding:max(calc(54svh - 76px),250px) 20px 24px;display:block;overflow:visible}
+  .sp-man .sp-tt{align-self:stretch;min-width:0;max-width:100%;position:relative;inset:auto;margin-top:auto;padding:max(calc(54svh - 76px),250px) 20px 24px;display:block;overflow:visible}
   .sp-man .dinh{align-items:stretch;padding:0}
   .sp-man .nho-anh{order:-1;margin:0 0 12px;gap:10px;padding:3px}.sp-man .nho-anh button{flex:0 0 50px;border-radius:9px;opacity:.85}
   .sp-man .sp-tt h1{font-size:clamp(27px,calc(150vw/var(--dai)),38px)}

@@ -157,3 +157,24 @@ html.dau-an .si-thanh{top:0}
 .si-cu summary::-webkit-details-marker{display:none}
 .si-cu summary:hover{color:var(--muc)}
 .si-cu form{display:grid;gap:calc(14px*var(--z));text-align:left;margin-top:calc(12px*var(--z))}
+.si-nhac,.si-hop > .dan,.si-la{text-wrap:balance}
+/* 29/12: danh sách hỏi sỉ trên điện thoại: nút chính một dòng hết bề ngang, "Xoá hết" nằm dưới (trước cả hai chữ đều gãy đôi) */
+.si-gom-chan .hang > *{white-space:nowrap}
+.si-nut-ds i{margin-block:calc(-3px*var(--z))}   /* số đếm hiện ra không làm thanh cao thêm, trang khỏi giật */
+@media (max-width:660px){
+  .si-gom-chan .hang{flex-direction:column-reverse;align-items:stretch;gap:calc(6px*var(--z))}
+  .si-gom-chan .si-gui{justify-content:center;letter-spacing:.06em;padding-inline:calc(12px*var(--z))}
+  .si-xoa-het{min-height:44px;align-self:center}
+}
+@media (max-width:900px){.si-sp .h>:is(.nhan,.nhan-o){display:none}.si-sp .viec{left:auto;right:calc(8px*var(--z));bottom:calc(8px*var(--z));translate:none}}   /* 29/12: nút + ra góc, không đè lên món */
+/* 29/12: vùng chạm của các nút chữ nhỏ đủ cho ngón tay */
+.si-ve,.si-thoat,.si-bo,.si-hien-mk{position:relative}
+.si-ve::after,.si-thoat::after,.si-bo::after,.si-hien-mk::after{content:"";position:absolute;inset:-10px -5px}
+.si-gui svg{flex:none}
+.si-ben .si-dau .nho,.si-ben .si-dau .si-cs{display:none}
+@media (max-width:660px){
+  .si-cong-cu{gap:calc(14px*var(--z)) calc(10px*var(--z))}
+  .si-cong-cu .si-tim{flex:1 1 0}
+  .si-cong-cu #siXep{flex:0 0 46%;min-width:0;padding-left:calc(14px*var(--z));padding-right:calc(28px*var(--z));text-overflow:ellipsis}
+  .si-tim input{padding-right:calc(8px*var(--z));padding-left:calc(38px*var(--z))}
+}

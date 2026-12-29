@@ -69,7 +69,10 @@ function canhMucLuc(sel) {
     if (i === k && !ngay) return; k = i;
     lk.forEach(function (a, j) { a.classList.toggle('on', j === i); if (j === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     var a = lk[i], ngang = hop.scrollWidth > hop.clientWidth + 2;   /* điện thoại: thanh cuộn ngang */
-    if (!nen) return;
+    if (!nen) {   // 29/12: thanh mục lục kiểu cũ (chọn size, cẩm nang) cũng trượt tới mục đang đọc
+      if (ngang) hop.scrollTo({left: a.offsetLeft - (hop.clientWidth - a.offsetWidth) / 2, behavior: GIAM_ || ngay ? 'auto' : 'smooth'});
+      return;
+    }
     if (ngay) nen.style.transition = 'none';
     nen.style.transform = 'translate3d(' + a.offsetLeft + 'px,' + a.offsetTop + 'px,0)';
     nen.style.width = ngang ? a.offsetWidth + 'px' : '';
@@ -190,7 +193,7 @@ function soTay(hop, ds) {
 /* ================= CHỌN SIZE ================= */
 if (TRANG === 'chon-size') (function () {
   var CO_HAT = [6, 8, 10, 12];   // ly ≈ mm
-  var soHatVong = function (tay, ly) { return Math.max(16, Math.round((tay + 1.5) * 10 / ly)); };   // giống xưởng phối chuỗi
+  var soHatVong = function (tay, ly) { return Math.round((tay + 1.5) * 10 / ly); };   // 29/12: bỏ mức tối thiểu 16 (hạt 12 ly tay 13–17 cm đều ra 16, sai)
   function tinh() {
     var t = +$('#szTay').value;
     $('#szGt').textContent = soVn(t) + ' cm';
@@ -200,7 +203,7 @@ if (TRANG === 'chon-size') (function () {
     $('#szTay').style.setProperty('--p', ((t - 12) / 8 * 100) + '%');
     $$('#szBang tbody tr').forEach(function (r) { r.classList.toggle('on', +r.dataset.t === Math.round(t)); });
   }
-  $('#szBang').innerHTML = '<thead><tr><th>Cỡ tay</th><th>Chu vi chuỗi</th>' + CO_HAT.map(function (l) { return '<th>Hạt ' + l + ' ly</th>'; }).join('') + '</tr></thead><tbody>' +
+  $('#szBang').innerHTML = '<thead><tr><th>Cỡ tay</th><th>Chu vi<span class="dt-an"> chuỗi</span></th>' + CO_HAT.map(function (l) { return '<th><span class="dt-an">Hạt </span>' + l + ' ly</th>'; }).join('') + '</tr></thead><tbody>' +
     [13, 14, 15, 16, 17, 18, 19].map(function (t) {
       return '<tr data-t="' + t + '"><td>' + t + ' cm</td><td>' + soVn(t + 1.5) + ' cm</td>' + CO_HAT.map(function (l) { return '<td>' + soHatVong(t, l) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody>';
@@ -218,7 +221,7 @@ if (TRANG === 'chon-size') (function () {
     $$('#szBangNhan tbody tr').forEach(function (r) { r.classList.remove('on'); });
     if (!v) { ra.innerHTML = '<small>Size nhẫn của bạn</small><b>—</b><span>Nhập số đo để xem</span>'; return; }
     var cv = kieu === 'cv' ? v : v * Math.PI, s = Math.ceil(cv - 40 - 0.25);
-    if (s < 6 || s > 20) { ra.innerHTML = '<small>Size nhẫn của bạn</small><b>?</b><span>Số đo nằm ngoài bảng (size 6 – 20) — kiểm tra lại đơn vị mm nhé.</span>'; return; }
+    if (s < 6 || s > 20) { ra.innerHTML = '<small>Size nhẫn của bạn</small><b>?</b><span>Số đo nằm ngoài bảng (size 6 – 20). Bạn nhắn cửa hàng để được tư vấn.</span>'; return; }
     ra.innerHTML = '<small>Size nhẫn của bạn</small><b>' + s + '</b><span>Chu vi ' + soVn(s + 40) + ' mm · đường kính ' + soVn((s + 40) / Math.PI) + ' mm</span>';
     var r = $('#szBangNhan tr[data-s="' + s + '"]'); if (r) r.classList.add('on');
   }

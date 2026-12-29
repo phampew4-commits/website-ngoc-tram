@@ -110,7 +110,9 @@
     });
     capNhatDa();
     ganHang(); dungLai();
-    if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView({block: 'start'}); }, 60); }
+    if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) {   // ảnh, phông tải xong còn đẩy trang dài ra → canh lại tới khi đứng yên; khách chạm vào thì thôi
+      var dung = false, lan = 0, thoi = function () { dung = true; }, canh2 = function () { if (dung || lan++ > 12) return; t.scrollIntoView({block: 'start', behavior: 'instant'}); setTimeout(canh2, 200); };
+      ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(function (k) { addEventListener(k, thoi, {passive: true, once: true}); }); setTimeout(canh2, 60); } }
   });
 
   /* ================= HÀNG VUỐT NGANG ================= */

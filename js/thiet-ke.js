@@ -710,9 +710,11 @@ function luu() {
 }
 function docLai() {
   var h = location.hash.slice(1);
+  var tGui = h ? '' : new URLSearchParams(location.search).get('t');   // từ trang Chọn size sang: ?t=17 → giữ đúng cỡ tay khách vừa đo
   if (!h) try { h = localStorage.getItem('nt-thiet-ke') || ''; } catch (er) {}
   var q = new URLSearchParams(h);
   chon.day = TK.day.filter(function (d) { return d.ma === q.get('d'); })[0] || null;
+  if (tGui) q.set('t', tGui);
   if (q.get('t')) { chon.tay = Math.min(20, Math.max(12, +q.get('t') || 15)); $('#coTay').value = chon.tay; $('#gtTay').textContent = String(chon.tay).replace('.', ',') + ' cm'; }
   if (q.get('v')) chon.vong = Math.min(5, Math.max(1, Math.round(+q.get('v') || 1)));
   var n = soHat();

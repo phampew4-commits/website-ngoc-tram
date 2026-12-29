@@ -121,7 +121,7 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
       if (!chon[k].some(function (v) { return NHOM[k].khop(x, v); })) return false;
     }
     if (khoang && boQua !== 'gia' && !trongKhoang(x, khoang)) return false;
-    return !tuCh || boDau(x.ten + ' ' + x.ma + ' ' + (x.mo_ta || '')).indexOf(boDau(tuCh)) >= 0;
+    return !tuCh || khopTim(x, tuCh);
   }
   function ketQua() {
     var r = conTrenWeb().filter(function (x) { return qua(x); });
@@ -131,7 +131,7 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
       if (sxCh === 'giam') return b.gia - a.gia;
       return uu(a) - uu(b) || ngaySo(b.ngay) - ngaySo(a.ngay) || b.gia - a.gia;
     });
-    return r;
+    return dungDauTruoc(r, tuCh);
   }
   var vuaTich = null;   /* ô lọc vừa tích (k|v) → chỉ ô đó chạy hiệu ứng nở */
   function veLoc() {
@@ -169,6 +169,8 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
     });
     var on = $('#chDm .dm-o.on .h'); $('#chDm').classList.toggle('co-vong', !!on);
     truotVien($('#chDmVong'), on);
+    var od = on && on.parentNode, k = $('#chDm');   // ô đang chọn nằm ngoài màn (điện thoại) thì kéo vào giữa
+    if (od && (od.offsetLeft < k.scrollLeft || od.offsetLeft + od.offsetWidth > k.scrollLeft + k.clientWidth)) k.scrollLeft = od.offsetLeft - (k.clientWidth - od.offsetWidth) / 2;
   }
   function veDm() {   // hàng ô danh mục tròn: ảnh món mới nhất của từng loại
     var tat = conTrenWeb(), dem = {};
@@ -505,7 +507,7 @@ if (document.body.dataset.trang === 'cua-hang') (function () {
       if (thanh._dinh !== dinh) { thanh._dinh = dinh; thanh.style.top = dinh + 'px'; }
       if (nen !== hien) {
         hien = nen; thanh.classList.toggle('hien', nen); document.body.classList.toggle('ch-bam-hien', nen);
-        if (nen) { var l = chon.loai.length === 1 ? chon.loai[0] : chon.loai.length ? null : ''; truotVien(vien, l == null ? null : nutCua(l), true); }
+        if (nen) { var l = chon.loai.length === 1 ? chon.loai[0] : chon.loai.length ? null : ''; var b0 = l == null ? null : nutCua(l); truotVien(vien, b0, true); giuTrongTam(b0); }
       }
       if (!hien) return;
       /* "Tất cả": vạch vàng nhỏ chạy theo loại của món đang nằm dưới thanh */

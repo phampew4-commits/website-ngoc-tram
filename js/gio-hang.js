@@ -128,7 +128,7 @@ function veGio() {
       '<aside class="gio-ben"><div class="gio-tom">' +
         tomHtml(muaDuoc, tong) + thanhShip(tong) +
         (MON.length > muaDuoc.length ? '<p class="gio-luuy">' + (MON.length - muaDuoc.length) + ' món không đặt được, bạn bỏ khỏi giỏ giúp cửa hàng nhé.</p>' : '') +
-        '<p class="gio-luuy">Chưa tính phí gửi. Cửa hàng báo phí khi xác nhận đơn.</p>' +
+        (tong >= NGUONG_SHIP ? '' : '<p class="gio-luuy">Chưa tính phí gửi. Cửa hàng báo phí khi xác nhận đơn.</p>') +   /* 29/12: đơn đã miễn ship thì không nói phí gửi nữa */
         '</div><div id="gioDat"></div></aside>' +
     '</div>';
   if (daVe) [].forEach.call(noiGio.querySelectorAll('[data-hien],.tieu-de'), function (x) { x.classList.add('hien'); });   // vẽ lại (đổi số lượng, bỏ món) thì không mờ-hiện lại cả trang
@@ -183,7 +183,7 @@ function veDat(muaDuoc, tong) {
     oNhap('ten', 'Họ tên', h.ten, 'autocomplete="name" required') +
     oNhap('sdt', 'Số điện thoại', h.sdt, 'type="tel" inputmode="numeric" autocomplete="tel" required') +
     oNhap('diaChi', 'Địa chỉ giao hàng', h.diaChi, 'autocomplete="street-address" required', true) +
-    (KHACH.user.email ? '' : oNhap('email', 'Email nhận hoá đơn <small>(không bắt buộc)</small>', h.email, 'type="email" inputmode="email" autocomplete="email"')) +   // 13/12: khách đăng nhập Zalo không có email → tự điền để nhận thư xác nhận + mã vận đơn
+    (KHACH.user.email ? '' : oNhap('email', 'Email nhận hoá đơn <small>(nếu có)</small>', h.email, 'type="email" inputmode="email" autocomplete="email"')) +   // 13/12: khách đăng nhập Zalo không có email → tự điền để nhận thư xác nhận + mã vận đơn
     oNhap('ghiChu', 'Ghi chú <small>(không bắt buộc)</small>', '', 'placeholder="Cỡ tay, cách gói, giờ nhận hàng…"', true) +
     veCachTra(tong) +
     '<label class="dong-y"><input type="checkbox" name="dongY" required><span>Tôi đồng ý để Ngọc Trầm dùng họ tên, số điện thoại, địa chỉ ở trên để xác nhận, giao đơn này và bảo hành, theo ' +
@@ -191,7 +191,7 @@ function veDat(muaDuoc, tong) {
     '<p class="loi-tk" id="loiDat" hidden></p>' +
     '<button class="nut dac gh-nut" type="submit" id="nutDat"><span class="gh-chu">Đặt mua · ' + gia(tong) + '</span>' +
       '<i class="gh-xoay" aria-hidden="true"></i><svg class="gh-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" pathLength="1"/></svg></button>' +
-    '<p class="gio-luuy">Đặt xong cửa hàng nhắn lại để xác nhận. Chưa cần trả trước.</p>' +
+    '<p class="gio-luuy" id="ghNhac">Đặt xong cửa hàng nhắn lại để xác nhận.<span> Chưa cần trả trước.</span></p>' +
     '</form>';
   $('#fDat').onsubmit = function (ev) { ev.preventDefault(); guiDon(muaDuoc, tong); };
   $('#fDat').addEventListener('change', function (ev) { if (ev.target.name === 'traTien') doiCachTra(tong); });
@@ -250,6 +250,7 @@ function doiCachTra(tong) {
   var cach = f.traTien ? f.traTien.value : 'cod';
   hop.innerHTML = khungTk(cach, tienTra(cach, tong), '');
   hop.hidden = !hop.innerHTML;
+  var nh = $('#ghNhac span'); if (nh) nh.hidden = cach !== 'cod';   // chọn chuyển khoản / cọc thì không ghi "chưa cần trả trước"
   if (!dangGui) nhanNut('Đặt mua · ' + gia(tong));
 }
 
@@ -264,11 +265,13 @@ function guiDon(muaDuoc, tong) {
     var p = $('#loiDat'); p.hidden = !s; p.textContent = s || '';
     if (o) {   // ô sai rung nhẹ rồi được chọn để sửa
       var l = o.closest('.gh-o, .dong-y'); if (l) { l.classList.remove('sai'); void l.offsetWidth; l.classList.add('sai'); }
+      (l || o).scrollIntoView({block: 'center', behavior: 'instant'});   // ô sai ở trên khuất màn thì đưa ra giữa màn
       try { o.focus({preventScroll: true}); } catch (er) { o.focus(); }
     }
   };
   var ten = f.ten.value.trim(), sdt = f.sdt.value.trim(), diaChi = f.diaChi.value.trim(), ghiChu = f.ghiChu.value.trim();
   if (ten.length < 2) return loi('Bạn điền họ tên giúp cửa hàng nhé.', f.ten);
+  if (!sdt) return loi('Bạn chưa điền số điện thoại.', f.sdt);
   if (sdt.replace(/\D/g, '').length < 9) return loi('Số điện thoại chưa đúng.', f.sdt);
   if (diaChi.length < 8) return loi('Bạn điền địa chỉ giao hàng đầy đủ hơn nhé.', f.diaChi);
   var email = KHACH.user.email || (f.email ? f.email.value.trim() : '');

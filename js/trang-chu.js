@@ -331,10 +331,10 @@ function dungHeroVoi(vids) {
     if (l === loaiDang || !boCua(l).length) return;
     loaiDang = l; var lan = ++luot; voi = true;
     $$('#heroLoai button').forEach(function (b) { var c = b.dataset.l === l; b.classList.toggle('on', c); b.setAttribute('aria-pressed', c); });
-    datVach(true); chuHero(l); clearTimeout(hen); nut.forEach(function (b) { b.classList.add('dung'); });
+    datVach(true); clearTimeout(hen); nut.forEach(function (b) { b.classList.add('dung'); });
     var cho1 = Promise.race([taiSan(l), new Promise(function (r) { setTimeout(r, 2500); })]);
     (function doi() {   // đợi lượt trước chạy hết rồi mới thay, không cắt ngang giữa chừng
-      var v = vaoXong; Promise.all([v, cho1]).then(function () { if (lan !== luot) return; if (v !== vaoXong) return doi(); thayBo(boCua(l)); });
+      var v = vaoXong; Promise.all([v, cho1]).then(function () { if (lan !== luot) return; if (v !== vaoXong) return doi(); chuHero(l); thayBo(boCua(l)); });   // 29/12: chữ đổi cùng lúc với ảnh, trước chữ đã sang loại mới mà ảnh còn loại cũ
     })();
   }
   $$('#heroLoai button').forEach(function (b) {
@@ -392,7 +392,7 @@ function dungNoiBat() {
 }
 
 /* ---------- bộ sưu tập: chữ lớn + ảnh theo chuột ---------- */
-function demLoai() { var d = {}; ds.forEach(function (x) { d[x.loai] = (d[x.loai] || 0) + 1; }); return d; }
+function demLoai() { var d = {}; conHang().forEach(function (x) { d[x.loai] = (d[x.loai] || 0) + 1; }); return d; }
 
 /* 25/12 anh xin: ảnh đẹp nổi ở hai bên chữ (mỗi bên 3), trôi theo chuột; rê vào loại nào thì cả 6 ảnh đổi thành món của loại đó. Chỉ máy tính; điện thoại giữ ảnh nhỏ cạnh tên.
    · Đổi ảnh: sửa TAM — 'mã món/ảnh thứ mấy' (đếm từ 0), 6 món đầu còn hàng được dùng, thiếu thì lấy thêm món còn hàng của loại đó. Lúc chưa rê: mỗi ảnh một loại (DAU).

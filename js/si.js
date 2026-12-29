@@ -37,7 +37,7 @@ var SI = (function () {
       return KHACH.san.then(function () {
         if (!KHACH.bat) return {buoc: 'loi'};
         var u = KHACH.user; if (!u) return {buoc: 'chua'};
-        var h = KHACH.ho || {}, t = {ten: h.ten || u.displayName || '', sdt: h.sdt || ''};
+        var h = KHACH.ho || {}, t = {ten: h.ten || u.displayName || '', sdt: h.sdt || ''}; t.tenTk = u.displayName || t.ten;
         return u.getIdTokenResult().then(function (v) {
           t.cach = v.signInProvider === 'custom' ? 'Zalo' : 'Google';
           if (v.signInProvider !== 'google.com' && !(v.signInProvider === 'custom' && /^zalo_/.test(u.uid))) { t.buoc = 'mail'; return t; }
@@ -139,7 +139,8 @@ var SI = (function () {
       $$('[data-so-si]').forEach(function (o) { o.textContent = n; o.hidden = !n; });
       $$('[data-si-ds]').forEach(function (b) {
         var co = SI.co(b.dataset.siDs); b.classList.toggle('on', co);
-        if (b.dataset.chu != null) b.innerHTML = (co ? IC_SI_CO : IC_SI_THEM) + '<span>' + (co ? 'Đã thêm vào danh sách sỉ' : 'Thêm vào danh sách sỉ') + '</span>';
+        if (b.classList.contains('tron')) b.innerHTML = co ? IC_SI_CO : IC_SI_THEM;
+        if (b.dataset.chu != null) b.innerHTML = (co ? IC_SI_CO : IC_SI_THEM) + '<span>' + (co ? 'Đã trong danh sách' : 'Thêm vào danh sách') + '</span>';
         b.setAttribute('aria-pressed', String(co));
       });
       SI.nghe.forEach(function (f) { f(); });
@@ -155,12 +156,12 @@ var SI = (function () {
     },
     /* chữ để dán Zalo: từng mã + tên + giá sỉ */
     chu: function (mon, d, tenKhach) {
-      var tong = 0, dong = mon.map(function (x) {
-        var g = d.g[khoa(x)] || 0; tong += g;
+      var tong = 0, hoi = 0, dong = mon.map(function (x) {
+        var g = d.g[khoa(x)] || 0; tong += g; if (!g) hoi++;
         return '• ' + x.ma + ' – ' + x.ten + ' – ' + (g ? gia(g) : 'hỏi giá sỉ');
       });
       return 'Chào Ngọc Trầm, mình là khách sỉ' + (tenKhach ? ' (' + tenKhach + ')' : '') + ', muốn lấy ' + (mon.length > 1 ? mon.length + ' mã' : 'mã') + ':\n' +
-        dong.join('\n') + (mon.length > 1 && tong ? '\nTạm tính theo giá sỉ: ' + gia(tong) : '');
+        dong.join('\n') + (mon.length > 1 && tong ? '\nTạm tính theo giá sỉ: ' + gia(tong) + (hoi ? ' (chưa gồm ' + hoi + ' món hỏi giá)' : '') : '');
     }
   };
 })();

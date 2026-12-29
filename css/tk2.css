@@ -284,5 +284,5 @@ html.trong-xuong .tk2~.tk-thanh.hien{translate:0 0}
 .tk2 .loc-charm{position:sticky;z-index:5;margin:0 calc(-40*var(--u)) calc(12*var(--u));padding:calc(12*var(--u)) calc(40*var(--u));background:var(--giay)}
 .tk2 .loc-charm::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--vien);opacity:0;transition:opacity .3s}
 .tk2 .loc-charm.bam::after{opacity:1}
-@media (max-width:900px){.tk2 .loc-charm{z-index:2;transition:top .32s var(--em);margin:0 -18px 10px;padding:8px 18px 10px;gap:8px}}
+@media (max-width:900px){.tk2 .loc-charm{z-index:5;transition:top .32s var(--em);margin:0 -18px 10px;padding:8px 18px 10px;gap:8px}}
 .tk2 .tk-bang{padding-bottom:calc(96*var(--u))}

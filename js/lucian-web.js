@@ -53,7 +53,7 @@
       '<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="100" rx="60" ry="44" fill="#f1d3bd" stroke="#d9b49a" stroke-width="2"/><circle class="lw-vong" cx="100" cy="100" r="70" fill="none" stroke="#c9a45c" stroke-width="12" stroke-dasharray="1 13" stroke-linecap="round"/></svg><div class="kq" aria-live="polite"></div>';
     choVua.appendChild(k);
     var ve2 = function () {
-      var ct = parseFloat(k.querySelector('#lw-ct').value.replace(',', '.')) || 0, sz = parseFloat(k.querySelector('#lw-sz').value.replace(',', '.')) || 0; if (!ct || !sz) return;
+      var ct = parseFloat(k.querySelector('#lw-ct').value.replace(',', '.')) || 0, sz = parseFloat(k.querySelector('#lw-sz').value.replace(',', '.')) || 0; if (!ct || !sz) { k.querySelector('.kq').innerHTML = '<small>Nhập đủ hai số đo để xem.</small>'; return; }
       // cổ tay ≈ elip tỉ lệ 1 : 0,74 có chu vi = ct; chuỗi ≈ vòng tròn chu vi = sz; thu phóng để vật lớn hơn rộng ~80px
       var a = ct / (Math.PI * 1.74), r = sz / (2 * Math.PI), s = 80 / Math.max(a, r);
       k.querySelector('circle.lw-vong').setAttribute('r', (r * s).toFixed(1)); k.querySelector('ellipse').setAttribute('rx', (a * s).toFixed(1)); k.querySelector('ellipse').setAttribute('ry', (a * s * .74).toFixed(1));
