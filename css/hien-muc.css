@@ -1,0 +1,35 @@
+/* TỪNG MỤC HIỆN LẦN LƯỢT KHI CUỘN TỚI (30/12) — nhịp lấy đúng của mẫu Solène: mờ .8s, trồi 28px trong .9s, mỗi phần cách nhau 90ms. JS: js/hien-muc.js
+   Chỉ dùng opacity / translate / clip-path (không đụng transform vì nhiều mục đã dùng), chạy xong thì js gỡ hết dấu. */
+[data-hm]{opacity:0;translate:0 1.75rem}
+[data-hm=trai]{translate:-4.5rem 0}
+[data-hm=phai]{translate:4.5rem 0}
+[data-hm=mo]{opacity:1;translate:none;clip-path:inset(100% 0 0 0)}
+[data-hm].hm-vao{opacity:1!important;translate:0 0!important;transition:opacity .8s cubic-bezier(.16,1,.3,1) calc(var(--hm-k,0)*90ms),translate .9s cubic-bezier(.16,1,.3,1) calc(var(--hm-k,0)*90ms)!important}
+[data-hm=mo].hm-vao{clip-path:inset(0);transition:clip-path 1.2s cubic-bezier(.16,1,.3,1) calc(var(--hm-k,0)*90ms)!important}
+[data-hm=trai].hm-vao,[data-hm=phai].hm-vao{transition-duration:.9s,1.2s!important}
+/* điện thoại: ô giá của Vòng bản neo theo cả danh sách, dòng nào có translate là ô giá bị bó vào dòng đó → dòng chỉ hiện rõ dần, không trồi */
+[data-hm=ro],[data-hm=ro].hm-vao{translate:none!important}
+[data-hm].hm-vao.hm-nhanh{transition-duration:.4s!important;transition-delay:0s!important}
+@media (prefers-reduced-motion:reduce){[data-hm]{opacity:1!important;translate:none!important;clip-path:none!important}}
+
+/* mỗi mục một màn diễn: phần bay vào không làm trang rộng ra */
+.hm-dien .bst,.hm-dien #lookbook,.hm-dien #tuThietKe,.hm-dien #noi-bat{overflow-x:clip}
+/* chỉ khoét tấm ảnh, lớp kem tan hai đầu vẫn phủ ngoài nên không lộ viền khung */
+.hm-dien .kp-anh picture{position:absolute;inset:0}
+/* Bộ sưu tập (30/12): ảnh món rơi xuống, năm ảnh kia bay lên. Ô đang chờ không để khay trống; ảnh treo cao hơn mép mục nên chỉ cắt ở đáy */
+@media (min-width:1024px){.hm-dien .bst-noi span{opacity:1;scale:1;translate:0 0;transition:scale .6s cubic-bezier(.16,1,.3,1),box-shadow .5s}.hm-dien .bst-ben{overflow:visible;clip-path:inset(-70vh 0 0 0)}}
+.hm-dien .di-vang.bst-noi span,.hm-dien .di-vang.di-khay span{background:none}
+/* Nhẫn: ảnh cận cảnh phủ cả mục rồi thu về ô lớn */
+.hm-can{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none;background:#cfc7ba}
+.hm-can img{position:absolute;max-width:none;object-fit:cover;transform-origin:0 0;will-change:transform}
+/* Tự thiết kế: khung hiện rõ dần, còn từng hạt nhô lên là do js/tk-3d.js vẽ thật trong cảnh 3D (che hình quạt thì cắt đôi hạt) */
+.tk-vong3d.hm-cho{opacity:0}
+.tk-vong3d.hm-len{animation:hm-ro .5s linear both}
+@keyframes hm-ro{from{opacity:0}to{opacity:1}}
+/* Safari iPhone: ảnh món lơ lửng nên nút bên dưới thành lớp riêng, bị cắt mất nét viền trên. Bóng trong suốt nới vùng vẽ ra 3px */
+.hm-dien .bst .khung>a.nut{box-shadow:0 0 0 3px rgba(30,58,69,.004)}
+/* Máy bật "Giảm chuyển động": bản cũ không gắn bst-hien nên sáu ảnh Bộ sưu tập ẩn mãi. Cho hiện sẵn, đứng yên */
+@media (prefers-reduced-motion:reduce){.bst .bst-noi span{opacity:1;scale:1;translate:0 0}}
+/* ảnh món cũng phóng nhẹ khi rê vào như năm ảnh kia */
+.bst-noi.di-o span{transition:scale .6s cubic-bezier(.16,1,.3,1),box-shadow .4s}
+.bst-hien .bst-noi.di-o.on:not(.di-vang) span{scale:1.07!important}

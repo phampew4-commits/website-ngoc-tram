@@ -64,10 +64,11 @@
       var r = el.getBoundingClientRect(), s = sec.getBoundingClientRect(), q = r.top - s.top;
       return {el: el, x: r.left, y: dau + q, w: r.width, h: r.height, p: p, dau: dau, vao: dau - Math.max(a, 80), ra: dau + a, ghim: ghim, r: parseFloat(getComputedStyle(bk || el).borderTopLeftRadius) || 0};
     }
+    var tO = oB.style.transform; oB.style.transform = '';   /* đo đúng ô, không tính phần đang trôi theo chuột */
     var dB = Math.round(hero.getBoundingClientRect().bottom + y);
     var dL = Math.round(lb.getBoundingClientRect().top + y);   /* mục Tinh hoa: chỗ ảnh nhỏ giữa dòng chữ, js/lookbook.js tính sẵn nên không lệ thuộc đang ở nấc nào */
     tram = [o(chieu, hero, DI.cur.p[0], 0, false, $1('.ha-the')), o(oB, bst, DI.cur.p[1], dB, dinh, oB.firstChild), o(oN, nb, DI.cur.p[2], Math.round(nb.getBoundingClientRect().top + y)), {el: oL, x: lo.x, y: dL + lo.y, w: lo.w, h: lo.h, r: lo.r, p: DI.cur.p[3], dau: dL, vao: dL - Math.max(a, 80), ra: dL + a, ghim: true}];
-    tram[0].vao = -1e9; tram[0].ra = 36; tram[3].ra = 1e9; moi = true;
+    oB.style.transform = tO; tram[0].vao = -1e9; tram[0].ra = 36; tram[3].ra = 1e9; moi = true;
     ve();
   }
   function tai(k, y) { var s = tram[k]; return {x: s.x, y: s.y - (s.ghim ? Math.min(y, s.dau) : y), w: s.w, h: s.h, r: s.r, p: s.p}; }
@@ -88,6 +89,44 @@
   function vang(k) { for (var i = 0; i < 4; i++) tram[i].el.classList.toggle('di-vang', i !== k); }
   function san(k) { if (k === 3) { var im = tram[3].el.firstElementChild; return im && im.complete && im.naturalWidth > 0; } if (k === 0) return true; var a = tram[k].el.querySelector('.di-anh'); return a && a.complete; }
   function zoomDau() { var t = theDau(), c = t && !t.querySelector('video') && t.querySelector('.ha-trong'); return c ? c.getBoundingClientRect().width / Math.max(1, t.offsetWidth) : 1; }
+  /* 30/12 anh xin: ảnh món tới Bộ sưu tập phải RƠI tự nhiên. Khi cuộn xuống, ảnh được tung lên sát mép trên màn (treo), trang gần dừng thì thả ra:
+     rơi có trọng lực + sức cản không khí, chao như tờ ảnh, quá đà một chút rồi nẩy về, sau đó lơ lửng nhẹ. lech = ô đang lệch khỏi chỗ đứng bao nhiêu (px, px, độ). */
+  var O0 = {x: 0, y: 0, r: 0}, lA = O0, lB = O0, tuTren = false, chayO = null;
+  function treo() { var s = tai(1, tram[1].vao), H = goc.clientHeight; return {x: 0, y: -Math.min(H * .55, s.y + s.h * .3), r: -7}; }
+  function lech(el) { var c = getComputedStyle(el.firstChild), t = c.transform, m = new DOMMatrix(!t || t === 'none' ? '' : t), d = el === kh ? 0 : SAU; return {x: m.e - cx * d, y: m.f - cy * d, r: Math.atan2(m.b, m.a) * 57.2958, s: parseFloat(c.scale) || 1}; }
+  /* 30/12 anh báo ảnh này không theo chuột: trôi + nghiêng theo chuột y như năm ảnh kia (cùng công thức noiBst trong js/trang-chu.js, độ sâu ô thứ 5 = 40px) */
+  var SAU = 40, mx = 0, my = 0, cx = 0, cy = 0, cLuc = 0, cRaf = 0;
+  function nghiengChuot() { var a = tram.length && tram[1].el; if (a && a !== kh) a.style.transform = cx || cy ? 'translate3d(' + (-cx * SAU).toFixed(1) + 'px,' + (-cy * SAU).toFixed(1) + 'px,0) rotateY(' + (cx * 7).toFixed(2) + 'deg) rotateX(' + (-cy * 7).toFixed(2) + 'deg)' : ''; }
+  function buocChuot(t) {
+    cRaf = 0; if (ve.o !== 1) { cLuc = 0; return; }
+    var g = 1 - Math.pow(.93, cLuc ? Math.min(6, (t - cLuc) / 8.33) : 1); cLuc = t; cx += (mx - cx) * g; cy += (my - cy) * g;
+    if (Math.abs(mx - cx) + Math.abs(my - cy) > .002) cRaf = requestAnimationFrame(buocChuot); else { cx = mx; cy = my; cLuc = 0; }
+    nghiengChuot();
+  }
+  function goiChuot() { if (!cRaf && ve.o === 1 && tram.length && tram[1].el !== kh) cRaf = requestAnimationFrame(buocChuot); }
+  function thaChuot() { cx = cy = 0; nghiengChuot(); }   /* vừa đáp xuống hay vừa bay đi: về đúng ô, rồi mới từ từ theo chuột */
+  if (matchMedia('(hover:hover)').matches) {
+    bst.addEventListener('mousemove', function (ev) { var r = bst.getBoundingClientRect(); mx = (ev.clientX / r.width - .5) * 2; my = ((ev.clientY - r.top) / r.height - .5) * 2; goiChuot(); }, {passive: true});
+    bst.addEventListener('mouseleave', function () { mx = my = 0; goiChuot(); });
+  }
+  function dungO() { if (chayO) { chayO.onfinish = null; chayO.cancel(); chayO = null; } }
+  function khungO(x, y, r) { return 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + r.toFixed(3) + 'deg)'; }
+  function troi(el) { dungO(); chayO = el.firstChild.animate([0, 7, 0, -7, 0].map(function (v, i) { return {transform: khungO(0, v, [0, .5, 0, -.5, 0][i]), easing: i % 2 ? 'ease-in' : 'ease-out'}; }), {duration: 9000, iterations: Infinity}); }
+  function dap(el, l) {   /* đáp xuống êm từ chỗ ảnh đang bay: không nhảy hình */
+    if (!el.firstChild.animate || (Math.abs(l.x) + Math.abs(l.y) < 1 && Math.abs((l.s || 1) - 1) < .005)) { troi(el); return; }
+    dungO(); chayO = el.firstChild.animate([{transform: khungO(l.x, l.y, l.r) + ' scale(' + (l.s || 1).toFixed(4) + ')'}, {transform: khungO(0, 0, 0) + ' scale(1)'}], {duration: 800, easing: 'cubic-bezier(.22,.8,.3,1)'}); chayO.onfinish = function () { chayO = null; troi(el); };
+  }
+  function roi(el, l) {
+    if (!el.firstChild.animate) return; if (l.y > -60) { dap(el, l); return; }
+    dungO(); var y = l.y, v = 0, K = [], n = 0, N = 2.7 * 240, dt = 1 / 240;
+    for (; n <= N; n++) {
+      if (n % 4 === 0) { var t = n * dt, tat = Math.exp(-1.15 * t), het = kep((N - n) / (N * .2)); K.push({transform: khungO(l.x * (1 - kep(t / .8)) + 24 * Math.sin(3.7 * t) * tat * het, y * het, l.r * Math.cos(3.7 * t) * tat * het)}); }
+      v += (y < 0 && !roi.cham ? 2700 - 3.6 * v : (W9() ? -72 * y - 6.6 * v : -150 * y - 11 * v)) * dt; y += v * dt; if (y >= 0) roi.cham = 1;
+    }
+    roi.cham = 0; chayO = el.firstChild.animate(K, {duration: 2700, easing: 'linear'}); chayO.onfinish = function () { chayO = null; troi(el); };
+  }
+  function W9() { return innerWidth >= 1024; }   /* điện thoại: quá đà ít thôi, kẻo che dòng chữ ngay dưới */
+  function lechTai(R, l, k) { var f = ((l.s || 1) - 1) * k; R.x += l.x * k - R.w * f / 2; R.y += l.y * k - R.h * f / 2; R.w *= 1 + f; R.h *= 1 + f; return R; }
   var cho = 0, truocY = 0, moi = false;
   function ve() {
     raf = 0; if (!tram.length) return;
@@ -98,18 +137,20 @@
     for (i = 0; i < 4; i++) if (y >= tram[i].vao && y <= tram[i].ra) k = i;
     if (y > 8 && !DI.cur.tai) { DI.cur.tai = new Image(); DI.cur.tai.referrerPolicy = 'no-referrer'; DI.cur.tai.src = DI.cur.lon; }   /* bản lớn cho lookbook: bắt đầu cuộn mới tải, khỏi tốn mạng */
     if (y > 8 && henDoi) { capNhat(); return; }
+    if (y < tram[1].vao) tuTren = true; else if (y > tram[1].ra) tuTren = false;
     if (k >= 0) {
-      if (san(k)) { if (ve.o !== k) { ve.o = k; vang(k); if (k < 3 && DI.lbDat) DI.lbDat(DI.cur); L1.style.visibility = L2.style.visibility = bong.style.visibility = 'hidden'; goc.classList.remove('di-di'); } doan = -1; return; }
-      vang(-1); ve.o = -1; doan = -2; if (okL1) dat(L1, tai(k, y), RW, RH, tram[k].p, 1, 0, 0); if (!okL1 && coL2) L2.style.opacity = 1; if (!okL1 && coL2) dat(L2, tai(k, y), parseFloat(L2.style.width), parseFloat(L2.style.height), .5, 1, 0, 0); else L2.style.visibility = 'hidden'; bong.style.visibility = 'hidden';
+      if (san(k)) { if (ve.o !== k) { ve.o = k; vang(k); if (k === 1) { thaChuot(); goiChuot(); if (tuTren) { roi(tram[1].el, doan === 0 || doan === -2 ? lB : treo()); tuTren = false; } else dap(tram[1].el, doan === 1 ? lA : doan === 0 ? lB : O0); } if (k < 3 && DI.lbDat) DI.lbDat(DI.cur); L1.style.visibility = L2.style.visibility = bong.style.visibility = 'hidden'; goc.classList.remove('di-di'); } doan = -1; return; }
+      var lc = k === 1 && tuTren ? (doan === 0 || doan === -2 ? lB : (lB = treo())) : O0; vang(-1); ve.o = -1; doan = -2; if (okL1) dat(L1, lechTai(tai(k, y), lc, 1), RW, RH, tram[k].p, 1, lc.r, 0); if (!okL1 && coL2) L2.style.opacity = 1; if (!okL1 && coL2) dat(L2, tai(k, y), parseFloat(L2.style.width), parseFloat(L2.style.height), .5, 1, 0, 0); else L2.style.visibility = 'hidden'; bong.style.visibility = 'hidden';
       cancelAnimationFrame(cho); cho = requestAnimationFrame(ve); return;   /* ảnh thật chưa sẵn: ảnh bay đứng thay tới khi xong */
     }
     for (i = 0; i < 3; i++) if (y > tram[i].ra && y < tram[i + 1].vao) k = i;
     if (k < 0) return;
-    if (doan !== k) { doan = k; ve.o = -1; chup(k); moi = true; goc.classList.add('di-di'); }
+    if (doan !== k) { lA = k === 1 && ve.o === 1 ? lech(tram[1].el) : O0; lB = k === 0 ? (ve.o === 1 ? lech(tram[1].el) : treo()) : O0; dungO(); thaChuot(); doan = k; ve.o = -1; chup(k); moi = true; goc.classList.add('di-di'); }
     if (moi) { moi = false; vang(-1); }   /* thẻ vừa dựng lại cho món mới: ô vẫn phải để trống khi ảnh đang bay */
     var A = tai(k, tram[k].ra), B = tai(k + 1, tram[k + 1].vao), t = kep((y - tram[k].ra) / (tram[k + 1].vao - tram[k].ra)), e = em(t), z = k === 0 ? tron(zoomDau(), 1, e) : 1;
     var cung = Math.sin(Math.PI * e), nghieng = cung * (B.x + B.w / 2 > A.x + A.w / 2 ? 2.4 : -2.4);
     var R = {x: tron(A.x, B.x, e), y: tron(A.y - (tram[k].ghim ? 0 : y - tram[k].ra), B.y + tram[k + 1].vao - y, e), w: tron(A.w, B.w, e), h: tron(A.h, B.h, e), r: tron(A.r, B.r, e)};
+    nghieng += lA.r * (1 - e) + lB.r * e; lechTai(lechTai(R, lA, 1 - e), lB, e);
     if (okL1) dat(L1, R, RW, RH, tron(A.p, B.p, e), z, nghieng, 0);
     if (coL2) {
       var cung1 = k === 0, c = !okL1 ? 0 : k === 0 ? kep((e - .04) / .4) : cung1 ? kep((.96 - e) / .4) : kep((1 - e) / .75);

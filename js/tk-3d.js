@@ -54,6 +54,15 @@
     else if (buoc === 1) chu('Cỡ tay ' + coTay.toFixed(1).replace('.', ',') + ' cm', soHat(d, coTay) + ' hạt · ' + d.co + ' ly', '1');
     else chu('Charm vàng', 'Kéo charm tới đúng chỗ bạn muốn', '2');
   }
+  /* 30/12 chuỗi hiện lên khi khách cuộn tới: từng hạt nảy lên đúng chỗ của nó, nối nhau quanh vòng (js/hien-muc.js gọi). hl: 0 thường · 1 đang chờ, chưa có hạt nào · 2 đang hiện.
+     Trong lúc hiện thì giữ nguyên một loại dây, chưa có charm, đồng hồ các bước tính lại từ đầu. */
+  var hl = 0, hlT = 0, HL_NOI = 1500, HL_HAT = 720;
+  the.hienLen = function (chay) { if (!chay) { hl = 1; return; } hl = 2; hlT = 0; };
+  function hlBatDau(t) { hlT = t; dayI = DAY.length - 1; datBuoc(0); batDau = t; daDoi = 2; coTay = 15.5; nut[0].classList.remove('on'); void nut[0].offsetWidth; nut[0].classList.add('on'); }
+  function hlHat(i, n, t) {   // 0 → 1, quá đà nhẹ rồi về đúng cỡ
+    if (!hl) return 1; if (hl === 1) return 0;
+    var u = (t - hlT - HL_NOI * i / n) / HL_HAT; if (u <= 0) return 0; if (u >= 1) return 1; u -= 1; return 1 + 2.3 * u * u * u + 1.3 * u * u;
+  }
   var nhipT = 0;
   function nhip(t) {   // đồng hồ chung: đổi bước, đổi dây, cỡ tay
     var tg = t - batDau;
@@ -77,10 +86,13 @@
   }
   // chỉ tải three khi khối sắp vào màn hình
   if ('IntersectionObserver' in window) {
-    var io0 = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io0.disconnect(); tai(); } }, { rootMargin: '600px 0px' });
+    /* 30/12: dựng chuỗi mất chừng 0,3 giây, trước đây rơi đúng lúc khách cuộn vào nên khựng. Giờ canh lúc trang đứng yên 0,7 giây rồi dựng sẵn; khách tới sát mà chưa kịp thì dựng luôn */
+    var henTai = 0, goDung = function () { clearTimeout(henTai); removeEventListener('scroll', canhYen); io0.disconnect(); tai(); };
+    function canhYen() { clearTimeout(henTai); henTai = setTimeout(goDung, 700); }
+    var io0 = new IntersectionObserver(function (es) { if (es[0].isIntersecting) goDung(); }, { rootMargin: '600px 0px' });
     io0.observe(sec);
   } else tai();
-  setTimeout(tai, 4000);
+  if (window.IntersectionObserver) setTimeout(function () { if (!daTai) { addEventListener('scroll', canhYen, { passive: true }); canhYen(); } }, 2500); else setTimeout(tai, 4000);
 
   function dung(THREE) {
     var R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -153,7 +165,7 @@
       hat.setColorAt(i, H[i].c);
     }
     // dây chun
-    var day = new THREE.Mesh(new THREE.TorusGeometry(1, .025, 8, 160), new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: .6 }));
+    var day = new THREE.Mesh(new THREE.TorusGeometry(1, .025, 8, 160), new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: .6, transparent: true }));
     day.rotation.x = Math.PI / 2; quay.add(day);
 
     // ---- charm vàng ----
@@ -223,7 +235,10 @@
       (function f(t) {
         if (!dangHien || document.hidden) { chayLoop = false; return; }
         var dt = Math.min(.05, (t - truoc) / 1000); truoc = t;
-        nhip(t);
+        if (hl === 2 && !hlT) { hlBatDau(t); xoay = -Math.PI / 2 - .3; }
+        if (hl === 1) batDau = t;
+        if (hl === 2 && t - hlT > HL_NOI + HL_HAT) hl = 0;
+        nhip(t); if (hl) C.forEach(function (c) { c.hien = 0; });
         var d = DAY[dayI], tg = (t - batDau) / 1000;
         var n = soHat(d, coTay), bMuc = d.co / 20;   // bán kính hạt: 6 ly → .3
         bChay += (bMuc - bChay) * Math.min(1, dt * 5);
@@ -255,17 +270,18 @@
         muc.forEach(function (m) {
           var a = (goc + m.rong / 2) / BK; goc += m.rong;
           tam.set(Math.cos(a) * BK, 0, Math.sin(a) * BK);
-          var mu = Math.min(1, dt * 6);
+          var mu = hl ? 1 : Math.min(1, dt * 6);
           if (m.hat !== undefined) { var h = H[m.hat]; if (h.s < .02) h.p.copy(tam); else h.p.lerp(tam, mu); h.a = a; }
           else { if (m.charm.e < .02) m.charm.p.copy(tam); else m.charm.p.lerp(tam, mu); m.charm.a = Math.atan2(m.charm.p.z, m.charm.p.x); }
         });
         for (i = 0; i < MAX; i++) {
           var h = H[i], on = i < n;
-          h.s += ((on ? bChay : 0) - h.s) * Math.min(1, dt * 6);
-          h.c.lerp(mTam.clone().lerp(mDam, .25 + h.r * .5).offsetHSL((h.r - .5) * .025, .05, 0), Math.min(1, dt * 3.5));
+          h.s += ((on ? bChay : 0) - h.s) * (hl ? 1 : Math.min(1, dt * 6));
+          h.c.lerp(mTam.clone().lerp(mDam, .25 + h.r * .5).offsetHSL((h.r - .5) * .025, .05, 0), hl ? 1 : Math.min(1, dt * 3.5));
           hat.setColorAt(i, h.c);
-          sc.setScalar(Math.max(h.s, 1e-4));
-          m4.compose(h.p, h.q, sc); hat.setMatrixAt(i, m4);
+          var hf = on ? hlHat(i, n, t) : 1; tam.copy(h.p); tam.y -= (1 - hf) * .7;   // chưa hiện hết thì còn ở thấp, vừa lớn vừa nhô lên
+          sc.setScalar(Math.max(h.s * hf, 1e-4));
+          m4.compose(tam, h.q, sc); hat.setMatrixAt(i, m4);
         }
         hat.instanceMatrix.needsUpdate = true; hat.instanceColor.needsUpdate = true;
         C.forEach(function (c) {
@@ -282,6 +298,7 @@
             c.g.scale.setScalar((.6 + .4 * e) * kc);
           }
         });
+        var hd = !hl ? 1 : hl === 1 ? 0 : Math.max(0, Math.min(1, (t - hlT - HL_NOI * .75) / 700)); day.material.opacity = hd; bong.material.opacity = .6 * hd;   // dây chun và bóng hiện sau cùng, không lộ dây trần
         day.scale.setScalar(BK); bong.scale.setScalar(BK * 2.25);
 
         // xoay: tự quay chậm + quán tính khi kéo
@@ -295,6 +312,8 @@
       })(t);
     }
     document.addEventListener('visibilitychange', function () { if (!document.hidden && dangHien) { truoc = performance.now(); loop(truoc); } });
+    /* vẽ thử một lần đủ cả charm: chất liệu dựng xong từ lúc trang đang yên, tới khi hiện thì không khựng */
+    C.forEach(function (c) { c.g.visible = true; }); R.compile(canh, cam); R.render(canh, cam); C.forEach(function (c) { c.g.visible = false; });
     loop(performance.now());
     the.classList.add('co-3d');
   }
