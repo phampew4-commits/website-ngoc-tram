@@ -291,6 +291,8 @@ function motCham(chuyen, loi, rung) {
 function b64u(b) { var t = ''; new Uint8Array(b).forEach(function (x) { t += String.fromCharCode(x); }); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function vaoZalo() {
   if (!ZALO.app || !ZALO.may) return Promise.reject({tin: 'Đăng nhập Zalo cửa hàng đang cài đặt — bạn dùng Google hoặc email trước nhé.'});
+  /* 30/12: Zalo chỉ nhận địa chỉ web thật; bấm ở bản thử trên máy (localhost) là ra trang lỗi -14003 của Zalo → báo ngay tại chỗ */
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return Promise.reject({tin: 'Đây là bản xem thử nên không vào bằng Zalo được. Bạn mở ngoctramjewelry.com để đăng nhập nhé.'});
   var v = b64u(crypto.getRandomValues(new Uint8Array(32))), st = b64u(crypto.getRandomValues(new Uint8Array(12)));
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function (h) {
     // localStorage: trên điện thoại Zalo có thể mở lại web ở tab khác
