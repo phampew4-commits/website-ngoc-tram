@@ -6,7 +6,7 @@
   if (GIAM_) { DI.chon = function () {}; return; }
   /* ảnh chụp còn dính tem giá / tem mã (soi tay 26/12): không dùng cho ảnh bay và lookbook, lấy ảnh kế tiếp của món */
   var TEM = '1Ri3mcsMGLXjdaE03lGD8kcjqbUGIycwY 1oD1ewwHh40O_jMrPVm8xKvfRZGBtnU5f 1AOWcCrlW1jpa2n7xslm2jeU0YmY0_SGJ 12TxIWlh9pw3Wt9KX2_IYU9CZcfFcaJII 1E_lWiA-TQsPUSv8mZk1zz76RAc4fIaly 1YoVVEpgf1O0O6E_kIiuPcG2u-22IMV0N 1uVvB7Nfn0MXmZCmE2y1G_n7w1x7pe9YO 1G_NZkHMVemLU05ypafplrw_34I71rYna 1Z6GxRfoVXcE9LahamPqKGzE8CDk5JomA 1SjMuL3ij0mtp6F3Y87z9t3-QMg9hj-ze 1fpqVQUHfC-NvFJ8m6szaTgD-vRAwY_J6 10bIxYW3j2qBoHinvOe9kCrrHVYfUu5Mx 1m1AtvrOiiEnJjM49PPRb3pkC2fil-n4L 1Tn39ADHMufoRLvCymudFR5hJHGC8dXR9 1GVdXWt7RwI3cyGeW9phElluTsbEjyznz'.split(' ');
-  DI.sach = function (x) { var a = x.anh.filter(function (i) { return TEM.indexOf(i) < 0; }); return a.length ? a : x.anh; };
+  DI.sach = function (x) { var a = x.anh.filter(function (i) { return TEM.indexOf(String(i).split('~')[0]) < 0; }); return a.length ? a : x.anh; };
   /* ---- món đang đi = món khách đang xem ở đầu trang ---- */
   DI.p = function (x) { return String(x.ma) === MA ? [.4, .35, .5, .5] : [.5, .5, .5, .5]; };
   var ROI = innerWidth <= 900 ? 900 : 1200, henDoi = 0;
@@ -14,7 +14,7 @@
     if (!m || !m.x || !(m.x.anh || []).length) return;
     var x = m.x, l = m.a == null && DI.look(x), id = m.a != null ? x.anh[m.a] : DI.sach(x)[0];
     if (DI.cur && DI.cur.x === x && DI.cur.url === (l || anh(id, ROI))) return;
-    var c = DI.cur = {x: x, id: id, url: l || anh(id, ROI), lon: l || anh(id, 1600), p: DI.p(x), khoa: l ? '/lookbook/' + x.ma + '-' : id};
+    var c = DI.cur = {x: x, id: id, url: l || anh(id, ROI), lon: l || anh(id, 1600), p: DI.p(x), khoa: l ? '/lookbook/' + x.ma + '-' : String(id).split('~')[0]};
     okL1 = false; var im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = c.url;
     im.decode().catch(function () {}).then(function () {
       if (DI.cur !== c || !im.naturalWidth) return;

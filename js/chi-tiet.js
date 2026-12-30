@@ -208,7 +208,7 @@ function dungTrang(x) {
 /* ảnh dọc ghép nhiều tấm, hoặc ảnh nhỏ kém nét → không phóng tràn màn, hiện gọn trong khung cho khỏi vỡ */
 function anhLech() {
   $$('#khungAnh figure img').forEach(function (im) {
-    function xet() { var w = im.naturalWidth, h = im.naturalHeight; if (w) im.closest('figure').classList.toggle('gon', w / h < .7 || Math.min(w, h) < 620); }
+    function xet() { var w = im.naturalWidth, h = im.naturalHeight; if (w) { var f = im.closest('figure').classList; f.toggle('gon', w / h < .7 || Math.min(w, h) < 620); f.toggle('ngang', w / h > 1.4); } }
     if (im.complete) xet(); im.addEventListener('load', xet);
   });
 }

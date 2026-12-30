@@ -11,6 +11,7 @@ body.trang-trong:has(.sp-man) .dau{position:fixed}
 /* ảnh ghép dọc hoặc nhỏ: để gọn, không phóng vỡ */
 .sp-man .khung-anh figure.gon{-webkit-mask-image:none;mask-image:none;display:grid;place-items:center;padding:calc(92px*var(--z)) 8% calc(60px*var(--z))}
 .sp-man .khung-anh figure.gon img{width:auto;height:auto;max-width:min(100%,560px);max-height:100%;min-height:0;object-fit:contain;border-radius:calc(14px*var(--z))}
+.sp-man .khung-anh figure.gon.ngang img{max-width:min(100%,780px)}   /* ảnh ngang tách từ ảnh ghép ba tầng */
 .sp-man .cho-anh{animation:none}.sp-man .cho-anh .sp-truoc-anh{-webkit-mask-image:linear-gradient(90deg,#000 56%,transparent 99%);mask-image:linear-gradient(90deg,#000 56%,transparent 99%)}
 .sp-man .mui-ten{z-index:4;background:rgba(10,20,17,.42);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 .sp-man .mui-ten.phai{right:22%}.sp-man .mui-ten.trai{left:calc(24px*var(--z))}

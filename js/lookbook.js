@@ -109,7 +109,10 @@
       ds_ = diem.map(function (d) { return G + look.ma + '-' + d.k + '.webp' + BAN; });
     }
     var khoAnh = window.DI && DI.sach ? DI.sach(x) : x.anh;
-    if (!ds_.length) { diem = []; ds_ = khoAnh.filter(function (a) { return a !== m.id; }); }
+    if (!ds_.length) {   /* 30/12: ảnh cận tách từ ảnh ghép 2 tầng lên trước (đúng ý "từng charm nhỏ"), tách từ 3 tầng nhỏ hơn nên để cuối */
+      var bac = function (a) { return /~\d2$/.test(a) ? 0 : /~\d3$/.test(a) ? 2 : 1; };
+      diem = []; ds_ = khoAnh.filter(function (a) { return a !== m.id; }).map(function (a, i) { return [bac(a), i, a]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (a) { return a[2]; });
+    }
     k = {x: x, lon: m.lon, diem: diem, so: Math.min(2, ds_.length)};
     var dau = anhMoi(m.lon, x.ten); khung.replaceChildren(dau); dau.addEventListener('load', coAnh);
     for (var n = 0; n < k.so; n++) khung.appendChild(anhMoi('data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==', ''));

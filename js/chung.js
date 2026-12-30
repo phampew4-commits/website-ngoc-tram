@@ -35,7 +35,12 @@ document.addEventListener('keydown', function (ev) {
 function $(s) { return document.querySelector(s); }
 function $$(s) { return [].slice.call(document.querySelectorAll(s)); }
 function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (x) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]; }); }
-function anh(id, w) { return /[\/.]/.test(id) ? id : 'https://lh3.googleusercontent.com/d/' + id + '=w' + (w || 600); }   // id Drive · hoặc đường dẫn ảnh trên web (img/day-tron/…)
+function anh(id, w) {
+  if (/[\/.]/.test(id)) return id;
+  var g = /^(.+)~(\d)(\d)$/.exec(id), c = '';   // "<id>~12" = tầng 1 của ảnh ghép 2 tầng (tachGhep): máy chủ ảnh tự cắt, bớt 3 phần nghìn ở mép cho khỏi dính đường ghép
+  if (g) { var h = function (v) { return ('000' + Math.round(v * 65535).toString(16)).slice(-4); }, n = +g[3], k = +g[2]; id = g[1]; c = '-fcrop64=1,0000' + h((k - 1) / n + (k > 1 ? .003 : 0)) + 'ffff' + h(k / n - (k < n ? .003 : 0)); }
+  return 'https://lh3.googleusercontent.com/d/' + id + '=w' + (w || 600) + c;
+}   // id Drive · hoặc đường dẫn ảnh trên web (img/day-tron/…)
 function gia(n) { return n ? n.toLocaleString('vi-VN') + 'đ' : 'Liên hệ'; }
 function khoa(x) { return x.id || x.ma; }
 function boDau(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
@@ -559,7 +564,19 @@ requestAnimationFrame(function () { setTimeout(function () { $$('.hero .tieu-de,
 /* ---------- dữ liệu ---------- */
 /* Tải JSON nhanh: trang khai báo <link rel="preload" href="x.json?v=PHIÊN"> trong <head> → tải song song ngay từ đầu.
    Máy khách đã có đúng phiên này (lưu lần trước) → dùng luôn, khỏi chờ mạng. Phiên do xuat_du_lieu.py ghi khi xuất. */
-function taiJson(ten) {
+/* 30/12: ảnh cận charm hay là 2–3 ảnh ngang ghép chồng thành một tấm dọc → tách thành từng ảnh riêng, đứng liền nhau trong bộ ảnh của món.
+   x.ghep = [[thứ tự ảnh, số tầng], …] do noi-bo/anh_ghep.py dò lúc xuất kho. Chỗ nào ghi sẵn thứ tự ảnh của món (ảnh theo màu) thì dời theo. */
+function tachGhep(d) {
+  (Array.isArray(d) ? d : []).forEach(function (x) {
+    if (!x.ghep || !x.anh) return;
+    var so = {}, vt = [], r = []; x.ghep.forEach(function (g) { so[g[0]] = g[1]; }); delete x.ghep;
+    x.anh.forEach(function (id, i) { vt[i] = r.length; if (!so[i]) return r.push(id); for (var k = 1; k <= so[i]; k++) r.push(id + '~' + k + so[i]); });
+    x.anh = r; (x.mau || []).forEach(function (m) { m.anh = vt[+m.anh || 0] || 0; });
+  });
+  return d;
+}
+function taiJson(ten) { return taiJsonGoc(ten).then(ten === 'data/san-pham.json' ? tachGhep : function (d) { return d; }); }
+function taiJsonGoc(ten) {
   var l = document.querySelector('link[rel="preload"][href^="' + ten + '"]'), url = l ? l.getAttribute('href') : ten, v = (url.split('v=')[1] || '');
   try { var c = JSON.parse(localStorage.getItem('dl:' + ten) || 'null'); if (c && v && c.v === v) return Promise.resolve(c.d); } catch (er) {}
   return fetch(url, v ? {} : {cache: 'no-cache'}).then(function (r) { return r.json(); }).then(function (d) {
