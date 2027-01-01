@@ -1,0 +1,307 @@
+/* Trang Trầm hương 30/12: giữ nguyên bố cục, nâng hiệu ứng lúc mục hiện ra và cho khách tương tác. JS: js/tram-nang.js
+   Các biến theo thanh cuộn do JS ghi thẳng vào đúng phần tử cần (không ghi lên cả mục). Tắt JS hay giảm chuyển động thì mọi thứ đứng yên ở trạng thái cuối. */
+
+/* ---------- bỏ số thứ tự ---------- */
+.th-gt .nho{letter-spacing:.14em}
+.th-dieu a{gap:0}
+.th-dung-ds li::before{content:"";width:calc(18px*var(--z));height:calc(10px*var(--z));margin:calc(4px*var(--z)) 0 0 calc(7px*var(--z));background:none;
+  border-left:1.6px solid var(--vang);border-bottom:1.6px solid var(--vang);transform-origin:0 100%;rotate:-46deg;scale:.72;clip-path:inset(-2px)}
+.nang .th-dung-ds li::before{clip-path:inset(-2px 102% -2px -2px);transition:clip-path .7s var(--muot) .15s}
+.nang .th-dung-ds li.tn-dau::before{clip-path:inset(-2px)}
+.th-x-moc .so{width:calc(12px*var(--z));height:calc(12px*var(--z));border:1px solid var(--vang2);border-radius:50%;transition:background .4s,box-shadow .5s}
+.th-x-moc.dang .so{background:var(--vang2);box-shadow:0 0 0 calc(5px*var(--z)) rgba(209,173,102,.18)}
+
+/* ---------- thanh chọn dòng trầm: vạch vàng chạy theo quãng đã xem của dòng đó ---------- */
+.th-dieu-nen{overflow:hidden}
+.th-dieu-nen i{position:absolute;left:calc(17px*var(--z));right:calc(17px*var(--z));bottom:calc(5px*var(--z));height:calc(1.5px*var(--z));border-radius:9px;background:var(--vang2);transform-origin:0 50%;transform:scaleX(0)}
+
+/* ---------- giới thiệu từng dòng: chữ trượt ra từ phía khung vòm như kéo ngăn tủ ---------- */
+.nang .th-gt-chu[data-tru] .dong-chu>span{translate:0 0;transition:none}
+.nang .th-gt-chu .nho[data-hien],.nang .th-gt-chu .th-gt-mo[data-hien],.nang .th-ke p[data-hien]{opacity:1;translate:none}
+.nang .tn-tu{opacity:.16}
+/* dòng đặc điểm: vạch vàng kẻ ngang, chữ hiện theo; có mô hình thì chạm được để nhìn sát */
+.nang .th-dd li{position:relative}
+.nang .th-dd::before{content:none}
+.nang .th-dd li::after{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,var(--vang2),transparent);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.3s var(--muot) calc(var(--k,0)*.18s + .15s);pointer-events:none}
+.nang .th-dd.hien li::after{transform:scaleX(1)}
+.th-dd li.tn-nhin{padding:0}
+.th-dd li.tn-nhin::before{display:none}
+.tn-nut{flex:1;display:flex;align-items:center;gap:calc(12px*var(--z));min-height:calc(48px*var(--z));padding:calc(11px*var(--z)) 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tn-nut::before{content:"";flex:none;width:calc(6px*var(--z));height:calc(6px*var(--z));border-radius:50%;background:var(--vang2);transition:box-shadow .5s var(--muot)}
+.tn-nut span{transition:translate .5s var(--muot)}
+.tn-nut em{margin-left:auto;padding-left:calc(14px*var(--z));font-style:normal;font-size:calc(12.5px*var(--z));color:var(--vang-chu);white-space:nowrap;transition:opacity .3s}
+.toi .tn-nut em{color:var(--vang2)}
+.tn-nut[aria-pressed="true"]::before{box-shadow:0 0 0 calc(5px*var(--z)) color-mix(in srgb,var(--vang2) 26%,transparent)}
+.tn-nut[aria-pressed="true"] span{translate:calc(6px*var(--z)) 0}
+@media (hover:hover){.tn-nut:hover::before{box-shadow:0 0 0 calc(4px*var(--z)) color-mix(in srgb,var(--vang2) 26%,transparent)}.tn-nut:hover span{translate:calc(6px*var(--z)) 0}}
+.tn-nut:focus-visible{outline:2px solid var(--vang2);outline-offset:2px;border-radius:calc(8px*var(--z))}
+
+/* ---------- sản phẩm: chia bài (một kiểu duy nhất cho mọi dòng) ---------- */
+.nang .tdc .th-sp[data-hien]:not(.hien){opacity:1;translate:none;scale:1}
+.nang .tdc.chia .tdc-ke > .th-sp[data-hien]{opacity:0}
+.nang .toi .tdc.dang-chia .tdc-ke > .th-sp{background-color:#241710}
+@media (hover:none){.nang .tdc .th-sp:active{scale:.985}}
+
+/* ---------- xem tận mắt: khung phim dựng dậy ---------- */
+.nang .th-x-luoi{perspective:calc(1300px*var(--z))}
+.nang .th-x-khung[data-hien]{opacity:1;translate:none;transform-origin:50% 100%;transition:none}
+
+@media (prefers-reduced-motion:reduce){.th-dieu-nen i,.tdh-chon button::before,.tn-nut span{transition:none}}
+
+/* hai thẻ "Dùng an toàn": thôi xếp chồng nhau khi cuộn → thẻ "Khi cất trầm" cao vừa đúng chữ, không còn nửa dưới trống */
+.dong.nang .th-dung-o,.dong.nang .th-dung-o + .th-dung-o{position:relative;top:auto;min-height:0;scale:none;filter:none}
+.dong.nang .th-dung-o + .th-dung-o{margin-top:calc(16px*var(--z))}
+
+/* =================== CẢNH BÀN TRÀ TRẢI KÍN MÀN HÌNH (30/12, anh: "không làm khung nữa mà cho full ra luôn") ===================
+   .canh = một cảnh chiếm trọn bề ngang + trọn phần màn hình dưới hai thanh đầu; chữ nằm thẳng trên cảnh, phía khoảng tường / mặt bàn trống. */
+.th-dong,.th-nha{padding-top:0;scroll-margin-top:calc(58px*var(--z))}
+.th-canh{display:contents}
+.th-canh > img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block}
+.canh .th-gt-anh,.canh .th-gt-anh.th-gt-anh{position:absolute;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;overflow:hidden;background:#dccdb4}
+.toi .canh .th-gt-anh.th-gt-anh{background:#1a2b30}
+.th-gt.canh,.th-gt.canh.phai{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);gap:0;align-items:center;width:100%;max-width:none;
+  min-height:max(calc(600px*var(--z)),calc(100svh - 58px*var(--z)));margin:0 0 calc(72px*var(--z));padding:calc(40px*var(--z)) max(calc(24px*var(--z)),calc((100% - 1240px*var(--z))/2))}
+.th-gt.canh.phai{grid-template-columns:minmax(0,45fr) minmax(0,55fr)}
+.canh .th-gt-chu{position:relative;z-index:2;grid-column:2;grid-row:1}
+.canh.phai .th-gt-chu{grid-column:1}
+/* lớp nền mờ rất nhẹ phía sau chữ; đậm thêm lúc máy ảnh ghé sát (đồ trên bàn trôi sang phía chữ) */
+.canh::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent 42%,rgba(236,223,200,.86) 74%);opacity:.38;transition:opacity .9s var(--muot)}
+.canh.phai::after{background:linear-gradient(270deg,transparent 42%,rgba(236,223,200,.86) 74%)}
+.toi .canh.phai::after{background:linear-gradient(270deg,transparent 42%,rgba(18,32,38,.86) 74%)}
+.canh.sat::after{opacity:1}
+.canh .th-gt-ten{font-size:clamp(calc(40px*var(--z)),4.9vw,calc(76px*var(--z)))}
+.th-dong:not(.toi) .canh .th-gt-mo,.th-nha .canh .th-gt-mo{color:#40494b}
+.th-dong:not(.toi) .canh .nho,.th-nha .canh .nho,.th-dong:not(.toi) .canh .tn-nut em{color:#6b4c14}
+.th-dong:not(.toi) .canh .th-gt-ten em,.th-nha .canh .th-gt-ten em{color:#87611c}
+.th-dong:not(.toi) .canh .th-dd li{border-color:rgba(60,44,20,.2);color:#26363b}
+.toi .canh .th-gt-mo{color:rgba(240,234,222,.88)}
+/* hai cảnh nhìn thấp (mặt bàn gỗ sẫm ở phần dưới): chữ ngồi trên khoảng tường sáng */
+#co-tam .canh,#nhang-vong .canh{align-items:start;padding-top:clamp(calc(28px*var(--z)),9svh,calc(110px*var(--z)))}
+/* mở cảnh: đèn phòng sáng dần, cảnh lùi nhẹ về đúng chỗ (--mo 0→1 theo tay cuộn) */
+.dong .canh .th-gt-anh{clip-path:none;transform-origin:50% 100%;scale:calc(1.07 - var(--mo,1)*.07)}
+.dong .canh .th-gt-anh::after{left:0;top:0;width:100%;height:100%;translate:none;z-index:3;background:#f1e6d2;opacity:calc((1 - var(--mo,1))*.92)}
+.dong .toi .canh .th-gt-anh::after{background:#0b1216}
+.dong .canh .th-gt-anh img{scale:none}
+.dong .th-dong.toi{background:var(--dem)}.dong .th-dong.toi.nen-muc{background:var(--muc)}
+.canh .th-gt-anh > .tram-3d-cv{transition:opacity .5s linear}
+.canh .tram-3d-goi{left:30%;bottom:calc(16px*var(--z))}
+.canh-khoi{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* đầu trang: bàn trà buổi tối bày đủ bảy món */
+.th-hero.canh-dau{min-height:max(calc(600px*var(--z)),calc(100svh - 68px*var(--z)));padding:0;align-items:center;background:#14252b}
+.canh-dau .th-hero-ve,.dong .canh-dau .th-hero-ve{position:absolute;inset:-2%;z-index:0;width:auto;height:auto;max-width:none;justify-self:stretch;align-self:stretch;margin:0;aspect-ratio:auto;opacity:1;transform:translate3d(calc(var(--mx,0)*-10px*var(--z)),calc(var(--my,0)*-6px*var(--z)),0);translate:0 calc(var(--ra,0)*60px*var(--z))}
+.canh-dau::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(14,26,31,.62),transparent 46%)}
+.canh-dau > .th-tan{z-index:1}
+.canh-dau .khung{position:relative;z-index:2;pointer-events:none;grid-template-columns:minmax(0,1fr);max-width:calc(1240px*var(--z))}
+.canh-dau .khung a,.canh-dau .khung button{pointer-events:auto}
+.canh-dau h1{font-size:clamp(calc(44px*var(--z)),5.6vw,calc(92px*var(--z)))}
+.canh-dau .th-hero-dan{color:rgba(240,234,222,.86);max-width:calc(360px*var(--z))}
+.canh-dau .th-cuon{z-index:2}
+.canh-ten a{position:absolute;width:calc(44px*var(--z));height:calc(44px*var(--z));margin:calc(-22px*var(--z)) 0 0 calc(-22px*var(--z));display:grid;place-items:center;color:#f3ecdd;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.canh-ten i{width:calc(11px*var(--z));height:calc(11px*var(--z));border-radius:50%;background:#fff6e2;border:2px solid rgba(60,38,12,.35);background-clip:padding-box;box-shadow:0 0 0 calc(5px*var(--z)) rgba(255,240,208,.2);transition:box-shadow .6s var(--muot),scale .6s var(--muot)}
+.canh-ten a.mo i{scale:1.15;box-shadow:0 0 0 calc(9px*var(--z)) rgba(255,240,208,.28)}
+.canh-ten b{position:absolute;left:calc(40px*var(--z));top:50%;translate:calc(-8px*var(--z)) -50%;padding:calc(7px*var(--z)) calc(15px*var(--z));border-radius:99px;background:rgba(16,29,35,.88);font:400 calc(15px*var(--z))/1.25 var(--serif);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .45s,translate .7s var(--muot)}
+.canh-ten a.trai b{left:auto;right:calc(40px*var(--z));translate:calc(8px*var(--z)) -50%}
+.canh-ten a.mo{z-index:2}.canh-ten a.mo b,.canh-ten a.mo.trai b{opacity:1;translate:0 -50%}
+.canh-ten a:focus-visible{outline:2px solid var(--vang2);border-radius:50%}
+
+/* Nhà làm */
+.th-nha .canh .th-gt-anh.th-gt-anh{width:100%}
+.th-nha .canh .th-gt-ten{font-size:clamp(calc(34px*var(--z)),3.7vw,calc(58px*var(--z)))}
+.th-nha .canh{grid-template-columns:minmax(0,36fr) minmax(0,64fr)!important}
+.th-nha .canh .th-gt-mo a{color:inherit}
+.th-buoc li img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:calc(10px*var(--z));margin-bottom:calc(16px*var(--z))}
+
+@media (max-width:900px){
+  .th-gt.canh,.th-gt.canh.phai,.th-nha .canh{display:block;padding:calc(30px*var(--z)) calc(24px*var(--z)) 128vw!important;min-height:calc(100svh - 118px*var(--z));margin-bottom:calc(48px*var(--z))}
+  .canh::after,.canh.phai::after{background:linear-gradient(0deg,transparent 52%,rgba(236,223,200,.86) 74%);opacity:.3}
+  .toi .canh.phai::after{background:linear-gradient(0deg,transparent 52%,rgba(18,32,38,.86) 74%)}
+  .canh .tram-3d-goi{left:50%}
+  .th-dong:not(.toi) .canh.sat::after{background:linear-gradient(0deg,transparent 50%,rgba(240,228,206,.94) 68%)!important}
+  .toi .canh.phai.sat::after{background:linear-gradient(0deg,transparent 52%,rgba(18,32,38,.94) 70%)}
+  .th-nha .th-gt.canh.phai{padding-bottom:152vw!important}
+  #nhang-vong .canh::after{background:linear-gradient(0deg,transparent 40%,rgba(240,228,206,.92) 66%);opacity:.8}
+  .canh .th-gt-mo{margin-top:calc(16px*var(--z))}.canh .th-dd{margin-top:calc(16px*var(--z))}
+  .th-hero .duong,.th-cuon{display:none}
+  .th-hero.canh-dau{display:block;min-height:0}
+  .canh-dau .khung{padding-top:calc(30px*var(--z));padding-bottom:146vw}
+  .canh-dau::before{background:linear-gradient(180deg,rgba(14,26,31,.5),transparent 46%)}
+  .canh-dau .th-hero-dan{margin-top:calc(12px*var(--z));max-width:none}
+  .canh-dau .nho{margin-bottom:calc(10px*var(--z))}
+  .canh-dau .th-hero-nut{margin-top:calc(18px*var(--z));gap:calc(9px*var(--z));flex-wrap:nowrap}
+  .canh-dau .th-hero-nut .nut{padding-inline:calc(17px*var(--z));letter-spacing:.1em}
+}
+@media (max-width:560px){.th-nha .th-buoc li{display:block}}
+@media (prefers-reduced-motion:reduce){.canh::after,.canh-ten b,.canh-ten i{transition:none}}
+
+/* =================== CẢ TRANG LÀ MỘT PHÒNG TRÀ (30/12, anh: chỗ nào chưa hợp thiết kế 3D thì đổi, đừng chắp vá) ===================
+   .mat-ban = phần dưới mỗi cảnh, chính là mặt bàn của cảnh đó kéo dài xuống (gỗ sáng / gỗ sẫm / cát ở trầm thiền), sản phẩm bày trên đó.
+   .tuong-voi = phần chữ, là mảng tường vôi có bóng lá lay (.bong-la). .canh-rong = câu trích + kết trang, cảnh 3D trải kín.
+   Ảnh dựng ở thu-tram-moi/dung-3d: chat-lieu.py + xuat-chat.py, trich.py. Ván gỗ lặp dọc đúng khe ván nên không lộ mối. */
+.th-dong,.th-nha{background:#e3d4b8}
+.th-dong{padding-bottom:0}
+.th-nha{padding-bottom:0}
+.dong .th-dong.toi,.dong .th-dong.toi.nen-muc{background:#150d09}
+.dong #tram-thien.th-dong{background:#2a3638}
+.th-gt.canh,.th-gt.canh.phai{margin-bottom:0}
+.mat-ban{position:relative;padding:calc(56px*var(--z)) 0 calc(120px*var(--z));isolation:isolate}
+.mat-ban::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;top:calc(-110px*var(--z));background:url(../img/tram/go-nhat.webp) 50% 100%/max(100%,calc(1300px*var(--z))) auto repeat-y;
+  -webkit-mask-image:linear-gradient(transparent,#000 calc(108px*var(--z)));mask-image:linear-gradient(transparent,#000 calc(108px*var(--z)))}
+.toi > .mat-ban::before{background-image:url(../img/tram/go-toi.webp)}
+#tram-thien > .mat-ban::before{background-image:url(../img/tram/cat.webp)}
+.canh .tram-3d-goi{bottom:calc(90px*var(--z))}
+.th-dong:not(.toi) > .mat-ban .th-ds-dau b,.th-nha > .mat-ban b{color:#1d3038}
+.th-dong:not(.toi) > .mat-ban .th-ds-dau span{color:#5d4c33}
+.th-dong:not(.toi) > .mat-ban .th-ds-dau{border-color:rgba(70,48,20,.28)}
+.th-dong:not(.toi) .th-sp,.th-buoc li,.th-can .th-dung-o{box-shadow:0 calc(2px*var(--z)) calc(4px*var(--z)) rgba(70,46,18,.12),0 calc(10px*var(--z)) calc(18px*var(--z)) calc(-10px*var(--z)) rgba(70,46,18,.4)}
+.toi .th-sp{background:rgba(24,15,10,.72);border-color:rgba(255,236,205,.14);box-shadow:0 calc(10px*var(--z)) calc(18px*var(--z)) calc(-10px*var(--z)) rgba(0,0,0,.7)}
+#tram-thien .th-sp,#tram-thien .th-tho{background:rgba(22,31,33,.74)}
+#tram-thien .tdc.dang-chia .tdc-ke > .th-sp{background-color:#1b2628}
+/* 4 điều cần biết: chữ khắc ngay trên mặt bàn đầu trang, thôi biểu tượng vẽ */
+.th-gtri.mat-ban{background:#150d09;border:0;padding:0;overflow:hidden}
+.th-gtri.mat-ban::before{top:0;width:auto;height:auto;translate:none;opacity:1;background-color:transparent;background-image:url(../img/tram/go-toi.webp);-webkit-mask-image:none;mask-image:none}
+.th-gtri::after{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:calc(110px*var(--z));background:linear-gradient(#4d2a13,transparent)}
+.th-gtri .khung{padding-top:calc(44px*var(--z));padding-bottom:calc(60px*var(--z))}
+.th-gtri-o b{color:#f6ecd9;font-size:clamp(calc(20px*var(--z)),1.75vw,calc(27px*var(--z)))}
+.th-gtri-o p{color:rgba(240,228,208,.76)}
+.th-gtri-o + .th-gtri-o::before{background:linear-gradient(180deg,transparent,rgba(255,232,196,.2) 25%,rgba(255,232,196,.2) 75%,transparent)}
+.nang .th-gtri-o{transition-delay:calc(var(--i,0)*160ms)}
+/* trang này không dùng nét vẽ tay dưới tiêu đề (chung.js tự thêm cho cả web) */
+body[data-trang="tram-huong"] .gach-net{display:none}
+/* tường vôi + bóng lá */
+.tuong-voi{position:relative;background:#eadcc4 url(../img/tram/tuong.webp) 50% 50%/cover}
+.th-ke,.th-can,.th-xuong{isolation:isolate;overflow:hidden}
+.bong-la{position:absolute;z-index:-1;inset:-6% -4%;background:url(../img/tram/bong-la.webp) 50% 0/cover no-repeat;opacity:.55;transform-origin:30% 0;pointer-events:none}
+.dong .bong-la{animation:la-lay 11s ease-in-out infinite alternate}
+@keyframes la-lay{from{transform:translate3d(-.8%,0,0) rotate(-.7deg)}to{transform:translate3d(.9%,.6%,0) rotate(.9deg)}}
+.th-ke{padding-bottom:calc(150px*var(--z))}
+.th-ke p{color:#4d5253}.th-ke-chu::after{color:#7a5716!important}.th-ke-chu em{color:#87611c}
+.th-xuong{background:#182a31 url(../img/tram/tuong-toi.webp) 50% 50%/cover}
+.th-xuong .bong-la{opacity:.6;scale:-1 1;transform-origin:50% 0;filter:brightness(0)}
+/* dải tên trầm lượn sóng + hoa sen */
+.th-chay{box-sizing:border-box;display:flex;align-items:center;padding:0!important;border:0;height:3.7em;font-size:clamp(calc(40px*var(--z)),5.4vw,calc(92px*var(--z)))}
+.th-chay.tuong-voi{background:var(--tuong)}
+.th-chay span,.th-chay span:nth-child(even){color:var(--muc);-webkit-text-stroke:0}
+.th-chay.co-song .th-chay-trong{visibility:hidden;position:absolute}
+.th-chay-song{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* cảnh rộng có chữ nằm trên */
+.canh-rong{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;display:grid;min-height:max(calc(600px*var(--z)),calc(100svh - 58px*var(--z)));padding:0;background:#13242a}
+.canh-anh{position:absolute;z-index:-1;inset:0;transform-origin:50% 100%;scale:calc(1.07 - var(--mo,1)*.07)}
+.canh-anh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;display:block}
+.canh-rong > .canh-khoi{z-index:-1}
+.canh-rong::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:#0b1216;opacity:calc((1 - var(--mo,1))*.92)}
+.canh-rong > .khung{align-self:start;width:100%;text-align:center}
+.th-trich.canh-rong > .khung{padding-top:clamp(calc(70px*var(--z)),17svh,calc(210px*var(--z)))}
+.th-trich.canh-rong blockquote{max-width:calc(900px*var(--z));font-size:clamp(calc(31px*var(--z)),4.3vw,calc(68px*var(--z)));line-height:1.28;color:#f5ecdb;text-shadow:0 0 calc(30px*var(--z)) rgba(12,24,30,.6)}
+.th-ket.canh-rong,.dong .th-ket.canh-rong{background:#13242a;padding:0}
+.th-ket.canh-rong > .khung{padding-top:clamp(calc(48px*var(--z)),10svh,calc(120px*var(--z)))}
+.th-ket.canh-rong h2{font-size:clamp(calc(36px*var(--z)),4.9vw,calc(78px*var(--z)))}
+.th-ket.canh-rong p{color:rgba(240,232,216,.86);margin-top:calc(18px*var(--z))}
+.th-ket.canh-rong .th-ket-nut{margin-top:calc(24px*var(--z))}
+/* ba bước: bỏ đường kẻ + chấm tròn, ảnh nằm trên mặt bàn như mọi món khác */
+.dong .th-buoc{padding-top:0}
+.dong .th-buoc::before,.dong .th-buoc::after,.dong .th-buoc li::before{content:none}
+.th-can{padding-bottom:calc(130px*var(--z))}
+@media (max-width:900px){
+  .mat-ban{padding:calc(34px*var(--z)) 0 calc(76px*var(--z))}
+  .mat-ban::before{top:calc(-72px*var(--z));-webkit-mask-image:linear-gradient(transparent,#000 calc(70px*var(--z)));mask-image:linear-gradient(transparent,#000 calc(70px*var(--z)))}
+  .canh .tram-3d-goi{bottom:calc(54px*var(--z))}
+  .dong .th-buoc{padding-left:0}
+  .th-gtri .khung{padding-top:calc(30px*var(--z));padding-bottom:calc(44px*var(--z))}
+  .canh-rong{min-height:calc(100svh - 118px*var(--z))}
+  .th-trich.canh-rong > .khung{padding-top:calc(76px*var(--z))}
+  .th-ket.canh-rong{min-height:max(calc(100svh - 60px*var(--z)),calc(700px*var(--z)))}
+  .th-ket.canh-rong > .khung{padding-top:calc(44px*var(--z))}
+}
+@media (prefers-reduced-motion:reduce){.bong-la{animation:none!important}}
+
+/* =================== HAI CẢNH TAN VÀO NHAU (30/12, anh: "nó không liền mạch với 2 section này nhỉ") ===================
+   Mục dưới nằm chồng lên mục trên một đoạn --tan; trong đoạn đó ::before vẽ tiếp đúng mặt bàn / cát / tường của mục trên (--tren) rồi mờ dần, nên không còn đường cắt ngang.
+   Vân gỗ hai bên cùng neo theo mép dưới của mục trên nên khớp từng thớ. */
+body[data-trang="tram-huong"]{--tan:clamp(calc(130px*var(--z)),15vw,calc(230px*var(--z)));--lo:calc(var(--tan)*.62);--tuong:#e0d2bd;--go-nhat:url(../img/tram/go-nhat-lien.webp);--go-toi:url(../img/tram/go-toi-lien.webp);--cat:url(../img/tram/cat.webp)}
+.canh::before,.canh-rong::before,.th-chay::before,.th-ke::before,.th-xuong::before,.th-can::before{content:"";position:absolute;left:0;right:0;top:0;bottom:auto;width:auto;height:var(--tan);margin:0;border:0;opacity:1;translate:none;transform:none;pointer-events:none;z-index:1;
+  background:var(--nen-tren,transparent) var(--tren,none) 50% 100%/max(100%,calc(1300px*var(--z))) auto repeat-y;
+  -webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.94) 14%,rgba(0,0,0,.76) 31%,rgba(0,0,0,.5) 50%,rgba(0,0,0,.24) 69%,rgba(0,0,0,.06) 86%,transparent);mask-image:linear-gradient(#000,rgba(0,0,0,.94) 14%,rgba(0,0,0,.76) 31%,rgba(0,0,0,.5) 50%,rgba(0,0,0,.24) 69%,rgba(0,0,0,.06) 86%,transparent)}
+.th-ke::before,.th-xuong::before,.th-can::before{z-index:0}.th-ke > .khung,.th-xuong > .khung,.th-can > .khung{position:relative;z-index:1}
+.canh::before{z-index:2}.canh-rong::after{z-index:0}.canh-rong > .khung{position:relative;z-index:2}
+#khong-tam,.th-trich,#ram-tram,#nha-lam,.th-xuong{--tren:var(--go-nhat)}
+.th-chay,.th-ke,#tram-thien,#lu-xong{--tren:var(--go-toi)}
+#nhang-vong{--tren:var(--cat)}
+#co-tam,#nu-tram,.th-ket{--nen-tren:var(--tuong)}
+.th-can{--nen-tren:#15262c}
+#khong-tam,#tram-thien,#nhang-vong,#ram-tram,#lu-xong,#nha-lam,.th-chay,.th-ke,.th-trich,.th-xuong,.th-can,.th-ket{margin-top:calc(var(--tan)*-1)!important}
+.th-dong,.th-nha{scroll-margin-top:calc(58px*var(--z) - var(--tan)*.85)}
+#co-tam{scroll-margin-top:calc(58px*var(--z))}
+/* chừa chỗ cho đoạn tan: cảnh dưới cao thêm, chữ giữ nguyên chỗ */
+.th-dong:not(#co-tam) .th-gt.canh,.th-nha .th-gt.canh.phai{min-height:calc(max(600px*var(--z),100svh - 58px*var(--z)) + var(--lo));padding-top:calc(40px*var(--z) + var(--lo))}
+#nhang-vong .th-gt.canh{padding-top:calc(clamp(28px*var(--z),9svh,110px*var(--z)) + var(--lo))}
+.canh-rong{min-height:calc(max(600px*var(--z),100svh - 58px*var(--z)) + var(--lo))}
+.th-trich.canh-rong > .khung{padding-top:calc(clamp(70px*var(--z),17svh,210px*var(--z)) + var(--lo))}
+.th-ket.canh-rong > .khung{padding-top:calc(clamp(48px*var(--z),10svh,120px*var(--z)) + var(--lo))}
+.mat-ban{padding-bottom:calc(var(--tan) + 56px*var(--z))}
+.th-gtri .khung{padding-bottom:calc(var(--tan) + 26px*var(--z))}
+.th-ke,.th-can,.th-xuong{padding-top:calc(var(--tan) + 40px*var(--z))!important}
+.th-xuong,.th-can{padding-bottom:calc(var(--tan) + 70px*var(--z))!important}
+/* tường: về một màu phẳng ở sát mép dưới, bóng lá nhạt dần, để cảnh dưới nối tiếp được */
+.th-ke::after,.th-can::after,.th-xuong::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:calc(var(--tan)*2);background:linear-gradient(transparent,var(--tuong) 52%);pointer-events:none}
+.th-xuong::after{background:linear-gradient(transparent,#15262c 52%)}
+/* dải chữ lượn sóng nằm trên chính bức tường của cảnh Nụ trầm */
+.th-chay{height:calc(var(--lo) + 3.6em)}
+.th-chay-song{inset:auto 0 0;height:3.7em;z-index:2}
+/* đoạn cuối mặt bàn đổi sang ván không khe (cùng khổ, cùng thớ), để chỗ tan không lộ vạch ngang */
+.mat-ban:not(.th-gtri)::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:calc(var(--tan)*1.75);background:var(--go-nhat) 50% 100%/max(100%,calc(1300px*var(--z))) auto repeat-y;-webkit-mask-image:linear-gradient(transparent,#000 40%);mask-image:linear-gradient(transparent,#000 40%)}
+.toi > .mat-ban::after{background-image:var(--go-toi)}
+#tram-thien > .mat-ban::after{content:none}
+/* câu "Một nén trầm nhỏ": cảnh dừng ở trên, mặt bàn gỗ sẫm kéo tiếp xuống rồi mới tan sang cát */
+.th-trich.canh-rong{background:#2f1a0c;min-height:calc(max(600px*var(--z),100svh - 58px*var(--z)) + var(--lo) + var(--tan)*1.12)}
+.canh-nen{position:absolute;z-index:-1;inset:0 0 calc(var(--tan)*1.12);transform-origin:50% 100%}
+.canh-nen .canh-khoi{z-index:0}.canh-nen .canh-anh{z-index:auto}
+.th-trich::before{z-index:1}
+.canh-nen::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--tan)*-1.12);height:calc(var(--tan)*1.75);background:var(--go-toi) 50% 100%/max(100%,calc(1300px*var(--z))) auto repeat-y;-webkit-mask-image:linear-gradient(transparent,#000 34%);mask-image:linear-gradient(transparent,#000 34%)}
+/* đầu trang và dải 4 ô: cùng một mặt bàn, vân gỗ nối liền qua mép */
+.canh-dau::after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:calc(150px*var(--z));pointer-events:none;background:var(--go-toi) 50% 100%/max(100%,calc(1300px*var(--z))) auto repeat-y;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.5) 50%,#000);mask-image:linear-gradient(transparent,rgba(0,0,0,.5) 50%,#000)}
+.th-gtri.mat-ban::before{background-image:var(--go-toi);background-position:50% 0}
+.th-gtri::after{content:none}
+@media (max-width:900px){
+  .th-dong:not(#co-tam) .th-gt.canh.canh,.th-nha .th-gt.canh.phai{min-height:calc(100svh - 118px*var(--z) + var(--lo));padding-top:calc(30px*var(--z) + var(--lo))!important}
+  .canh-rong{min-height:calc(100svh - 118px*var(--z) + var(--lo))}
+  .th-trich.canh-rong > .khung{padding-top:calc(60px*var(--z) + var(--lo))}
+  .th-ket.canh-rong{min-height:calc(max(100svh - 60px*var(--z),700px*var(--z)) + var(--lo))}
+  .th-ket.canh-rong > .khung{padding-top:calc(44px*var(--z) + var(--lo))}
+  .mat-ban{padding-bottom:calc(var(--tan) + 34px*var(--z))}
+  .th-trich.canh-rong{min-height:calc(100svh - 118px*var(--z) + var(--lo) + var(--tan)*1.12)}
+  .canh-dau::after{height:calc(64px*var(--z))}
+  #nha-lam > .canh{--lo:calc(12px*var(--z))}
+}
+/* máy tính: mọi cảnh cao bằng nhau (khung vẽ 3D dùng chung khỏi đổi cỡ giữa lúc cuộn → không khựng); dải chữ nằm hẳn trên tường cảnh Nụ trầm, đáy dải trong dần */
+@media (min-width:901px){
+  #co-tam .th-gt.canh{min-height:calc(max(600px*var(--z),100svh - 58px*var(--z)) + var(--lo));padding-top:calc(clamp(28px*var(--z),9svh,110px*var(--z)) + var(--lo))}
+  #co-tam{scroll-margin-top:calc(58px*var(--z) - var(--tan)*.85)}
+  #nu-tram{margin-top:calc(var(--lo)*-1)}
+  #nu-tram > .canh::before{content:none}
+  .th-chay.tuong-voi{background:linear-gradient(var(--tuong) calc(100% - var(--lo)),rgba(224,210,189,.8) calc(100% - var(--lo)*.72),rgba(224,210,189,.5) calc(100% - var(--lo)*.48),rgba(224,210,189,.2) calc(100% - var(--lo)*.22),rgba(224,210,189,0))}
+}
+@media (max-width:900px){#nu-tram > .canh{--tan:calc(120px*var(--z));--lo:calc(20px*var(--z))}#nu-tram{scroll-margin-top:calc(58px*var(--z))}}
+
+/* =================== THANH CHỌN DÒNG TRẦM: TẤM KÍNH NỔI TRÊN CẢNH (30/12, anh: "thanh nav này cũng không đồng bộ nhỉ") ===================
+   Không còn dải nền ngang: thanh không chiếm chỗ, cảnh đi liền phía sau; kính đổi sáng / tối theo cảnh ngay dưới nó (lớp dem, tram-nang.js). */
+.th-dieu.th-dieu{height:calc(50px*var(--z));margin:0 0 calc(-50px*var(--z));background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;translate:0 calc(8px*var(--z));display:flex;justify-content:center}
+.th-dieu.th-dieu::before,.th-dieu.th-dieu::after{content:none}
+.th-dieu.th-dieu .khung{pointer-events:auto;box-sizing:border-box;width:auto;max-width:calc(100% - 24px*var(--z));height:100%;margin:0;padding:calc(5px*var(--z));gap:calc(2px*var(--z));align-items:stretch;justify-content:flex-start;border-radius:calc(99px*var(--z));
+  background:rgba(250,244,233,.62);-webkit-backdrop-filter:blur(calc(12px*var(--z))) saturate(1.15);backdrop-filter:blur(calc(12px*var(--z))) saturate(1.15);box-shadow:0 calc(10px*var(--z)) calc(26px*var(--z)) calc(-14px*var(--z)) rgba(58,38,18,.45),inset 0 0 0 1px rgba(255,255,255,.42);transition:background-color .6s,box-shadow .6s}
+.th-dieu.th-dieu a{padding:0 calc(17px*var(--z))}
+.dong .th-dieu a:not(.on):hover{background:rgba(29,58,70,.08)}
+.th-dieu .th-dieu-nen{transition:transform .55s cubic-bezier(.22,.8,.2,1),width .55s cubic-bezier(.22,.8,.2,1),opacity .4s,background-color .6s}
+.th-dieu.dem .khung{background:rgba(20,30,34,.5);box-shadow:0 calc(10px*var(--z)) calc(26px*var(--z)) calc(-14px*var(--z)) rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,240,214,.16)}
+.th-dieu.dem a{color:#f4ebdc}.dong .th-dieu.dem a:not(.on):hover{background:rgba(255,240,214,.1)}
+.th-dieu.dem .th-dieu-nen{background:#efe3cd}.th-dieu.dem a.on{color:#1d2f36}.th-dieu.dem .th-dieu-nen i{background:#a87a2c}
+@media (prefers-reduced-motion:reduce){.th-dieu .khung,.th-dieu .th-dieu-nen{transition:none!important}}
+@media (min-width:901px){#nu-tram{scroll-margin-top:calc(var(--lo)*-1)}}
+@media (max-width:900px){#co-tam .th-gt.canh.canh{padding-top:calc(84px*var(--z))!important}}
+/* chỗ dừng khi bấm thanh chọn: qua khỏi đoạn tan, thấy trọn cảnh */
+.th-dong{position:relative}.th-neo{position:absolute;left:0;top:calc(var(--tan)*.85 + 10px*var(--z));width:1px;height:1px;pointer-events:none}
+@media (min-width:901px){#nu-tram .th-neo{top:calc(var(--lo) + 68px*var(--z))}#nu-tram .th-gt-chu{padding-left:1.9vw}}
+@media (max-width:900px){#co-tam .th-neo{top:calc(20px*var(--z))}#nu-tram .th-neo{top:calc(24px*var(--z))}}
+@media (min-width:901px){#lu-xong .th-neo{top:calc(var(--tan)*.55)}}
+/* Nhà làm: chữ gọn lại, không chạm vào bình hoa và máng gỗ */
+@media (min-width:901px){.th-nha .canh.canh{grid-template-columns:minmax(0,29fr) minmax(0,71fr)!important}.th-nha .canh .th-gt-ten{font-size:clamp(calc(28px*var(--z)),2.95vw,calc(50px*var(--z)))}}

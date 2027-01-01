@@ -82,17 +82,6 @@
     }
   }
 
-  /* ================= #211 KHỐI KẾT: lưới mờ + vệt sáng quay sau nút, viền sáng vàng chạy quanh khung nút ================= */
-  var ket = document.querySelector('.th-ket');
-  if (ket) {
-    var luoi = document.createElement('div'); luoi.className = 'td-luoi'; luoi.setAttribute('aria-hidden', 'true');
-    luoi.innerHTML = '<i class="td-tia"></i>';
-    ket.insertBefore(luoi, ket.firstChild);
-    var nutK = ket.querySelector('.th-ket-nut'); if (nutK) nutK.classList.add('td-vien');
-    if (coIO) new IntersectionObserver(function (es) { ket.classList.toggle('td-chay', es[0].isIntersecting); }).observe(ket);
-    else ket.classList.add('td-chay');
-  }
-
   /* ================= #260 CÂU "KHOẢNH KHẮC" TÔ MÀU DẦN THEO CUỘN ================= */
   var keH = document.querySelector('.th-ke .th-ke-chu'), tuK = [];
   if (keH && !GIAM) {
@@ -345,197 +334,87 @@
   }
 })();
 
-/* ================= DẢI 4 Ô GIÁ TRỊ (.th-gtri) SỐNG ĐỘNG HƠN (28/11: user thấy "đơn điệu") =================
-   Biểu tượng vẽ nét xong thì mỗi cái có chuyển động riêng đúng ý nghĩa — chỉ chạy khi dải đang trên màn hình:
-   nhà làm: khói ống khói bay lên · 6 dòng trầm: đầu nhang đỏ lửa + khói cuộn · giao toàn quốc: xe chạy nhún, bánh quay, vệt gió ·
-   hỏi người làm: ba chấm đang gõ trong bong bóng. Quanh mỗi vòng có một cung vàng chạy chậm (#348 kiểu vòng quay), lúc hiện thì gợn một vòng toả ra. */
-(function () {
-  var g = document.querySelector('.th-gtri'); if (!g) return;
-  var GIAM = /[?&]chup=1/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var NS = 'http://www.w3.org/2000/svg';
-  function them(svg, ten, tt) { var e = document.createElementNS(NS, ten); for (var k in tt) e.setAttribute(k, tt[k]); svg.appendChild(e); return e; }
-  [].forEach.call(g.querySelectorAll('.th-gtri-o'), function (o, i) {
-    var v = o.querySelector('.th-gtri-vong'), svg = v && v.querySelector('svg'); if (!svg) return;
-    o.classList.add('tdg-' + i);
-    var p = svg.querySelectorAll('path,circle');
-    if (i === 0 && p[4]) p[4].classList.add('tdg-khoi');
-    if (i === 1) {
-      if (p[2]) p[2].classList.add('tdg-khoi'); if (p[3]) p[3].classList.add('tdg-khoi', 'tdg-k2');
-      [[12, 15], [18, 11], [24, 13], [30, 17]].forEach(function (d, j) { them(svg, 'circle', {cx: d[0], cy: d[1], r: 1.1, class: 'tdg-lua', style: '--j:' + j}); });
-    }
-    if (i === 2) {
-      var xe = document.createElementNS(NS, 'g'); xe.setAttribute('class', 'tdg-xe');
-      [].slice.call(p).forEach(function (e) { xe.appendChild(e); });
-      if (p[2]) p[2].classList.add('tdg-banh'); if (p[3]) p[3].classList.add('tdg-banh');
-      svg.appendChild(xe);
-      [[0, 17, -4], [-2, 22, -7], [0, 27, -3]].forEach(function (d, j) { them(svg, 'path', {d: 'M' + d[0] + ' ' + d[1] + 'h' + d[2], class: 'tdg-gio', style: '--j:' + j}); });
-    }
-    if (i === 3) [14, 20, 26].forEach(function (x, j) { them(svg, 'circle', {cx: x, cy: 19, r: 1.6, class: 'tdg-cham', style: '--j:' + j}); });
-    var q = document.createElement('i'); q.className = 'tdg-quy'; q.setAttribute('aria-hidden', 'true'); q.style.setProperty('--i', i); v.appendChild(q);
-    var s = document.createElement('i'); s.className = 'tdg-gon'; s.setAttribute('aria-hidden', 'true'); v.appendChild(s);
+/* ================= CẢNH BÀN TRÀ TRẢI KÍN MÀN HÌNH (30/12) =================
+   Ảnh dựng ở thu-tram-moi/dung-3d (canh.py, sum-vay.py). Mỗi ảnh có một "cửa sổ nhìn" [trái, phải, dưới, trên] tính theo đơn vị F0 = tan 13°, gốc ở tâm món.
+   cua(): phần cửa sổ vừa với khung hiện tại, món nằm lệch một bên (máy tính) hay ở dưới (điện thoại). js/tram-3d.js dùng cùng hàm này nên mô hình trùng khít ảnh. */
+window.CANH_TRA = (function () {
+  var HEP = matchMedia('(max-width:900px)'), KHO = { trai: [-1.95, 4.55, -1.12, 1.38], phai: [-4.55, 1.95, -1.12, 1.38], sum: [-4.4, 2, -1.12, 1.38] };
+  function kho(loai) { return HEP.matches ? [-.83, .83, -1.12, loai === 'sum' ? 3.7 : 3.1] : KHO[loai]; }
+  function cua(w, h, loai) {
+    var A = w / h, W, H, b, l;
+    if (HEP.matches) return { l: -.83, r: .83, b: -1.12, t: -1.12 + 1.66 / A, fx: .5 };
+    H = 2.4; b = -1.08; W = H * A; var m = loai === 'sum' ? 5.8 : 6.4; if (W > m) { H *= m / W; b *= m / W; W = m; }
+    if (loai === 'sum') l = 1.42 - W; else { var x = Math.max(.3 * W, .9); l = loai === 'trai' ? -x : x - W; }
+    return { l: l, r: l + W, b: b, t: b + H, fx: -l / W };
+  }
+  function dat(img, w, h, loai) { if (!w || !h) return; var c = cua(w, h, loai), k = kho(loai), s = h / (c.t - c.b), y = img.style; y.objectFit = 'fill'; y.left = (k[0] - c.l) * s + 'px'; y.top = (c.t - k[3]) * s + 'px'; y.width = (k[1] - k[0]) * s + 'px'; y.height = (k[3] - k[2]) * s + 'px'; }
+  [].forEach.call(document.querySelectorAll('.th-canh'), function (p) {
+    var f = p.parentNode, g = f.closest('.canh'), loai = !f.closest('.th-dong') ? 'sum' : g.classList.contains('phai') ? 'phai' : 'trai', img = p.querySelector('img');
+    f._loai = loai; var lam = function () { dat(img, f.clientWidth, f.clientHeight, loai); }; lam(); if ('ResizeObserver' in window) new ResizeObserver(lam).observe(f); else addEventListener('resize', lam);
   });
-  if (GIAM) { g.classList.add('tdg-tinh'); return; }
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { g.classList.toggle('tdg-chay', es[0].isIntersecting); }, {threshold: .15}).observe(g);
-  else g.classList.add('tdg-chay');
+  return { cua: cua, kho: kho, hep: HEP };
 })();
 
-/* ================= BỤI VÀNG LẤP LÁNH Ở CÁC PHẦN NỀN SÁNG — mã ở js/bui-vang.js (dùng chung với trang chủ) ================= */
+/* ================= KHÓI + TÊN TỪNG MÓN TRÊN CẢNH ĐẦU TRANG, KHÓI Ở MỤC NHÀ LÀM =================
+   Vị trí món và đầu nhang lấy từ canh.json (đo ngay lúc dựng cảnh). Đầu trang: tên từng món lần lượt mở ra, rê / chạm vào chấm thì mở món đó, bấm thì tới dòng trầm. */
 (function () {
-  if (!window.buiVang) return;
-  [].slice.call(document.querySelectorAll('.th-ke,.th-dong:not(.toi),.th-nha,.th-can,.td-so')).forEach(function (s) { window.buiVang(s); });
-})();
-
-/* ================= HÌNH NÉT ĐẦU TRANG BIẾN HÌNH QUA 6 LOẠI TRẦM (28/11: user muốn nét vẽ 2D chuyển động thành các loại nhang nhà mình) =================
-   Mỗi hình là ~13 nét (3 làn khói + thân), vẽ theo ảnh thật: có tăm (3 que trên đế đồng) · nụ (búp nhọn trên đĩa) · nhang vòng (cuộn tháp chuông treo móc)
-   · trầm thiền (lư nhìn từ trên, sợi hình người ngồi) · không tăm (khay gỗ + nắp + ống) · dăm trầm (lò xông hoa văn, đĩa dăm).
-   Mỗi nét lấy mẫu thành 90 điểm; đổi hình = từng điểm trượt sang chỗ mới (nét chảy, uốn thành hình kia), nét thừa thu về một điểm rồi tắt.
-   Khói lượn liên tục. Tên dòng hiện dưới hình, bấm → tới dòng đó. Chỉ chạy khi đầu trang trên màn hình + tab hiện.
-   Giảm chuyển động / ?chup=1: đứng yên ở hình đầu. Không lấy được điểm (trình duyệt cũ) → giữ hình nét cũ. */
-(function () {
-  var hop = document.querySelector('.th-hero-ve'), cu = hop && hop.querySelector('svg'); if (!hop || !cu) return;
-  var GIAM = /[?&]chup=1/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var NS = 'http://www.w3.org/2000/svg', M = 90, SO_K = 3, SO_THAN = 10;
-  var KHOI = 'c-10-9 8-16 0-26s-14-18 2-28s14-22-4-34s-18-26 2-38s16-28 0-40', KHOI2 = 'c9-7 1-14 9-20s15-12 7-22s4-14 11-18', KHOI3 = 'c-11-5-4-14-14-19s-7-13 0-21';
-  function k(x, y, t) { return 'M' + x + ' ' + y + t; }
-  function elip(cx, cy, rx, ry) { return 'M' + (cx - rx) + ' ' + cy + 'a' + rx + ' ' + ry + ' 0 1 0 ' + 2 * rx + ' 0a' + rx + ' ' + ry + ' 0 1 0 ' + (-2 * rx) + ' 0'; }
-  /* nhang vòng: xoắn ốc tháp chuông */
-  var xoan = [], vt = 0;
-  (function () { var vong = 10; for (var i = 0; i <= 420; i++) { var u = i / 420, a = u * vong * 6.2832 - 1.5708, rx = 5 + 76 * Math.pow(u, .85), y = 176 + 250 * u; xoan.push([150 + rx * Math.cos(a), y + rx * .16 * Math.sin(a)]); } vt = xoan[xoan.length - 1]; })();
-  var TT = 'M78.00 130.50C76.00 130.52 70.00 130.78 66.00 130.60C62.00 130.42 57.25 130.25 54.00 129.40C50.75 128.55 48.08 127.23 46.50 125.50C44.92 123.77 44.17 121.00 44.50 119.00C44.83 117.00 46.50 114.70 48.50 113.50C50.50 112.30 53.50 111.68 56.50 111.80C59.50 111.92 63.00 113.03 66.50 114.20C70.00 115.37 73.83 117.20 77.50 118.80C81.17 120.40 85.00 122.50 88.50 123.80C92.00 125.10 95.33 126.17 98.50 126.60C101.67 127.03 104.83 127.07 107.50 126.40C110.17 125.73 112.82 124.27 114.50 122.60C116.18 120.93 117.42 118.43 117.60 116.40C117.78 114.37 116.93 112.10 115.60 110.40C114.27 108.70 111.37 107.67 109.60 106.20C107.83 104.73 105.53 103.37 105.00 101.60C104.47 99.83 105.47 97.60 106.40 95.60C107.33 93.60 109.77 91.77 110.60 89.60C111.43 87.43 111.90 84.73 111.40 82.60C110.90 80.47 109.40 78.50 107.60 76.80C105.80 75.10 102.97 73.67 100.60 72.40C98.23 71.13 95.23 70.50 93.40 69.20C91.57 67.90 90.07 66.40 89.60 64.60C89.13 62.80 90.97 60.37 90.60 58.40C90.23 56.43 88.90 54.10 87.40 52.80C85.90 51.50 83.43 50.53 81.60 50.60C79.77 50.67 77.57 51.80 76.40 53.20C75.23 54.60 74.63 57.03 74.60 59.00C74.57 60.97 76.37 63.10 76.20 65.00C76.03 66.90 75.20 68.87 73.60 70.40C72.00 71.93 68.77 72.50 66.60 74.20C64.43 75.90 61.80 78.30 60.60 80.60C59.40 82.90 59.07 85.73 59.40 88.00C59.73 90.27 61.00 92.60 62.60 94.20C64.20 95.80 66.67 97.00 69.00 97.60C71.33 98.20 74.23 98.17 76.60 97.80C78.97 97.43 81.40 96.47 83.20 95.40C85.00 94.33 86.57 92.73 87.40 91.40C88.23 90.07 88.07 88.07 88.20 87.40';
-  var HINH = [
-    {id: 'co-tam', so: '01', ten: 'Trầm có tăm', lua: [150, 232], k: [k(150, 230, KHOI), k(121, 268, 'c-8-8 6-14 0-22s-10-16 2-24s10-18-2-26'), k(183, 274, 'c8-8-5-13 1-21s9-15-2-23s-8-16 3-24')], than: [
-      ['M148.4 462V233a1.6 1.6 0 0 1 3.2 0V462', ''], ['M144.6 462L119.6 272a1.6 1.6 0 0 1 3.2-.4L147.8 462', ''], ['M152.2 462L181.4 276a1.6 1.6 0 0 1 3.2.5L155.4 462', ''],
-      ['M148.4 462V420h3.2V462', 'tre'], ['M144.6 462L139.1 420.2l3.2-.4L147.8 462', 'tre'], ['M152.2 462L158.7 420.5l3.2.5L155.4 462', 'tre'],
-      [elip(150, 462, 40, 8), ''], ['M110 462v9c0 5 18 8 40 8s40-3 40-8v-9', ''], [elip(150, 461, 6, 2), 'tre']]},
-    {id: 'nu-tram', so: '03', ten: 'Nụ trầm', lua: [150, 300], k: [k(150, 298, KHOI), k(154, 280, KHOI2), k(146, 262, KHOI3)], than: [
-      ['M150 300C138 330 120 380 120 428c0 14 5 24 10 30h40c5-6 10-16 10-30c0-48-18-98-30-128Z', ''],
-      ['M137 456c-3-38 3-96 11-150', 'tre'], ['M163 456c3-38-3-96-11-150', 'tre'],
-      [elip(150, 462, 58, 10), ''], ['M92 462v4c0 6 26 11 58 11s58-5 58-11v-4', ''],
-      ['M226 418c-6 12-12 30-12 46c0 6 1 10 3 13h18c2-3 3-7 3-13c0-16-6-34-12-46Z', ''], ['M44 468L86 456c5-1 8 4 6 8c-1 4-5 6-9 6L44 472Z', '']]},
-    {id: 'nhang-vong', so: '05', ten: 'Nhang vòng', lua: vt, k: [k(vt[0], vt[1] - 2, KHOI), k(vt[0] + 3, vt[1] - 22, KHOI2), k(vt[0] - 4, vt[1] - 40, KHOI3)], than: [
-      [xoan, ''], ['M150 476V160', 'tre'], ['M150 160c0-12 14-12 14-2', 'tre'], [elip(150, 470, 64, 9), ''], [elip(150, 470, 30, 4), 'tre']]},
-    {id: 'tram-thien', so: '04', ten: 'Trầm thiền', lua: [145.4, 412.8], k: ['M146 412c16-3 32-1 42-12s8-26 20-36s20-24 10-40s8-28 0-42s-8-22 4-32', 'M212 300c8-8 2-15 9-22s10-14 3-22', 'M196 330c10-5 6-12 13-17'], than: [
-      [{d: TT, tx: function (p) { return [(p.x - 81) * 1.55 + 150, (p.y - 90) * 1.55 + 350]; }}, 'tre'],
-      [elip(150, 350, 96, 96), ''], [elip(150, 350, 80, 80), ''], ['M54 340a10 10 0 1 0 0 20', ''], ['M246 340a10 10 0 1 1 0 20', '']]},
-    {id: 'khong-tam', so: '02', ten: 'Trầm không tăm', lua: [214, 405], k: [k(214, 402, KHOI), k(218, 380, KHOI2), k(210, 366, KHOI3)], than: [
-      ['M72 414L226 386L234 394L80 422Z', ''], [elip(153, 404, 9, 3), 'tre'],
-      ['M62 436L232 405L246 416L76 447Z', ''], ['M76 447L246 416V426L76 457Z', ''], ['M84 440L230 413', ''], ['M96 437L214 405', 'tre'],
-      ['M92 470L196 452a6 6 0 0 1 2 11.8L94 481.8a6 6 0 0 1-2-11.8Z', ''], ['M178 455l2 11.8', 'tre']]},
-    {id: 'ram-tram', so: '06', ten: 'Dăm trầm', lua: [150, 384], k: [k(150, 378, KHOI), k(160, 372, KHOI2 + 's4-14 12-18'), k(140, 366, KHOI3)], than: [
-      [elip(150, 392, 72, 14), ''], ['M78 392v62c0 9 32 16 72 16s72-7 72-16v-62', ''],
-      ['M86 424l8 10l8-10l8 10l8-10l8 10l8-10l8 10l8-10l8 10l8-10l8 10l8-10l8 10l8-10l8 10l8-10', 'tre'],
-      [elip(150, 386, 28, 6), 'tre'], ['M132 384l8-5l9 2l-4 5z', ''], ['M152 381l10-4l7 4l-8 4z', ''], ['M146 388l6-4l7 1l-3 4z', ''],
-      ['M70 472h160', ''], ['M86 480h128', '']]}
-  ];
-  /* lấy mẫu điểm */
-  var tam = document.createElementNS(NS, 'svg'); tam.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden'); tam.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(tam);
-  function mau(nguon) {
-    if (Array.isArray(nguon)) {   // mảng điểm sẵn (xoắn ốc) → lấy lại đều M điểm
-      var r = []; for (var i = 0; i < M; i++) { var f = i / (M - 1) * (nguon.length - 1), a = Math.floor(f), b = Math.min(nguon.length - 1, a + 1), q = f - a; r.push([nguon[a][0] + (nguon[b][0] - nguon[a][0]) * q, nguon[a][1] + (nguon[b][1] - nguon[a][1]) * q]); } return r;
+  if (!window.fetch) return;
+  var CHUP = /[?&]chup=1/.test(location.search), GIAM = CHUP || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var TEN = { 'co-tam': 'Trầm có tăm', 'khong-tam': 'Trầm không tăm', 'nu-tram': 'Nụ trầm', 'tram-thien': 'Trầm thiền', 'nhang-vong': 'Nhang vòng', 'ram-tram': 'Dăm trầm', 'lu-xong': 'Lư xông trầm' };
+  var C = window.CANH_TRA;
+  function khoi(f, ds0, vung, mau, dam) {   /* ds0: đầu nhang trên ảnh (0..1) + độ cao cột khói; vung(W, H): ảnh nằm ở đâu trong khung */
+    var cv = document.createElement('canvas'), x = cv.getContext('2d'); if (!x) return; cv.className = 'canh-khoi'; cv.setAttribute('aria-hidden', 'true'); f.appendChild(cv);
+    var W = 0, H = 0, pr = 1, ds = [], t = 0, truoc = 0, thay = false, chay = false;
+    function co() {
+      W = f.clientWidth; H = f.clientHeight; pr = Math.min(1.5, devicePixelRatio || 1); cv.width = W * pr; cv.height = H * pr;
+      var v = vung(W, H); ds = ds0().map(function (p, i) { return { x: v[0] + p[0] * v[2], y: v[1] + p[1] * v[3], cao: p[2] * v[3], h: i * 2.3 }; });
     }
-    var d = typeof nguon === 'string' ? nguon : nguon.d, tx = nguon.tx;
-    var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); tam.appendChild(p);
-    var L = p.getTotalLength(), ra = [];
-    for (var j = 0; j < M; j++) { var pt = p.getPointAtLength(L * j / (M - 1)); ra.push(tx ? tx(pt) : [pt.x, pt.y]); }
-    p.remove(); return ra;
-  }
-  /* 13/12: lấy mẫu từng hình khi sắp cần (trước tính cả 7 hình lúc mở trang → điện thoại đứng ~0,4 giây) */
-  function motNet(h, n) {
-    if (n < SO_K) return {p: mau(h.k[n]), loai: 'k', o: 1};
-    var t = h.than[n - SO_K];
-    if (t) return {p: mau(t[0]), loai: t[1], o: 1};
-    var o = []; for (var m = 0; m < M; m++) o.push([h.lua[0], h.lua[1]]); return {p: o, loai: '', o: 0};   // nét thừa: thu về một điểm, tắt
-  }
-  function chuanBi(h) {
-    if (h.slot) return;
-    var sl = [];
-    for (var i = 0; i < SO_K + SO_THAN; i++) sl.push(motNet(h, i));
-    h.slot = sl;
-  }
-  /* 21/12 (anh: mục đầu trang giật lúc mới mở): lấy mẫu một hình mất ~70ms một mạch → hình đang chuyển động khựng mỗi lần chuẩn bị hình kế.
-     Nay làm dần: mỗi khung hình tối đa 3ms, xong mới gán h.slot (đổi hình mà chưa xong thì chuanBi làm nốt một mạch như cũ). */
-  function chuanBiDan(h) {
-    if (h.slot || h.dangCB) return;
-    h.dangCB = 1;
-    var sl = [], n = 0, dd = null;   /* dd: nét đang lấy mẫu dở {p, L, ra, tx, j, loai} — một nét dài (hình người ngồi của trầm thiền) riêng nó đã ~80ms nên phải chia theo từng điểm */
-    (function buoc() {
-      if (h.slot) { h.dangCB = 0; if (dd) dd.p.remove(); return; }
-      try {
-        var het = performance.now() + 3;
-        while (n < SO_K + SO_THAN) {
-          if (!dd) {
-            var ng = n < SO_K ? h.k[n] : (h.than[n - SO_K] || [null])[0];
-            if (!ng || Array.isArray(ng)) { sl.push(motNet(h, n)); n++; }
-            else {
-              var pe = document.createElementNS(NS, 'path'); pe.setAttribute('d', typeof ng === 'string' ? ng : ng.d); tam.appendChild(pe);
-              dd = {p: pe, L: pe.getTotalLength(), ra: [], tx: ng.tx, j: 0, loai: n < SO_K ? 'k' : h.than[n - SO_K][1]};
-            }
-          } else {
-            var pt = dd.p.getPointAtLength(dd.L * dd.j / (M - 1)); dd.ra.push(dd.tx ? dd.tx(pt) : [pt.x, pt.y]); dd.j++;
-            if (dd.j >= M) { dd.p.remove(); sl.push({p: dd.ra, loai: dd.loai, o: 1}); dd = null; n++; }
+    function ve() {
+      x.setTransform(pr, 0, 0, pr, 0, 0); x.clearRect(0, 0, W, H); 
+      ds.forEach(function (p) {   /* mỗi sợi là một nét liền, đậm ở đầu nhang rồi tan dần lên cao: lớp rộng mờ + lõi mảnh */
+        var r = p.cao / 120, g = x.createLinearGradient(0, p.y, 0, p.y - p.cao);
+        [[0, 0], [.08, .75], [.35, .62], [.7, .22], [1, 0]].forEach(function (k) { g.addColorStop(k[0], mau + Math.round(k[1] * 255).toString(16).padStart(2, '0')); }); x.strokeStyle = g; x.lineJoin = 'round';
+        for (var s = 0; s < 2; s++) {
+          var cao = p.cao * (s ? .72 : 1), xa = p.x, ya = p.y; x.beginPath(); x.moveTo(xa, ya);
+          for (var i = 1; i <= 26; i++) {
+            var u = i / 26, nx = p.x + (Math.sin(u * 6.2 - t * .95 + s * 2.1 + p.h) * 10 + Math.sin(u * 12.5 - t * 1.6 + s + p.h) * 3) * r * Math.pow(u, .9), ny = p.y - cao * u;
+            x.quadraticCurveTo(xa, ya, (xa + nx) / 2, (ya + ny) / 2); xa = nx; ya = ny;
           }
-          if (performance.now() >= het) break;
+          x.globalAlpha = dam * (s ? .22 : .3); x.lineWidth = 6.5 * Math.max(.7, r); x.stroke();
+          x.globalAlpha = dam * (s ? .55 : .9); x.lineWidth = 1.5 * Math.max(.8, r); x.stroke();
         }
-      } catch (er) { h.dangCB = 0; return; }
-      if (n < SO_K + SO_THAN) { if (document.hidden) setTimeout(buoc, 30); else requestAnimationFrame(buoc); }
-      else { h.slot = sl; h.dangCB = 0; }
-    })();
-  }
-  try { chuanBi(HINH[0]); } catch (er) { tam.remove(); return; }
-  setTimeout(function () { chuanBiDan(HINH[1 % HINH.length]); }, 700);
-  var ranh = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
-
-  var MAU = {'': [233, 227, 214], tre: [209, 173, 102], k: [226, 206, 166]}, DAY = {'': .9, tre: 1.3, k: .7};
-  var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'tdh-ve'); svg.setAttribute('viewBox', '0 0 300 520'); svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = '<circle class="tdh-nen" cx="150" cy="250" r="128"/><path class="tdh-nen" d="M40 486H260"/>';
-  var duong = HINH[0].slot.map(function () { var p = document.createElementNS(NS, 'path'); svg.appendChild(p); return p; });
-  var lua = document.createElementNS(NS, 'circle'); lua.setAttribute('class', 'tdh-lua'); lua.setAttribute('r', '2.2'); svg.appendChild(lua);
-  var ten = document.createElement('a'); ten.className = 'tdh-ten'; ten.innerHTML = '<span></span><b></b>';
-  hop.classList.add('tdh-co'); hop.appendChild(svg); hop.appendChild(ten);
-
-  var dang = 0, toi = 1, k0 = 0, t = 0, pha = 'giu', bd = 0, GIU = 3400, DOI = 1900, chay = false, thay = true, truoc = 0;
-  function datTen(h) { ten.href = '#' + h.id; ten.querySelector('span').textContent = h.so; ten.querySelector('b').textContent = h.ten; ten.setAttribute('aria-label', 'Xem dòng ' + h.ten); }
-  function em(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
-  function ve(q) {   // q: tiến độ đổi hình 0..1 (0 = đang ở hình dang)
-    var A = HINH[dang], B = HINH[toi].slot ? HINH[toi] : A;   /* hình kế chưa tính xong (đang chờ lúc rảnh) → lúc giữ hình q=0 nên chưa cần tới */
-    for (var i = 0; i < duong.length; i++) {
-      var a = A.slot[i], b = B.slot[i], tre = i * .035, e = em(Math.max(0, Math.min(1, (q - tre) / (1 - .035 * duong.length + .035 * 3))));
-      if (q <= 0) e = 0; if (q >= 1) e = 1;
-      var s = '', khoi = i < SO_K;
-      for (var m = 0; m < M; m++) {
-        var x = a.p[m][0] + (b.p[m][0] - a.p[m][0]) * e, y = a.p[m][1] + (b.p[m][1] - a.p[m][1]) * e;
-        if (q > 0 && q < 1) { var song = Math.sin(e * Math.PI) * 6; x += Math.sin(m * .21 + i) * song; }   // lúc chảy: nét gợn nhẹ
-        if (khoi && !GIAM) { var u = m / (M - 1); x += Math.sin(u * 7 - t * 1.6 + i * 2) * 4 * u; }   // khói lượn
-        s += (m ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
-      }
-      var p = duong[i], ca = MAU[a.loai], cb = MAU[b.loai];
-      p.setAttribute('d', s);
-      p.style.stroke = 'rgb(' + [0, 1, 2].map(function (c) { return Math.round(ca[c] + (cb[c] - ca[c]) * e); }).join(',') + ')';
-      p.style.strokeWidth = (DAY[a.loai] + (DAY[b.loai] - DAY[a.loai]) * e).toFixed(2);
-      p.style.opacity = (a.o + (b.o - a.o) * e) * (khoi ? .55 : 1);
+      });
+      x.globalAlpha = 1;
     }
-    var ee = em(Math.max(0, Math.min(1, q)));
-    lua.setAttribute('cx', (A.lua[0] + (B.lua[0] - A.lua[0]) * ee).toFixed(1)); lua.setAttribute('cy', (A.lua[1] + (B.lua[1] - A.lua[1]) * ee).toFixed(1));
+    function lap(n) { if (!thay || document.hidden) { chay = false; return; } t += Math.min(.05, (n - (truoc || n)) / 1000); truoc = n; ve(); requestAnimationFrame(lap); }
+    function bat() { if (chay || !thay || GIAM) return; chay = true; truoc = 0; requestAnimationFrame(lap); }
+    co(); ve(); new ResizeObserver(function () { if (f.clientWidth === W && f.clientHeight === H) return; co(); ve(); }).observe(f);
+    new IntersectionObserver(function (e) { thay = e[e.length - 1].isIntersecting; bat(); }).observe(f); document.addEventListener('visibilitychange', bat);
   }
-  function lap(now) {
-    if (!thay || document.hidden) { chay = false; return; }
-    var dt = Math.min(.05, (now - (truoc || now)) / 1000 || .016); truoc = now; t += dt;
-    if (!bd) bd = now;
-    var q = 0;
-    if (pha === 'giu') { if (now - bd > GIU) { if (!HINH[toi].slot) chuanBi(HINH[toi]); pha = 'doi'; bd = now; } }
-    else { q = Math.min(1, (now - bd) / DOI); if (q > .5 && ten.dataset.i !== String(toi)) { ten.dataset.i = toi; ten.classList.remove('moi'); void ten.offsetWidth; ten.classList.add('moi'); datTen(HINH[toi]); }
-      if (q >= 1) { dang = toi; toi = (toi + 1) % HINH.length; pha = 'giu'; bd = now; q = 0; var hk = HINH[toi]; chuanBiDan(hk); } }
-    ve(q); requestAnimationFrame(lap);
+  function vungSum(W, H) { var c = C.cua(W, H, 'sum'), k = C.kho('sum'), s = H / (c.t - c.b); return [(k[0] - c.l) * s, (c.t - k[3]) * s, (k[1] - k[0]) * s, (k[3] - k[2]) * s]; }
+  /* câu trích + kết trang: ảnh phủ kín khung (object-fit:cover, neo đáy giữa) */
+  function vungPhu(ten) { return function (W, H) { var a = C.hep.matches ? KHO_PHU.doc : KHO_PHU.ngang, w = Math.max(W, H * a), h = w / a; return [(W - w) / 2, H - h, w, h]; }; }
+  var KHO_PHU = { ngang: 6.6 / 3.55, doc: 2 / 4 };
+  function tenMon(f, d) {
+    var hop = document.createElement('div'); hop.className = 'canh-ten'; f.appendChild(hop); var ids = ['co-tam', 'khong-tam', 'nu-tram', 'tram-thien', 'nhang-vong', 'ram-tram', 'lu-xong'], i0 = -1, giu = 0, thay = true;
+    var nut = ids.map(function (id) { var a = document.createElement('a'); a.href = '#' + id; a.innerHTML = '<i></i><b>' + TEN[id] + '</b>'; a.setAttribute('aria-label', 'Xem ' + TEN[id]); hop.appendChild(a); return a; });
+    function co() {
+      var W = f.clientWidth, H = f.clientHeight, c = C.cua(W, H, 'sum'), k = C.kho('sum'), s = H / (c.t - c.b), m = d['dau' + (C.hep.matches ? '-doc' : '-ngang')].mon;
+      ids.forEach(function (id, i) { var x = (k[0] - c.l + m[id][0] * (k[1] - k[0])) * s, y = (c.t - k[3] + m[id][1] * (k[3] - k[2])) * s; nut[i].style.left = x + 'px'; nut[i].style.top = y + 'px'; nut[i].classList.toggle('trai', x > W * .66); });
+    }
+    function mo(i) { if (i === i0) return; i0 = i; nut.forEach(function (a, j) { a.classList.toggle('mo', j === i); }); }
+    nut.forEach(function (a, i) { a.addEventListener('pointerenter', function () { giu = 1; mo(i); }); a.addEventListener('pointerleave', function () { giu = 0; }); a.addEventListener('focus', function () { mo(i); }); });
+    co(); new ResizeObserver(co).observe(f); new IntersectionObserver(function (e) { thay = e[e.length - 1].isIntersecting; }).observe(f);
+    if (GIAM) { mo(0); return; }
+    setTimeout(function () { mo(0); setInterval(function () { if (!giu && thay && !document.hidden) mo((i0 + 1) % ids.length); }, 2600); }, 1800);
   }
-  function batLai() { if (GIAM || chay || !thay || document.hidden) return; chay = true; truoc = 0; bd = 0; requestAnimationFrame(lap); }
-  datTen(HINH[0]); ten.dataset.i = 0; ve(0);
-  /* vẽ ra lần đầu: từng nét chạy dần */
-  if (!GIAM && svg.animate) svg.animate([{opacity: 0, transform: 'translateY(12px)'}, {opacity: 1, transform: 'none'}], {duration: 1400, delay: 250, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards'});
-  setTimeout(batLai, GIAM ? 0 : 1200);
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { thay = es[0].isIntersecting; batLai(); }).observe(hop);
-  document.addEventListener('visibilitychange', batLai);
-  if (/[?&]chup=1/.test(location.search)) ve(0);
+  fetch('mo-hinh/tram/canh.json?v=7').then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
+    var a = document.querySelector('.th-hero-ve'), b = document.querySelector('.th-nha .th-gt-anh');
+    function ds(ten) { return function () { return d[ten + (C.hep.matches ? '-doc' : '-ngang')].khoi; }; }
+    if (a) { khoi(a, ds('dau'), vungSum, '#efe6d3', .5); tenMon(a, d); }
+    if (b) khoi(b, ds('nha'), vungSum, '#8b7f73', .42);
+    [].forEach.call(document.querySelectorAll('.canh-rong'), function (s) { var ten = s.getAttribute('data-canh'); khoi(s.querySelector('.canh-nen') || s, ds(ten), vungPhu(ten), '#efe6d3', .62); });
+  }).catch(function (er) { console.warn('cảnh bàn trà: không tải được vị trí khói', er); });
 })();
 
 /* ================= DANH SÁCH SẢN PHẨM MỖI DÒNG → SLIDE VÒNG LẶP (28/11: user muốn "làm dạng slide hết, dạng loop") =================

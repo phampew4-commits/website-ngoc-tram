@@ -27,11 +27,10 @@
       return '<button type="button" data-qc="' + e(x.id) + '" data-gia="' + (+x.gia > 0 ? +x.gia : '') + '"' + (j ? '' : ' class="on"') +
         ' aria-pressed="' + (j ? 'false' : 'true') + '">' + e(x.ten) + '</button>';
     }).join('');
-    var anhO = s.anh ? hinh(s.anh, s.ten, 600) :
-      '<svg class="th-ve-nho" aria-hidden="true"><use href="#ve-' + e(l.ve || l.id) + '" width="100%" height="100%"/></svg>';
+    var anhO = s.anh ? hinh(s.anh, s.ten, 600) : '';
     return '<article class="th-sp' + (lon ? ' lon' : '') + (coGia ? '' : ' chua-gia') + '" id="sp-' + e(s.id) + '" data-sp="' + e(s.id) + '" data-ten="' + e(s.ten) + '" data-hien style="--i:' + (i % 4) + '">' +
       '<figure class="th-sp-anh">' + anhO + (lon ? '<span class="th-noi-bat">Nổi bật</span>' : '') +
-      '<span class="th-co">' + IC_TICK + '<span>Trong giỏ</span></span>' + (s.anh ? '' : '<span class="th-minh-hoa">Hình minh hoạ</span>') + '</figure>' +
+      '<span class="th-co">' + IC_TICK + '<span>Trong giỏ</span></span>' + '</figure>' +
       '<div class="th-sp-noi"><div class="th-sp-tt"><h3 class="th-sp-ten">' + e(s.ten) + '</h3>' + (s.mo ? '<p class="th-sp-mo">' + e(s.mo) + '</p>' : '') +
       '<div class="th-qc" role="group" aria-label="Quy cách">' + chip + '</div></div>' +
       '<div class="th-chot"><div class="th-gia"><b class="th-gia-so">' + (coGia ? tien(dau.gia) : '') + '</b><span class="th-cho-gia">Giá đang cập nhật</span></div>' +
@@ -98,9 +97,9 @@
       if (l.mo) sec.querySelector('[data-mo]').textContent = l.mo;
       if (l.dacDiem && l.dacDiem.length) sec.querySelector('[data-dd]').innerHTML = l.dacDiem.map(function (x) { return '<li>' + e(x) + '</li>'; }).join('');
       var so = ('0' + (li + 1)).slice(-2);
-      sec.querySelector('[data-dem]').textContent = 'Dòng ' + so + ' · ' + (sp.length ? sp.length + ' sản phẩm' : 'đang cập nhật');
+      sec.querySelector('[data-dem]').textContent = sp.length ? sp.length + ' sản phẩm' : 'Đang cập nhật';
       var dd = sec.querySelector('[data-dem-ds]');
-      if (dd) dd.textContent = sp.length ? sp.length + ' sản phẩm · chọn quy cách để xem giá' : 'Đang cập nhật';
+      if (dd) dd.textContent = sp.length ? 'Chọn quy cách để xem giá' : 'Đang cập nhật';
       ds.innerHTML = sp.length ? sp.slice(0, GIOI_HAN).map(function (s, i) { return theSp(l, s, i, kieu === 'noi' && !!s.noiBat); }).join('') : oTrong(l);   // 12/12: trang giới thiệu chỉ trưng vài món
       if (sp.length) ds.insertAdjacentHTML('afterend', '<div class="th-xem-het"><a class="nut" href="tram-dot.html?dong=' + e(l.id) + '">' +
         (sp.length > GIOI_HAN ? 'Xem tất cả ' + sp.length + ' sản phẩm ' : 'Xem trong danh mục ') + e(l.ten.toLowerCase()) + ' →</a></div>');
@@ -128,110 +127,23 @@
     });
   }
 
-  /* ================= NÉT VÀNG CHẠY DỌC + HÌNH VẼ THEO THANH CUỘN =================
-     path.net đi dọc biên trang, vòng vào đỉnh khói hình mỗi dòng (data-tren) rồi đi tiếp từ đầu nét đất (data-day).
-     Mỗi <svg data-ve>: --p (0→1) — bắt đầu vẽ khi đỉnh hình chạm 85% màn hình, xong khi tâm hình tới 55%. */
-  var wrap = document.getElementById('hanhTrinh'), soi = wrap.querySelector('.th-soi'), net = soi.querySelector('.net'),
-      but = soi.querySelector('.dau-but'), quang = soi.querySelector('.quang');
-  var L = 0, NM = 1, phienMau = 0, ys = [], pts = [], wTop = 0, ves = [], dong = [], hen2, raf = 0, dangOn = -1;
-  var navK = document.querySelector('.th-dieu .khung'), navA = trong(document, '.th-dieu a');
-
-  function C(a, b) { var dy = (b.y - a.y) / 2; return ' C' + a.x + ' ' + (a.y + dy) + ' ' + b.x + ' ' + (b.y - dy) + ' ' + b.x + ' ' + b.y; }
-  function khuyu(a, b) { return ' C' + (a.x + (b.x - a.x) * .75) + ' ' + a.y + ' ' + b.x + ' ' + (a.y + (b.y - a.y) * .25) + ' ' + b.x + ' ' + b.y; }
-
-  function dung() {
-    var r0 = wrap.getBoundingClientRect(), W = wrap.clientWidth, H = wrap.offsetHeight;
-    wTop = r0.top + scrollY;
-    soi.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    var k = wrap.querySelector('.khung').getBoundingClientRect(), le = Math.max(10, Math.min(70, (k.left - r0.left) * .5)), bien = {L: le, R: W - le};
-    function diem(svg, x, y) { var p = svg.createSVGPoint(); p.x = x; p.y = y; p = p.matrixTransform(svg.getScreenCTM()); return {x: p.x - r0.left, y: p.y - r0.top}; }
-    var cur = {x: le, y: 0}, ben = 'L', d = 'M' + le + ' 0';
-    trong(wrap, 'svg[data-tren]').forEach(function (svg) {
-      var t = svg.dataset.tren.split(',').map(Number), b = svg.dataset.day.split(',').map(Number);
-      var A = diem(svg, t[0], t[1]), sec = svg.closest('section'), sr = sec.getBoundingClientRect();
-      var yc = sr.top - r0.top + parseFloat(getComputedStyle(sec).paddingTop) * .45, mx = bien[ben];
-      if (Math.abs(cur.x - mx) > 1) { var r = {x: mx, y: cur.y + 60}; d += khuyu(cur, r); cur = r; }
-      if (yc - 50 > cur.y) { d += ' L' + mx + ' ' + (yc - 50); cur = {x: mx, y: yc - 50}; }
-      var v = {x: A.x, y: Math.min(A.y - 4, Math.max(cur.y + 70, yc + 50))}; d += C(cur, v); cur = v;
-      if (A.y > cur.y) d += ' L' + A.x + ' ' + A.y;
-      ben = A.x < W * .45 ? 'L' : 'R';
-      var B = diem(svg, ben === 'L' ? b[0] : b[2], b[1]); d += ' M' + B.x + ' ' + B.y; cur = B;
-    });
-    var cuoi = {x: bien[ben], y: Math.min(H - 10, cur.y + 90)}; d += khuyu(cur, cuoi);
-    net.setAttribute('d', d);
-    L = net.getTotalLength(); net.style.strokeDasharray = L + ' ' + L;
-    var N = Math.min(1200, Math.ceil(L / 10)); ys = []; pts = []; NM = N;   /* 12/12: lấy mẫu thưa hơn (trước 2400 điểm). 13/12: trước đây "ys = []; pts = [];" nằm lọt trong chú thích // nên mỗi lần tính lại bị cộng dồn */
-    /* 13/12: lấy mẫu từng đợt ~6ms, nhường máy giữa các đợt (trước làm một mạch ~0,9 giây trên điện thoại → trang đứng) */
-    var phien = ++phienMau, i = 0, m = -1e9;
-    (function lay() {
-      if (phien !== phienMau) return;
-      for (var het = performance.now() + 4; i <= N && performance.now() < het; i++) { var p = net.getPointAtLength(L * i / N); m = Math.max(m, p.y); ys.push(m); pts.push(p); }
-      if (i <= N) { if (document.hidden) setTimeout(lay, 30); else requestAnimationFrame(lay); }   /* 21/12: mỗi khung hình làm 4ms rồi nhường (trước setTimeout 0 nối nhau, chiếm liền ~100ms lúc mở trang) */
-      else if (!raf) raf = requestAnimationFrame(ve);
-    })();
-    /* 14/12: đo vị trí theo khung HTML chứa hình (offsetTop, bỏ qua transform) — trước đo lúc chữ tiêu đề còn trượt xuống / hàng thẻ còn nghiêng nên vị trí lệch, nét gạch dưới tiêu đề vẽ muộn */
-    ves = trong(document, '[data-ve]').map(function (el) {
-      var n = el; while (n && !(n instanceof HTMLElement)) n = n.parentNode;
-      var y = 0; for (var m = n; m; m = m.offsetParent) y += m.offsetTop;
-      var o;
-      if (n === el) o = {el: el, top: y, h: n.offsetHeight, p: -1};
-      else { var rs = el.getBoundingClientRect(), rp = n.getBoundingClientRect();   /* hình nằm trong thẻ: cộng khoảng cách hình–thẻ (cùng chịu transform nên vẫn đúng) */
-        o = {el: el, top: y + rs.top - rp.top, h: rs.height, p: -1}; }
-      o.nho = o.h < 160; el.classList.toggle('ve-nho', o.nho);
-      return o;
-    });
-    setTimeout(function () { ves.forEach(function (v) { if (v.nho) v.el.classList.add('ve-chay'); }); }, 60);   /* bật chuyển động sau lần đặt --p đầu, để hình dưới màn không vẽ ngược lúc mở trang */
-    dong = trong(document, '.th-dong[data-loai]').map(function (s) { var r = s.getBoundingClientRect(); return {top: r.top + scrollY, bot: r.bottom + scrollY}; });
-    ve();
-  }
+  /* ================= THANH CHỌN DÒNG: SÁNG ĐÚNG DÒNG ĐANG XEM =================
+     30/12: anh bảo bỏ hẳn phần vẽ 2D → gỡ sợi chỉ vàng chạy dọc trang và mọi hình nét; giữ lại phần theo dõi dòng đang xem. */
+  var wrap = document.getElementById('hanhTrinh'), navK = document.querySelector('.th-dieu .khung'), navA = trong(document, '.th-dieu a'), dong = [], hen2, raf = 0, dangOn = -1;
+  function dung() { dong = trong(document, '.th-dong[data-loai]').map(function (s) { var r = s.getBoundingClientRect(); return {top: r.top + scrollY, bot: r.bottom + scrollY}; }); ve(); }
   function ve() {
     raf = 0;
-    var vh = innerHeight;
-    if (GIAM) { net.style.strokeDashoffset = 0; but.style.display = quang.style.display = 'none'; }
-    else {
-      var y = scrollY + vh * .8 - wTop, lo = 0, hi = ys.length - 1;
-      while (lo < hi) { var g = (lo + hi) >> 1; if (ys[g] < y) lo = g + 1; else hi = g; }
-      var len = L * lo / Math.max(1, NM);
-      net.style.strokeDashoffset = L - len;
-      var p = pts[lo], an = !p || len <= 1 || len >= L - 1;
-      but.style.display = quang.style.display = an ? 'none' : '';
-      if (!an) { but.setAttribute('cx', p.x); but.setAttribute('cy', p.y); quang.setAttribute('cx', p.x); quang.setAttribute('cy', p.y); }
-      var cuoi = document.documentElement.scrollHeight - vh;
-      ves.forEach(function (v) {
-        /* 14/12 (anh: "mấy hình này không vẽ nữa à"): hình nhỏ (icon thẻ bước, nét gạch dưới tiêu đề) cuộn theo thì vẽ xong trong ~80px, không kịp thấy.
-           Giờ hình nhỏ vẽ theo thời gian: hiện gần trọn trong màn thì tự vẽ 1,6 giây (CSS chuyển --p), lùi hẳn xuống dưới màn thì xoá để lần sau vẽ lại */
-        if (v.nho) {
-          var tren = v.top - scrollY, on = v.p === 1 ? tren < vh + 20 : tren + v.h < vh * .94;
-          if ((on ? 1 : 0) !== v.p) { v.p = on ? 1 : 0; v.el.style.setProperty('--pv', v.p); }
-          return;
-        }
-        /* 14/12 (anh: full màn kéo tới mà icon vẽ chưa hết): trước chỉ xong khi tâm hình lên tới 55% màn → hình đã hiện trọn mà còn dở.
-           Giờ xong muộn nhất khi đáy hình chạm 90% màn, và không bao giờ muộn hơn chỗ cuộn hết trang */
-        var kt = Math.min(v.top + v.h / 2 - vh * .55, v.top + v.h - vh * .9, cuoi), bd = Math.min(v.top - vh * .85, kt - 80),
-            q = Math.max(0, Math.min(1, (scrollY - bd) / Math.max(1, kt - bd)));
-        if (Math.abs(q - v.p) > .002) { v.p = q; v.el.style.setProperty('--p', q.toFixed(3)); }
-      });
-    }
-    var mt = scrollY + vh * .4, on = -1;
+    var mt = scrollY + innerHeight * .4, on = -1;
     dong.forEach(function (s, i) { if (mt >= s.top && mt < s.bot) on = i; });
-    if (on !== dangOn) {
-      dangOn = on;
-      navA.forEach(function (a, i) { a.classList.toggle('on', i === on); });
-      if (on >= 0 && navK.scrollWidth > navK.clientWidth) { var a = navA[on]; navK.scrollTo({left: a.offsetLeft - (navK.clientWidth - a.offsetWidth) / 2, behavior: GIAM ? 'auto' : 'smooth'}); }
-    }
+    if (on === dangOn) return;
+    dangOn = on;
+    navA.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    if (on >= 0 && navK.scrollWidth > navK.clientWidth) { var a = navA[on]; navK.scrollTo({left: a.offsetLeft - (navK.clientWidth - a.offsetWidth) / 2, behavior: GIAM ? 'auto' : 'smooth'}); }
   }
-  /* 12/12: chỉ tính lại khi khung thật sự đổi cỡ — trước đây mở trang tính 4 lần, và trên iPhone thanh địa chỉ co giãn khi cuộn cũng bắt tính lại */
-  var coCu = '', ngangCu = innerWidth;
-  function dungLai(ep) {
-    clearTimeout(hen2);
-    hen2 = setTimeout(function () { var co = wrap.clientWidth + 'x' + wrap.offsetHeight; if (ep !== true && co === coCu) return; coCu = co; dung(); }, 160);
-  }
+  function dungLai() { clearTimeout(hen2); hen2 = setTimeout(dung, 160); }
   addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(ve); }, {passive: true});
-  addEventListener('resize', function () { if (innerWidth !== ngangCu) { ngangCu = innerWidth; dungLai(); } });
-  if ('ResizeObserver' in window) new ResizeObserver(function () { dungLai(); }).observe(wrap);
-  if (document.fonts) document.fonts.ready.then(function () { dungLai(true); });
-  addEventListener('load', function () { dungLai(); });
-  coCu = wrap.clientWidth + 'x' + wrap.offsetHeight; dung();
+  if ('ResizeObserver' in window) new ResizeObserver(dungLai).observe(wrap);
+  addEventListener('load', dungLai); dung();
 
   /* ================= CHUYỂN ĐỘNG THÊM ================= */
   function bayTram(nut) {   // dùng hàm bay vào giỏ chung của chung.js (ảnh thật nếu có, không thì chấm vàng)
@@ -268,64 +180,9 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!es[0].isIntersecting) thoi(true); }).observe(tho);
   })();
 
-  /* ================= CHỮ TRÔI THEO ĐƯỜNG SÓNG NHƯ LÀN KHÓI (lucian #382) =================
-     Đường sóng vẽ lại mỗi khung hình (2 sóng sin chồng nhau), chữ trôi dọc theo nó, mỗi chữ tự nghiêng theo độ dốc.
-     Chỉ chạy khi khối đang trên màn hình; giảm chuyển động / ?chup=1 thì đứng yên. */
-  var song = document.querySelector('.th-song');
-  if (song) (function () {
-    var svg = song.querySelector('svg'), duong = svg.querySelector('#thSongDuong'), tp = svg.querySelector('textPath'), tx = svg.querySelector('text');
-    var CHU = 'Trầm có tăm · Trầm không tăm · Nụ trầm · Trầm thiền · Nhang vòng · Dăm trầm · ', W = 0, H = 0, bien = 0, don = 0, pha = 0, lech = 0, truoc = 0, thay = false, chay = false;
-    function doSize() {
-      W = svg.clientWidth || song.clientWidth; H = svg.clientHeight || 170; if (!W) return;
-      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      bien = Math.min(26, H * .15);
-      tp.textContent = CHU; don = 0;
-      try { don = tx.getComputedTextLength(); } catch (er) {}
-      if (!don) don = 600;
-      var n = Math.ceil((W + 160) / don) + 1, s = ''; for (var i = 0; i < n; i++) s += CHU;
-      tp.textContent = s;
-      ve(0);
-    }
-    function ve(dt) {
-      pha += dt * .55; lech = (lech + dt * 26) % don;
-      var pts = [], buocX = W < 600 ? 14 : 18;
-      for (var x = -80; x <= W + 80 + buocX; x += buocX) {
-        var y = H * .56 + bien * Math.sin(x / 170 + pha) + bien * .3 * Math.sin(x / 61 - pha * 1.4);
-        pts.push(x.toFixed(1) + ' ' + y.toFixed(1));
-      }
-      duong.setAttribute('d', 'M' + pts.join(' L'));
-      tp.setAttribute('startOffset', (-lech).toFixed(1));
-    }
-    function lap(now) {
-      if (!thay || document.hidden) { chay = false; return; }
-      var dt = Math.min(.05, (now - (truoc || now)) / 1000); truoc = now;
-      ve(dt); requestAnimationFrame(lap);
-    }
-    function batLai() { if (GIAM || chay || !thay) return; chay = true; truoc = 0; requestAnimationFrame(lap); }
-    doSize();
-    addEventListener('resize', function () { clearTimeout(song._h); song._h = setTimeout(doSize, 150); });
-    if (document.fonts) document.fonts.ready.then(doSize);
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { thay = es[0].isIntersecting; batLai(); }, {rootMargin: '80px 0px'}).observe(song);
-    else { thay = true; batLai(); }
-    document.addEventListener('visibilitychange', batLai);
-  })();
-
   if (GIAM) return;
   html.classList.add('dong');
   var R = Math.random;
-
-  /* tàn lửa bay trong các phần nền tối */
-  trong(document, '.th-hero,.th-dong.toi,.th-ket').forEach(function (sec) {
-    var box = document.createElement('div'), n = sec.classList.contains('th-hero') ? 22 : 12;
-    box.className = 'th-tan'; box.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < n; i++) {
-      var s = document.createElement('i');
-      s.style.cssText = 'left:' + (R() * 100).toFixed(1) + '%;--t:' + (10 + R() * 12).toFixed(1) + 's;--d:-' + (R() * 22).toFixed(1) + 's;--x:' +
-        ((R() - .5) * 140).toFixed(0) + 'px;--c:' + (1.2 + R() * 2.4).toFixed(1) + 'px';
-      box.appendChild(s);
-    }
-    sec.insertBefore(box, sec.firstChild);
-  });
 
   /* đầu trang nghiêng theo chuột */
   var hero = document.querySelector('.th-hero');
@@ -366,7 +223,7 @@
   /* khung vòm hé mở từ khe giữa (lucian #282) */
   var vom = trong(document, '.th-gt-anh').map(function (el) { return {el: el, v: -1}; });
   /* nền tối hoà vào phần sáng kề bên (lucian #329) */
-  var hoa = trong(document, '.th-dong.toi,.th-ket').map(function (el) { return {el: el, v: -1, ra: false}; });
+  var hoa = trong(document, '.th-ket').map(function (el) { return {el: el, v: -1, ra: false}; });
   /* bước nhà làm: đường thời gian sáng dần (lucian #370) */
   var olB = document.querySelector('.th-buoc'), liB = olB ? trong(olB, 'li') : [], mocB = [], docB = false, sangB = -1;
   var mqDoc = matchMedia('(max-width:760px)');
@@ -403,7 +260,7 @@
     var pBq = 0;
     if (bq) { var b = bq.getBoundingClientRect(); pBq = kep((vh * .92 - b.top) / (vh * .4)); }
     soLon.forEach(function (o) { var r = o.goc.getBoundingClientRect(); o.p = (r.bottom < -200 || r.top > vh + 200) ? null : kep((vh * .92 - r.top) / (vh * .42)); });
-    vom.forEach(function (o) { var r = o.el.getBoundingClientRect(); o.p = (r.bottom < -100 || r.top > vh + 100) ? null : kep((vh * 1.02 - r.top) / (vh * .34)); });
+    vom.forEach(function (o) { var r = o.el.getBoundingClientRect(); o.p = (r.bottom < -100 || r.top > vh + 100) ? null : kep((vh * .96 - r.top) / (vh * .56)); });
     hoa.forEach(function (o) {
       var r = o.el.getBoundingClientRect();
       if (r.bottom < -50 || r.top > vh + 50) { o.p = null; return; }
@@ -459,116 +316,6 @@
   addEventListener('load', doLai);
   doLai();
 
-  /* ================= CHÒM SAO NỐI THEO CHUỘT Ở ĐẦU TRANG (lucian #341) — 28/11 user chọn thay nét cọ Van Gogh =================
-     Các chấm sáng trôi chậm, vài nhóm tụ lại thành chòm (tâm chòm trôi rất chậm); hai chấm gần nhau thì nối nét mảnh, càng gần càng rõ.
-     Rê chuột: chấm quanh con trỏ hút nhẹ về và nối sáng vàng vào con trỏ. Vùng khối chữ bên trái mờ hẳn cho dễ đọc.
-     Màu ngà + vàng đồng của web. Dừng khi đầu trang khuất / tab ẩn; ~30 khung/giây là đủ (chuyển động chậm). Giảm chuyển động: một khung đứng yên. */
-  if (hero) (function () {
-    var cv = document.createElement('canvas'), ctx = cv.getContext && cv.getContext('2d');
-    if (!ctx) return;
-    cv.className = 'th-hero-khoi'; cv.setAttribute('aria-hidden', 'true');
-    var nen = document.createElement('div'); nen.className = 'th-hero-nen'; nen.setAttribute('aria-hidden', 'true');
-    hero.insertBefore(cv, hero.firstChild); hero.insertBefore(nen, hero.firstChild);
-    var W = 0, H = 0, ds = [], cum = [], chuot = null, cr = 0, thay = true, chay = false, truoc = 0, t = 0, vungChu = null, nhip = 0;
-    function doVung() {
-      var c = hero.querySelector('.th-hero-chu'); if (!c) { vungChu = null; return; }
-      var a = c.getBoundingClientRect(), h = hero.getBoundingClientRect();
-      vungChu = {l: a.left - h.left - 30, t: a.top - h.top - 20, r: a.right - h.left + 30, b: a.bottom - h.top + 20};
-    }
-    function mo(x, y) {   // độ sáng theo chỗ: trong khối chữ thì mờ
-      if (!vungChu || x < vungChu.l || x > vungChu.r || y < vungChu.t || y > vungChu.b) return 1;
-      return W < 760 ? .28 : .18;
-    }
-    function co() {
-      var r = hero.getBoundingClientRect(), dpr = Math.min(1.5, devicePixelRatio || 1);
-      W = Math.round(r.width); H = Math.round(r.height); if (!W || !H) return;
-      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var hep = W < 760, n = hep ? 60 : W < 1200 ? 110 : 150;
-      cum = []; for (var k = 0; k < (hep ? 2 : 4); k++) cum.push({x: W * (.15 + R() * .75), y: H * (.12 + R() * .76), vx: (R() - .5) * 6, vy: (R() - .5) * 4, r: (hep ? 70 : 110) + R() * 60});
-      ds = [];
-      for (var i = 0; i < n; i++) {
-        var c = R() < .55 ? cum[i % cum.length] : null;   // hơn nửa số chấm thuộc một chòm, còn lại trôi tự do
-        var x = c ? c.x + (R() - .5) * c.r * 2 : R() * W, y = c ? c.y + (R() - .5) * c.r * 2 : R() * H;
-        ds.push({x: x, y: y, vx: (R() - .5) * 8, vy: (R() - .5) * 8, c: c, ox: (R() - .5) * 2, oy: (R() - .5) * 2, r: 1 + Math.pow(R(), 3) * 2, p: R() * 6.28, vang: R() < .3});
-      }
-      doVung();
-    }
-    var khungT = 0, tb = 12, yeu = false;
-    function buoc(dt) {
-      t += dt;
-      cr += ((chuot ? 1 : 0) - cr) * Math.min(1, dt * 4); var ham = Math.pow(.985, dt * 30), rung = Math.sqrt(1 / Math.max(.2, dt * 30));   /* đà và độ rung không đổi theo số khung hình */
-      cum.forEach(function (c) {   // tâm chòm trôi rất chậm, dội lại ở mép
-        c.x += c.vx * dt; c.y += c.vy * dt;
-        if (c.x < W * .08 || c.x > W * .95) c.vx *= -1; if (c.y < H * .08 || c.y > H * .92) c.vy *= -1;
-      });
-      for (var i = 0; i < ds.length; i++) {
-        var p = ds[i], ax = (R() - .5) * 6 * rung, ay = (R() - .5) * 6 * rung;
-        if (p.c) { var dx = p.c.x + p.ox * p.c.r * .6 - p.x, dy = p.c.y + p.oy * p.c.r * .6 - p.y; ax += dx * .25; ay += dy * .25; }   // kéo nhẹ về chòm
-        if (chuot) { var mx = chuot.x - p.x, my = chuot.y - p.y, d = Math.sqrt(mx * mx + my * my); if (d < 200 && d > 1) { var k = (1 - d / 200) * 40; ax += mx / d * k; ay += my / d * k; } }
-        p.vx = (p.vx + ax * dt) * ham; p.vy = (p.vy + ay * dt) * ham;
-        var v = Math.sqrt(p.vx * p.vx + p.vy * p.vy), vm = 22; if (v > vm) { p.vx *= vm / v; p.vy *= vm / v; }
-        p.x += p.vx * dt; p.y += p.vy * dt;
-        if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
-        if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
-      }
-      ve();
-    }
-    function ve() {
-      ctx.clearRect(0, 0, W, H);
-      var D = W < 760 ? 100 : 145, D2 = D * D, i, j, p, q;
-      ctx.lineWidth = .85;
-      /* 21/12: gom đường nối theo 8 mức đậm nhạt, mỗi mức vẽ một lần (trước mỗi đường một lần stroke → cả nghìn lệnh vẽ mỗi khung, thỉnh thoảng khựng ~90ms) */
-      var NB = 8, bk = ve.bk || (ve.bk = [[], [], [], [], [], [], [], []]);
-      for (i = 0; i < NB; i++) bk[i].length = 0;
-      for (i = 0; i < ds.length; i++) {
-        p = ds[i];
-        for (j = i + 1; j < ds.length; j++) {
-          q = ds[j]; var dx = p.x - q.x; if (dx > D || dx < -D) continue; var dy = p.y - q.y; if (dy > D || dy < -D) continue;
-          var d2 = dx * dx + dy * dy; if (d2 > D2) continue;
-          var a = (1 - Math.sqrt(d2) / D) * .55 * Math.min(mo(p.x, p.y), mo(q.x, q.y));
-          if (a < .015) continue;
-          bk[Math.min(NB - 1, Math.floor(a / .55 * NB))].push(p.x, p.y, q.x, q.y);
-        }
-      }
-      for (i = 0; i < NB; i++) {
-        var o = bk[i]; if (!o.length) continue;
-        ctx.strokeStyle = 'rgba(214,190,140,' + ((i + .5) / NB * .55).toFixed(3) + ')';
-        ctx.beginPath(); for (j = 0; j < o.length; j += 4) { ctx.moveTo(o[j], o[j + 1]); ctx.lineTo(o[j + 2], o[j + 3]); } ctx.stroke();
-      }
-      if (chuot && cr > .02) {   // nối sáng vàng vào con trỏ
-        ctx.lineWidth = .9;
-        for (i = 0; i < ds.length; i++) {
-          p = ds[i]; var mx = p.x - chuot.x, my = p.y - chuot.y, d = Math.sqrt(mx * mx + my * my);
-          if (d > 170) continue;
-          ctx.strokeStyle = 'rgba(232,196,120,' + ((1 - d / 170) * .55 * cr * mo(p.x, p.y)).toFixed(3) + ')';
-          ctx.beginPath(); ctx.moveTo(chuot.x, chuot.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-        }
-      }
-      for (i = 0; i < ds.length; i++) {
-        p = ds[i]; var nh = .55 + .45 * Math.sin(t * 1.4 + p.p), m = mo(p.x, p.y);
-        ctx.fillStyle = (p.vang ? 'rgba(236,200,124,' : 'rgba(244,236,218,') + Math.min(1, nh * 1.05 * m).toFixed(3) + ')';
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
-        if (p.r > 2.1 && m > .5) { ctx.fillStyle = 'rgba(232,196,120,' + (nh * .12).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 6.283); ctx.fill(); }   // quầng sao lớn
-      }
-    }
-    function lap(now) {
-      if (!thay || document.hidden) { chay = false; return; }
-      if (khungT) tb += (Math.min(100, now - khungT) - tb) * .04; khungT = now; if (tb > 24) yeu = true;
-      if (!yeu || !truoc || now - truoc >= 30) { var dt = Math.min(.06, (now - (truoc || now)) / 1000 || .033); truoc = now; buoc(dt); }   /* 25/12: vẽ mọi khung; chỉ máy yếu mới giữ ~30 khung/giây */
-      requestAnimationFrame(lap);
-    }
-    function batLai() { if (GIAM || chay || !thay || document.hidden || !W) return; chay = true; truoc = 0; khungT = 0; requestAnimationFrame(lap); }
-    co(); for (var k = 0; k < 40; k++) buoc(1 / 30);
-    if ('ResizeObserver' in window) new ResizeObserver(function () { clearTimeout(cv._h); cv._h = setTimeout(function () { co(); ve(); batLai(); }, 150); }).observe(hero);
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { thay = es[0].isIntersecting; batLai(); }).observe(hero);
-    document.addEventListener('visibilitychange', batLai);
-    if (matchMedia('(hover:hover)').matches) {
-      hero.addEventListener('mousemove', function (ev) { var r = cv.getBoundingClientRect(); chuot = {x: ev.clientX - r.left, y: ev.clientY - r.top}; });
-      hero.addEventListener('mouseleave', function () { chuot = null; });
-    }
-    batLai();
-  })();
-
   /* thanh 4 dòng: nền tròn trượt theo mục đang xem */
   if (navK) {
     var nen = document.createElement('span'); nen.className = 'th-dieu-nen'; navK.insertBefore(nen, navK.firstChild);
@@ -580,25 +327,5 @@
     };
     new MutationObserver(dat).observe(navK, {subtree: true, attributes: true, attributeFilter: ['class']});
     addEventListener('resize', dat);
-  }
-
-  /* dải chữ chạy: nhanh + nghiêng theo tốc độ cuộn, đổi chiều theo chiều cuộn */
-  var chay = document.querySelector('.th-chay-trong');
-  if (chay) {
-    var x = 0, v = 0, cu = scrollY, huong = 1, w = 0, thay = false, tr = 0;
-    var doW = function () { w = chay.scrollWidth / 2; }; doW(); addEventListener('resize', doW);
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { thay = es[0].isIntersecting; if (thay) cu = scrollY; }).observe(chay.parentNode); else thay = true;
-    (function lap(now) {
-      var f = tr && now ? Math.min(3, (now - tr) / 16.67) : 1; tr = now || 0;   /* theo thời gian thật: màn 60 hay 120Hz trôi nhanh như nhau */
-      if (thay && !document.hidden) {
-        var d = scrollY - cu; cu = scrollY;
-        if (d) huong = d > 0 ? 1 : -1;
-        v += (Math.min(60, Math.abs(d) / f) * .5 - v) * (1 - Math.pow(.9, f));
-        x -= huong * (.55 + v) * f;
-        if (x <= -w) x += w; if (x > 0) x -= w;
-        chay.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0) skewX(' + (-huong * Math.min(12, v * .6)).toFixed(2) + 'deg)';
-      }
-      requestAnimationFrame(lap);
-    })();
   }
 })();
