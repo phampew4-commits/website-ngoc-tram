@@ -65,8 +65,9 @@ var SI = (function () {
         SI.du = d; san = Promise.resolve(d); return d;
       });
     },
-    xin: function (ten2, sdt) {
-      return KHACH.db.collection('siXin').doc(KHACH.user.uid).set({ten: ten2, sdt: sdt, cho: true, luc: firebase.firestore.FieldValue.serverTimestamp()});
+    /* ban (01/01/2027): {kenh: [...], link, diaChi, ghiChu} khách đang bán ở đâu, để cửa hàng xét duyệt; ô trống thì không gửi */
+    xin: function (ten2, sdt, ban) {
+      return KHACH.db.collection('siXin').doc(KHACH.user.uid).set(Object.assign({ten: ten2, sdt: sdt, cho: true, luc: firebase.firestore.FieldValue.serverTimestamp()}, ban || {}));
     },
     /* đang chờ: cửa hàng vừa bấm trong app là trang tự đổi, khách không phải tải lại */
     ngong: function (f) {

@@ -26,6 +26,36 @@
     return '<p class="tk-doi si-la">Đang vào bằng ' + e(t.cach || 'tài khoản') + (t.tenTk || t.ten ? ': <b>' + e(t.tenTk || t.ten) + '</b>' : '') + '<br><button type="button" data-si-doi-tk>Đổi tài khoản</button></p>';
   }
   var ngungNgong = null;
+  /* 01/01/2027: hỏi khách đang bán ở đâu. Chọn nơi nào thì mới mở ô của nơi đó, form khỏi dài */
+  var KENH = [['cuaHang', 'Cửa hàng'], ['facebook', 'Facebook'], ['tiktok', 'TikTok'], ['san', 'Shopee'], ['zalo', 'Zalo'], ['chua', 'Mới bắt đầu']];
+  function oBan() {
+    return '<fieldset class="si-ban"><legend>Bạn đang bán ở đâu?</legend><div class="si-kenh">' + KENH.map(function (k) {
+      return '<label><input type="checkbox" name="kenh" value="' + k[0] + '"><span>' + k[1] + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></label>';
+    }).join('') + '</div>' +
+      '<div class="si-mo" data-mo="diaChi" inert><div><label>Địa chỉ cửa hàng<input name="diaChi" autocomplete="street-address" maxlength="200"></label></div></div>' +
+      '<div class="si-mo" data-mo="link" inert><div><label>Link trang bán hàng<input name="link" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="300" aria-describedby="linkNhac"></label><p class="si-o-nhac" id="linkNhac">Dán link fanpage, kênh TikTok hoặc gian hàng. Không có link thì ghi đúng tên trang.</p></div></div></fieldset>' +
+      '<label><span><span data-chu-ghi>Nhắn thêm cho cửa hàng</span> <small>(nếu có)</small></span><input name="ghiChu" autocomplete="off" maxlength="300"></label>';
+  }
+  function kenhChon(f) { return [].filter.call(f.kenh, function (o) { return o.checked; }).map(function (o) { return o.value; }); }
+  function canLink(k) { return k.some(function (x) { return x === 'facebook' || x === 'tiktok' || x === 'san'; }); }
+  function ganBan(f) {
+    f.addEventListener('change', function (ev) {
+      if (ev.target.name !== 'kenh') return;
+      if (ev.target.checked) [].forEach.call(f.kenh, function (o) { if (o !== ev.target && (o.value === 'chua') !== (ev.target.value === 'chua')) o.checked = false; });   // "mới bắt đầu" không đi cùng nơi bán khác
+      var k = kenhChon(f), mo = {diaChi: k.indexOf('cuaHang') >= 0, link: canLink(k)};
+      $$('[data-mo]', f).forEach(function (o) { o.classList.toggle('mo', mo[o.dataset.mo]); o.inert = !mo[o.dataset.mo]; });
+      $('[data-chu-ghi]', f).textContent = k[0] === 'chua' ? 'Bạn định bán ở đâu' : 'Nhắn thêm cho cửa hàng';
+      $('#xinLoi').hidden = true;
+    });
+  }
+  function docBan(f) {
+    var k = kenhChon(f), g = {kenh: k}, o = function (n) { return f[n].value.replace(/\s+/g, ' ').trim(); };
+    if (!k.length) return {sai: ['kenh', 'Bạn chọn nơi đang bán giúp cửa hàng nhé.']};
+    if (k.indexOf('cuaHang') >= 0) { g.diaChi = o('diaChi'); if (g.diaChi.length < 5) return {sai: ['diaChi', 'Bạn ghi địa chỉ cửa hàng giúp nhé.']}; }
+    if (canLink(k)) { g.link = o('link'); if (g.link.length < 3) return {sai: ['link', 'Bạn dán link hoặc ghi tên trang bán hàng giúp nhé.']}; }
+    if (o('ghiChu')) g.ghiChu = o('ghiChu');
+    return {gui: g};
+  }
   function veCua(t) {
     if (ngungNgong) { ngungNgong(); ngungNgong = null; }
     clearTimeout(henMo); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -38,23 +68,26 @@
     else if (t.buoc === 'mail') theCua('tk', 'Cần <em>Zalo hoặc Google</em>', 'Bạn đang vào bằng email và mật khẩu. Trang giá sỉ chỉ mở cho tài khoản Zalo hoặc Google.',
       '<button type="button" class="nut dac si-rong" data-si-doi-tk>Đổi cách đăng nhập</button>');
     else if (t.buoc === 'xin') {
-      theCua('tk', 'Xin xem <em>giá sỉ</em>', 'Bạn điền tên và số điện thoại đang nhắn với Ngọc Trầm, để cửa hàng nhận ra bạn.',
+      theCua('tk', 'Xin xem <em>giá sỉ</em>', 'Giá sỉ dành cho người đang bán hàng. Bạn điền vài thông tin để cửa hàng xem và mở giá cho bạn.',
         '<form id="fXin" novalidate><label>Tên của bạn hoặc tên shop<input name="ten" autocomplete="name" maxlength="80" value="' + e(t.ten || '') + '"></label>' +
-        '<label>Số điện thoại<input name="sdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" value="' + e(t.sdt || '') + '"></label>' +
+        '<label>Số điện thoại có Zalo<input name="sdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" value="' + e(t.sdt || '') + '"></label>' +
         /* 29/12: vào bằng Zalo thì cửa hàng không có email của khách → hỏi thêm (bỏ trống được) để duyệt xong gửi thư báo */
-        (KHACH.user.email ? '' : '<label>Email nhận tin báo <small>(nếu có)</small><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" value="' + e(t.email || '') + '"></label>') +
+        (KHACH.user.email ? '' : '<label><span>Email nhận tin báo <small>(nếu có)</small></span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" value="' + e(t.email || '') + '"></label>') +
+        oBan() +
         '<p class="loi-tk" id="xinLoi" role="alert" hidden></p><button class="nut dac" type="submit">Xin quyền</button></form>' + dangLa(t));
+      ganBan($('#fXin'));
       $('#fXin').onsubmit = function (ev) {
         ev.preventDefault();
         var f = ev.target, ten = f.ten.value.trim(), sdt = f.sdt.value.replace(/[^0-9+]/g, ''), nut = f.querySelector('[type=submit]'), loi = $('#xinLoi');
         var sai = !ten ? ['ten', 'Bạn điền tên giúp cửa hàng nhé.'] : !/^(0|\+?84)\d{9}$/.test(sdt) ? ['sdt', 'Số điện thoại chưa đúng, bạn xem lại nhé.'] : null;
         var email = f.email ? f.email.value.trim() : '';
         if (!sai && email && !/^[^@\s<>"',;]+@[^@\s<>"',;]+\.[a-z]{2,}$/i.test(email)) sai = ['email', 'Email chưa đúng, bạn xem lại hoặc bỏ trống nhé.'];
+        var ban = docBan(f); if (!sai) sai = ban.sai;
         loi.hidden = !sai;
-        if (sai) { loi.textContent = sai[1]; f[sai[0]].focus(); return; }
+        if (sai) { loi.textContent = sai[1]; (f[sai[0]].length ? f[sai[0]][0] : f[sai[0]]).focus(); return; }
         nut.disabled = true; nut.textContent = 'Đang gửi…';
         (f.email && email !== (t.email || '') ? KHACH.ghi({email: email}).catch(function () {}) : Promise.resolve())
-          .then(function () { return SI.xin(ten, sdt.replace(/^\+?84/, '0')); }).then(function () { return SI.xem(); }).then(moCua)
+          .then(function () { return SI.xin(ten, sdt.replace(/^\+?84/, '0'), ban.gui); }).then(function () { return SI.xem(); }).then(moCua)
           .catch(function () { nut.disabled = false; nut.textContent = 'Xin quyền'; loi.hidden = false; loi.textContent = 'Chưa gửi được, bạn thử lại giúp cửa hàng nhé.'; });
       };
     } else if (t.buoc === 'cho') {

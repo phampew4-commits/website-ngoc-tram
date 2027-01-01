@@ -178,3 +178,25 @@ html.dau-an .si-thanh{top:0}
   .si-cong-cu #siXep{flex:0 0 46%;min-width:0;padding-left:calc(14px*var(--z));padding-right:calc(28px*var(--z));text-overflow:ellipsis}
   .si-tim input{padding-right:calc(8px*var(--z));padding-left:calc(38px*var(--z))}
 }
+
+/* 01/01/2027: form xin giá sỉ hỏi chỗ đang bán */
+.si-ban{border:0;padding:0;margin:0;min-width:0}
+.si-ban legend{padding:0;margin-bottom:calc(8px*var(--z));font-size:clamp(calc(11.75px*var(--z)),calc(11.667px*var(--z)) + 0.023vw,calc(12px*var(--z)));letter-spacing:.14em;text-transform:uppercase;color:var(--mo)}
+.si-kenh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(8px*var(--z))}
+.si-hop .si-kenh label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:calc(8px*var(--z));min-height:calc(48px*var(--z));padding:calc(8px*var(--z)) calc(14px*var(--z));
+  border-radius:calc(12px*var(--z));background:var(--giay2);color:var(--chu);font-size:calc(15px*var(--z));line-height:1.25;letter-spacing:0;text-transform:none;cursor:pointer;
+  transition:background-color .45s var(--muot),color .45s var(--muot)}
+.si-hop .si-kenh input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.si-kenh svg{flex:none;width:calc(18px*var(--z));height:calc(18px*var(--z));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .45s var(--muot)}
+.si-hop .si-kenh label:has(:checked){background:var(--muc);color:#fff}
+.si-kenh label:has(:checked) svg{stroke-dashoffset:0}
+.si-kenh label:has(:focus-visible){outline:2px solid var(--vang);outline-offset:2px}
+@media (hover:hover){.si-hop .si-kenh label:not(:has(:checked)):hover{background:color-mix(in srgb,var(--giay2) 86%,var(--muc))}}
+.si-mo{display:grid;grid-template-rows:0fr;opacity:0;margin-inline:calc(-5px*var(--z));transition:grid-template-rows .5s var(--muot),opacity .45s var(--muot)}
+.si-mo.mo{grid-template-rows:1fr;opacity:1}
+.si-mo>div{min-height:0;overflow:hidden}
+.si-hop .si-mo label{margin:calc(14px*var(--z)) calc(5px*var(--z)) calc(5px*var(--z))}
+.si-mo .si-o-nhac{margin:calc(2px*var(--z)) calc(5px*var(--z)) 0}
+.si-o-nhac{margin:calc(7px*var(--z)) 0 0;color:var(--mo);font-size:calc(13px*var(--z));line-height:1.45}
+.si-hop label small{letter-spacing:0;text-transform:none}
+@media (prefers-reduced-motion:reduce){.si-mo,.si-kenh svg,.si-hop .si-kenh label{transition:none}}
